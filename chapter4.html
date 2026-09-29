@@ -35,7 +35,7 @@
             <img src="assets/img/chapter4/steam_train.png" class="layer layer-train" id="layer-train" alt="Steam Train">
 
             <div class="scene-title">
-                <h1 class="scene-title-main" data-th="ยุคปฏิวัติอุตสาหกรรม" data-en="The Industrial Revolution"></h1>
+                <h1 class="scene-title-main" data-th="ยุคปฏิวัติอุตสาหกรรม"></h1>
             </div>
         </div>
 
@@ -48,21 +48,63 @@
             <!-- Sits at a lower z-index than the clouds on purpose: the parting gesture is what
                  reveals it, so it needs no fade of its own. -->
             <div class="scene2-text">
-                <h2 class="scene2-title" data-th="การอพยพครั้งใหญ่สู่เมืองควันดำ"
-                    data-en="The Great Migration to the City of Black Smoke"></h2>
+                <h2 class="scene2-title"
+                    data-th="การอพยพครั้งใหญ่สู่เมืองควันดำ"></h2>
                 <p class="scene2-body"
-                    data-th="โลกไม่ได้หมุนด้วยความเร็วเท่าเดิมอีกต่อไป... ในอังกฤษช่วงปี 1760 ถึง 1850 ท้องฟ้าสีครามเริ่มถูกแทนที่ด้วยกลุ่มควันสีเทา"
-                    data-en="The world no longer spun at the same speed... In England between 1760 and 1850, the blue sky began to be replaced by grey smoke clouds."></p>
+                    data-th="โลกไม่ได้หมุนด้วยความเร็วเท่าเดิมอีกต่อไป... ในอังกฤษช่วงปี 1760 ถึง 1850 ท้องฟ้าสีครามเริ่มถูกแทนที่ด้วยกลุ่มควันสีเทา">
+                </p>
             </div>
 
             <!-- Same wrapper/child split as .scene1-smoke-wrap: the wrapper carries the placement
                  plus the JS-driven parting, the inner img carries the idle drift loop, so the two
                  transforms never fight. -->
-            <div class="layer scene2-cloud-wrap cloud-left" id="cloud-left">
+            <!-- Background / Midground Clouds (Move slower) -->
+            <div class="layer scene2-cloud-wrap cloud-bg-left" id="cloud-bg-left">
                 <img src="assets/img/chapter4/cloud_2.png" alt="">
             </div>
-            <div class="layer scene2-cloud-wrap cloud-right" id="cloud-right">
+            <div class="layer scene2-cloud-wrap cloud-bg-right" id="cloud-bg-right">
                 <img src="assets/img/chapter4/cloud_1.png" alt="">
+            </div>
+            <!-- Foreground Clouds (Move faster, blurred, 3D effect). The *_fg.png files are
+                 cloud_1/2 with a Gaussian blur (r=12) and brightness 0.9 baked in -- see .cloud-fg-left in css. -->
+            <div class="layer scene2-cloud-wrap cloud-fg-left" id="cloud-fg-left">
+                <img src="assets/img/chapter4/cloud_2_fg.png" alt="">
+            </div>
+            <div class="layer scene2-cloud-wrap cloud-fg-right" id="cloud-fg-right">
+                <img src="assets/img/chapter4/cloud_1_fg.png" alt="">
+            </div>
+        </div>
+
+        <!-- ===================== Scene 3 ===================== -->
+        <div class="scene-3">
+            <img src="assets/img/chapter4/grunge_texture_overlay.png" class="layer layer-scene3-bg" alt="">
+
+            <div class="scene3-text">
+                <p class="scene3-body"
+                    data-th="ผู้คนนับแสนตัดสินใจทิ้งเคียว ทิ้งทุ่งนาที่บรรพบุรุษทำมานับร้อยปี พวกเขาหอบหิ้วครอบครัวมุ่งหน้าสู่เมืองใหญ่เพื่อเปลี่ยนตัวเองเป็นฟันเฟืองที่มีชีวิต... ในฐานะแรงงานโรงงาน">
+                </p>
+            </div>
+
+            <div class="scene3-photos" id="scene3-photos-wrap">
+                <!-- Set 1 -->
+                <div class="layer scene3-photo-set1 photo-1"><img
+                        src="assets/img/chapter4/crowd_banner_photo_framed.png" class="js-float-img" data-phase="1"
+                        alt=""></div>
+                <div class="layer scene3-photo-set1 photo-2"><img
+                        src="assets/img/chapter4/market_street_photo_framed.png" class="js-float-img" data-phase="2"
+                        alt=""></div>
+                <div class="layer scene3-photo-set1 photo-3"><img
+                        src="assets/img/chapter4/rally_speaker_photo_framed.png" class="js-float-img" data-phase="3"
+                        alt=""></div>
+
+                <!-- Set 2 -->
+                <div class="layer scene3-photo-set2 photo-4"><img src="assets/img/chapter4/crowd_archway_photo_framed.png"
+                        class="js-float-img" data-phase="4" alt=""></div>
+                <div class="layer scene3-photo-set2 photo-5"><img
+                        src="assets/img/chapter4/soldiers_march_photo_framed.png" class="js-float-img" data-phase="5"
+                        alt=""></div>
+                <div class="layer scene3-photo-set2 photo-6"><img src="assets/img/chapter4/womens_march_photo_framed.png"
+                        class="js-float-img" data-phase="6" alt=""></div>
             </div>
         </div>
 
