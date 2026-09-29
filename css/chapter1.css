@@ -754,13 +754,11 @@ Responsive Design (iPad & Tablets)
 Audio Toggle (Chapter 1 only)
 ========================================= */
 
-/* Lives inside .nav-right, so the navbar's flex layout places it — this only needs to
-   match #lang-toggle's footprint so the two controls read as a pair. Icon sizing comes
-   from global.css (.control-btn svg). The negative margin pulls the pair closer than
-   .nav-right's 3rem link spacing, so they group as one cluster. */
+/* Lives inside .nav-right, so the navbar's flex layout places it — this only sets a
+   footprint wide enough for the icon to read as a button. Icon sizing comes from
+   global.css (.control-btn svg). */
 .audio-toggle {
     min-width: 50px;
-    margin-right: -1.5rem;
 }
 
 /* Fallback only: used if the navbar isn't present, so the button never disappears.

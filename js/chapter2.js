@@ -1,9 +1,6 @@
-// Chapter 2 - switch Scene 1's title and populate Scene 2 text (from chapter2.json, scene 2.1)
-// with the navbar's TH/EN toggle
+// Chapter 2 - populates every scene's copy from chapter2.json. Fixed labels that never
+// vary (Scene 1's title, Scene 7's, Scene 10's) are plain text in chapter2.html instead.
 document.addEventListener('DOMContentLoaded', async () => {
-    const scene1TitleEl = document.querySelector('.scene-title-main');
-    const scene1TitleWrap = document.querySelector('.scene-title');
-
     const coin1El = document.querySelector('.layer-mayan-coin-1');
     const coin2El = document.querySelector('.layer-mayan-coin-2');
     const COIN1_REST_DEG = 26;
@@ -30,11 +27,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         document.querySelector('.layer-glyph-4'),
     ];
 
-    function renderScene1(lang) {
-        scene1TitleWrap.dataset.lang = lang;
-        scene1TitleEl.textContent = scene1TitleEl.dataset[lang];
-    }
-
     const res = await fetch('assets/data/chapter2.json');
     const data = await res.json();
     const scene = data.scenes.find(s => s.scene_id === '2.1');
@@ -59,16 +51,12 @@ document.addEventListener('DOMContentLoaded', async () => {
     const scene4BodyEl = document.querySelector('.scene4-body');
     const scene4ScrollTextEl = document.querySelector('.scene4-scroll-text');
 
-    const scene5TitleEl = document.querySelector('.scene5-title');
     const scene5SubtitleEl = document.querySelector('.scene5-subtitle');
 
     const scene6TextEl = document.querySelector('.scene6-text');
     const textPopupSledgeEl = document.getElementById('text-popup-sledge');
 
-    const scene7TitleEl = document.querySelector('.scene7-title');
-    const scene7TitleLine1El = document.querySelector('.scene7-title-line1');
     const scene7TitleWord2El = document.querySelector('.scene7-title-word2');
-    const scene7CaptionEl = document.querySelector('.scene7-statue-caption');
     const scene7TextEl = document.querySelector('.scene7-text');
 
     const scene8TitleEl = document.querySelector('.scene8-title');
@@ -81,27 +69,24 @@ document.addEventListener('DOMContentLoaded', async () => {
     const scene9TextEl = document.querySelector('.scene9-text');
     const scene9ScrollTextEl = document.querySelector('.scene9-scroll-text');
 
-    const scene10TitleEl = document.querySelector('.scene10-title');
     const scene10TextEl = document.querySelector('.scene10-text');
 
     const scene11TextEl = document.querySelector('.scene11-text');
 
-    let scene3Lang = localStorage.getItem('lang') || 'th';
     let scene3SlideIndex = 0; // 0 = Giza, 1 = El Castillo
 
-    // Thai sentences here have no internal spaces before the first space; English ones do,
-    // so try the sentence-ending ". " first and fall back to the first space.
+    // Try the sentence-ending ". " first and fall back to the first space, since Thai
+    // sentences here have no internal spaces before the first one.
     function splitSubtitleBody(text) {
         const periodIdx = text.indexOf('. ');
         const idx = periodIdx !== -1 ? periodIdx + 1 : text.indexOf(' ');
         return { subtitle: text.slice(0, idx), body: text.slice(idx + 1).trim() };
     }
 
-    function renderScene2(lang) {
+    function renderScene2() {
         if (!scene) return;
-        textEl.dataset.lang = lang;
-        titleEl.textContent = scene.title[lang];
-        const { subtitle, body } = splitSubtitleBody(scene.main_text[lang]);
+        titleEl.textContent = scene.title.th;
+        const { subtitle, body } = splitSubtitleBody(scene.main_text.th);
         subtitleEl.textContent = subtitle;
         bodyEl.innerHTML = body.replace(/"([^"]+)"/g, '<span class="highlight">$1</span>');
     }
@@ -110,27 +95,25 @@ document.addEventListener('DOMContentLoaded', async () => {
         const sceneId = scene3SlideIndex === 0 ? '2.6' : '2.7';
         const captionScene = data.scenes.find(s => s.scene_id === sceneId);
         if (!captionScene) return;
-        scene3CaptionTitleEl.textContent = captionScene.title[scene3Lang];
-        scene3CaptionBodyEl.textContent = captionScene.main_text[scene3Lang];
+        scene3CaptionTitleEl.textContent = captionScene.title.th;
+        scene3CaptionBodyEl.textContent = captionScene.main_text.th;
     }
 
-    function renderScene3(lang) {
-        scene3Lang = lang;
-        updateScene3Caption();
-    }
-
-    function renderScene4(lang) {
+    function renderScene4() {
         const info = scene && scene.additional_info.find(i => i.trigger === 'อิมโฮเตป');
         if (!info) return;
         scene4TitleEl.textContent = info.title.th;
-        scene4SubtitleEl.textContent = info.title.en;
-        scene4ScrollTextEl.textContent = info.title[lang];
+        // Not a translation -- the scene deliberately stacks the romanised spelling under
+        // the Thai one, so this survives the site being Thai-only. See title.latin in
+        // chapter2.json, scene 2.1.
+        scene4SubtitleEl.textContent = info.title.latin;
+        scene4ScrollTextEl.textContent = info.title.th;
 
-        const fullText = info.text[lang];
+        const fullText = info.text.th;
         const colonIdx = fullText.indexOf(': ');
         const label = fullText.slice(0, colonIdx);
         const body = fullText.slice(colonIdx + 2);
-        const highlightWord = info.title[lang];
+        const highlightWord = info.title.th;
         const highlightRegex = new RegExp(highlightWord.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
 
         // Each space-delimited chunk is wrapped as its own .scene4-word span so the
@@ -144,104 +127,85 @@ document.addEventListener('DOMContentLoaded', async () => {
         scene4BodyEl.innerHTML = `<strong>${label}</strong> ${wordsHtml}`;
     }
 
-    function renderScene5(lang) {
-        scene5TitleEl.dataset.lang = lang;
-        scene5TitleEl.textContent = scene5TitleEl.dataset[lang];
+    function renderScene5() {
         if (!scene22) return;
-        const text = scene22.main_text[lang];
+        const text = scene22.main_text.th;
         const qIdx = text.indexOf('?');
         scene5SubtitleEl.textContent = qIdx !== -1 ? text.slice(0, qIdx + 1) : text;
     }
 
-    function renderScene6(lang) {
+    function renderScene6() {
         if (!scene22) return;
-        scene6TextEl.dataset.lang = lang;
-        const text = scene22.main_text[lang];
+        const text = scene22.main_text.th;
         const qIdx = text.indexOf('?');
         scene6TextEl.textContent = qIdx !== -1 ? text.slice(qIdx + 1).trim() : text;
 
         const sledgeInfo = scene22.additional_info.find((i) => i.trigger === 'คนงานลากหิน');
-        if (sledgeInfo) textPopupSledgeEl.textContent = sledgeInfo.text[lang];
+        if (sledgeInfo) textPopupSledgeEl.textContent = sledgeInfo.text.th;
     }
 
-    function renderScene7(lang) {
-        scene7TitleEl.dataset.lang = lang; // keeps .scene7-title[data-lang="en"]'s uppercase/letter-spacing styling working
-        scene7TitleLine1El.textContent = scene7TitleLine1El.dataset[lang];
-        scene7TitleWord2El.textContent = scene7TitleWord2El.dataset[lang];
-        scene7CaptionEl.dataset.lang = lang;
-        scene7CaptionEl.textContent = scene7CaptionEl.dataset[lang];
+    function renderScene7() {
         if (!scene23) return;
-        scene7TextEl.dataset.lang = lang;
         // Each space-delimited chunk is wrapped as its own .scene7-word span so
         // applyScene7TextReveal (see initChapter2Paging) has a unit to fade in per
         // visual line, same approach as .scene4-word.
-        scene7TextEl.innerHTML = scene23.main_text[lang].split(' ').map((word) => {
+        scene7TextEl.innerHTML = scene23.main_text.th.split(' ').map((word) => {
             const highlighted = word.replace(/"([^"]+)"/g, '<span class="highlight">$1</span>');
             return `<span class="scene7-word">${highlighted}</span>`;
         }).join(' ');
     }
 
-    function renderScene8(lang) {
+    function renderScene8() {
         if (!scene28) return;
-        scene8TitleEl.dataset.lang = lang; // keeps .scene8-title[data-lang="en"]'s uppercase/letter-spacing styling working
-        scene8TitleEl.textContent = scene28.title[lang];
-        
+        scene8TitleEl.textContent = scene28.title.th;
+
         const tabletInfo = scene28.additional_info.find(i => i.trigger === 'scroll-tablet');
-        if (tabletInfo) scene8ScrollTabletTextEl.textContent = tabletInfo.text[lang];
-        
+        if (tabletInfo) scene8ScrollTabletTextEl.textContent = tabletInfo.text.th;
+
         const bronzeInfo = scene28.additional_info.find(i => i.trigger === 'scroll-bronze');
-        if (bronzeInfo) scene8ScrollBronzeTextEl.textContent = bronzeInfo.text[lang];
-        
+        if (bronzeInfo) scene8ScrollBronzeTextEl.textContent = bronzeInfo.text.th;
+
         const sphinxInfo = scene28.additional_info.find(i => i.trigger === 'sphinx-caption');
-        if (sphinxInfo && scene8SphinxCaptionEl) scene8SphinxCaptionEl.textContent = sphinxInfo.text[lang];
-        
-        scene8TextEl.dataset.lang = lang;
-        scene8TextEl.innerHTML = scene28.main_text[lang].replace(/"([^"]+)"/g, '<span class="highlight">$1</span>');
+        if (sphinxInfo && scene8SphinxCaptionEl) scene8SphinxCaptionEl.textContent = sphinxInfo.text.th;
+
+        scene8TextEl.innerHTML = scene28.main_text.th.replace(/"([^"]+)"/g, '<span class="highlight">$1</span>');
     }
 
-    function renderScene9(lang) {
+    function renderScene9() {
         if (!scene29) return;
-        if (scene9TitleEl) scene9TitleEl.textContent = scene29.title[lang];
+        if (scene9TitleEl) scene9TitleEl.textContent = scene29.title.th;
         if (scene9TextEl) {
-            scene9TextEl.innerHTML = scene29.main_text[lang]
+            scene9TextEl.innerHTML = scene29.main_text.th
                 .replace(/\"([^\"]+)\"/g, '<span class="highlight">$1</span>')
                 .replace(/\n/g, '<br>');
         }
-        
+
         const scrollInfo = scene29.additional_info.find(i => i.trigger === 'stone_inscription');
-        if (scrollInfo && scene9ScrollTextEl) scene9ScrollTextEl.textContent = scrollInfo.text[lang];
+        if (scrollInfo && scene9ScrollTextEl) scene9ScrollTextEl.textContent = scrollInfo.text.th;
     }
 
-    function renderScene10(lang) {
-        scene10TitleEl.dataset.lang = lang;
-        scene10TitleEl.textContent = scene10TitleEl.dataset[lang];
-
+    function renderScene10() {
         if (!scene24) return;
         const papyrusInfo = scene24.additional_info.find(i => i.trigger === 'ม้วนกระดาษปาปิรุส');
-        if (papyrusInfo) scene10TextEl.textContent = papyrusInfo.text[lang];
+        if (papyrusInfo) scene10TextEl.textContent = papyrusInfo.text.th;
     }
 
-    function renderScene11(lang) {
+    function renderScene11() {
         if (!scene25) return;
-        scene11TextEl.textContent = scene25.main_text[lang];
+        scene11TextEl.textContent = scene25.main_text.th;
     }
 
-    function render(lang) {
-        renderScene1(lang);
-        renderScene2(lang);
-        renderScene3(lang);
-        renderScene4(lang);
-        renderScene5(lang);
-        renderScene6(lang);
-        renderScene7(lang);
-        renderScene8(lang);
-        renderScene9(lang);
-        renderScene10(lang);
-        renderScene11(lang);
-    }
-
-    render(localStorage.getItem('lang') || 'th');
-    window.addEventListener('langchange', (e) => render(e.detail.lang));
+    // Scene 1's title needs nothing here -- it is plain text in chapter2.html.
+    renderScene2();
+    updateScene3Caption();
+    renderScene4();
+    renderScene5();
+    renderScene6();
+    renderScene7();
+    renderScene8();
+    renderScene9();
+    renderScene10();
+    renderScene11();
 
     // ===== CHAPTER 2 AUDIO -- START (marker used by the Node test harness) =====
 
@@ -955,7 +919,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     // The navbar is safe to query for: js/navbar.js is a synchronous IIFE that has
     // already written its markup by the time this runs, and never rewrites it.
     function createAudioControls() {
-        AudioSettings.mountControls(document.getElementById('lang-toggle'), () => {
+        AudioSettings.mountControls(() => {
             audioUnlocked = true; // this click itself counts as the unlocking gesture
             playSfx('uiClick');
         });
@@ -1525,8 +1489,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         // box of a wrapped span is the *union* of all those lines, collapsing to one
         // point near the paragraph's horizontal middle instead of tracking the text.
         // Range.getClientRects() instead returns one rect per visual line fragment,
-        // so English still yields one waypoint per word while wrapped Thai chunks
-        // yield one correctly-placed waypoint per line they actually span.
+        // so a wrapped Thai chunk yields one correctly-placed waypoint per line it
+        // actually spans, and an unwrapped one still yields exactly one.
         function getScene4LineFragmentsFrom(wordEls) {
             const sceneRect = scene4El.getBoundingClientRect();
             const fragments = [];

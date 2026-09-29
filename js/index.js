@@ -1,7 +1,6 @@
 ﻿document.addEventListener('DOMContentLoaded', () => {
     // 1. Data Management
     let erasData = [];
-    let currentLang = localStorage.getItem('lang') || 'th';
 
     // Handle Return Transition
     if (document.documentElement.classList.contains('returning')) {
@@ -28,14 +27,6 @@
     const eraDescription = document.getElementById('era-description');
     const eraLink = document.getElementById('era-link');
     const sliderContainer = document.getElementById('slider-container');
-    const langToggleBtn = document.getElementById('lang-toggle');
-    const langText = document.getElementById('lang-text');
-
-    // Hero Data for translation
-    const heroContent = {
-        th: { title: "วิวัฒนาการของเทคโนโลยี", subtitle: "การเดินทางข้ามกาลเวลา", navEras: "ยุคสมัย", navAbout: "เกี่ยวกับ" },
-        en: { title: "The Evolution of Technology", subtitle: "A Journey Through Time", navEras: "Eras", navAbout: "About" }
-    };
 
     // State Variables
     let currentIndex = 0;
@@ -124,7 +115,7 @@
 
             const img = document.createElement('img');
             img.src = eraImages[index] || eraImages[0];
-            img.alt = era[currentLang].title;
+            img.alt = era.th.title;
             if (index === 1) img.classList.add('era-cover-contain');
 
             slide.appendChild(img);
@@ -135,12 +126,12 @@
         updateTextContent(0);
     }
 
-    // 3. Sync Logic: Instant Text Update with Language Support
+    // 3. Sync Logic: Instant Text Update
     function updateTextContent(index) {
         if (!erasData || erasData.length === 0) return;
 
         const data = erasData[index];
-        const langData = data[currentLang];
+        const langData = data.th;
 
         // Update DOM Elements with new data immediately
         eraCategory.textContent = langData.subtitle;
@@ -379,34 +370,7 @@
     window.addEventListener('touchmove', handleTouchMove, { passive: false });
     window.addEventListener('touchend', handleTouchEnd, { passive: true });
 
-    // 6. Language Switcher Logic
-    function applyLang(lang) {
-        document.documentElement.lang = lang;
-        if (lang === 'th') {
-            langText.textContent = 'EN';
-        } else {
-            langText.textContent = 'TH';
-        }
-
-        // Update Hero and Nav text
-        document.getElementById('hero-title').textContent = heroContent[lang].title;
-        document.getElementById('hero-subtitle').textContent = heroContent[lang].subtitle;
-        document.getElementById('nav-eras').textContent = heroContent[lang].navEras;
-        document.getElementById('nav-about').textContent = heroContent[lang].navAbout;
-
-        if (erasData.length > 0) {
-            updateTextContent(currentIndex);
-        }
-    }
-
-    langToggleBtn.addEventListener('click', () => {
-        playSfx('uiClick');
-        currentLang = currentLang === 'th' ? 'en' : 'th';
-        localStorage.setItem('lang', currentLang);
-        applyLang(currentLang);
-    });
-
-    // 7. Audio System
+    // 6. Audio System
     // Starts the bed that matches the view we're actually on — landing on ?era=N opens
     // straight into the era picker, so it must be bgmEras there, not bgmHero.
     //
@@ -522,7 +486,7 @@
     // it and wires the two things the shared module cannot know: that an unmute click
     // is itself this page's unlocking gesture, and which mixer to re-run on a change.
     function createAudioControls() {
-        AudioSettings.mountControls(langToggleBtn, () => {
+        AudioSettings.mountControls(() => {
             audioUnlocked = true; // this click itself counts as the unlocking gesture
             playSfx('uiClick');
         });
@@ -536,9 +500,6 @@
 
     // Startup Initialization
     async function initApp() {
-        // Initialize Lang
-        applyLang(currentLang);
-
         // Audio mute toggle
         createAudioControls();
 

@@ -284,11 +284,6 @@ body.chapter2-page {
     white-space: nowrap;
 }
 
-.scene-title[data-lang="en"] .scene-title-main {
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-}
-
 /* Navbar (dark text/border for this chapter's light background) */
 .navbar .logo,
 .navbar .nav-links a,
@@ -415,11 +410,6 @@ body.chapter2-page {
     margin: 0;
     white-space: nowrap;
     transform: translateY(7rem);
-}
-
-.scene2-text[data-lang="en"] .scene2-title {
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
 }
 
 .scene2-subtitle {
@@ -765,11 +755,6 @@ body.chapter2-page {
     z-index: 10;
 }
 
-.scene5-title[data-lang="en"] {
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-}
-
 .scene5-subtitle {
     position: absolute;
     top: 22%;
@@ -955,6 +940,9 @@ body.chapter2-page {
 
 .scene6-text {
     position: absolute;
+    top: 15%;
+    left: 5%;
+    width: 38vw;
     font-family: var(--font-heading);
     font-size: 1.6rem;
     font-weight: 700;
@@ -963,18 +951,6 @@ body.chapter2-page {
     margin: 0;
     z-index: 10;
     transition: opacity 0.6s ease;
-}
-
-.scene6-text[data-lang="th"] {
-    top: 15%;
-    left: 5%;
-    width: 38vw;
-}
-
-.scene6-text[data-lang="en"] {
-    top: 15%;
-    left: 5%;
-    width: 40vw;
 }
 
 .layer-sphinx-photo {
@@ -1128,11 +1104,6 @@ body.chapter2-page {
     z-index: 10;
 }
 
-.scene7-title[data-lang="en"] {
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-}
-
 .scene7-title-word2 {
     display: inline-block;
     transform-origin: left center;
@@ -1278,11 +1249,6 @@ body.chapter2-page {
     white-space: nowrap;
     text-align: center;
     z-index: 10;
-}
-
-.scene8-title[data-lang="en"] {
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
 }
 
 .scene8-text {
@@ -1647,11 +1613,6 @@ body.chapter2-page {
     z-index: 10;
 }
 
-.scene10-title[data-lang="en"] {
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-}
-
 .scene10-text {
     position: absolute;
     top: 35%;
@@ -1902,17 +1863,14 @@ Audio Toggle (Chapter 2)
    Duplicated from chapter1.css rather than shared: .audio-toggle is only used by the
    two chapters that have audio, and global.css is out of scope for this change. Lives
    inside .nav-right, so the navbar's own flex layout places it -- no fixed offsets.
-   This only needs to match #lang-toggle's footprint so the two read as a pair; icon
-   sizing comes from global.css (.control-btn svg). The negative margin pulls the pair
-   closer than .nav-right's 3rem link spacing so they group as one cluster.
+   This only sets a footprint wide enough for the icon to read as a button; icon sizing
+   comes from global.css (.control-btn svg).
 
    Note: .navbar .control-btn above (dark text for this chapter's light background) has
-   the same specificity as global.css's .control-btn:hover and loads later, so hover
-   colour is already suppressed for #lang-toggle here. This button inherits that -- it
-   stays #4a4a44 on hover, unlike Chapter 1's. */
+   the same specificity as global.css's .control-btn:hover and loads later, so this
+   button stays #4a4a44 on hover, unlike Chapter 1's. */
 .audio-toggle {
     min-width: 50px;
-    margin-right: -1.5rem;
 }
 
 /* Fallback only: used if the navbar isn't present, so the button never disappears.

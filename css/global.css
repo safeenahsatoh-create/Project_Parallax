@@ -100,7 +100,7 @@ body {
     gap: 3rem;
 }
 
-/* Navbar Controls (Theme, Lang) */
+/* Navbar Controls */
 .nav-right {
     display: flex;
     align-items: center;
@@ -122,11 +122,6 @@ body {
     transition: color 0.3s ease, background-color 0.3s ease, border-color 0.3s ease, opacity 0.3s ease;
     text-transform: uppercase;
     letter-spacing: 1px;
-}
-
-#lang-toggle {
-    min-width: 50px;
-    /* Lock width for TH/EN switch */
 }
 
 .control-btn:hover {

@@ -22,10 +22,7 @@
     const savannaTextContainer = document.getElementById('savanna-text-container');
     const savannaText = document.getElementById('savanna-text');
 
-    const langTextSpan = document.getElementById('lang-text');
-
     // State
-    let currentLang = localStorage.getItem('lang') || 'th';
     let chapterData = null;
     let ticking = false;
 
@@ -239,7 +236,7 @@
             if (!response.ok) throw new Error("Failed to fetch chapter1.json");
             chapterData = await response.json();
 
-            applyLang(currentLang);
+            applyText();
 
             // Lock scrolling initially
             document.body.style.overflow = 'hidden';
@@ -257,11 +254,7 @@
             console.error('Error loading chapter data:', error);
         }
 
-        // Navbar (logo flash, back-to-eras flash, language toggle) is owned by js/navbar.js
-        window.addEventListener('langchange', (e) => {
-            currentLang = e.detail.lang;
-            applyLang(currentLang);
-        });
+        // Navbar (logo flash, back-to-eras flash) is owned by js/navbar.js
 
         // Click to reveal translated shadows
         const shadowHabilis = document.getElementById('layer-shadow-habilis');
@@ -338,52 +331,45 @@
         }
     }
 
-    function applyLang(lang) {
-        document.documentElement.lang = lang;
-        if (lang === 'th') {
-            langTextSpan.textContent = 'EN';
-        } else {
-            langTextSpan.textContent = 'TH';
-        }
-
+    function applyText() {
         if (!chapterData) return;
 
         // Apply text to prologue
         const scene1 = chapterData.scenes.find(s => s.scene_id === "1.1");
         if (scene1) {
             prologueTexts.forEach((el, index) => {
-                el.textContent = scene1.main_text[lang][index];
+                el.textContent = scene1.main_text.th[index];
             });
         }
 
         // Apply text to savanna
         const scene2 = chapterData.scenes.find(s => s.scene_id === "1.2");
         if (scene2) {
-            savannaText.textContent = scene2.main_text[lang][0];
+            savannaText.textContent = scene2.main_text.th[0];
         }
 
         // Apply text to scene 3
         const scene3 = chapterData.scenes.find(s => s.scene_id === "1.3");
         if (scene3) {
-            document.getElementById('scene3-text').textContent = scene3.main_text[lang];
+            document.getElementById('scene3-text').textContent = scene3.main_text.th;
             if (scene3.additional_info && scene3.additional_info.length >= 2) {
-                document.getElementById('text-popup-habilis').textContent = scene3.additional_info[0].text[lang];
-                document.getElementById('text-popup-erectus').textContent = scene3.additional_info[1].text[lang];
+                document.getElementById('text-popup-habilis').textContent = scene3.additional_info[0].text.th;
+                document.getElementById('text-popup-erectus').textContent = scene3.additional_info[1].text.th;
             }
         }
 
         // Apply text to scene 4
         const scene4 = chapterData.scenes.find(s => s.scene_id === "1.4");
         if (scene4) {
-            document.getElementById('scene4-text').textContent = scene4.main_text[lang];
+            document.getElementById('scene4-text').textContent = scene4.main_text.th;
             // Load cave prop popup texts from scene 1.4 additional_info
             if (scene4.additional_info && scene4.additional_info.length >= 2) {
                 const toolEl = document.getElementById('text-popup-tool');
                 const tool2El = document.getElementById('text-popup-tool-2');
                 const fireEl = document.getElementById('text-popup-fire');
-                if (toolEl) toolEl.textContent = scene4.additional_info[0].text[lang];
-                if (tool2El) tool2El.textContent = scene4.additional_info[0].text[lang]; // same as tool
-                if (fireEl) fireEl.textContent = scene4.additional_info[1].text[lang];
+                if (toolEl) toolEl.textContent = scene4.additional_info[0].text.th;
+                if (tool2El) tool2El.textContent = scene4.additional_info[0].text.th; // same as tool
+                if (fireEl) fireEl.textContent = scene4.additional_info[1].text.th;
             }
         }
 
@@ -391,7 +377,7 @@
         const scene5 = chapterData.scenes.find(s => s.scene_id === "1.5");
         if (scene5) {
             const scene5Text = document.getElementById('scene5-text');
-            if (scene5Text) scene5Text.textContent = scene5.main_text[lang];
+            if (scene5Text) scene5Text.textContent = scene5.main_text.th;
         }
     }
 
@@ -622,7 +608,7 @@
     // chapter1.js and chapter2.js call this, so the chapters with no audio yet don't
     // get a dead control.
     function createAudioControls() {
-        AudioSettings.mountControls(document.getElementById('lang-toggle'), () => {
+        AudioSettings.mountControls(() => {
             audioUnlocked = true; // this click itself counts as the unlocking gesture
             playSfx('uiClick');
         });
