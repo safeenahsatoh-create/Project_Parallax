@@ -28,7 +28,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Scenes are 100vh siblings in one track, so scene N rests at translateY(-N * 100vh).
     // goToScene() is the only place sceneIndex changes, and it doubles as the enter-hook
     // dispatcher -- same shape as js/chapter2.js.
-    const SCENE_COUNT = 3;
+    const SCENE_COUNT = 7;
     const SCENE_TRANSITION_MS = 700; // keep in sync with .chapter4-track's CSS transition-duration
 
     let sceneIndex = 0;
@@ -39,12 +39,19 @@ document.addEventListener('DOMContentLoaded', () => {
         trackEl.style.transition = ''; // restore the CSS-driven snap; the exit drag disabled it
         if (newIndex === 1 && sceneIndex === 0) enterScene2Forward();
         if (newIndex === 2 && sceneIndex === 1) enterScene3Forward();
+        if (newIndex === 3 && sceneIndex === 2) enterScene4Forward();
+        if (newIndex === 4 && sceneIndex === 3) enterScene5Forward();
+        if (newIndex === 5 && sceneIndex === 4) enterScene6Forward();
+        if (newIndex === 6 && sceneIndex === 5) enterScene7Forward();
+        if (newIndex === 4 && sceneIndex === 5) enterScene5Backward();
+        if (newIndex === 2 && sceneIndex === 3) enterScene3Backward();
         if (newIndex === 1 && sceneIndex === 2) enterScene2Backward();
         if (newIndex === 0 && sceneIndex === 1) enterScene1Backward();
         sceneTransitioning = true;
         sceneIndex = newIndex;
         // Scene 1 is a light wall, Scene 2 a dark sky -- the fixed navbar has to invert with it.
-        document.body.classList.toggle('ch4-dark-scene', sceneIndex >= 1);
+        // Scenes 4 to 7 are light walls again. Scene 3 keeps the dark-scene navbar it already had.
+        document.body.classList.toggle('ch4-dark-scene', sceneIndex === 1 || sceneIndex === 2);
         trackEl.style.transform = `translateY(-${sceneIndex * 100}vh)`;
         setTimeout(() => { sceneTransitioning = false; }, SCENE_TRANSITION_MS);
     }
@@ -236,6 +243,266 @@ document.addEventListener('DOMContentLoaded', () => {
         if (scene3Shown !== before) applyScene3Swap();
     }
 
+    /* ===================== Scene 4 - Spinning Jenny typewriter ===================== */
+    // Storyboard hotspot: the lower paragraph is hidden until the jenny is clicked, then types
+    // out one character at a time. Click while typing = finish now; click when done = fade out
+    // and reset, so it can be replayed. The cogs' spin is pure CSS and needs nothing here.
+    const jennyHitboxEl = document.getElementById('scene4-jenny-hitbox');
+    const scene4TextEl = document.getElementById('scene4-hotspot-text');
+    const SCENE4_TYPE_MS = 35;         // per character
+    const SCENE4_SPACE_PAUSE_MS = 90;  // extra after a space
+    const SCENE4_ELLIPSIS_PAUSE_MS = 450; // extra after "..."
+    const SCENE4_FADE_MS = 400;        // keep in sync with .scene4-hotspot-text's opacity transition
+
+    // Thai vowels and tone marks are separate code points that must stay on their consonant, so
+    // split by grapheme cluster, not by character. Fallback: glue combining marks back on.
+    function splitGraphemes(text) {
+        if (window.Intl && Intl.Segmenter) {
+            return Array.from(new Intl.Segmenter('th', { granularity: 'grapheme' }).segment(text), (g) => g.segment);
+        }
+        return text.match(/.[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E\u0300-\u036F]*/gsu) || [];
+    }
+
+    const scene4Graphemes = splitGraphemes(scene4TextEl.dataset.typewriter.trim());
+    // typed | caret | ghost. The untyped rest stays in the layout, hidden, so the centred lines
+    // never reflow as the text grows.
+    const scene4TypedEl = document.createElement('span');
+    const scene4CaretEl = document.createElement('span');
+    const scene4GhostEl = document.createElement('span');
+    scene4TypedEl.className = 'scene4-typed';
+    scene4CaretEl.className = 'scene4-caret';
+    scene4GhostEl.className = 'scene4-ghost';
+
+    let scene4State = 'idle'; // idle | typing | done | fading
+    let scene4Index = 0;
+    let scene4Timer = null;
+
+    function renderScene4Typewriter() {
+        scene4TypedEl.textContent = scene4Graphemes.slice(0, scene4Index).join('');
+        scene4GhostEl.textContent = scene4Graphemes.slice(scene4Index).join('');
+    }
+
+    function typeScene4Next() {
+        scene4Index++;
+        renderScene4Typewriter();
+        if (scene4Index >= scene4Graphemes.length) {
+            scene4State = 'done';
+            scene4Timer = null;
+            return;
+        }
+        const typed = scene4Graphemes.slice(0, scene4Index).join('');
+        let delay = SCENE4_TYPE_MS;
+        if (typed.endsWith('...')) delay += SCENE4_ELLIPSIS_PAUSE_MS;
+        else if (typed.endsWith(' ')) delay += SCENE4_SPACE_PAUSE_MS;
+        scene4Timer = setTimeout(typeScene4Next, delay);
+    }
+
+    function resetScene4Typewriter() {
+        clearTimeout(scene4Timer);
+        scene4Timer = null;
+        scene4State = 'idle';
+        scene4Index = 0;
+        scene4TextEl.classList.remove('is-fading');
+        scene4TextEl.replaceChildren();
+    }
+
+    jennyHitboxEl.addEventListener('click', () => {
+        if (scene4State === 'idle') {
+            scene4State = 'typing';
+            scene4TextEl.replaceChildren(scene4TypedEl, scene4CaretEl, scene4GhostEl);
+            renderScene4Typewriter();
+            scene4Timer = setTimeout(typeScene4Next, SCENE4_TYPE_MS);
+        } else if (scene4State === 'typing') {
+            clearTimeout(scene4Timer);
+            scene4Index = scene4Graphemes.length - 1;
+            typeScene4Next();
+        } else if (scene4State === 'done') {
+            scene4State = 'fading';
+            scene4TextEl.classList.add('is-fading');
+            scene4Timer = setTimeout(resetScene4Typewriter, SCENE4_FADE_MS);
+        }
+    });
+
+    /* ===================== Scene 5 - steam pop-up ===================== */
+    // Storyboard pop-up: clicking the engine vents a burst of steam toward the right and the paragraph
+    // condenses out of it; clicking again lets it dissolve. All the motion is CSS -- this only flips
+    // classes. Idle breathing, the ember pile and the arrival drop need nothing here either.
+    const scene5El = document.getElementById('scene-5');
+    const engineWrapEl = document.getElementById('scene5-engine-wrap');
+    const engineHitboxEl = document.getElementById('scene5-engine-hitbox');
+    const scene5PopupEl = document.getElementById('scene5-popup-text');
+    const SCENE5_VENT_MS = 1900; // last burst's 260ms delay + its 1600ms flight, rounded up
+
+    let scene5PopupShown = false;
+    let scene5VentTimer = null;
+
+    // Removing and re-adding a class in the same frame doesn't restart a CSS animation; reading
+    // offsetWidth in between forces the style change through so it does.
+    function restartClass(el, cls) {
+        el.classList.remove(cls);
+        void el.offsetWidth;
+        el.classList.add(cls);
+    }
+
+    function resetScene5Popup() {
+        clearTimeout(scene5VentTimer);
+        scene5VentTimer = null;
+        scene5PopupShown = false;
+        engineWrapEl.classList.remove('is-venting');
+        scene5PopupEl.classList.remove('is-shown');
+    }
+
+    engineHitboxEl.addEventListener('click', () => {
+        scene5PopupShown = !scene5PopupShown;
+        if (scene5PopupShown) {
+            restartClass(engineWrapEl, 'is-venting');
+            clearTimeout(scene5VentTimer);
+            scene5VentTimer = setTimeout(() => engineWrapEl.classList.remove('is-venting'), SCENE5_VENT_MS);
+        }
+        scene5PopupEl.classList.toggle('is-shown', scene5PopupShown);
+    });
+
+    /* ===================== Scene 5 - track extension ===================== */
+    // Scrolling down lays the railway to the left along the bottom edge: sleepers drop in one by one at
+    // the front, and the two rails grow along one sleeper behind them. Scrolling up takes it back up
+    // (rails first, then sleepers). It follows the wheel and stops where the wheel stops -- no play-out.
+    // All numbers are in railway_track_icon.png's 1920x1080 canvas, so the extension sits inside the
+    // track wrapper and follows its placement.
+    const trackWrapEl = document.getElementById('scene5-track-wrap');
+    const trackRailEls = trackWrapEl.querySelectorAll('.scene5-rail');
+    const TRACK_SLEEPERS = 18;         // reaches canvas x ~ -1439, past the left edge on any window shape
+    const TRACK_SPACING = 110;         // canvas px between sleepers (the icon's own gaps are 100-131)
+    const TRACK_FIRST_SLEEPER = 541;   // left edge of the icon's first sleeper
+    const TRACK_RAIL_END = 489;        // left end of the icon's rails
+    const TRACK_RAIL_OVERLAP = 6;      // new rails run this far into the old ones so there is no seam
+    const SCENE5_TRACK_DISTANCE = 1200; // px of wheel for the whole length (~12 notches)
+    const SCENE5_TRACK_FOLLOW = 0.08;  // per-frame ease toward the wheel's target, same as the clouds
+    // At full length the rails end one gap past the last sleeper -- the same overhang the icon has.
+    const TRACK_RAIL_MIN = TRACK_RAIL_END - TRACK_SLEEPERS * TRACK_SPACING;
+    const TRACK_RAIL_SPAN = TRACK_RAIL_END + TRACK_RAIL_OVERLAP - TRACK_RAIL_MIN;
+    const toCanvasPct = (px) => `${(px / 1920) * 100}%`;
+
+    const trackSleeperEls = [];
+    let scene5TrackTarget = 0;  // where the wheel has asked to be, 0..1
+    let scene5TrackShown = 0;   // what is on screen
+
+    function buildScene5Track() {
+        trackRailEls.forEach((rail) => {
+            rail.style.left = toCanvasPct(TRACK_RAIL_MIN);
+            rail.style.width = toCanvasPct(TRACK_RAIL_SPAN);
+        });
+        for (let k = 1; k <= TRACK_SLEEPERS; k++) {
+            const sleeper = document.createElement('div');
+            sleeper.className = 'scene5-sleeper';
+            sleeper.style.left = toCanvasPct(TRACK_FIRST_SLEEPER - k * TRACK_SPACING);
+            const img = document.createElement('img');
+            img.src = 'assets/img/chapter4/railway_sleeper_wood.png';
+            img.alt = '';
+            sleeper.appendChild(img);
+            trackWrapEl.appendChild(sleeper);
+            trackSleeperEls.push(sleeper);
+        }
+    }
+
+    // u runs 0..N+1 in sleeper units: sleeper k is down once u reaches k, and the rails' left end sits
+    // one gap behind that front, so they cover sleeper k-1 as sleeper k lands.
+    function applyScene5Track() {
+        const u = scene5TrackShown * (TRACK_SLEEPERS + 1);
+        trackSleeperEls.forEach((el, i) => el.classList.toggle('is-laid', u >= i + 1));
+        const railLeft = TRACK_RAIL_END - Math.max(0, Math.min(TRACK_SLEEPERS, u - 1)) * TRACK_SPACING;
+        const scale = (TRACK_RAIL_END + TRACK_RAIL_OVERLAP - railLeft) / TRACK_RAIL_SPAN;
+        trackRailEls.forEach((rail) => { rail.style.transform = `scaleX(${scale})`; });
+        updateScrollDebug('scene5-track', scene5TrackShown, 1);
+    }
+
+    // Called every frame from renderScene3Floating().
+    function stepScene5Track() {
+        if (scene5TrackShown === scene5TrackTarget) return;
+        scene5TrackShown += (scene5TrackTarget - scene5TrackShown) * SCENE5_TRACK_FOLLOW;
+        if (Math.abs(scene5TrackTarget - scene5TrackShown) < 0.0005) scene5TrackShown = scene5TrackTarget;
+        applyScene5Track();
+    }
+
+    /* ===================== Scene 6 - train of lines ===================== */
+    // Storyboard hotspot: the lower paragraph is hidden until the locomotive is clicked. Then the engine
+    // lurches forward with a burst of smoke and the paragraph's lines run in from the right one after
+    // another like carriages; the next click sends them out to the left. All the motion is CSS -- this
+    // builds the lines and flips classes. The arrival, chuff and photo float need nothing here.
+    const scene6El = document.getElementById('scene-6');
+    const locoRigEl = document.getElementById('scene6-loco-rig');
+    const locoHitboxEl = document.getElementById('scene6-loco-hitbox');
+    const scene6TextEl = document.getElementById('scene6-hotspot-text');
+    // Keep in sync with .scene6-hotspot-text.is-leaving .scene6-line: 90ms stagger per line + 650ms run.
+    const SCENE6_LINE_OUT_STAGGER_MS = 90;
+    const SCENE6_LINE_OUT_MS = 650;
+
+    let scene6State = 'hidden'; // hidden | shown | leaving
+    let scene6Timer = null;
+
+    // Thai has no spaces between words, so where a line breaks is the browser's call. Put every word in
+    // its own inline span (which doesn't change the breaks), read which line each landed on, then rebuild
+    // the paragraph as one block per line so each can run on its own. Redone on every show: by then the
+    // fonts are in, and the paragraph keeps its layout while it is invisible.
+    function splitScene6Lines() {
+        const text = scene6TextEl.dataset.th.trim();
+        const words = (window.Intl && Intl.Segmenter)
+            ? Array.from(new Intl.Segmenter('th', { granularity: 'word' }).segment(text), (s) => s.segment)
+            : text.split(/(\s+)/);
+        const spans = words.map((w) => {
+            const span = document.createElement('span');
+            span.textContent = w;
+            return span;
+        });
+        scene6TextEl.replaceChildren(...spans);
+
+        const lines = [];
+        let lastTop = null;
+        spans.forEach((span) => {
+            if (span.offsetTop !== lastTop) {
+                lines.push('');
+                lastTop = span.offsetTop;
+            }
+            lines[lines.length - 1] += span.textContent;
+        });
+
+        scene6TextEl.replaceChildren(...lines.map((line, i) => {
+            const el = document.createElement('span');
+            el.className = 'scene6-line';
+            el.style.setProperty('--i', i);
+            el.textContent = line.trim();
+            return el;
+        }));
+    }
+
+    function resetScene6Hotspot() {
+        clearTimeout(scene6Timer);
+        scene6Timer = null;
+        scene6State = 'hidden';
+        scene6TextEl.classList.remove('is-shown', 'is-leaving');
+        scene6TextEl.textContent = scene6TextEl.dataset.th;
+    }
+
+    locoHitboxEl.addEventListener('click', () => {
+        if (scene6State === 'leaving') return;
+        restartClass(locoRigEl, 'is-charging');
+        if (scene6State === 'hidden') {
+            scene6State = 'shown';
+            splitScene6Lines();
+            scene6TextEl.classList.add('is-shown');
+        } else {
+            scene6State = 'leaving';
+            scene6TextEl.classList.replace('is-shown', 'is-leaving');
+            const lineCount = scene6TextEl.children.length;
+            scene6Timer = setTimeout(resetScene6Hotspot, (lineCount - 1) * SCENE6_LINE_OUT_STAGGER_MS + SCENE6_LINE_OUT_MS + 50);
+        }
+    });
+
+    /* ===================== Scene 7 - current along the lines ===================== */
+    // Storyboard: the closing two lines on the bare wall. On arrival a spark runs along each line like current
+    // along a wire and the words show up behind it, then "ส่องสว่างได้ในยามวิกาล" flickers on like a bulb and
+    // cools back to black. All the motion is CSS -- enterScene7Forward() only restarts it.
+    const scene7El = document.getElementById('scene-7');
+
     /* ===================== Scene enter hooks ===================== */
     function resetScene2Edge() {
         scene2EdgeDir = 0;
@@ -253,6 +520,46 @@ document.addEventListener('DOMContentLoaded', () => {
         scene3Shown = 0;
         scene3Settling = false;
         applyScene3Swap();
+    }
+
+    function enterScene3Backward() {
+        // Back from Scene 4: Set 2 is where you left it, and scrolling up starts unwinding it.
+        scene3Target = 1;
+        scene3Shown = 1;
+        scene3Settling = false;
+        applyScene3Swap();
+    }
+
+    function enterScene4Forward() {
+        resetScene4Typewriter();
+    }
+
+    function enterScene5Forward() {
+        // Replays the arrival every time (the lumps drop into their heap) and starts the track short.
+        resetScene5Popup();
+        restartClass(scene5El, 'is-arriving');
+        scene5TrackTarget = 0;
+        scene5TrackShown = 0;
+        applyScene5Track();
+    }
+
+    function enterScene5Backward() {
+        // Back from Scene 6: the heap stays at rest (no replayed drop) and the track is still laid in full,
+        // so scrolling up starts taking it back.
+        scene5TrackTarget = 1;
+        scene5TrackShown = 1;
+        applyScene5Track();
+    }
+
+    function enterScene6Forward() {
+        // Replays the arrival every time (the engine runs in, the photos drop) with the hotspot text hidden.
+        resetScene6Hotspot();
+        restartClass(scene6El, 'is-arriving');
+    }
+
+    function enterScene7Forward() {
+        // Replays the current every time. Scene 7 is the last scene, so there is no backward entry.
+        restartClass(scene7El, 'is-arriving');
     }
 
     function enterScene2Backward() {
@@ -287,6 +594,10 @@ document.addEventListener('DOMContentLoaded', () => {
         if (sceneIndex === 0) { handleScene1Boundary(e); return; }
         if (sceneIndex === 1) { handleScene2Boundary(e); return; }
         if (sceneIndex === 2) { handleScene3Boundary(e); return; }
+        if (sceneIndex === 3) { handleScene4Boundary(e); return; }
+        if (sceneIndex === 4) { handleScene5Boundary(e); return; }
+        if (sceneIndex === 5) { handleScene6Boundary(e); return; }
+        if (sceneIndex === 6) { handleScene7Boundary(e); return; }
     }
 
     // Both handlers follow chapter 2's recipe: whichever stage already has live progress wins,
@@ -338,10 +649,15 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // The wheel moves the target; stepScene3Swap() does the drawing and the play-out. Only a
-    // scroll-up with Set 1 fully home hands back to Scene 2.
+    // scroll-up with Set 1 fully home hands back to Scene 2, and only a scroll-down with Set 2
+    // fully home goes on to Scene 4.
     function handleScene3Boundary(e) {
         if (scene3Shown <= 0 && scene3Target <= 0 && e.deltaY < 0) {
             goToScene(1);
+            return;
+        }
+        if (scene3Shown >= 1 && scene3Target >= 1 && e.deltaY > 0) {
+            goToScene(3);
             return;
         }
 
@@ -356,6 +672,34 @@ document.addEventListener('DOMContentLoaded', () => {
         scene3LastWheelAt = performance.now();
     }
 
+    function handleScene4Boundary(e) {
+        goToScene(e.deltaY < 0 ? 2 : 4);
+    }
+
+    // The wheel moves the track's target; stepScene5Track() does the drawing. Only a scroll-up with the
+    // track fully back to the original piece hands back to Scene 4, and only a scroll-down with the track
+    // fully laid (on screen, not just asked for) goes on to Scene 6.
+    function handleScene5Boundary(e) {
+        if (scene5TrackShown <= 0 && scene5TrackTarget <= 0 && e.deltaY < 0) {
+            goToScene(3);
+            return;
+        }
+        if (scene5TrackShown >= 1 && scene5TrackTarget >= 1 && e.deltaY > 0) {
+            goToScene(5);
+            return;
+        }
+        scene5TrackTarget = Math.max(0, Math.min(1, scene5TrackTarget + e.deltaY / SCENE5_TRACK_DISTANCE));
+    }
+
+    // No in-scene gesture: scrolling up goes back to Scene 5, down on to Scene 7.
+    function handleScene6Boundary(e) {
+        goToScene(e.deltaY < 0 ? 4 : 6);
+    }
+
+    // The chapter's last scene: scrolling up goes back to Scene 6, scrolling down does nothing.
+    function handleScene7Boundary(e) {
+        if (e.deltaY < 0) goToScene(5);
+    }
 
     window.addEventListener('wheel', handleWheel, { passive: false });
 
@@ -401,6 +745,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function renderScene3Floating(now) {
         stepScene3Swap(now);
+        stepScene5Track();
 
         // Smooth mouse follow (easing)
         currentMouseX += (mouseX - currentMouseX) * 0.05;
@@ -430,8 +775,9 @@ document.addEventListener('DOMContentLoaded', () => {
         requestAnimationFrame(renderScene3Floating);
     }
 
-    // Start loop
+    // Start loop. The track starts short with no apply on load -- the overlay keeps Scene 1's label.
     buildScene3Timeline();
+    buildScene5Track();
     requestAnimationFrame(renderScene3Floating);
 });
 

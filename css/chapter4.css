@@ -105,7 +105,14 @@ body.chapter4-page.ch4-dark-scene .navbar .nav-links a:hover {
 .scene1-smoke-wrap,
 .layer-train,
 .layer-smog-ground,
-.scene2-cloud-wrap {
+.scene2-cloud-wrap,
+.scene4-cog-wrap,
+.scene4-jenny-wrap,
+.scene5-track-wrap,
+.scene5-pile-wrap,
+.scene5-engine-wrap,
+.scene6-loco-wrap,
+.scene6-photo-wrap {
     top: 50%;
     left: 50%;
     width: max(100vw, 177.78vh);
@@ -458,7 +465,7 @@ body.chapter4-page.ch4-dark-scene .navbar .nav-links a:hover {
 .photo-5 {
     width: 86vw;
     top: 12.2%;
-    left: 8.5%;
+    left: 7.5%;
 }
 
 .photo-6 {
@@ -502,4 +509,1684 @@ body.chapter4-page.ch4-dark-scene .navbar .nav-links a:hover {
 
 .js-float-img {
     will-change: transform;
+}
+/* ===================== Chapter 4 - Scene 4 ===================== */
+
+/* The same light wall as Scene 1, which is what the storyboard's concrete reads as. */
+.scene-4 {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    background-color: #e9e7e3;
+}
+
+.layer-scene4-bg {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 1;
+}
+
+/* Cogs. Sizing comes from the shared cover-box group above; each cog has its own transform rule so
+   one can be hand-tuned without moving the others. Numbers are translate(-50% + offset) scale(s),
+   measured so each cog's hub lands on the storyboard's (1920x1080 reference). On X more negative
+   moves it left, on Y more negative moves it up; scale changes size about the box centre, so
+   retune the translate after changing it. The light-grey cog sits on top in each cluster, as in
+   the storyboard. */
+.scene4-cog-wrap {
+    pointer-events: none;
+}
+
+.cog-tl-darkgrey {
+    transform: translate(-85.65%, -85.5%) scale(0.416);
+    z-index: 2;
+}
+
+.cog-tl-black {
+    transform: translate(-94.5%, -78.5%) scale(0.48);
+    z-index: 3;
+}
+
+.cog-tl-lightgrey {
+    transform: translate(-91.45%, -88.67%) scale(0.232);
+    z-index: 4;
+}
+
+.cog-br-darkgrey {
+    transform: translate(-14.97%, -15.93%) scale(0.42);
+    z-index: 2;
+}
+
+.cog-br-black {
+    transform: translate(-6.04%, -23.97%) scale(0.48);
+    z-index: 3;
+}
+
+.cog-br-lightgrey {
+    transform: translate(-9.64%, -14.88%) scale(0.236);
+    z-index: 4;
+}
+
+/* Spin. Each file's cog is not dead centre in its 1920x1080 canvas, so transform-origin is that
+   cog's own centroid, or it would wobble. Meshing gears: in each cluster the light grey is
+   between the other two, so it turns the other way, and the duration grows with gear size
+   (black 185px : dark grey 148px : light grey 116px on the storyboard) so the teeth keep pace. */
+.cog-tl-black img,
+.cog-br-black img {
+    width: 100%;
+    height: 100%;
+    transform-origin: 50.13% 49.67%;
+    animation: scene4-cog-spin 12s linear infinite;
+}
+
+.cog-tl-darkgrey img,
+.cog-br-darkgrey img {
+    width: 100%;
+    height: 100%;
+    transform-origin: 49.56% 48.37%;
+    animation: scene4-cog-spin 9.6s linear infinite;
+}
+
+.cog-tl-lightgrey img,
+.cog-br-lightgrey img {
+    width: 100%;
+    height: 100%;
+    transform-origin: 51.78% 50.81%;
+    animation: scene4-cog-spin 7.5s linear infinite reverse;
+}
+
+/* Spinning Jenny. Storyboard: the sticker spans ~(253,440)-(880,915), 0.84x the asset. */
+.scene4-jenny-wrap {
+    transform: translate(-70.7%, -36.2%) scale(0.84);
+    z-index: 5;
+    pointer-events: none;
+}
+
+.scene4-jenny-img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    /* The machine's own centre in the canvas, so the hover lift grows it in place. */
+    transform-origin: 50.3% 48.7%;
+    transition: transform 300ms ease, filter 300ms ease;
+}
+
+/* The click target: the machine's bounds in the canvas (588-1343 x 246-806), as % of the box, so
+   it follows the wrapper's placement. Clicks on the rest of the cover box fall through. */
+.scene4-jenny-hitbox {
+    position: absolute;
+    left: 30.6%;
+    top: 22.8%;
+    width: 39.3%;
+    height: 51.9%;
+    cursor: pointer;
+    pointer-events: auto;
+}
+
+.scene4-jenny-wrap:has(.scene4-jenny-hitbox:hover) .scene4-jenny-img {
+    transform: scale(1.03);
+    filter: drop-shadow(0 6px 14px rgba(70, 50, 30, 0.35));
+}
+
+.scene4-title {
+    position: absolute;
+    top: 9vh;
+    left: 37.5vw;
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: 3.8vw;
+    line-height: 1.15;
+    color: #8d5119;
+    white-space: nowrap;
+    z-index: 10;
+}
+
+.scene4-body {
+    position: absolute;
+    top: 20vh;
+    left: 37.5vw;
+    width: 52vw;
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: 1.55vw;
+    line-height: 1.6;
+    color: #1f1b17;
+    z-index: 10;
+}
+
+/* Typed out by the Scene 4 typewriter in js/chapter4.js. Centre-aligned, which is why the untyped
+   rest is kept in the layout as a hidden ghost: lines stay put while the text types. */
+.scene4-hotspot-text {
+    position: absolute;
+    top: 46vh;
+    left: 51vw;
+    width: 36vw;
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: 1.7vw;
+    line-height: 1.6;
+    color: #1f1b17;
+    text-align: center;
+    z-index: 10;
+    transition: opacity 400ms ease;
+}
+
+.scene4-hotspot-text.is-fading {
+    opacity: 0;
+}
+
+.scene4-ghost {
+    visibility: hidden;
+}
+
+/* The caret is an empty inline span drawing its bar with an absolute ::after. An inline-block
+   would add a line-break opportunity in unspaced Thai and make the lines jump as it moves. */
+.scene4-caret {
+    position: relative;
+}
+
+.scene4-caret::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.05em;
+    height: 1.2em;
+    border-left: 0.12em solid #8d5119;
+    animation: scene4-caret-blink 0.9s steps(1, end) infinite;
+}
+
+/* ===================== Chapter 4 - Scene 4 keyframes ===================== */
+
+@keyframes scene4-cog-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes scene4-caret-blink {
+    50% {
+        opacity: 0;
+    }
+}
+
+/* ===================== Chapter 4 - Scene 5 ===================== */
+
+/* The same light wall as Scene 4. --cover-w is the cover box's width, so things *inside* a cover
+   box (puffs, sparks) can travel a fixed fraction of it: a translate % would resolve against the
+   little puff itself, not the box. Inside a wrapper it is in the wrapper's own (pre-scale) units,
+   so it shrinks with the wrapper's scale() like the art does. */
+.scene-5 {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    background-color: #e9e7e3;
+    --cover-w: max(100vw, 177.78vh);
+}
+
+.layer-scene5-bg {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 1;
+}
+
+/* Placement: same cover-box scheme as the Scene 4 cogs -- translate(-50% + offset) scale(s), fitted
+   to the storyboard on the 1920x1080 reference. On X more negative moves it left (1% ~= 19px), on Y
+   more negative moves it up (1% ~= 11px); scale changes size about the box centre, so retune the
+   translate after changing it. */
+.scene5-track-wrap {
+    transform: translate(-17.85%, -5.02%) scale(0.72);
+    z-index: 2;
+    pointer-events: none;
+}
+
+/* Child combinator on purpose: the sleepers' own imgs live in this wrapper too. */
+.scene5-track-wrap > img {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+/* Wooden track. railway_track_wood.png and railway_sleeper_wood.png are baked from the black
+   railway_track_icon.png by a one-off PIL script: same alpha, dark-brown wood painted in. Sleepers
+   have vertical grain; rails have a y-only colour profile -- the exact stops of the gradient below --
+   so the CSS rails join the baked ones without a seam, and scaleX can't stretch the pattern. To
+   retune the colours, regenerate both PNGs and copy the rail stops here; don't filter them in CSS.
+
+   The extension, all in the icon's own canvas units so it follows the wrapper's transform. Rails sit
+   on the icon's rail rows (457.3-478.7 and 587.7-609.3, soft edges included); JS sets their left/width
+   and grows them with scaleX from the right, where they overlap the original rails by a few px. */
+.scene5-rail {
+    position: absolute;
+    background: linear-gradient(to bottom,
+            #1e1209 0%, #4a2f1b 14%, #603f25 30%, #54361f 40%, #462c19 46%, #52351e 52%,
+            #482e1a 68%, #3c2615 74%, #442b18 80%, #2e1c0f 90%, #180e07 100%);
+    transform-origin: right center;
+    transform: scaleX(0);
+}
+
+.rail-top {
+    top: 42.34%;
+    height: 1.98%;
+}
+
+.rail-bottom {
+    top: 54.42%;
+    height: 2%;
+}
+
+/* Sleepers are made by buildScene5Track() in js/chapter4.js, which sets each one's left.
+   railway_sleeper_wood.png is the icon's first sleeper with no rails across it (so one that lands
+   ahead of its rails is clean wood), with a 1px transparent pad all round -- hence the -1px margin
+   and top 427. Not laid = parked above its spot and invisible; .is-laid drops it in, and the
+   overshoot curve is the little bounce. The same transition in reverse lifts it back out. */
+.scene5-sleeper {
+    position: absolute;
+    top: 39.54%;
+    width: 1.927%;
+    margin-left: -0.052%;
+    opacity: 0;
+    transform: translateY(-60%);
+    transition: transform 380ms cubic-bezier(0.3, 1.6, 0.5, 1), opacity 180ms ease-out;
+}
+
+.scene5-sleeper.is-laid {
+    opacity: 1;
+    transform: none;
+}
+
+.scene5-sleeper img {
+    display: block;
+    width: 100%;
+}
+
+/* A puff of dust where the sleeper lands, on its upper end (the lower end is below the fold).
+   Only plays when .is-laid is added, timed to the drop's landing. */
+.scene5-sleeper::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 8%;
+    width: 520%;
+    height: 22%;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at center, rgba(62, 56, 50, 0.45) 0%, rgba(62, 56, 50, 0) 70%);
+    transform: translateX(-50%);
+    opacity: 0;
+    pointer-events: none;
+}
+
+.scene5-sleeper.is-laid::after {
+    animation: scene5-sleeper-dust 700ms ease-out 180ms both;
+}
+
+.scene5-pile-wrap {
+    transform: translate(-25.59%, -83.02%) scale(0.55);
+    z-index: 3;
+    pointer-events: none;
+}
+
+.scene5-pile-img,
+.scene5-pile-embers {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+/* Warm light bleeding out from under the pile. Opacity-only flicker, so it stays on the compositor. */
+.scene5-pile-glow {
+    position: absolute;
+    left: 30%;
+    top: 36%;
+    width: 40%;
+    height: 40%;
+    /* closest-side keeps the fade inside the box; the default farthest-corner ran past its edges and
+       cut off in a straight line. */
+    background: radial-gradient(ellipse closest-side at 50% 60%, rgba(255, 122, 30, 0.5) 0%, rgba(255, 96, 20, 0.18) 55%, rgba(255, 80, 0, 0) 100%);
+    animation: scene5-ember-flicker 3.1s ease-in-out infinite;
+}
+
+/* The same pile again, filtered to a hot red-orange and faded in only around its base, so the cracks
+   between the lumps there glow like embers (picked from a side-by-side of six filter variants). The filter is static (drawn once); only the opacity moves. A
+   gradient mask rather than a url() one: url() masks are CORS-fetched and fail on file://. */
+.scene5-pile-embers {
+    filter: sepia(1) saturate(10) hue-rotate(-25deg) brightness(2.4) contrast(2.2);
+    -webkit-mask-image: radial-gradient(ellipse 14% 8% at 47% 63%, #000 20%, transparent 100%);
+    mask-image: radial-gradient(ellipse 14% 8% at 47% 63%, #000 20%, transparent 100%);
+    animation: scene5-ember-glow 2.3s ease-in-out infinite;
+}
+
+/* Sparks. Each starts on the pile's top edge (in % of the pile's canvas) and rises by its own
+   --rise / --dx (fractions of the cover box); the durations are all different so they never fall into step. */
+.scene5-spark {
+    position: absolute;
+    width: 0.55%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle, #fff4c2 0%, #ffb347 45%, rgba(255, 110, 30, 0) 75%);
+    box-shadow: 0 0 0.4vw 0.15vw rgba(255, 130, 40, 0.75);
+    opacity: 0;
+    animation: scene5-spark-rise var(--dur) linear infinite;
+    animation-delay: var(--delay);
+}
+
+.spark-1 {
+    left: 40%;
+    top: 41%;
+    --dur: 2.6s;
+    --delay: 0s;
+    --dx: -0.012;
+    --rise: -0.09;
+}
+
+.spark-2 {
+    left: 46%;
+    top: 37.5%;
+    --dur: 3.3s;
+    --delay: -1.1s;
+    --dx: 0.009;
+    --rise: -0.11;
+}
+
+.spark-3 {
+    left: 52%;
+    top: 39%;
+    --dur: 2.2s;
+    --delay: -0.4s;
+    --dx: -0.006;
+    --rise: -0.07;
+}
+
+.spark-4 {
+    left: 57%;
+    top: 37%;
+    --dur: 3.7s;
+    --delay: -2.2s;
+    --dx: 0.015;
+    --rise: -0.12;
+}
+
+.spark-5 {
+    left: 61%;
+    top: 40%;
+    --dur: 2.9s;
+    --delay: -1.7s;
+    --dx: -0.018;
+    --rise: -0.08;
+}
+
+.spark-6 {
+    left: 49%;
+    top: 42%;
+    --dur: 3.1s;
+    --delay: -2.7s;
+    --dx: 0.011;
+    --rise: -0.1;
+}
+
+.spark-7 {
+    left: 43%;
+    top: 38.5%;
+    --dur: 2.4s;
+    --delay: -0.9s;
+    --dx: 0.004;
+    --rise: -0.085;
+}
+
+/* Coal lumps. coal_lump.png is a 1920x1080 canvas with the lump at (753,381)-(1116,708), so the crop
+   box takes that 363:327 shape and the img is blown up and shifted to fill it exactly. The lumps are
+   placed in vw from the bottom-left corner; each has its own rule so any one can be moved alone.
+   --rot / --flip = resting tilt and mirror, --tumble = how far it spins on the way down, --delay = when
+   it drops after the scene starts sliding in. Bottom row lands first, so the upper ones land on it. */
+/* The drop-shadow sits on this outer box rather than the crop, so it stays straight down whatever
+   each lump's --rot is, and the crop's overflow:hidden can't clip it. It grounds the heap. */
+.scene5-lump {
+    position: absolute;
+    z-index: 4;
+    pointer-events: none;
+    filter: drop-shadow(0 0.35vw 0.35vw rgba(20, 12, 6, 0.55));
+}
+
+.scene5-lump-crop {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 363 / 327;
+    overflow: hidden;
+    transform: rotate(var(--rot)) scaleX(var(--flip));
+}
+
+/* coal_lump.png is a pale silver-grey photo; darkened to sit with coal_pile.png (picked from a
+   side-by-side of five variants -- any darker and the facets go to a flat black blob). */
+.scene5-lump-crop img {
+    position: absolute;
+    width: 528.93%;
+    left: -207.44%;
+    top: -116.51%;
+    filter: brightness(0.55) contrast(1.15);
+}
+
+/* Bottom row */
+.lump-1 {
+    left: 0.7vw;
+    bottom: -0.6vw;
+    width: 5vw;
+    --rot: 8deg;
+    --flip: 1;
+    --tumble: -150deg;
+    --delay: 950ms;
+}
+
+.lump-2 {
+    left: 4.8vw;
+    bottom: -0.7vw;
+    width: 4.5vw;
+    --rot: -22deg;
+    --flip: -1;
+    --tumble: 130deg;
+    --delay: 450ms;
+}
+
+.lump-3 {
+    left: 8.65vw;
+    bottom: -0.5vw;
+    width: 4.9vw;
+    --rot: 35deg;
+    --flip: 1;
+    --tumble: -110deg;
+    --delay: 1200ms;
+}
+
+.lump-4 {
+    left: 12.8vw;
+    bottom: -0.6vw;
+    width: 4.4vw;
+    --rot: -10deg;
+    --flip: -1;
+    --tumble: 160deg;
+    --delay: 700ms;
+}
+
+/* Middle row */
+.lump-5 {
+    left: 2.6vw;
+    bottom: 2.7vw;
+    width: 4.6vw;
+    z-index: 5;
+    --rot: -30deg;
+    --flip: 1;
+    --tumble: 140deg;
+    --delay: 1700ms;
+}
+
+.lump-6 {
+    left: 6.7vw;
+    bottom: 2.9vw;
+    width: 4.8vw;
+    z-index: 5;
+    --rot: 14deg;
+    --flip: -1;
+    --tumble: -125deg;
+    --delay: 1450ms;
+}
+
+.lump-7 {
+    left: 10.8vw;
+    bottom: 2.6vw;
+    width: 4.4vw;
+    z-index: 5;
+    --rot: -48deg;
+    --flip: 1;
+    --tumble: 115deg;
+    --delay: 1950ms;
+}
+
+/* Top */
+.lump-8 {
+    left: 6.6vw;
+    bottom: 5.8vw;
+    width: 4.6vw;
+    z-index: 6;
+    --rot: 20deg;
+    --flip: -1;
+    --tumble: -170deg;
+    --delay: 2200ms;
+}
+
+/* A little coal dust kicked up where the lump lands. Sits behind the lump. */
+.scene5-lump::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: -12%;
+    width: 170%;
+    height: 50%;
+    z-index: -1;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at center, rgba(62, 56, 50, 0.5) 0%, rgba(62, 56, 50, 0) 70%);
+    transform: translateX(-50%);
+    opacity: 0;
+}
+
+/* Arrival. fill-mode both parks every lump above the frame until its own delay comes round. The drop
+   lands at 70% of 800ms = 560ms, which is 40% of the dust's 1400ms. */
+.scene-5.is-arriving .scene5-lump {
+    animation: scene5-lump-drop 800ms both;
+    animation-delay: var(--delay);
+}
+
+.scene-5.is-arriving .scene5-lump::after {
+    animation: scene5-lump-dust 1400ms ease-out both;
+    animation-delay: var(--delay);
+}
+
+/* Engine. Three moves share the img, each on its own transform property so they never overwrite
+   each other: the idle chuff on `translate`, the click kick on `rotate`, the hover lift on `scale`. */
+.scene5-engine-wrap {
+    transform: translate(-58%, -35.76%) scale(0.88);
+    z-index: 5;
+    pointer-events: none;
+}
+
+.scene5-engine-img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    /* The engine's own centre in the canvas (body 539-1383 x 289-775). */
+    transform-origin: 50.05% 49.26%;
+    animation: scene5-chuff 2.4s linear infinite;
+    transition: scale 300ms ease, filter 300ms ease;
+}
+
+.scene5-engine-wrap.is-venting .scene5-engine-img {
+    animation: scene5-chuff 2.4s linear infinite, scene5-kick 700ms ease-out;
+}
+
+.scene5-engine-wrap:has(.scene5-engine-hitbox:hover) .scene5-engine-img {
+    scale: 1.03;
+    filter: drop-shadow(0 6px 14px rgba(70, 50, 30, 0.35));
+}
+
+/* The engine's bounds in the canvas without the trailing rope, as % of the box. */
+.scene5-engine-hitbox {
+    position: absolute;
+    left: 28.07%;
+    top: 26.76%;
+    width: 43.96%;
+    height: 45%;
+    cursor: pointer;
+    pointer-events: auto;
+}
+
+/* Steam. Every puff is anchored on the chimney mouth (1230,289 in the canvas = 64.06% / 26.76%);
+   the negative margins centre it there (% margins resolve against the box width, like the puff's
+   own width, so -half of 3.2% is exact on both axes). The body is warm grey with a soft white
+   highlight on top: plain white steam has no contrast on this light wall and simply vanishes. */
+.scene5-puff,
+.scene5-burst {
+    position: absolute;
+    left: 64.06%;
+    top: 26.76%;
+    width: 3.2%;
+    margin-left: -1.6%;
+    margin-top: -1.6%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    pointer-events: none;
+    opacity: 0;
+}
+
+/* The breath: one puff leaves every 2.4s -- the same period as scene5-chuff, whose kick lands at 0%
+   -- and each lives 7.2s, drifting up and to the right. */
+.scene5-puff {
+    background:
+        radial-gradient(circle at 40% 36%, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0) 32%),
+        radial-gradient(circle closest-side, rgba(112, 105, 98, 0.62) 0%, rgba(112, 105, 98, 0.4) 50%, rgba(112, 105, 98, 0) 100%);
+    animation: scene5-breath 7.2s linear infinite;
+}
+
+.puff-1 {
+    animation-delay: 0s;
+}
+
+.puff-2 {
+    animation-delay: -2.4s;
+}
+
+.puff-3 {
+    animation-delay: -4.8s;
+}
+
+/* The click burst: bigger, whiter puffs that fly right, onto the pop-up text. --dx / --dy are
+   fractions of the cover box; the pop-up's centre is about (0.236, 0.064) from the chimney. */
+.scene5-burst {
+    background:
+        radial-gradient(circle at 40% 36%, rgba(255, 255, 255, 0.7) 0%, rgba(255, 255, 255, 0) 34%),
+        radial-gradient(circle closest-side, rgba(128, 121, 114, 0.55) 0%, rgba(128, 121, 114, 0.35) 52%, rgba(128, 121, 114, 0) 100%);
+}
+
+.scene5-engine-wrap.is-venting .scene5-burst {
+    animation: scene5-burst 1600ms cubic-bezier(0.2, 0.7, 0.3, 1) both;
+    animation-delay: var(--d);
+}
+
+.burst-1 {
+    --dx: 0.17;
+    --dy: -0.03;
+    --s: 6;
+    --d: 0ms;
+}
+
+.burst-2 {
+    --dx: 0.24;
+    --dy: 0.02;
+    --s: 8;
+    --d: 50ms;
+}
+
+.burst-3 {
+    --dx: 0.3;
+    --dy: 0.08;
+    --s: 7;
+    --d: 110ms;
+}
+
+.burst-4 {
+    --dx: 0.21;
+    --dy: 0.1;
+    --s: 6.5;
+    --d: 160ms;
+}
+
+.burst-5 {
+    --dx: 0.33;
+    --dy: 0.01;
+    --s: 7.5;
+    --d: 210ms;
+}
+
+.burst-6 {
+    --dx: 0.27;
+    --dy: 0.13;
+    --s: 6;
+    --d: 260ms;
+}
+
+.scene5-title {
+    position: absolute;
+    top: 11.5vh;
+    left: 12.5vw;
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: 3.7vw;
+    line-height: 1.15;
+    color: #8d5119;
+    white-space: nowrap;
+    z-index: 10;
+}
+
+.scene5-body {
+    position: absolute;
+    top: 22.5vh;
+    left: 12.5vw;
+    width: 58vw;
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: 1.45vw;
+    line-height: 1.8;
+    color: #1f1b17;
+    z-index: 10;
+}
+
+/* Condenses out of the burst: starts blurred, faded and slightly large, and sharpens once the steam
+   has reached it (the 350ms delay is only on the way in -- hiding starts at once). Sits above the
+   engine wrapper so it forms *through* the steam. */
+.scene5-popup-text {
+    position: absolute;
+    top: 40vh;
+    left: 62.4vw;
+    width: 31.6vw;
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: 1.45vw;
+    line-height: 1.7;
+    color: #1f1b17;
+    text-align: center;
+    z-index: 10;
+    pointer-events: none;
+    opacity: 0;
+    filter: blur(14px);
+    transform: scale(1.06);
+    transition: opacity 900ms ease, filter 1100ms ease, transform 1100ms ease;
+}
+
+.scene5-popup-text.is-shown {
+    opacity: 1;
+    filter: blur(0);
+    transform: scale(1);
+    transition-delay: 350ms;
+}
+
+/* ===================== Chapter 4 - Scene 5 keyframes ===================== */
+
+@keyframes scene5-ember-flicker {
+    0%, 100% { opacity: 0.55; }
+    18% { opacity: 0.9; }
+    31% { opacity: 0.65; }
+    47% { opacity: 1; }
+    63% { opacity: 0.6; }
+    80% { opacity: 0.85; }
+}
+
+/* The embers' own irregular beat, never quite going out. */
+@keyframes scene5-ember-glow {
+    0%, 100% { opacity: 0.5; }
+    22% { opacity: 0.85; }
+    40% { opacity: 0.6; }
+    57% { opacity: 0.95; }
+    76% { opacity: 0.55; }
+}
+
+@keyframes scene5-spark-rise {
+    0% {
+        transform: translate(0, 0) scale(1);
+        opacity: 0;
+    }
+
+    10% {
+        opacity: 1;
+    }
+
+    50% {
+        transform: translate(calc(var(--cover-w) * var(--dx) * -0.6), calc(var(--cover-w) * var(--rise) * 0.5)) scale(0.8);
+    }
+
+    100% {
+        transform: translate(calc(var(--cover-w) * var(--dx)), calc(var(--cover-w) * var(--rise))) scale(0.3);
+        opacity: 0;
+    }
+}
+
+/* Gravity on the way down (ease-in), then a small hop and a smaller one. */
+@keyframes scene5-lump-drop {
+    0% {
+        transform: translateY(-115vh) rotate(var(--tumble));
+        animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+    }
+
+    70% {
+        transform: translateY(0) rotate(0deg);
+        animation-timing-function: ease-out;
+    }
+
+    82% {
+        transform: translateY(-12%) rotate(calc(var(--tumble) * -0.03));
+        animation-timing-function: ease-in;
+    }
+
+    92% {
+        transform: translateY(0) rotate(0deg);
+        animation-timing-function: ease-out;
+    }
+
+    96% {
+        transform: translateY(-3%) rotate(0deg);
+        animation-timing-function: ease-in;
+    }
+
+    100% {
+        transform: translateY(0) rotate(0deg);
+    }
+}
+
+@keyframes scene5-lump-dust {
+    0%, 39% {
+        opacity: 0;
+        transform: translateX(-50%) scale(0.3);
+    }
+
+    46% {
+        opacity: 0.9;
+        transform: translateX(-50%) scale(0.75);
+    }
+
+    100% {
+        opacity: 0;
+        transform: translateX(-50%) translateY(-25%) scale(1.6);
+    }
+}
+
+@keyframes scene5-sleeper-dust {
+    0% {
+        opacity: 0;
+        transform: translateX(-50%) scale(0.3);
+    }
+
+    15% {
+        opacity: 0.9;
+        transform: translateX(-50%) scale(0.7);
+    }
+
+    100% {
+        opacity: 0;
+        transform: translateX(-50%) scale(1.5);
+    }
+}
+
+/* The engine's breathing: a short down-up shudder at the moment each puff leaves, then still. */
+@keyframes scene5-chuff {
+    0% { translate: 0 0; }
+    4% { translate: 0 0.25%; }
+    9% { translate: 0 -0.15%; }
+    15%, 100% { translate: 0 0; }
+}
+
+/* Clicked: the engine rocks back on its wheels as the pressure lets go, and settles. */
+@keyframes scene5-kick {
+    0% { rotate: 0deg; }
+    14% { rotate: -1.1deg; }
+    36% { rotate: 0.6deg; }
+    58% { rotate: -0.3deg; }
+    80% { rotate: 0.1deg; }
+    100% { rotate: 0deg; }
+}
+
+@keyframes scene5-breath {
+    0% {
+        transform: translate(0, 0) scale(0.35);
+        opacity: 0;
+    }
+
+    12% {
+        transform: translate(calc(var(--cover-w) * 0.01), calc(var(--cover-w) * -0.022)) scale(1.3);
+        opacity: 1;
+    }
+
+    55% {
+        opacity: 0.55;
+    }
+
+    100% {
+        transform: translate(calc(var(--cover-w) * 0.16), calc(var(--cover-w) * -0.05)) scale(4.2);
+        opacity: 0;
+    }
+}
+
+@keyframes scene5-burst {
+    0% {
+        transform: translate(0, 0) scale(0.5);
+        opacity: 0;
+    }
+
+    10% {
+        opacity: 0.95;
+    }
+
+    55% {
+        opacity: 0.7;
+    }
+
+    100% {
+        transform: translate(calc(var(--cover-w) * var(--dx)), calc(var(--cover-w) * var(--dy))) scale(var(--s));
+        opacity: 0;
+    }
+}
+
+/* ===================== Chapter 4 - Scene 6 ===================== */
+
+/* The same light wall as Scene 5, and the same --cover-w, so the click puffs can travel a fraction of
+   the locomotive's cover box. */
+.scene-6 {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    background-color: #e9e7e3;
+    --cover-w: max(100vw, 177.78vh);
+}
+
+.layer-scene6-bg {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 1;
+}
+
+/* Coal heaps. coal_heap.png is a 1920x1080 canvas with the heap at (749,327)-(1192,740), so the crop box
+   takes that 443:413 shape and the img is blown up and shifted to fill it exactly (same set-up as the
+   Scene 5 lumps). Each heap is pinned to its own corner in vw, so it stays in the corner on any window
+   shape. Move a heap with the outer box's left/right/bottom, not the img. */
+.scene6-coal-crop {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 443 / 413;
+    overflow: hidden;
+}
+
+.scene6-coal-crop img {
+    position: absolute;
+    width: 433.41%;
+    left: -169.07%;
+    top: -79.18%;
+}
+
+.coal-left {
+    position: absolute;
+    left: -3vw;
+    bottom: -3.5vw;
+    width: 11.5vw;
+    z-index: 4;
+    pointer-events: none;
+}
+
+.coal-right {
+    position: absolute;
+    right: -4.4vw;
+    bottom: -1.3vw;
+    width: 12vw;
+    z-index: 4;
+    pointer-events: none;
+}
+
+/* Locomotive. Placement: same cover-box scheme as Scene 5 -- translate(-50% + offset) scale(s), fitted
+   to the storyboard on the 1920x1080 reference. On X more negative moves it left (1% ~= 19px), on Y more
+   negative moves it up (1% ~= 11px); scale changes size about the box centre, so retune the translate
+   after changing it. */
+.scene6-loco-wrap {
+    transform: translate(-75.77%, -40.57%) scale(0.861);
+    z-index: 5;
+    pointer-events: none;
+}
+
+/* Arrival: the engine runs in nose first from off the right edge, brakes past its mark with the nose
+   dipping, and rocks back into place. The pivot is the middle of the wheel line (engine 621-1364 x
+   359-740 in the canvas), so the dip rocks it on its wheels. */
+.scene6-loco-arrive {
+    position: absolute;
+    inset: 0;
+    transform-origin: 51.69% 68.52%;
+}
+
+.scene-6.is-arriving .scene6-loco-arrive {
+    animation: scene6-roll-in 1700ms 250ms both;
+}
+
+/* Three moves share the rig, each on its own property so they never overwrite each other: the idle chuff
+   on `translate`, the click lurch on `transform`, the hover lift on `scale`. transform-origin = the
+   body's centre, so the hover grows it in place. */
+.scene6-loco-rig {
+    position: absolute;
+    inset: 0;
+    transform-origin: 51.69% 50.88%;
+    animation: scene6-chuff 2.4s linear infinite;
+    transition: scale 300ms ease;
+}
+
+.scene6-loco-rig.is-charging {
+    animation: scene6-chuff 2.4s linear infinite, scene6-lurch 900ms ease-out;
+}
+
+.scene6-loco-wrap:has(.scene6-loco-hitbox:hover) .scene6-loco-rig {
+    scale: 1.03;
+}
+
+.scene6-loco-body {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    transition: filter 300ms ease;
+}
+
+.scene6-loco-wrap:has(.scene6-loco-hitbox:hover) .scene6-loco-body {
+    filter: drop-shadow(0 6px 14px rgba(70, 50, 30, 0.35));
+}
+
+/* The engine's bounds in the canvas, as % of the box. Clicks on the rest of the cover box fall through. */
+.scene6-loco-hitbox {
+    position: absolute;
+    left: 32.34%;
+    top: 33.24%;
+    width: 38.7%;
+    height: 35.28%;
+    cursor: pointer;
+    pointer-events: auto;
+}
+
+/* Click puffs, anchored on the chimney rim (852,368 in the canvas = 44.37% / 34.07%); the negative margins
+   centre each one there (% margins resolve against the box width, like the puff's own width). They fly up
+   and back to the right, trailing the lurch. Dark coal-smoke grey, soft enough not to read as blobs.
+   --dx / --dy are fractions of the cover box. */
+.scene6-burst {
+    position: absolute;
+    left: 44.37%;
+    top: 34.07%;
+    width: 3.77%;
+    margin-left: -1.89%;
+    margin-top: -1.89%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    pointer-events: none;
+    opacity: 0;
+    background:
+        radial-gradient(circle at 40% 36%, rgba(255, 255, 255, 0.3) 0%, rgba(255, 255, 255, 0) 34%),
+        radial-gradient(circle closest-side, rgba(69, 69, 69, 0.42) 0%, rgba(69, 69, 69, 0.26) 52%, rgba(69, 69, 69, 0) 100%);
+}
+
+.scene6-loco-rig.is-charging .scene6-burst {
+    animation: scene6-burst 1500ms cubic-bezier(0.2, 0.7, 0.3, 1) both;
+    animation-delay: var(--d);
+}
+
+.burst-1 {
+    --dx: 0.028;
+    --dy: -0.056;
+    --s: 3.2;
+    --d: 0ms;
+}
+
+.burst-2 {
+    --dx: 0.067;
+    --dy: -0.083;
+    --s: 4.2;
+    --d: 70ms;
+}
+
+.burst-3 {
+    --dx: 0.105;
+    --dy: -0.067;
+    --s: 3.8;
+    --d: 140ms;
+}
+
+.burst-4 {
+    --dx: 0.05;
+    --dy: -0.111;
+    --s: 4;
+    --d: 210ms;
+}
+
+.burst-5 {
+    --dx: 0.133;
+    --dy: -0.1;
+    --s: 4.6;
+    --d: 280ms;
+}
+
+/* Photos. Each frame sits dead centre in its 1920x1080 canvas, so rotate() in the placement turns it about
+   its own middle. Placement is on the wrapper (same X/Y/scale rules as the locomotive). On arrival each one
+   comes in from off the right edge with its own move: --entry is which (scene6-photo-reverse = runs past
+   and backs into place, scene6-photo-spin = spins in, scene6-photo-flip = flips over like a dealt card) and
+   --entry-ms how long it takes -- swap the two lines between photos to swap their moves. --delay is when
+   it starts, --float-* its own slow bob so the three never move together. Back to front: franzburg,
+   field, polaroid. */
+.photo-franzburg {
+    transform: translate(-27.63%, -42.69%) scale(0.567);
+    z-index: 6;
+    pointer-events: none;
+    --entry: scene6-photo-reverse;
+    --entry-ms: 1400ms;
+    --delay: 1200ms;
+    --float-dur: 6.4s;
+    --float-delay: -1s;
+}
+
+.photo-field {
+    transform: translate(-14.8%, -67.21%) rotate(-10.8deg) scale(0.431);
+    z-index: 7;
+    pointer-events: none;
+    --entry: scene6-photo-spin;
+    --entry-ms: 1200ms;
+    --delay: 1700ms;
+    --float-dur: 7.2s;
+    --float-delay: -3.5s;
+}
+
+.photo-polaroid {
+    transform: translate(-13.11%, -24.97%) rotate(4.4deg) scale(0.563);
+    z-index: 8;
+    pointer-events: none;
+    --entry: scene6-photo-flip;
+    --entry-ms: 1300ms;
+    --delay: 2150ms;
+    --float-dur: 5.6s;
+    --float-delay: -2.2s;
+}
+
+.scene6-photo-enter {
+    width: 100%;
+    height: 100%;
+}
+
+.scene-6.is-arriving .scene6-photo-enter {
+    animation: var(--entry) var(--entry-ms) both;
+    animation-delay: var(--delay);
+}
+
+.scene6-photo-enter img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(0 0.5vw 0.8vw rgba(40, 30, 20, 0.28));
+    animation: scene6-photo-float var(--float-dur) ease-in-out var(--float-delay) infinite alternate;
+}
+
+.scene6-title {
+    position: absolute;
+    top: 16.1vh;
+    left: 5.35vw;
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: 3.8vw;
+    line-height: 1.15;
+    color: #8d5119;
+    white-space: nowrap;
+    z-index: 10;
+}
+
+.scene6-body {
+    position: absolute;
+    top: 26.3vh;
+    left: 4.8vw;
+    width: 70vw;
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: 1.55vw;
+    line-height: 1.75;
+    text-indent: 1.05vw;
+    color: #1f1b17;
+    z-index: 10;
+}
+
+.scene6-highlight {
+    color: #8d5119;
+}
+
+/* Hidden until the locomotive is clicked. splitScene6Lines() in js/chapter4.js then rebuilds it as one
+   block per line (the lines the browser itself broke it into), and --i is each line's place in the train. */
+.scene6-hotspot-text {
+    position: absolute;
+    top: 77vh;
+    left: 27.3vw;
+    width: 37vw;
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: 1.45vw;
+    line-height: 1.6;
+    color: #1f1b17;
+    text-align: center;
+    z-index: 10;
+    pointer-events: none;
+    opacity: 0;
+}
+
+.scene6-hotspot-text.is-shown,
+.scene6-hotspot-text.is-leaving {
+    opacity: 1;
+}
+
+.scene6-line {
+    display: block;
+    white-space: nowrap;
+}
+
+/* Lines run in from the right one after another like carriages, blurred with speed, overshoot their
+   mark as they brake and settle. On the second click they pull out to the left, the head line first. */
+.scene6-hotspot-text.is-shown .scene6-line {
+    animation: scene6-line-in 1000ms both;
+    animation-delay: calc(var(--i) * 130ms + 250ms);
+}
+
+.scene6-hotspot-text.is-leaving .scene6-line {
+    animation: scene6-line-out 650ms cubic-bezier(0.55, 0, 0.9, 0.45) both;
+    animation-delay: calc(var(--i) * 90ms);
+}
+
+/* ===================== Chapter 4 - Scene 6 keyframes ===================== */
+
+/* Fast from off the right edge, braking hard: past the mark with the nose dipped, back, and still. 115% of
+   the (pre-scale) box is what clears the right edge at the wrapper's 0.861 scale -- at 100% the buffers
+   would already show on the first frame. */
+@keyframes scene6-roll-in {
+    0% {
+        translate: 115% 0;
+        rotate: 0deg;
+        animation-timing-function: cubic-bezier(0.2, 0.6, 0.35, 1);
+    }
+
+    72% {
+        translate: -1.45% 0;
+        rotate: -0.8deg;
+        animation-timing-function: ease-in-out;
+    }
+
+    86% {
+        translate: 0.39% 0;
+        rotate: 0.3deg;
+        animation-timing-function: ease-in-out;
+    }
+
+    100% {
+        translate: 0 0;
+        rotate: 0deg;
+    }
+}
+
+/* Same breathing shudder as Scene 5's engine. */
+@keyframes scene6-chuff {
+    0% { translate: 0 0; }
+    4% { translate: 0 0.25%; }
+    9% { translate: 0 -0.15%; }
+    15%, 100% { translate: 0 0; }
+}
+
+/* Clicked: the engine jerks forward (left) as it pulls away, and settles back. */
+@keyframes scene6-lurch {
+    0% { transform: translateX(0); }
+    18% { transform: translateX(-1.55%); }
+    45% { transform: translateX(0.39%); }
+    70% { transform: translateX(-0.13%); }
+    100% { transform: translateX(0); }
+}
+
+@keyframes scene6-burst {
+    0% {
+        transform: translate(0, 0) scale(0.5);
+        opacity: 0;
+    }
+
+    10% {
+        opacity: 0.95;
+    }
+
+    55% {
+        opacity: 0.7;
+    }
+
+    100% {
+        transform: translate(calc(var(--cover-w) * var(--dx)), calc(var(--cover-w) * var(--dy))) scale(var(--s));
+        opacity: 0;
+    }
+}
+
+/* The photo entrances. Each starts at translateX(120%) of its own cover box, which is off the right edge
+   on any window shape (the box is at least as wide as the viewport). The move runs along the photo's own
+   tilted axis, so the field photo comes in a touch from above and the polaroid a touch from below.
+   Rotations turn about the box centre, which is the frame's centre. */
+
+/* Runs in past its spot, stops for a beat, then backs into place. */
+@keyframes scene6-photo-reverse {
+    0% {
+        transform: translateX(120%);
+        animation-timing-function: cubic-bezier(0.2, 0.6, 0.35, 1);
+    }
+
+    48% {
+        transform: translateX(-9%);
+        animation-timing-function: linear;
+    }
+
+    60% {
+        transform: translateX(-9%);
+        animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
+    }
+
+    92% {
+        transform: translateX(0.6%);
+        animation-timing-function: ease-in-out;
+    }
+
+    100% {
+        transform: translateX(0);
+    }
+}
+
+/* Spins in about one and a half turns -- anticlockwise, like a wheel rolling left -- slowing down until
+   it stops, a hair past its own tilt and back. */
+@keyframes scene6-photo-spin {
+    0% {
+        transform: translateX(120%) rotate(540deg);
+        animation-timing-function: cubic-bezier(0.15, 0.55, 0.3, 1);
+    }
+
+    85% {
+        transform: translateX(-1.5%) rotate(-6deg);
+        animation-timing-function: ease-in-out;
+    }
+
+    100% {
+        transform: translateX(0) rotate(0deg);
+    }
+}
+
+/* Dealt like a card: slides in face down, then turns over on its vertical axis near its spot and lands
+   face up. The slide is on `translate` and the turn on `transform`, so the turn can lag behind the slide --
+   with one shared curve it happened almost entirely off-screen. The back isn't hidden, so face down shows
+   the photo mirrored, which reads as the flip. */
+@keyframes scene6-photo-flip {
+    0% {
+        translate: 120% 0;
+        transform: perspective(2400px) rotateY(-180deg);
+        animation-timing-function: cubic-bezier(0.2, 0.6, 0.35, 1);
+    }
+
+    40% {
+        translate: 6% 0;
+        transform: perspective(2400px) rotateY(-150deg);
+        animation-timing-function: ease-in-out;
+    }
+
+    85% {
+        translate: -1% 0;
+        transform: perspective(2400px) rotateY(10deg);
+        animation-timing-function: ease-in-out;
+    }
+
+    100% {
+        translate: 0 0;
+        transform: perspective(2400px) rotateY(0deg);
+    }
+}
+
+@keyframes scene6-photo-float {
+    from {
+        translate: 0 -1.2%;
+        rotate: -0.4deg;
+    }
+
+    to {
+        translate: 0 1.2%;
+        rotate: 0.4deg;
+    }
+}
+
+@keyframes scene6-line-in {
+    0% {
+        transform: translateX(60vw);
+        opacity: 0;
+        filter: blur(10px);
+        animation-timing-function: cubic-bezier(0.2, 0.7, 0.35, 1);
+    }
+
+    15% {
+        opacity: 1;
+    }
+
+    68% {
+        transform: translateX(-1.4vw);
+        filter: blur(0);
+        animation-timing-function: ease-in-out;
+    }
+
+    84% {
+        transform: translateX(0.4vw);
+        animation-timing-function: ease-in-out;
+    }
+
+    100% {
+        transform: translateX(0);
+        opacity: 1;
+        filter: blur(0);
+    }
+}
+
+@keyframes scene6-line-out {
+    0% {
+        transform: translateX(0);
+        opacity: 1;
+        filter: blur(0);
+    }
+
+    100% {
+        transform: translateX(-70vw);
+        opacity: 0;
+        filter: blur(10px);
+    }
+}
+
+/* ===================== Chapter 4 - Scene 7 ===================== */
+
+/* The same light wall as Scene 6. */
+.scene-7 {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    background-color: #e9e7e3;
+}
+
+.layer-scene7-bg {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 1;
+}
+
+/* Storyboard: two centred lines on the bare wall, (375,466)-(1571,526) and (481,530)-(1437,593) on the
+   1920x1080 board. The board's Thai is a narrower, taller face than the Krub the site renders, so the size is
+   fitted on line width (line 2 lands within 2px either side) and the line-height on the board's line pitch. */
+.scene7-text {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 100%;
+    margin: 0;
+    transform: translateY(-50%);
+    font-family: var(--font-body);
+    font-size: 1.85vw;
+    line-height: 1.7;
+    color: #1f1b17;
+    z-index: 10;
+}
+
+/* Shrink-wrapped to its own text and centred, so 0-100% of a line is the text itself and the spark runs from the
+   first letter to the last. --delay / --run time the current on each line: line 2's starts just after line 1's
+   spark is gone, and its run is shorter in step with its width, so the spark keeps one speed. */
+.scene7-line {
+    position: relative;
+    display: flow-root;
+    width: fit-content;
+    margin: 0 auto;
+    white-space: nowrap;
+}
+
+.scene7-line.line-1 {
+    --delay: 900ms;
+    --run: 1800ms;
+}
+
+.scene7-line.line-2 {
+    --delay: 2850ms;
+    --run: 1450ms;
+}
+
+/* The padding is room for the Thai marks above and below the line and for the bulb's glow, since the reveal mask
+   also clips anything outside the box. The negative margin takes it straight back out of the layout (flow-root on
+   the line keeps the two lines' margins from collapsing into each other). */
+.scene7-ink {
+    display: block;
+    padding: 1.2em;
+    margin: -1.2em;
+}
+
+/* The spark: a white-blue head with a short tail, riding the front of the reveal. Hidden until it runs. The
+   margin puts the head's centre (0.3em in from the right end) on `left`, and it flickers about that point. */
+.scene7-line::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 3.2em;
+    height: 0.6em;
+    margin: -0.3em 0 0 -2.9em;
+    background:
+        radial-gradient(circle at calc(100% - 0.3em) 50%, #fff 0.07em, #e3f4ff 0.12em, rgba(140, 205, 255, 0.6) 0.2em, rgba(90, 170, 255, 0) 0.3em) no-repeat,
+        linear-gradient(90deg, rgba(90, 170, 255, 0), rgba(170, 220, 255, 0.9)) 0 50% / calc(100% - 0.3em) 0.07em no-repeat;
+    filter: drop-shadow(0 0 0.12em rgba(80, 170, 255, 0.95)) drop-shadow(0 0 0.4em rgba(40, 130, 255, 0.55));
+    transform-origin: calc(100% - 0.3em) 50%;
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* Warm light thrown on the wall behind "ส่องสว่างได้ในยามวิกาล" (the last ~40% of line 2) while the bulb is on.
+   z-index -1 keeps it under the text, inside .scene7-text's own stacking context. */
+.scene7-line.line-2::before {
+    content: '';
+    position: absolute;
+    top: -110%;
+    bottom: -110%;
+    right: -12%;
+    width: 64%;
+    z-index: -1;
+    background: radial-gradient(closest-side, rgba(255, 196, 90, 0.5), rgba(255, 196, 90, 0));
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* Arrival. The ink is uncovered by a mask whose solid part grows left to right with a soft 0.6em front; the
+   spark's run is timed off the same --delay / --run so it stays on that front. */
+.scene-7.is-arriving .scene7-ink {
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 0.6em), transparent);
+    mask-image: linear-gradient(90deg, #000 calc(100% - 0.6em), transparent);
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    animation: scene7-reveal var(--run) linear var(--delay) both;
+}
+
+.scene-7.is-arriving .scene7-line::after {
+    animation:
+        scene7-spark-run var(--run) linear var(--delay) both,
+        scene7-spark-crackle 150ms steps(1) var(--delay) 14;
+}
+
+/* The bulb comes on as line 2's spark reaches the end of the text (~94% of its run). */
+.scene-7.is-arriving .scene7-bulb {
+    animation: scene7-bulb 3600ms linear calc(var(--delay) + var(--run) * 0.94) both;
+}
+
+.scene-7.is-arriving .scene7-line.line-2::before {
+    animation: scene7-bulb-light 3600ms linear calc(var(--delay) + var(--run) * 0.94) both;
+}
+
+/* ===================== Chapter 4 - Scene 7 keyframes ===================== */
+
+/* The mask's solid part runs from just inside the left padding (nothing showing) to past the right edge (all of
+   it). Its front is the mask's width - 0.3em, which is where scene7-spark-run puts the spark: -0.3em to 100% + 1.5em
+   of the line is the same path, 1.2em of padding further left. Change one, change the other. */
+@keyframes scene7-reveal {
+    from {
+        -webkit-mask-size: 1.2em 100%;
+        mask-size: 1.2em 100%;
+    }
+
+    to {
+        -webkit-mask-size: calc(100% + 0.6em) 100%;
+        mask-size: calc(100% + 0.6em) 100%;
+    }
+}
+
+@keyframes scene7-spark-run {
+    0% {
+        left: -0.3em;
+        opacity: 0;
+    }
+
+    4% {
+        opacity: 1;
+    }
+
+    94% {
+        opacity: 1;
+    }
+
+    100% {
+        left: calc(100% + 1.5em);
+        opacity: 0;
+    }
+}
+
+@keyframes scene7-spark-crackle {
+    0% { scale: 1; }
+    25% { scale: 1.3 0.75; }
+    50% { scale: 0.85 1.15; }
+    75% { scale: 1.15 0.9; }
+}
+
+/* Flickers on (on, off, on, dim, on), burns for a moment, then cools back to the ink colour. The off states keep
+   the same four shadows at zero alpha so the cool-down only fades them. */
+@keyframes scene7-bulb {
+    0% {
+        color: #1f1b17;
+        text-shadow: 0 0 0.05em rgba(255, 211, 107, 0), 0 0 0.2em rgba(255, 180, 58, 0), 0 0 0.5em rgba(255, 150, 30, 0), 0 0 1em rgba(255, 130, 20, 0);
+        animation-timing-function: steps(1, end);
+    }
+
+    3%, 11% {
+        color: #fff6dc;
+        text-shadow: 0 0 0.05em #ffd36b, 0 0 0.2em #ffb43a, 0 0 0.5em rgba(255, 150, 30, 0.8), 0 0 1em rgba(255, 130, 20, 0.45);
+        animation-timing-function: steps(1, end);
+    }
+
+    7% {
+        color: #1f1b17;
+        text-shadow: 0 0 0.05em rgba(255, 211, 107, 0), 0 0 0.2em rgba(255, 180, 58, 0), 0 0 0.5em rgba(255, 150, 30, 0), 0 0 1em rgba(255, 130, 20, 0);
+        animation-timing-function: steps(1, end);
+    }
+
+    14% {
+        color: #c98a3a;
+        text-shadow: 0 0 0.05em rgba(255, 211, 107, 0.5), 0 0 0.2em rgba(255, 180, 58, 0.5), 0 0 0.5em rgba(255, 150, 30, 0.35), 0 0 1em rgba(255, 130, 20, 0.2);
+        animation-timing-function: steps(1, end);
+    }
+
+    19%, 58% {
+        color: #fff6dc;
+        text-shadow: 0 0 0.05em #ffd36b, 0 0 0.2em #ffb43a, 0 0 0.5em rgba(255, 150, 30, 0.8), 0 0 1em rgba(255, 130, 20, 0.45);
+        animation-timing-function: ease-in-out;
+    }
+
+    100% {
+        color: #1f1b17;
+        text-shadow: 0 0 0.05em rgba(255, 211, 107, 0), 0 0 0.2em rgba(255, 180, 58, 0), 0 0 0.5em rgba(255, 150, 30, 0), 0 0 1em rgba(255, 130, 20, 0);
+    }
+}
+
+/* The light on the wall, on the same beats as scene7-bulb. */
+@keyframes scene7-bulb-light {
+    0%, 7% {
+        opacity: 0;
+        animation-timing-function: steps(1, end);
+    }
+
+    3%, 11% {
+        opacity: 1;
+        animation-timing-function: steps(1, end);
+    }
+
+    14% {
+        opacity: 0.4;
+        animation-timing-function: steps(1, end);
+    }
+
+    19%, 58% {
+        opacity: 1;
+        animation-timing-function: ease-in-out;
+    }
+
+    100% {
+        opacity: 0;
+    }
 }

@@ -108,6 +108,194 @@
             </div>
         </div>
 
+        <!-- ===================== Scene 4 ===================== -->
+        <div class="scene-4">
+            <img src="assets/img/chapter4/grunge_texture_overlay.png" class="layer layer-scene4-bg" alt="">
+
+            <!-- Same wrapper/child split as .scene1-smoke-wrap: the wrapper carries the placement, the
+                 inner img carries the spin loop. File names don't match the on-screen colours:
+                 cog_icon_dark = black, cog_icon_light = dark grey, cog_icon_medium = light grey. -->
+            <!-- Top-left cluster -->
+            <div class="layer scene4-cog-wrap cog-tl-darkgrey">
+                <img src="assets/img/chapter4/cog_icon_light.png" alt="">
+            </div>
+            <div class="layer scene4-cog-wrap cog-tl-black">
+                <img src="assets/img/chapter4/cog_icon_dark.png" alt="">
+            </div>
+            <div class="layer scene4-cog-wrap cog-tl-lightgrey">
+                <img src="assets/img/chapter4/cog_icon_medium.png" alt="">
+            </div>
+            <!-- Bottom-right cluster -->
+            <div class="layer scene4-cog-wrap cog-br-darkgrey">
+                <img src="assets/img/chapter4/cog_icon_light.png" alt="">
+            </div>
+            <div class="layer scene4-cog-wrap cog-br-black">
+                <img src="assets/img/chapter4/cog_icon_dark.png" alt="">
+            </div>
+            <div class="layer scene4-cog-wrap cog-br-lightgrey">
+                <img src="assets/img/chapter4/cog_icon_medium.png" alt="">
+            </div>
+
+            <!-- The wrapper is a full cover box, so it ignores the pointer; only the hitbox (sized to the
+                 machine's own bounds) takes the click. -->
+            <div class="layer scene4-jenny-wrap">
+                <img src="assets/img/chapter4/spinning_jenny.png" class="scene4-jenny-img" alt="Spinning Jenny">
+                <div class="scene4-jenny-hitbox" id="scene4-jenny-hitbox"></div>
+            </div>
+
+            <h2 class="scene4-title" data-th="เส้นด้ายที่ดึงโลกเข้าสู่ยุคใหม่"></h2>
+            <p class="scene4-body"
+                data-th="ทุกอย่างเริ่มต้นจากสิ่งเล็กๆ อย่างเส้นด้าย จนกระทั่ง เจมส์ ฮาร์กรีฟส์ ประดิษฐ์เครื่องปั่นด้ายที่มีชื่อว่า สปินนิง เจนนี (Spinning Jenny) แค่คน&#x2060;งานหมุนกงล้อเพียงครั้งเดียว มันก็ดึงเส้นด้ายได้พร้อมกันหลายสิบเส้น">
+            </p>
+
+            <!-- Typed out by JS when the jenny is clicked. data-typewriter (not data-th) so the
+                 language loader leaves it empty. -->
+            <p class="scene4-hotspot-text" id="scene4-hotspot-text"
+                data-typewriter="ในอดีตชาวบ้านต้องนั่งปั่นด้ายทีละเส้นด้วยมือ ซึ่งเชื่องช้าและได้ผลผลิตน้อย เสื้อผ้ากลายเป็นของที่ผลิตได้เร็วและราคาถูก... นี่คือจุดสตาร์ทที่ทำให้โรงงานผุดขึ้นเป็นดอกเห็ด">
+            </p>
+        </div>
+
+        <!-- ===================== Scene 5 ===================== -->
+        <!-- .is-arriving (added by enterScene5Forward) plays the arrival: the coal lumps drop into a heap.
+             Without it everything sits at rest. -->
+        <div class="scene-5" id="scene-5">
+            <img src="assets/img/chapter4/grunge_texture_overlay.png" class="layer layer-scene5-bg" alt="">
+
+            <!-- Scrolling down extends the track to the left: JS adds the sleepers (buildScene5Track), and
+                 the two rails grow out of the original piece behind them. -->
+            <div class="layer scene5-track-wrap" id="scene5-track-wrap">
+                <img src="assets/img/chapter4/railway_track_wood.png" alt="">
+                <div class="scene5-rail rail-top"></div>
+                <div class="scene5-rail rail-bottom"></div>
+            </div>
+
+            <!-- Hot coal pile: a glow behind, an orange-tinted copy of the pile on top whose opacity flickers,
+                 and sparks rising off it. -->
+            <div class="layer scene5-pile-wrap">
+                <div class="scene5-pile-glow"></div>
+                <img src="assets/img/chapter4/coal_pile.png" class="scene5-pile-img" alt="Coal Pile">
+                <img src="assets/img/chapter4/coal_pile.png" class="scene5-pile-embers" alt="">
+                <span class="scene5-spark spark-1"></span>
+                <span class="scene5-spark spark-2"></span>
+                <span class="scene5-spark spark-3"></span>
+                <span class="scene5-spark spark-4"></span>
+                <span class="scene5-spark spark-5"></span>
+                <span class="scene5-spark spark-6"></span>
+                <span class="scene5-spark spark-7"></span>
+            </div>
+
+            <!-- Coal lumps that drop one at a time into a heap at the bottom-left. The outer div carries
+                 the placement and the drop; the crop box inside trims coal_lump.png's transparent padding
+                 and carries each lump's own resting tilt. -->
+            <div class="scene5-lump lump-1"><div class="scene5-lump-crop"><img src="assets/img/chapter4/coal_lump.png" alt=""></div></div>
+            <div class="scene5-lump lump-2"><div class="scene5-lump-crop"><img src="assets/img/chapter4/coal_lump.png" alt=""></div></div>
+            <div class="scene5-lump lump-3"><div class="scene5-lump-crop"><img src="assets/img/chapter4/coal_lump.png" alt=""></div></div>
+            <div class="scene5-lump lump-4"><div class="scene5-lump-crop"><img src="assets/img/chapter4/coal_lump.png" alt=""></div></div>
+            <div class="scene5-lump lump-5"><div class="scene5-lump-crop"><img src="assets/img/chapter4/coal_lump.png" alt=""></div></div>
+            <div class="scene5-lump lump-6"><div class="scene5-lump-crop"><img src="assets/img/chapter4/coal_lump.png" alt=""></div></div>
+            <div class="scene5-lump lump-7"><div class="scene5-lump-crop"><img src="assets/img/chapter4/coal_lump.png" alt=""></div></div>
+            <div class="scene5-lump lump-8"><div class="scene5-lump-crop"><img src="assets/img/chapter4/coal_lump.png" alt=""></div></div>
+
+            <!-- Same set-up as .scene4-jenny-wrap: the wrapper is a full cover box that ignores the pointer,
+                 and only the hitbox (the engine's own bounds) takes the click. The puffs are the idle
+                 breathing; the bursts only fly when the engine is clicked (.is-venting). -->
+            <div class="layer scene5-engine-wrap" id="scene5-engine-wrap">
+                <img src="assets/img/chapter4/steam_traction_engine.png" class="scene5-engine-img" alt="Steam Engine">
+                <span class="scene5-puff puff-1"></span>
+                <span class="scene5-puff puff-2"></span>
+                <span class="scene5-puff puff-3"></span>
+                <span class="scene5-burst burst-1"></span>
+                <span class="scene5-burst burst-2"></span>
+                <span class="scene5-burst burst-3"></span>
+                <span class="scene5-burst burst-4"></span>
+                <span class="scene5-burst burst-5"></span>
+                <span class="scene5-burst burst-6"></span>
+                <div class="scene5-engine-hitbox" id="scene5-engine-hitbox"></div>
+            </div>
+
+            <h2 class="scene5-title" data-th="ลมหายใจแห่งไฟและเหล็กกล้า"></h2>
+            <!-- &#x2060; = word joiner: stops Chrome's Thai breaker splitting "ขีดจำกัด", "จนกระทั่ง",
+                 "เครื่องจักรไอน้ำ" and "ที่ทรงพลัง" across lines, so the breaks land where the storyboard has them. -->
+            <p class="scene5-body"
+                data-th="แต่เครื่องจักรในโรงงานยุคแรกยังต้องตั้งอยู่ริมแม่น้ำเพื่อพึ่งพาแรงดันน้ำ... ซึ่งมีขีด&#x2060;จำกัด จน&#x2060;กระทั่ง &quot;เจมส์ วัตต์&quot; เข้ามาปลดล็อกขุมพลังที่หลับใหล เขาพัฒนา &quot;เครื่องจักร&#x2060;ไอน้ำ&quot; ที่&#x2060;ทรง&#x2060;พลัง โดยใช้ความร้อนจากถ่านหินมาต้มน้ำให้กลายเป็นไอ">
+            </p>
+
+            <!-- Hidden until the engine is clicked, then it condenses out of the steam burst. -->
+            <p class="scene5-popup-text" id="scene5-popup-text"
+                data-th="แรงดันมหาศาลนั้นผลักกระบอกสูบให้ขยับทำงานแทนกล้ามเนื้อของมนุษย์โดยไม่มีวันเหน็ดเหนื่อย จากนี้ไป โรงงานจะไปตั้งที่ไหนก็ได้... เครื่องจักรไอน้ำกลายเป็นหัวใจเหล็กกล้าที่สูบฉีดเลือดให้ยุคอุตสาหกรรม">
+            </p>
+        </div>
+
+        <!-- ===================== Scene 6 ===================== -->
+        <!-- .is-arriving (added by enterScene6Forward) plays the arrival: the locomotive runs in from the right
+             and brakes, then the three photos come in from the right one by one, each with its own move (backs into
+             place / spins in / flips over). Without it everything sits at rest. -->
+        <div class="scene-6" id="scene-6">
+            <img src="assets/img/chapter4/grunge_texture_overlay.png" class="layer layer-scene6-bg" alt="">
+
+            <!-- Coal heaps in the two bottom corners. Same crop set-up as the Scene 5 lumps: the crop box trims
+                 coal_heap.png's transparent padding, so each heap can be pinned to its corner in vw. -->
+            <div class="scene6-coal coal-left"><div class="scene6-coal-crop"><img src="assets/img/chapter4/coal_heap.png" alt=""></div></div>
+            <div class="scene6-coal coal-right"><div class="scene6-coal-crop"><img src="assets/img/chapter4/coal_heap.png" alt=""></div></div>
+
+            <!-- The locomotive. One job per layer: the wrapper places it, -arrive runs it in, -rig chuffs / lurches
+                 on click / lifts on hover and carries the puffs it vents when clicked. Only the hitbox (the
+                 engine's own bounds) takes the click. -->
+            <div class="layer scene6-loco-wrap" id="scene6-loco-wrap">
+                <div class="scene6-loco-arrive">
+                    <div class="scene6-loco-rig" id="scene6-loco-rig">
+                        <img src="assets/img/chapter4/steam_locomotive.png" class="scene6-loco-body" alt="Steam Locomotive">
+                        <span class="scene6-burst burst-1"></span>
+                        <span class="scene6-burst burst-2"></span>
+                        <span class="scene6-burst burst-3"></span>
+                        <span class="scene6-burst burst-4"></span>
+                        <span class="scene6-burst burst-5"></span>
+                    </div>
+                </div>
+                <div class="scene6-loco-hitbox" id="scene6-loco-hitbox"></div>
+            </div>
+
+            <!-- Photos, back to front. The wrapper places each one, -enter plays its entrance (which one is set by
+                 --entry in each photo's CSS rule), the img floats. -->
+            <div class="layer scene6-photo-wrap photo-franzburg">
+                <div class="scene6-photo-enter"><img src="assets/img/chapter4/franzburg_locomotive_photo_framed.png" alt=""></div>
+            </div>
+            <div class="layer scene6-photo-wrap photo-field">
+                <div class="scene6-photo-enter"><img src="assets/img/chapter4/train_smoke_field_photo_framed.png" alt=""></div>
+            </div>
+            <div class="layer scene6-photo-wrap photo-polaroid">
+                <div class="scene6-photo-enter"><img src="assets/img/chapter4/train_tunnel_polaroid.png" alt=""></div>
+            </div>
+
+            <h2 class="scene6-title" data-th="สัตว์ประหลาดพ่นควันที่ย่อโลกให้เล็กลง"></h2>
+            <!-- Written out here rather than in data-th because of the highlight spans (data-th goes in as plain text).
+                 The <br> puts the line break after "จึง", where the storyboard has it. -->
+            <p class="scene6-body">เมื่อโรงงานผลิตสินค้าได้มหาศาล คำถามคือ... เราจะขนส่งมันอย่างไรให้ทันใจ? <span class="scene6-highlight">จอร์จ สตีเฟนสัน</span> จึง<br>เอาเครื่องจักรไอน้ำมาวางลงบนล้อ เกิดเป็น <span class="scene6-highlight">รถไฟไอน้ำ</span> ขบวนแรกๆ ของโลก</p>
+
+            <!-- Hidden until the locomotive is clicked. JS then splits it into its lines (splitScene6Lines) and they
+                 run in one after another like carriages. &#x2060; = word joiner: stops Chrome's Thai breaker
+                 splitting "เข้าด้วยกัน" and "ไอน้ำ" across lines. -->
+            <p class="scene6-hotspot-text" id="scene6-hotspot-text"
+                data-th="สัตว์ประหลาดเหล็กที่พ่นควันและวิ่งฉิวบนรางด้วยความเร็วที่มนุษย์ยุคนั้นไม่เคยสัมผัส มันเชื่อมเมืองที่ห่างไกลเข้า&#x2060;ด้วย&#x2060;กัน ขนส่งถ่านหิน สินค้า และผู้คนจำนวนมหาศาล รถไฟไอ&#x2060;น้ำได้ย่อโลกใบนี้ให้เล็กลงกว่าที่เคยเป็นมา">
+            </p>
+        </div>
+
+        <!-- ===================== Scene 7 ===================== -->
+        <!-- .is-arriving (added by enterScene7Forward) plays the arrival: a spark runs along each line like current
+             along a wire and the words show up behind it, then "ส่องสว่างได้ในยามวิกาล" flickers on like a bulb and
+             cools back to black. Without it the text just sits there, as on the storyboard. -->
+        <div class="scene-7" id="scene-7">
+            <img src="assets/img/chapter4/grunge_texture_overlay.png" class="layer layer-scene7-bg" alt="">
+
+            <!-- Written out here rather than in data-th because of the spans (data-th goes in as plain text). Each line
+                 is its own block so the spark can run along it, and -ink is what the spark uncovers. The break after
+                 "เวทมนตร์" is where the storyboard has it. -->
+            <p class="scene7-text">
+                <span class="scene7-line line-1"><span class="scene7-ink">แต่เครื่องจักรยักษ์ใหญ่เหล่านี้ยังคงเทอะทะ สกปรก โลกกำลังรอคอยเวทมนตร์</span></span>
+                <span class="scene7-line line-2"><span class="scene7-ink">สายพันธุ์ใหม่ ที่จะวิ่งผ่านเส้นลวด และ<span class="scene7-bulb">ส่องสว่างได้ในยามวิกาล</span></span></span>
+            </p>
+        </div>
+
     </div>
 
     <!-- JS -->
