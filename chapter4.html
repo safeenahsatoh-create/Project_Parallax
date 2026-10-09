@@ -50,8 +50,9 @@
             <div class="scene2-text">
                 <h2 class="scene2-title"
                     data-th="การอพยพครั้งใหญ่สู่เมืองควันดำ"></h2>
+                <!-- &#10; = line break (.scene2-body is pre-line): the opening comes in as centred lines. -->
                 <p class="scene2-body"
-                    data-th="โลกไม่ได้หมุนด้วยความเร็วเท่าเดิมอีกต่อไป... ในอังกฤษช่วงปี 1760 ถึง 1850 ท้องฟ้าสีครามเริ่มถูกแทนที่ด้วยกลุ่มควันสีเทา">
+                    data-th="แมนเชสเตอร์ อังกฤษ ปี 1835&#10;เขม่าถ่านหินร่วงลงบนแขนเสื้อคุณเป็นจุดดำ&#10;ควันจากปล่องโรงงานคลุมทั้งเมืองไว้&#10;ดวงอาทิตย์ที่มองผ่านควันเหลือแค่วงกลมซีดๆ ไม่มีแสงแผ่ออกมา">
                 </p>
             </div>
 
@@ -81,7 +82,7 @@
 
             <div class="scene3-text">
                 <p class="scene3-body"
-                    data-th="ผู้คนนับแสนตัดสินใจทิ้งเคียว ทิ้งทุ่งนาที่บรรพบุรุษทำมานับร้อยปี พวกเขาหอบหิ้วครอบครัวมุ่งหน้าสู่เมืองใหญ่เพื่อเปลี่ยนตัวเองเป็นฟันเฟืองที่มีชีวิต... ในฐานะแรงงานโรงงาน">
+                    data-th="ถนนแน่นไปด้วยครอบครัวที่เพิ่งทิ้งไร่นามา ข้าวของทั้งบ้านอยู่บนหลัง&#10;ที่นี่ งานเริ่มและเลิกตามเสียงระฆังโรงงาน และเด็กหลายคนก็ทำงานด้วย&#10;ถึงปี 1851 สำมะโนประชากรนับได้ว่าคนในเมืองกับคนในชนบทมีพอๆ กัน ฝั่งละราวสิบล้านคน">
                 </p>
             </div>
 
@@ -143,15 +144,16 @@
                 <div class="scene4-jenny-hitbox" id="scene4-jenny-hitbox"></div>
             </div>
 
-            <h2 class="scene4-title" data-th="เส้นด้ายที่ดึงโลกเข้าสู่ยุคใหม่"></h2>
+            <h2 class="scene4-title" data-th="ด้ายแปดเส้น"></h2>
             <p class="scene4-body"
-                data-th="ทุกอย่างเริ่มต้นจากสิ่งเล็กๆ อย่างเส้นด้าย จนกระทั่ง เจมส์ ฮาร์กรีฟส์ ประดิษฐ์เครื่องปั่นด้ายที่มีชื่อว่า สปินนิง เจนนี (Spinning Jenny) แค่คน&#x2060;งานหมุนกงล้อเพียงครั้งเดียว มันก็ดึงเส้นด้ายได้พร้อมกันหลายสิบเส้น">
+                data-th="ย้อนไปราวปี 1764 ในบ้านหลังหนึ่งที่แลงคาเชียร์ เจมส์ ฮาร์กรีฟส์ หมุนกงล้อของเครื่องไม้ที่เขาต่อขึ้นเอง แกนปั่นด้ายแปดแกนหมุนพร้อมกัน บ้านข้างๆ ยังนั่งปั่นด้ายทีละเส้นด้วยล้อปั่นแบบเก่า แต่คนคนเดียวกับเครื่อง สปินนิง เจนนี (Spinning Jenny) ปั่นได้ที&#x2060;ละแปดเส้น">
             </p>
 
             <!-- Typed out by JS when the jenny is clicked. data-typewriter (not data-th) so the
-                 language loader leaves it empty. -->
+                 language loader leaves it empty. A museum label: name / year / facts, one per line
+                 (&#10;, and the paragraph is pre-line). -->
             <p class="scene4-hotspot-text" id="scene4-hotspot-text"
-                data-typewriter="ในอดีตชาวบ้านต้องนั่งปั่นด้ายทีละเส้นด้วยมือ ซึ่งเชื่องช้าและได้ผลผลิตน้อย เสื้อผ้ากลายเป็นของที่ผลิตได้เร็วและราคาถูก... นี่คือจุดสตาร์ทที่ทำให้โรงงานผุดขึ้นเป็นดอกเห็ด">
+                data-typewriter="สปินนิง เจนนี (Spinning Jenny)&#10;ราวปี 1764 จดสิทธิบัตรปี 1770&#10;รุ่นแรกมี 8 แกนปั่น รุ่นหลังเพิ่มเป็น 120 แกน ด้ายจึงราคาถูกลง คน&#x2060;ปั่น&#x2060;ด้ายในแบล็กเบิร์นกลัวตกงาน จึงบุกเข้าบ้านฮาร์กรีฟส์และทุบเครื่องของเขา ปี 1768 เขาย้ายไปนอตทิงแฮม">
             </p>
         </div>
 
@@ -213,16 +215,15 @@
                 <div class="scene5-engine-hitbox" id="scene5-engine-hitbox"></div>
             </div>
 
-            <h2 class="scene5-title" data-th="ลมหายใจแห่งไฟและเหล็กกล้า"></h2>
-            <!-- &#x2060; = word joiner: stops Chrome's Thai breaker splitting "ขีดจำกัด", "จนกระทั่ง",
-                 "เครื่องจักรไอน้ำ" and "ที่ทรงพลัง" across lines, so the breaks land where the storyboard has them. -->
+            <h2 class="scene5-title" data-th="ไอน้ำแทนแม่น้ำ"></h2>
             <p class="scene5-body"
-                data-th="แต่เครื่องจักรในโรงงานยุคแรกยังต้องตั้งอยู่ริมแม่น้ำเพื่อพึ่งพาแรงดันน้ำ... ซึ่งมีขีด&#x2060;จำกัด จน&#x2060;กระทั่ง &quot;เจมส์ วัตต์&quot; เข้ามาปลดล็อกขุมพลังที่หลับใหล เขาพัฒนา &quot;เครื่องจักร&#x2060;ไอน้ำ&quot; ที่&#x2060;ทรง&#x2060;พลัง โดยใช้ความร้อนจากถ่านหินมาต้มน้ำให้กลายเป็นไอ">
+                data-th="โรงปั่นฝ้ายรุ่นแรกต้องตั้งอยู่ริมแม่น้ำ ใช้กังหันน้ำหมุนเครื่องจักร ปีไหนน้ำน้อย เครื่องก็หยุด ปี 1785 โรงปั่นฝ้ายของตระกูลโรบินสันในนอตทิงแฮมเชียร์ซึ่งกำลังขาดน้ำ ซื้อเครื่องจักรไอน้ำที่ เจมส์ วัตต์ ออกแบบมาติดตั้ง ถ่านหินในเตาต้มน้ำจนเป็นไอ ไอ&#x2060;น้ำดันลูกสูบ แล้วเพลาก็หมุนเครื่องปั่นด้ายต่อไปได้ทั้งวัน">
             </p>
 
-            <!-- Hidden until the engine is clicked, then it condenses out of the steam burst. -->
+            <!-- Hidden until the engine is clicked, then it condenses out of the steam burst. A museum label:
+                 name / year / facts, one per line (&#10;, and the paragraph is pre-line). -->
             <p class="scene5-popup-text" id="scene5-popup-text"
-                data-th="แรงดันมหาศาลนั้นผลักกระบอกสูบให้ขยับทำงานแทนกล้ามเนื้อของมนุษย์โดยไม่มีวันเหน็ดเหนื่อย จากนี้ไป โรงงานจะไปตั้งที่ไหนก็ได้... เครื่องจักรไอน้ำกลายเป็นหัวใจเหล็กกล้าที่สูบฉีดเลือดให้ยุคอุตสาหกรรม">
+                data-th="เครื่องจักรไอน้ำของวัตต์ (Watt steam engine)&#10;จดสิทธิบัตรปี 1769&#10;วัตต์แยกห้องควบแน่นไอน้ำออกจากกระบอกสูบ เครื่องรุ่นสมบูรณ์ใช้เชื้อเพลิงน้อยกว่าเครื่องของนิวโคเมนราว 75% ปี&nbsp;1781 เขาเพิ่มชุดเฟืองที่เปลี่ยนการขยับขึ้นลงของลูกสูบเป็นการ&#x2060;หมุน">
             </p>
         </div>
 
@@ -267,32 +268,31 @@
                 <div class="scene6-photo-enter"><img src="assets/img/chapter4/train_tunnel_polaroid.png" alt=""></div>
             </div>
 
-            <h2 class="scene6-title" data-th="สัตว์ประหลาดพ่นควันที่ย่อโลกให้เล็กลง"></h2>
-            <!-- Written out here rather than in data-th because of the highlight spans (data-th goes in as plain text).
-                 The <br> puts the line break after "จึง", where the storyboard has it. -->
-            <p class="scene6-body">เมื่อโรงงานผลิตสินค้าได้มหาศาล คำถามคือ... เราจะขนส่งมันอย่างไรให้ทันใจ? <span class="scene6-highlight">จอร์จ สตีเฟนสัน</span> จึง<br>เอาเครื่องจักรไอน้ำมาวางลงบนล้อ เกิดเป็น <span class="scene6-highlight">รถไฟไอน้ำ</span> ขบวนแรกๆ ของโลก</p>
+            <h2 class="scene6-title" data-th="สองชั่วโมงถึงแมนเชสเตอร์"></h2>
+            <!-- Written out here rather than in data-th because of the highlight spans (data-th goes in as plain text). -->
+            <p class="scene6-body">15 กันยายน 1830 ผู้คนยืนเบียดกันสองข้างทางรถไฟสายใหม่จากลิเวอร์พูลไปแมนเชสเตอร์ หัวรถจักรที่ <span class="scene6-highlight">จอร์จ สตีเฟนสัน</span> กับลูกชายสร้าง พ่นไอน้ำแล้วลากตู้โดยสารออกไป ทางสายนี้ใช้ <span class="scene6-highlight">รถไฟไอน้ำ</span> ล้วนๆ ไม่มีม้าลากเลย การ&#x2060;เดิน&#x2060;ทางระหว่างสองเมืองเหลือราวสอง&#x2060;ชั่วโมง ไม่นานบริษัทรถม้าโดยสารบนเส้น&#x2060;ทางนี้ก็ทยอยปิด&#x2060;ตัว</p>
 
             <!-- Hidden until the locomotive is clicked. JS then splits it into its lines (splitScene6Lines) and they
-                 run in one after another like carriages. &#x2060; = word joiner: stops Chrome's Thai breaker
-                 splitting "เข้าด้วยกัน" and "ไอน้ำ" across lines. -->
+                 run in one after another like carriages. A museum label: name / year / facts, one per line (&#10;,
+                 and the paragraph is pre-line). -->
             <p class="scene6-hotspot-text" id="scene6-hotspot-text"
-                data-th="สัตว์ประหลาดเหล็กที่พ่นควันและวิ่งฉิวบนรางด้วยความเร็วที่มนุษย์ยุคนั้นไม่เคยสัมผัส มันเชื่อมเมืองที่ห่างไกลเข้า&#x2060;ด้วย&#x2060;กัน ขนส่งถ่านหิน สินค้า และผู้คนจำนวนมหาศาล รถไฟไอ&#x2060;น้ำได้ย่อโลกใบนี้ให้เล็กลงกว่าที่เคยเป็นมา">
+                data-th="เวลารถไฟ (Railway time)&#10;พฤศจิกายน 1840&#10;ก่อนมีรถไฟ แต่ละเมืองตั้งนาฬิกาตามดวงอาทิตย์ของตัวเอง บริสตอลช้า&#x2060;กว่าลอนดอน 10 นาที บริษัทรถไฟเกรตเวสเทิร์นจึงให้ทุกสถานีใช้เวลาลอนดอนเดียวกัน">
             </p>
         </div>
 
         <!-- ===================== Scene 7 ===================== -->
         <!-- .is-arriving (added by enterScene7Forward) plays the arrival: a spark runs along each line like current
-             along a wire and the words show up behind it, then "ส่องสว่างได้ในยามวิกาล" flickers on like a bulb and
+             along a wire and the words show up behind it, then "เริ่มเรืองแสง" flickers on like a bulb and
              cools back to black. Without it the text just sits there, as on the storyboard. -->
         <div class="scene-7" id="scene-7">
             <img src="assets/img/chapter4/grunge_texture_overlay.png" class="layer layer-scene7-bg" alt="">
 
             <!-- Written out here rather than in data-th because of the spans (data-th goes in as plain text). Each line
-                 is its own block so the spark can run along it, and -ink is what the spark uncovers. The break after
-                 "เวทมนตร์" is where the storyboard has it. -->
+                 is its own block so the spark can run along it, and -ink is what the spark uncovers. The bulb has to
+                 stay at the very end of line 2: it lights as line 2's spark reaches the last letter. -->
             <p class="scene7-text">
-                <span class="scene7-line line-1"><span class="scene7-ink">แต่เครื่องจักรยักษ์ใหญ่เหล่านี้ยังคงเทอะทะ สกปรก โลกกำลังรอคอยเวทมนตร์</span></span>
-                <span class="scene7-line line-2"><span class="scene7-ink">สายพันธุ์ใหม่ ที่จะวิ่งผ่านเส้นลวด และ<span class="scene7-bulb">ส่องสว่างได้ในยามวิกาล</span></span></span>
+                <span class="scene7-line line-1"><span class="scene7-ink">ตั๋วรถไฟในมือคุณมีรอยนิ้วดำของเขม่าถ่านหิน</span></span>
+                <span class="scene7-line line-2"><span class="scene7-ink">ในห้องมืดข้างหน้า ไส้หลอดในกระเปาะแก้วใบหนึ่ง<span class="scene7-bulb">เริ่มเรืองแสง</span></span></span>
             </p>
         </div>
 

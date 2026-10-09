@@ -197,7 +197,7 @@ html, body {
 
 .prologue-text {
     font-family: var(--font-body);
-    font-size: clamp(1.2rem, 3vw, 2.5rem);
+    font-size: clamp(1.1rem, 2.4vw, 2rem);
     color: #fff;
     opacity: 0;
     position: absolute;
@@ -238,7 +238,7 @@ html, body {
 
 .savanna-text-container p {
     font-family: var(--font-body);
-    font-size: clamp(1.2rem, 1.8vw, 1.8rem);
+    font-size: clamp(1.05rem, 1.4vw, 1.4rem);
     color: #000000;
     line-height: 1.6;
     letter-spacing: 1px;
@@ -389,26 +389,32 @@ html, body {
     pointer-events: none;
 }
 
+/* Scene 1.3 Text: one left-aligned paragraph block over the sun.
+   The block stays centred on left (JS slides it up with translate(-50%, Y%)),
+   only the lines inside are left-aligned. */
 .scene3-text-container {
     position: absolute;
     top: 34%;
+    /* ✏️ ตำแหน่งแนวตั้ง (กึ่งกลางของก้อนข้อความ) */
     left: 51.1%;
     transform: translate(-50%, 100vh);
     width: 80%;
-    max-width: 900px;
+    max-width: 36rem;
+    /* ✏️ ความกว้างของก้อนข้อความ */
     z-index: 110;
     opacity: 0;
-    text-align: center;
+    text-align: left;
     pointer-events: none;
     /* Don't block clicks to characters behind */
 }
 
 .scene3-text-container p {
     font-family: var(--font-body);
-    font-size: clamp(1.2rem, 1.8vw, 2.2rem);
+    font-size: clamp(1rem, 1.25vw, 1.5rem);
     color: #000;
-    line-height: 2;
-    white-space: pre-line;
+    line-height: 1.8;
+    /* normal (not pre-line): the \n in chapter1.json flow into one paragraph */
+    white-space: normal;
 }
 
 :lang(th) .scene3-text-container p {
@@ -635,19 +641,20 @@ html, body {
     font-weight: 300;
 }
 
-/* Scene 1.4 Text */
+/* Scene 1.4 Text: one left-aligned paragraph block, bottom-left, left of the spears.
+   JS always applies translateX(-50%) (chapter1.js), so `left` = left edge + half the width. */
 .scene4-text-container {
     position: absolute;
     bottom: 6%;
     /* ✏️ ตำแหน่งแนวตั้ง — เพิ่มเพื่อขึ้นบน, ลดเพื่อลงล่าง */
-    left: 35%;
+    width: min(32rem, 30vw);
+    /* ✏️ ความกว้างของก้อนข้อความ (ถ้าแก้ ให้แก้ครึ่งหนึ่งของค่านี้ใน left ด้วย) */
+    left: calc(4vw + min(16rem, 15vw));
+    /* ✏️ ขอบซ้ายของก้อน = 4vw — แก้เลข 4vw เพื่อเลื่อนซ้าย-ขวา */
     transform: translateX(-50%) translateY(40px);
-    width: 80%;
-    max-width: 900px;
     z-index: 210;
     opacity: 0;
-    text-align: center;
-    /* ✏️ เปลี่ยนเป็น left หรือ right ได้ */
+    text-align: left;
     will-change: opacity, transform;
     pointer-events: none;
     /* Prevent blocking tool hovers */
@@ -656,11 +663,14 @@ html, body {
 
 .scene4-text-container p {
     font-family: var(--font-body);
-    font-size: clamp(1rem, 1.6vw, 1.8rem);
+    font-size: clamp(1rem, 1.25vw, 1.5rem);
     color: #f5deb3;
-    line-height: 2;
-    white-space: pre-line;
+    line-height: 1.8;
+    /* normal (not pre-line): the \n in chapter1.json flow into one paragraph */
+    white-space: normal;
     letter-spacing: 0.5px;
+    /* Soft shadow so the light text stays readable where the block crosses the orange path */
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85), 0 0 12px rgba(0, 0, 0, 0.5);
 }
 
 :lang(th) .scene4-text-container p {
@@ -701,7 +711,7 @@ html, body {
 
 .scene5-text-container p {
     font-family: var(--font-body);
-    font-size: clamp(1rem, 1.8vw, 2rem);
+    font-size: clamp(1rem, 1.45vw, 1.6rem);
     color: #f5deb3;
     line-height: 2;
     white-space: pre-line;
@@ -720,7 +730,7 @@ Responsive Design (iPad & Tablets)
 
     /* Adjust Prologue Text */
     .prologue-text {
-        font-size: clamp(1rem, 4vw, 1.8rem);
+        font-size: clamp(1rem, 3.4vw, 1.5rem);
         width: 90%;
         line-height: 1.4;
     }
@@ -733,7 +743,7 @@ Responsive Design (iPad & Tablets)
     }
 
     .savanna-text-container p {
-        font-size: clamp(1.1rem, 3vw, 1.5rem);
+        font-size: clamp(1rem, 2.6vw, 1.3rem);
     }
 }
 

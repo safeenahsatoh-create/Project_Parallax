@@ -299,8 +299,10 @@ body.chapter4-page.ch4-dark-scene .navbar .nav-links a:hover {
    #f2efe9 rather than pure #fff so it sits with the gold heading and the sepia photo. */
 .scene2-body {
     font-family: var(--font-body);
-    font-size: 1.9vw;
+    font-size: 1.45vw;
     line-height: 1.7;
+    /* The opening is centred lines: each \n (&#10; in the HTML) is a line break. */
+    white-space: pre-line;
     color: #f2efe9;
     margin: 0 auto;
     max-width: 62vw;
@@ -400,8 +402,9 @@ body.chapter4-page.ch4-dark-scene .navbar .nav-links a:hover {
 
 .scene3-body {
     font-family: var(--font-body);
-    font-size: 1.8vw;
+    font-size: 1.3vw;
     line-height: 1.6;
+    white-space: pre-line;
     color: #463f38;
     margin: 0;
     text-shadow: 0 0 10px rgba(255, 255, 255, 0.7);
@@ -644,14 +647,18 @@ body.chapter4-page.ch4-dark-scene .navbar .nav-links a:hover {
     z-index: 10;
 }
 
+/* One narrow left-aligned paragraph block. */
 .scene4-body {
     position: absolute;
     top: 20vh;
+    /* ✏️ ตำแหน่งแนวตั้งของก้อนข้อความ */
     left: 37.5vw;
-    width: 52vw;
+    /* ✏️ ขอบซ้ายของก้อน */
+    width: 34vw;
+    /* ✏️ ความกว้างของก้อน */
     margin: 0;
     font-family: var(--font-body);
-    font-size: 1.55vw;
+    font-size: max(1.2vw, 16px); /* the floor only kicks in below ~1330px wide */
     line-height: 1.6;
     color: #1f1b17;
     z-index: 10;
@@ -666,10 +673,12 @@ body.chapter4-page.ch4-dark-scene .navbar .nav-links a:hover {
     width: 36vw;
     margin: 0;
     font-family: var(--font-body);
-    font-size: 1.7vw;
+    font-size: max(1.15vw, 15px);
     line-height: 1.6;
     color: #1f1b17;
     text-align: center;
+    /* A museum label: name / year / facts on their own lines. The typewriter types the \n too. */
+    white-space: pre-line;
     z-index: 10;
     transition: opacity 400ms ease;
 }
@@ -1233,14 +1242,18 @@ body.chapter4-page.ch4-dark-scene .navbar .nav-links a:hover {
     z-index: 10;
 }
 
+/* One narrow left-aligned paragraph block. */
 .scene5-body {
     position: absolute;
     top: 22.5vh;
+    /* ✏️ ตำแหน่งแนวตั้งของก้อนข้อความ */
     left: 12.5vw;
-    width: 58vw;
+    /* ✏️ ขอบซ้ายของก้อน */
+    width: 34vw;
+    /* ✏️ ความกว้างของก้อน */
     margin: 0;
     font-family: var(--font-body);
-    font-size: 1.45vw;
+    font-size: max(1.2vw, 16px); /* the floor only kicks in below ~1330px wide */
     line-height: 1.8;
     color: #1f1b17;
     z-index: 10;
@@ -1256,10 +1269,12 @@ body.chapter4-page.ch4-dark-scene .navbar .nav-links a:hover {
     width: 31.6vw;
     margin: 0;
     font-family: var(--font-body);
-    font-size: 1.45vw;
+    font-size: max(1.15vw, 15px);
     line-height: 1.7;
     color: #1f1b17;
     text-align: center;
+    /* A museum label: name / year / facts on their own lines. */
+    white-space: pre-line;
     z-index: 10;
     pointer-events: none;
     opacity: 0;
@@ -1695,14 +1710,18 @@ body.chapter4-page.ch4-dark-scene .navbar .nav-links a:hover {
     z-index: 10;
 }
 
+/* One narrow left-aligned paragraph block. */
 .scene6-body {
     position: absolute;
     top: 26.3vh;
+    /* ✏️ ตำแหน่งแนวตั้งของก้อนข้อความ */
     left: 4.8vw;
-    width: 70vw;
+    /* ✏️ ขอบซ้ายของก้อน */
+    width: 40vw;
+    /* ✏️ ความกว้างของก้อน */
     margin: 0;
     font-family: var(--font-body);
-    font-size: 1.55vw;
+    font-size: max(1.2vw, 16px); /* the floor only kicks in below ~1330px wide */
     line-height: 1.75;
     text-indent: 1.05vw;
     color: #1f1b17;
@@ -1711,6 +1730,8 @@ body.chapter4-page.ch4-dark-scene .navbar .nav-links a:hover {
 
 .scene6-highlight {
     color: #8d5119;
+    /* a span boundary confuses Chrome Thai line breaking; never split the name */
+    white-space: nowrap;
 }
 
 /* Hidden until the locomotive is clicked. splitScene6Lines() in js/chapter4.js then rebuilds it as one
@@ -1722,10 +1743,13 @@ body.chapter4-page.ch4-dark-scene .navbar .nav-links a:hover {
     width: 37vw;
     margin: 0;
     font-family: var(--font-body);
-    font-size: 1.45vw;
+    font-size: max(1.15vw, 15px);
     line-height: 1.6;
     color: #1f1b17;
     text-align: center;
+    /* A museum label: name / year / facts on their own lines. splitScene6Lines() keeps those breaks,
+       since it reads the lines back off the layout. */
+    white-space: pre-line;
     z-index: 10;
     pointer-events: none;
     opacity: 0;
@@ -1976,8 +2000,8 @@ body.chapter4-page.ch4-dark-scene .navbar .nav-links a:hover {
 }
 
 /* Storyboard: two centred lines on the bare wall, (375,466)-(1571,526) and (481,530)-(1437,593) on the
-   1920x1080 board. The board's Thai is a narrower, taller face than the Krub the site renders, so the size is
-   fitted on line width (line 2 lands within 2px either side) and the line-height on the board's line pitch. */
+   1920x1080 board. The size was first fitted to the board's line width (1.85vw); since the copy rewrite the closing
+   lines are shorter and the type is set smaller (~26px at 1920), per docs/writing-guide.md. */
 .scene7-text {
     position: absolute;
     top: 50%;
@@ -1986,7 +2010,7 @@ body.chapter4-page.ch4-dark-scene .navbar .nav-links a:hover {
     margin: 0;
     transform: translateY(-50%);
     font-family: var(--font-body);
-    font-size: 1.85vw;
+    font-size: 1.35vw;
     line-height: 1.7;
     color: #1f1b17;
     z-index: 10;
@@ -1994,7 +2018,7 @@ body.chapter4-page.ch4-dark-scene .navbar .nav-links a:hover {
 
 /* Shrink-wrapped to its own text and centred, so 0-100% of a line is the text itself and the spark runs from the
    first letter to the last. --delay / --run time the current on each line: line 2's starts just after line 1's
-   spark is gone, and its run is shorter in step with its width, so the spark keeps one speed. */
+   spark is gone, and each run is in step with its line's width, so the spark keeps one speed. */
 .scene7-line {
     position: relative;
     display: flow-root;
@@ -2003,14 +2027,16 @@ body.chapter4-page.ch4-dark-scene .navbar .nav-links a:hover {
     white-space: nowrap;
 }
 
+/* The spark's path is the line's width + 1.8em, run at ~0.7px/ms on a 1920 window (a vw-fixed speed): line 1 is
+   505px, line 2 705px at 1.35vw. Line 2's delay = line 1's delay + run + 150ms. Retime these if the text changes. */
 .scene7-line.line-1 {
     --delay: 900ms;
-    --run: 1800ms;
+    --run: 790ms;
 }
 
 .scene7-line.line-2 {
-    --delay: 2850ms;
-    --run: 1450ms;
+    --delay: 1840ms;
+    --run: 1070ms;
 }
 
 /* The padding is room for the Thai marks above and below the line and for the bulb's glow, since the reveal mask
@@ -2041,15 +2067,15 @@ body.chapter4-page.ch4-dark-scene .navbar .nav-links a:hover {
     pointer-events: none;
 }
 
-/* Warm light thrown on the wall behind "ส่องสว่างได้ในยามวิกาล" (the last ~40% of line 2) while the bulb is on.
-   z-index -1 keeps it under the text, inside .scene7-text's own stacking context. */
+/* Warm light thrown on the wall behind "เริ่มเรืองแสง" (the last ~21% of line 2) while the bulb is on: centred on the
+   phrase and ~1.6x its width. z-index -1 keeps it under the text, inside .scene7-text's own stacking context. */
 .scene7-line.line-2::before {
     content: '';
     position: absolute;
     top: -110%;
     bottom: -110%;
-    right: -12%;
-    width: 64%;
+    right: -6%;
+    width: 33%;
     z-index: -1;
     background: radial-gradient(closest-side, rgba(255, 196, 90, 0.5), rgba(255, 196, 90, 0));
     opacity: 0;

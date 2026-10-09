@@ -75,9 +75,13 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     let scene3SlideIndex = 0; // 0 = Giza, 1 = El Castillo
 
-    // Try the sentence-ending ". " first and fall back to the first space, since Thai
-    // sentences here have no internal spaces before the first one.
+    // A line break marks the end of the subtitle (it may contain spaces). Without one, try
+    // the sentence-ending ". " and fall back to the first space.
     function splitSubtitleBody(text) {
+        const newlineIdx = text.indexOf('\n');
+        if (newlineIdx !== -1) {
+            return { subtitle: text.slice(0, newlineIdx), body: text.slice(newlineIdx + 1).trim() };
+        }
         const periodIdx = text.indexOf('. ');
         const idx = periodIdx !== -1 ? periodIdx + 1 : text.indexOf(' ');
         return { subtitle: text.slice(0, idx), body: text.slice(idx + 1).trim() };
@@ -114,16 +118,30 @@ document.addEventListener('DOMContentLoaded', async () => {
         const label = fullText.slice(0, colonIdx);
         const body = fullText.slice(colonIdx + 2);
         const highlightWord = info.title.th;
-        const highlightRegex = new RegExp(highlightWord.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
+        const highlightSplit = new RegExp(`(${highlightWord.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'g');
 
-        // Each space-delimited chunk is wrapped as its own .scene4-word span so the
-        // scroll-driven feather (see initChapter2Paging) has a waypoint to move
-        // between; the highlight can still land mid-chunk since Thai text here has
-        // no spaces between individual words, only between phrase clusters.
-        const wordsHtml = body.split(' ').map((word) => {
-            const highlighted = word.replace(highlightRegex, '<span class="highlight">$&</span>');
-            return `<span class="scene4-word">${highlighted}</span>`;
-        }).join(' ');
+        // One .scene4-word span per Thai *word* (Intl.Segmenter), so the scroll-driven
+        // feather (see initChapter2Paging) reveals the text right where its tip is.
+        // Space-delimited chunks were too coarse: Thai chunks run long and wrap onto the
+        // next line, so a whole next line could appear before the feather got there.
+        // The highlighted name stays one unit (the segmenter doesn't know it and would
+        // split it), and pieces glued by a word joiner (U+2060) stay in one span so the
+        // joiner keeps holding them on the same line. Whitespace stays bare text.
+        const segmenter = new Intl.Segmenter('th', { granularity: 'word' });
+        const wrapWord = (html) => `<span class="scene4-word">${html}</span>`;
+        const wordsHtml = body.split(highlightSplit).map((part) => {
+            if (part === highlightWord) return wrapWord(`<span class="highlight">${part}</span>`);
+            const units = [];
+            for (const { segment } of segmenter.segment(part)) {
+                const prev = units[units.length - 1];
+                if (prev && (segment.startsWith('\u2060') || prev.endsWith('\u2060'))) {
+                    units[units.length - 1] = prev + segment;
+                } else {
+                    units.push(segment);
+                }
+            }
+            return units.map((u) => (/\S/.test(u) ? wrapWord(u) : u)).join('');
+        }).join('');
         scene4BodyEl.innerHTML = `<strong>${label}</strong> ${wordsHtml}`;
     }
 
@@ -1486,77 +1504,96 @@ document.addEventListener('DOMContentLoaded', async () => {
         // Whole-span getBoundingClientRect() breaks down for Thai: its .scene4-word
         // chunks are long (space-delimited phrase clusters, not single words) and
         // routinely wrap across several visual lines inside one span. The bounding
-        // box of a wrapped span is the *union* of all those lines, collapsing to one
-        // point near the paragraph's horizontal middle instead of tracking the text.
-        // Range.getClientRects() instead returns one rect per visual line fragment,
-        // so a wrapped Thai chunk yields one correctly-placed waypoint per line it
-        // actually spans, and an unwrapped one still yields exactly one.
+        // box of a wrapped span is the *union* of all those lines. Range.getClientRects()
+        // instead returns one rect per visual line fragment, so a wrapped Thai chunk
+        // yields one correctly-placed piece per line it actually spans.
+        //
+        // Each fragment comes back as a stretch of baseline: x0..x1 at height y, where y
+        // sits just under the letters (SCENE4_NIB_LINE_RATIO of the fragment's box) --
+        // where the quill tip should ride. .layer-feather is anchored by its tip in CSS,
+        // so setting left/top to this point puts the tip on the line.
+        const SCENE4_NIB_LINE_RATIO = 0.78;
+        const SCENE4_LINE_Y_TOLERANCE = 8; // px; fragments within this band count as the same line
+
         function getScene4LineFragmentsFrom(wordEls) {
             const sceneRect = scene4El.getBoundingClientRect();
             const fragments = [];
             wordEls.forEach((el, wordIndex) => {
                 const range = document.createRange();
                 range.selectNodeContents(el);
+                // A chunk holding the highlighted name has a nested span, and the range then
+                // reports that span's box AND its text box -- the same stretch twice. Merge
+                // every rect on the same visual line into one, so the tip never doubles back.
+                const merged = [];
                 Array.from(range.getClientRects()).forEach((r) => {
+                    if (r.width === 0) return;
+                    const same = merged.find((m) => Math.abs(m.top - r.top) <= SCENE4_LINE_Y_TOLERANCE);
+                    if (same) {
+                        same.left = Math.min(same.left, r.left);
+                        same.right = Math.max(same.right, r.right);
+                    } else {
+                        merged.push({ top: r.top, height: r.height, left: r.left, right: r.right });
+                    }
+                });
+                merged.forEach((m) => {
                     fragments.push({
                         wordIndex,
-                        x: r.left - sceneRect.left + r.width / 2,
-                        y: r.top - sceneRect.top + r.height / 2,
+                        x0: m.left - sceneRect.left,
+                        x1: m.right - sceneRect.left,
+                        y: m.top - sceneRect.top + m.height * SCENE4_NIB_LINE_RATIO,
                     });
                 });
             });
-            return exaggerateScene4LineX(fragments);
+            return fragments;
         }
 
-        // Every fragment stays exactly on its real word/line position (accurate
-        // tracking took priority after earlier attempts that stretched — and
-        // therefore misaligned — every word along the line). The only exaggeration
-        // is a fixed rightward nudge on the *last* fragment of each line, right
-        // before the feather drops to the next line, so every line reads as a
-        // clear left-to-right sweep instead of a flat/vertical drift.
-        const SCENE4_LINE_END_PUSH = 100; // px nudge applied at the end of every line
-        const SCENE4_LINE2_EXTRA_END_PUSH = 60; // px on top of the above, only for the 2nd line (index 1)
-        const SCENE4_LINE_Y_TOLERANCE = 8; // px; fragments within this band count as the same line
+        // The tip's path writes every fragment left to right (its start point, then its
+        // end point). Distance along the path is what the scroll drives, so a long line
+        // takes longer to write than a short one. Dropping to the next line is charged a
+        // small fixed cost instead of its real (long, diagonal) length, so the move back
+        // to the left edge is quick, like a hand returning, and doesn't eat the gesture.
+        const SCENE4_LINE_RETURN_COST = 60; // px of path charged for each drop to the next line
 
-        function exaggerateScene4LineX(fragments) {
-            let lineY = null;
-            let lineIndex = -1;
-            const grouped = fragments.map((f) => {
-                if (lineY === null || Math.abs(f.y - lineY) > SCENE4_LINE_Y_TOLERANCE) {
-                    lineY = f.y;
-                    lineIndex++;
+        function buildScene4FeatherPath(fragments) {
+            const points = []; // { x, y, dist }
+            const wordStartDist = []; // path distance at which each word's first fragment starts
+            let dist = 0;
+            fragments.forEach((f) => {
+                const prev = points[points.length - 1];
+                if (prev) {
+                    dist += Math.abs(f.y - prev.y) > SCENE4_LINE_Y_TOLERANCE
+                        ? SCENE4_LINE_RETURN_COST
+                        : Math.abs(f.x0 - prev.x);
                 }
-                return { wordIndex: f.wordIndex, x: f.x, y: f.y, lineIndex };
+                if (wordStartDist[f.wordIndex] === undefined) wordStartDist[f.wordIndex] = dist;
+                points.push({ x: f.x0, y: f.y, dist });
+                dist += f.x1 - f.x0;
+                points.push({ x: f.x1, y: f.y, dist });
             });
-            return grouped.map((f, i) => {
-                const isLastInLine = i === grouped.length - 1 || grouped[i + 1].lineIndex !== f.lineIndex;
-                const push = isLastInLine
-                    ? SCENE4_LINE_END_PUSH + (f.lineIndex === 1 ? SCENE4_LINE2_EXTRA_END_PUSH : 0)
-                    : 0;
-                return { wordIndex: f.wordIndex, x: f.x + push, y: f.y };
-            });
+            return { points, wordStartDist, total: dist };
         }
 
         function applyScene4FeatherTransform() {
             updateScrollDebug('scene4-feather', scene4FeatherProgress, SCENE4_FEATHER_THRESHOLD);
             const wordEls = Array.from(scene4BodyEl.querySelectorAll('.scene4-word'));
-            const fragments = getScene4LineFragmentsFrom(wordEls);
-            if (!fragments.length) return;
+            const { points, wordStartDist, total } = buildScene4FeatherPath(getScene4LineFragmentsFrom(wordEls));
+            if (!points.length) return;
             const t = scene4FeatherProgress / SCENE4_FEATHER_THRESHOLD;
-            const scaled = t * (fragments.length - 1);
-            const i0 = Math.floor(scaled);
-            const i1 = Math.min(fragments.length - 1, i0 + 1);
-            const localT = scaled - i0;
-            const x = fragments[i0].x + (fragments[i1].x - fragments[i0].x) * localT;
-            const y = fragments[i0].y + (fragments[i1].y - fragments[i0].y) * localT;
-            scene4FeatherEl.style.left = `${x}px`;
-            scene4FeatherEl.style.top = `${y}px`;
+            const s = t * total;
+            // Last point at or before s, interpolated toward the next one.
+            let i = 0;
+            while (i < points.length - 1 && points[i + 1].dist <= s) i++;
+            const a = points[i];
+            const b = points[Math.min(points.length - 1, i + 1)];
+            const span = b.dist - a.dist;
+            const localT = span > 0 ? Math.min(1, (s - a.dist) / span) : 0;
+            scene4FeatherEl.style.left = `${a.x + (b.x - a.x) * localT}px`;
+            scene4FeatherEl.style.top = `${a.y + (b.y - a.y) * localT}px`;
 
-            // Reveal the caption progressively as the feather reaches each word,
-            // fading words back out again on a reverse (retrace) gesture.
-            const currentWordIndex = fragments[Math.round(scaled)].wordIndex;
-            wordEls.forEach((el, i) => {
-                el.classList.toggle('is-revealed', i <= currentWordIndex);
+            // Reveal each word once the tip reaches its start, fading words back out
+            // again on a reverse (retrace) gesture.
+            wordEls.forEach((el, wi) => {
+                el.classList.toggle('is-revealed', t > 0 && wordStartDist[wi] !== undefined && s >= wordStartDist[wi]);
             });
             setMotion('featherWrite', t);
         }

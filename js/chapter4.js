@@ -499,7 +499,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     /* ===================== Scene 7 - current along the lines ===================== */
     // Storyboard: the closing two lines on the bare wall. On arrival a spark runs along each line like current
-    // along a wire and the words show up behind it, then "ส่องสว่างได้ในยามวิกาล" flickers on like a bulb and
+    // along a wire and the words show up behind it, then "เริ่มเรืองแสง" flickers on like a bulb and
     // cools back to black. All the motion is CSS -- enterScene7Forward() only restarts it.
     const scene7El = document.getElementById('scene-7');
 

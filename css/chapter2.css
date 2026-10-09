@@ -414,14 +414,15 @@ body.chapter2-page {
 
 .scene2-subtitle {
     font-family: var(--font-heading);
-    font-size: 35.6px;
+    font-size: 1.75rem;
     font-weight: 700;
     color: #a56a26;
-    margin: 3.4em 0 0.6em;
+    /* 4.3em keeps the gap under the title the same as before the font got smaller */
+    margin: 4.3em 0 0.6em;
 }
 
 .scene2-body {
-    font-size: 1.6rem;
+    font-size: 1.35rem;
     line-height: 1.9;
     color: #2b2b2b;
     margin: 0;
@@ -628,7 +629,7 @@ body.chapter2-page {
     top: 39%;
     left: 9%;
     width: 40vw;
-    font-size: 1.6rem;
+    font-size: 1.35rem;
     line-height: 1.5;
     color: #2b2b2b;
     margin: 0;
@@ -638,6 +639,8 @@ body.chapter2-page {
 .scene4-body .highlight {
     color: #a56a26;
     font-weight: 700;
+    /* a span boundary confuses Chrome Thai line breaking; never split the name */
+    white-space: nowrap;
 }
 
 .scene4-word {
@@ -649,12 +652,17 @@ body.chapter2-page {
     opacity: 1;
 }
 
+/* Anchored by the quill tip, not the centre: red_feather.png is a padded 1920x1080 canvas whose
+   tip sits at (771, 690) = 40.16% / 63.89%. With the origin and the translate on that point,
+   top/left place the TIP exactly, so the Scene 4 trace (js) can run it along the text baseline. */
 .layer-feather {
     position: absolute;
-    top: 21%;
-    left: 38%;
+    top: calc(21% + 2.12vw);
+    left: calc(38% - 3.61vw);
+    /* ✏️ ตำแหน่งพักของปลายขนนก (ข้างหัวข้อ) — ค่าเดิมคือจุดกึ่งกลาง 38% / 21% */
     width: 9vw;
-    transform: translate(-50%, -50%) scale(3.7) rotate(8deg);
+    transform-origin: 40.16% 63.89%;
+    transform: translate(-40.16%, -63.89%) scale(3.7) rotate(8deg);
     z-index: 11;
     transition: top 0.25s ease, left 0.25s ease;
 }
@@ -760,7 +768,7 @@ body.chapter2-page {
     top: 22%;
     left: 40%;
     width: 58vw;
-    font-size: 1.6rem;
+    font-size: 1.35rem;
     line-height: 1.6;
     color: #2b2b2b;
     margin: 0;
@@ -944,7 +952,7 @@ body.chapter2-page {
     left: 5%;
     width: 38vw;
     font-family: var(--font-heading);
-    font-size: 1.6rem;
+    font-size: 1.35rem;
     font-weight: 700;
     line-height: 1.5;
     color: #2b2b2b;
@@ -1201,17 +1209,22 @@ body.chapter2-page {
     z-index: 10;
 }
 
+/* One left-aligned paragraph block in the empty space between the statues (left)
+   and the oval king-and-scribe portrait (right). */
 .scene7-text {
     position: absolute;
-    bottom: 12%;
+    top: 36%;
+    /* ✏️ ตำแหน่งแนวตั้งของก้อนข้อความ */
     left: 29%;
-    width: 61vw;
+    /* ✏️ ขอบซ้ายของก้อน */
+    width: 28vw;
+    /* ✏️ ความกว้างของก้อน — ระวังชนกรอบรูปวงรีด้านขวา */
     font-family: var(--font-heading);
-    font-size: 1.6rem;
+    font-size: 1.35rem;
     font-weight: 700;
     line-height: 1.6;
     color: #2b2b2b;
-    text-align: center;
+    text-align: left;
     margin: 0;
     z-index: 10;
 }
@@ -1256,9 +1269,10 @@ body.chapter2-page {
     top: 20%;
     left: 50%;
     transform: translateX(-50%);
-    width: 55vw;
-    max-width: 860px;
-    font-size: 1.6rem;
+    /* wide enough to stay at 2 lines down to 1280px, so it clears the portrait frame */
+    width: 62vw;
+    max-width: 960px;
+    font-size: 1.35rem;
     line-height: 1.75;
     color: #2b2b2b;
     text-align: center;
@@ -1289,6 +1303,25 @@ body.chapter2-page {
     width: auto;
     height: 63vh;
     transform: translate(-35.68%, -20.46%);
+}
+
+/* Museum-label caption under the Hammurabi relief frame. The frame is sized in vh, so a % top
+   keeps the caption just under it on any window height. */
+.scene8-portrait-caption {
+    position: absolute;
+    top: 76%;
+    /* ✏️ ระยะห่างใต้กรอบรูป */
+    left: 49.6%;
+    transform: translateX(-50%);
+    width: 24vw;
+    font-family: var(--font-body);
+    font-size: 0.95rem;
+    line-height: 1.5;
+    color: #6b5842;
+    text-align: center;
+    margin: 0;
+    z-index: 6;
+    pointer-events: none;
 }
 
 .scene8-tablet-wrap {
@@ -1506,7 +1539,7 @@ body.chapter2-page {
 
 .scene9-text {
     font-family: var(--font-body);
-    font-size: 1.6rem;
+    font-size: 1.35rem;
     line-height: 1.6;
     color: #333;
     text-align: left;
@@ -1839,11 +1872,14 @@ body.chapter2-page {
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
-    width: 60vw;
+    /* wide enough that the longest ending line stays on one line down to 1280px */
+    width: 80vw;
     font-family: var(--font-body);
-    font-size: 1.8rem;
+    font-size: 1.5rem;
     line-height: 1.8;
     text-align: center;
+    /* keep the line breaks in chapter2.json scene 2.5 (the chapter ending is set line by line) */
+    white-space: pre-line;
     color: #222;
     margin: 0;
     z-index: 2;
