@@ -1,0 +1,1472 @@
+/* ===================== Chapter 5 - Page shell ===================== */
+
+body.chapter5-page {
+    overflow: hidden;
+    height: 100vh;
+}
+
+/* Scenes stack as 100vh siblings inside .chapter5-track, same as chapter 4: goToScene() in
+   js/chapter5.js slides the track to translateY(-N * 100vh). Scene 2 is the same room as Scene 1 (it
+   lives inside .scene-1), so the track's pages are .scene-1 (Scenes 1-2) and .scene-3.
+   The navbar keeps global.css's light-on-dark colours: every scene so far is dark. */
+
+.chapter5-track {
+    transition: transform 700ms ease-in-out; /* keep in sync with SCENE_TRANSITION_MS in js/chapter5.js */
+    /* Its own layer from the start, so the first slide doesn't build it mid-crossing (see .chapter4-track). */
+    will-change: transform;
+}
+
+.scene-1 {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    background-color: #0b0907;
+}
+
+.layer {
+    position: absolute;
+}
+
+/* ===================== Chapter 5 - Scene 1 ===================== */
+
+/* The 1879 photo of the Menlo Park electricians' room, toned warm, with the bulb's light falloff baked
+   in: bright where the lamp stands, black at the edges. So it only fades in -- no mask, no filter.
+   Its bright centre sits at 54% / 46% of the photo, under the lamp; moving the lamp far from there
+   leaves it standing outside its own light. That is why the Scene 2 pan moves the room and the lamp by
+   the same --scene2-pan.
+   The box-shadow is a solid strip in the photo's own edge colour (4,3,1) off its left side. When the pan
+   slides the room right, that strip fills the gap, at the room's opacity, so no seam shows against the
+   scene's slightly lighter background. */
+.layer-room {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    z-index: 1;
+    box-shadow: -20vw 0 0 0 rgb(4, 3, 1);
+    --scene2-pan: 8vw; /* keep equal to .scene1-bulb-wrap's */
+}
+
+/* Placement knobs: left, bottom and height. The stand fades out at the bottom of the PNG, so the lamp
+   can stand on the bottom edge of the screen. The canvas is 637 x 1600. At 54% the assistant at the
+   table in the photo stands just left of the glass, watching it, instead of showing through it. */
+.scene1-bulb-wrap {
+    left: 54%;
+    bottom: -6vh;
+    height: 78vh;
+    aspect-ratio: 637 / 1600;
+    transform: translateX(-50%);
+    z-index: 3;
+    pointer-events: none;
+    /* Scene 2 knobs: how far right the lamp moves (keep equal to .layer-room's, or it walks out of its light)
+       and how much it scales. It used to shrink (0.92); it grows now, so the glass fills more of the top of
+       the room (the user's call). It scales about the centre of the glass
+       sphere: x 0 is the lamp's centre line once translateX(-50%) has run, y 25.43% is the sphere. */
+    --scene2-pan: 8vw;
+    --scene2-scale: 1.12;
+    transform-origin: 0 25.43%;
+}
+
+/* Warm light around the glass. Centred on the sphere (48.86% / 25.43% of the lamp canvas), and sized
+   in vmin rather than % of the lamp, so it spreads past the lamp into the room. */
+.scene1-halo {
+    position: absolute;
+    left: 48.86%;
+    top: 25.43%;
+    width: 120vmin;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle closest-side,
+            rgba(255, 214, 150, 0.6) 0%,
+            rgba(255, 170, 80, 0.34) 14%,
+            rgba(240, 130, 50, 0.16) 34%,
+            rgba(210, 100, 40, 0.06) 60%,
+            rgba(200, 90, 30, 0) 100%);
+    transform: translate(-50%, -50%) scale(0.2);
+    opacity: 0;
+}
+
+/* The lamp is the cold glass and wood. */
+.scene1-bulb-img {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+}
+
+/* The filament drawn glowing along its real path, on the same canvas as the lamp. */
+.scene1-bulb-glow {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+}
+
+/* Foreground lab glass. Dark and blurred like things close to the camera, with only the edge facing the
+   lamp lit -- all baked into the PNGs, so there is no filter here. Placement knobs: left/right, bottom and
+   height. Each one overhangs the bottom edge.
+   --scene2-pan is how far each one slides in the Scene 2 pan. More than the room's 8vw, because it is
+   closer to the camera. */
+/* Its left neck sits off the edge on purpose: with all three necks in view, the silhouette reads as
+   battlements rather than a bottle. */
+.scene1-glass-woulfe {
+    left: -7vw;
+    bottom: -18vh;
+    height: 52vh;
+    opacity: 0;
+    z-index: 4;
+    pointer-events: none;
+    --scene2-pan: 12vw;
+}
+
+/* In front of the Woulfe bottle, overlapping its right side. */
+.scene1-glass-round {
+    left: 10vw;
+    bottom: -12vh;
+    height: 32vh;
+    opacity: 0;
+    z-index: 5;
+    pointer-events: none;
+    --scene2-pan: 12vw;
+}
+
+.scene1-glass-jar {
+    right: -3vw;
+    bottom: -20vh;
+    height: 72vh;
+    opacity: 0;
+    z-index: 4;
+    pointer-events: none;
+    --scene2-pan: 12vw;
+}
+
+.scene-title {
+    position: absolute;
+    top: 14vh;
+    left: 5.5vw;
+    z-index: 10;
+    opacity: 0;
+}
+
+.scene-title-main {
+    font-family: var(--font-heading);
+    font-size: 5.6vw;
+    line-height: 1.1;
+    color: #efe2c6;
+    margin: 0;
+    white-space: nowrap;
+    text-shadow: 0 0 18px rgba(255, 170, 80, 0.25);
+}
+
+/* ===================== Chapter 5 - Scene 1 arrival ===================== */
+
+/* About 3 s from dark to the title:
+   0.3-1.5 s  the filament flickers on
+   0.7-2.1 s  the glass shows, lit by it
+   1.0-2.6 s  the halo spreads
+   1.2-2.8 s  the room comes up out of the dark
+   1.4-3.0 s  the lab glass in the foreground catches the light
+   2.3-3.2 s  the title
+   After that the filament and halo breathe on their own loops (5.3 s and 6.1 s, so they never line up).
+   Each breathe loop starts at full opacity, the value the arrival ends on, so the hand-over has no jump. */
+.scene-1.is-arriving .scene1-bulb-glow {
+    animation: scene1-filament-on 1.2s linear 0.3s both,
+        scene1-filament-breathe 5.3s ease-in-out 1.5s infinite;
+}
+
+.scene-1.is-arriving .scene1-bulb-img {
+    animation: scene1-fade-in 1.4s ease-out 0.7s both;
+}
+
+.scene-1.is-arriving .scene1-halo {
+    animation: scene1-halo-spread 1.6s cubic-bezier(0.2, 0.7, 0.2, 1) 1s both,
+        scene1-halo-breathe 6.1s ease-in-out 2.6s infinite;
+}
+
+.scene-1.is-arriving .layer-room {
+    animation: scene1-room-up 1.6s ease-out 1.2s both;
+}
+
+.scene-1.is-arriving .scene1-glass-woulfe {
+    animation: scene1-fade-in 1.6s ease-out 1.4s both;
+}
+
+.scene-1.is-arriving .scene1-glass-round {
+    animation: scene1-fade-in 1.6s ease-out 1.4s both;
+}
+
+.scene-1.is-arriving .scene1-glass-jar {
+    animation: scene1-fade-in 1.6s ease-out 1.4s both;
+}
+
+.scene-1.is-arriving .scene-title {
+    animation: scene1-title-in 0.9s ease-out 2.3s both;
+}
+
+@keyframes scene1-filament-on {
+    0% { opacity: 0; }
+    10% { opacity: 0.55; }
+    16% { opacity: 0.08; }
+    27% { opacity: 0.85; }
+    33% { opacity: 0.2; }
+    45% { opacity: 1; }
+    52% { opacity: 0.5; }
+    64% { opacity: 1; }
+    100% { opacity: 1; }
+}
+
+@keyframes scene1-filament-breathe {
+    0%, 100% { opacity: 1; }
+    30% { opacity: 0.86; }
+    55% { opacity: 0.97; }
+    75% { opacity: 0.9; }
+}
+
+@keyframes scene1-fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes scene1-halo-spread {
+    from {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(0.2);
+    }
+
+    to {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1);
+    }
+}
+
+@keyframes scene1-halo-breathe {
+    0%, 100% { opacity: 1; }
+    40% { opacity: 0.88; }
+    70% { opacity: 0.96; }
+}
+
+@keyframes scene1-room-up {
+    from { opacity: 0; }
+    to { opacity: 0.85; }
+}
+
+@keyframes scene1-title-in {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ===================== Chapter 5 - Scene 2 ===================== */
+
+/* Scene 2 is the same room after a camera pan. js/chapter5.js scrubs one timeline with the wheel
+   (buildScene2Timeline): the title fades, the room, lamp and glass slide right by their --scene2-pan, then
+   the text and Edison's photo come up out of the dark. The timeline animates opacity and the separate
+   translate / scale properties only, so it never fights the transforms in the rules here.
+   Every rule below is a resting pose for the end of that timeline. The timeline itself holds them hidden
+   until it runs. */
+
+/* Placement knobs: top, left, width. The dark at the left of the room after the pan. */
+.scene2-text {
+    top: 22vh;
+    left: 10vw;
+    width: 29vw;
+    z-index: 10;
+    pointer-events: none;
+}
+
+/* The place and date, on its own line above the paragraph. */
+.scene2-dateline {
+    margin: 0 0 1.6vh;
+    font-family: var(--font-body);
+    font-size: max(0.95vw, 13px);
+    letter-spacing: 0.06em;
+    color: #c9a26a;
+    opacity: 0;
+}
+
+/* One left-aligned paragraph block (docs/writing-guide.md, 2.1). */
+.scene2-body {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: max(1.2vw, 16px); /* the floor only kicks in below ~1330px wide */
+    line-height: 1.65;
+    color: #efe2c6;
+    text-shadow: 0 0 10px rgba(0, 0, 0, 0.9);
+    opacity: 0;
+}
+
+/* Placement knobs: right, top, height. Far right, so Edison (who faces left in this photo) looks at the
+   lamp. The canvas is 1013 x 1484.
+   --tilt-*: where the photo is pushed when clicked, to show the label card behind it (.is-open, set by
+   setEdisonCard). Down and a little left: to the left is the lamp, to the right the edge of the screen. */
+.scene2-edison-wrap {
+    right: 10vw;
+    top: 15vh;
+    height: 40vh;
+    aspect-ratio: 1013 / 1484;
+    opacity: 0;
+    z-index: 7;
+    pointer-events: none;
+    --tilt-x: -12%;
+    --tilt-y: 100%;
+    --tilt-rotate: -8deg;
+}
+
+/* Clickable only once the timeline has fully arrived (.is-scene2-ready, set by applyScene2Reveal). The lift
+   on hover is the only cue that it can be clicked -- no ring. The tilt overshoots a little and settles. */
+.scene2-edison-img {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    transition: translate 250ms ease-out, scale 250ms ease-out, transform 550ms cubic-bezier(0.3, 1.3, 0.5, 1);
+}
+
+.scene2-edison-wrap.is-open .scene2-edison-img {
+    transform: translate(var(--tilt-x), var(--tilt-y)) rotate(var(--tilt-rotate));
+}
+
+.scene-1.is-scene2-ready .scene2-edison-img {
+    pointer-events: auto;
+    cursor: pointer;
+}
+
+.scene-1.is-scene2-ready .scene2-edison-img:hover {
+    translate: 0 -0.8vh;
+    scale: 1.02;
+}
+
+/* The label card, hidden behind the photo: just inside its torn edge at the top, at least as wide as the
+   photo but never narrower than 20vw / 260px (narrower, Thai words broke mid-word), as tall as its text.
+   Right-aligned, so where it is wider than the photo it grows to the left; the photo goes down, out of its
+   way. It only shows while open, since it can be bigger than the photo. Closing, it fades out as the photo
+   comes back, gone by the time the photo is over it (~200ms): waiting 450ms left the part wider than the
+   photo showing after it had landed. */
+.scene2-edison-card {
+    position: absolute;
+    top: 3%;
+    right: 3%;
+    width: max(94%, 20vw, 260px);
+    box-sizing: border-box;
+    padding: 1.6vh 1.2vw 1.8vh;
+    background-color: #ece0c4;
+    color: #2a2118;
+    box-shadow: 0 0.8vh 2vh rgba(0, 0, 0, 0.45);
+    opacity: 0;
+    transition: opacity 200ms ease-in;
+}
+
+.scene2-edison-wrap.is-open .scene2-edison-card {
+    opacity: 1;
+    transition-delay: 0s;
+}
+
+.scene2-edison-card-name {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: max(1vw, 14px);
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+.scene2-edison-card-years {
+    margin: 0 0 0.9vh;
+    font-family: var(--font-body);
+    font-size: max(0.85vw, 12px);
+    line-height: 1.4;
+    color: #6b5a44;
+}
+
+.scene2-edison-card-facts {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: max(0.92vw, 13px);
+    line-height: 1.6;
+}
+
+/* ===================== Chapter 5 - Scene 3 ===================== */
+
+/* Niagara to Buffalo, 1896, at night. Everything below is in place when the track slides up; the wheel
+   then scrubs the power down the line (js/chapter5.js, applyScene3Power): the spark runs along the wire
+   from the generator to Buffalo, lighting the wire behind it, and Buffalo's night photo fades off its lit
+   one while the arc lamp sputters on. */
+.scene-3 {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    background: linear-gradient(to bottom, #0b0e17 0%, #080a10 70%, #06070b 100%);
+}
+
+/* Faint stars in the night sky, thicker toward the top and gone before the poles. The layer is a 1px point;
+   buildScene3Stars() in js/chapter5.js hangs the stars off it as box-shadows placed in vw/vh, so they
+   spread with the screen. Behind everything else. */
+.scene3-stars {
+    top: 0;
+    left: 0;
+    width: 1px;
+    height: 1px;
+    border-radius: 50%;
+    z-index: 1;
+    pointer-events: none;
+}
+
+/* Poles and wire. The SVG covers the scene and has no viewBox, so its units are CSS px of the scene;
+   layoutScene3Wire() writes the paths from the photos' real positions. Behind the photos, so the wire
+   seems to come out from behind the generator and run in behind Buffalo. */
+.scene3-wires {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 2;
+    overflow: visible;
+    pointer-events: none;
+}
+
+.scene3-pole {
+    stroke: #23262e;
+    stroke-linecap: round;
+    fill: none;
+}
+
+.scene3-crossarm {
+    stroke: #23262e;
+    stroke-width: 3;
+    stroke-linecap: round;
+}
+
+/* The wire before the power: a dark line that only just shows against the sky. */
+.scene3-wire-base {
+    fill: none;
+    stroke: #3a3f4c;
+    stroke-width: 1.6;
+}
+
+/* The wire behind the spark: a soft wide halo under a thin bright core. The dash that reveals them is
+   set by applyScene3Power(). */
+.scene3-wire-glow {
+    fill: none;
+    stroke: rgba(150, 200, 255, 0.22);
+    stroke-width: 9;
+    stroke-linecap: round;
+}
+
+.scene3-wire-lit {
+    fill: none;
+    stroke: #d8ecff;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+}
+
+/* Placement knobs: left, top, height. Behind the generator, a little tilted, as if laid on the table first.
+   (Tried on its own in the top middle to fill that sky; the user preferred it here.) */
+.scene3-falls {
+    left: 3vw;
+    top: 49vh;
+    height: 25vh;
+    aspect-ratio: 1400 / 1118;
+    transform: rotate(-2.5deg);
+    z-index: 3;
+    /* A faint edge: the film strip is as dark as the night behind it. */
+    box-shadow: 0 0 0 1px rgba(170, 185, 210, 0.16), 0 1.2vh 3vh rgba(0, 0, 0, 0.55);
+}
+
+/* Placement knobs: left, top, height. The wire comes out of its right edge (layoutScene3Wire). */
+.scene3-generator {
+    left: 13vw;
+    top: 61vh;
+    height: 31vh;
+    aspect-ratio: 1400 / 1353;
+    z-index: 4;
+    box-shadow: 0 0 0 1px rgba(170, 185, 210, 0.16), 0 1.2vh 3vh rgba(0, 0, 0, 0.55);
+}
+
+/* Placement knobs: right, top, height. The wire runs into its left edge. The canvas is 1400 x 1191. */
+.scene3-buffalo-wrap {
+    right: 4vw;
+    top: 49vh;
+    height: 41vh;
+    aspect-ratio: 1400 / 1191;
+    z-index: 3;
+}
+
+.scene3-buffalo-img {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    box-shadow: 0 0 0 1px rgba(170, 185, 210, 0.16), 0 1.2vh 3vh rgba(0, 0, 0, 0.55);
+}
+
+/* Over the framed photo's picture area (top 10.915%, height 78.17%), between the two film strips. It
+   overlaps each strip by a hair: placed exactly, rounding left a 1px line of the lit photo showing at the
+   top, and the overlap can't show -- the night photo is as dark as the strip. */
+.scene3-buffalo-night {
+    position: absolute;
+    top: 10.8%;
+    left: 0;
+    width: 100%;
+    height: 78.4%;
+}
+
+/* The arc lamp's left globe (39.92% / 63.79% of the canvas). Off until the power arrives. */
+.scene3-buffalo-glow-left {
+    position: absolute;
+    left: 39.92%;
+    top: 63.79%;
+    width: 30%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle closest-side,
+            rgba(255, 250, 235, 1) 0%,
+            rgba(255, 236, 190, 0.75) 8%,
+            rgba(255, 214, 150, 0.3) 26%,
+            rgba(255, 200, 130, 0.1) 55%,
+            rgba(255, 190, 120, 0) 100%);
+    transform: translate(-50%, -50%);
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* The right globe (44.44% / 63.71%). */
+.scene3-buffalo-glow-right {
+    position: absolute;
+    left: 44.44%;
+    top: 63.71%;
+    width: 30%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle closest-side,
+            rgba(255, 250, 235, 1) 0%,
+            rgba(255, 236, 190, 0.75) 8%,
+            rgba(255, 214, 150, 0.3) 26%,
+            rgba(255, 200, 130, 0.1) 55%,
+            rgba(255, 190, 120, 0) 100%);
+    transform: translate(-50%, -50%);
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* The wrapper is moved along the wire by applyScene3Power() (the translate property, in px). It is a 0 x 0
+   point; the spark and the distance are centred on it. */
+.scene3-spark-wrap {
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 0;
+    z-index: 6;
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* A white-hot core in a blue glow, crackling on its own loop (scale only, so it never fights the
+   wrapper's translate). */
+.scene3-spark {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 7vmin;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle closest-side,
+            rgba(255, 255, 255, 1) 0%,
+            rgba(235, 245, 255, 0.95) 12%,
+            rgba(170, 210, 255, 0.45) 30%,
+            rgba(120, 170, 255, 0.12) 60%,
+            rgba(100, 150, 255, 0) 100%);
+    transform: translate(-50%, -50%);
+    animation: scene3-spark-crackle 0.42s steps(1) infinite;
+}
+
+@keyframes scene3-spark-crackle {
+    0% { scale: 1; }
+    25% { scale: 0.82; }
+    50% { scale: 1.12; }
+    75% { scale: 0.9; }
+}
+
+/* How far the power has come, riding above the spark. */
+.scene3-km {
+    position: absolute;
+    left: 0;
+    bottom: 2.2vmin;
+    transform: translateX(-50%);
+    font-family: var(--font-body);
+    font-size: max(0.95vw, 13px);
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+    color: #cfe0ff;
+    text-shadow: 0 0 8px rgba(0, 0, 0, 0.9);
+}
+
+/* Placement knobs: top, left, width. Same type as Scene 2's text. */
+.scene3-text {
+    top: 12vh;
+    left: 6vw;
+    width: 36vw;
+    z-index: 10;
+    pointer-events: none;
+}
+
+.scene3-dateline {
+    margin: 0 0 1.6vh;
+    font-family: var(--font-body);
+    font-size: max(0.95vw, 13px);
+    letter-spacing: 0.06em;
+    color: #9fb4d6;
+}
+
+.scene3-body {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: max(1.2vw, 16px);
+    line-height: 1.65;
+    color: #e6e9f0;
+    text-shadow: 0 0 10px rgba(0, 0, 0, 0.9);
+}
+
+/* Placement knobs: right, top, height. The canvas is 1024 x 1344.
+   --tilt-*: where the photo is pushed when clicked, to show the label card behind it (.is-open, set by
+   setTeslaCard). Left, into the open night sky. */
+.scene3-tesla-wrap {
+    right: 7vw;
+    top: 8vh;
+    height: 34vh;
+    aspect-ratio: 1024 / 1344;
+    z-index: 7;
+    pointer-events: none;
+    --tilt-x: -21vw;
+    --tilt-y: 5%;
+    --tilt-rotate: -9deg;
+}
+
+/* Clickable only once the power has reached Buffalo (.is-scene3-ready, set by applyScene3Power). The lift
+   on hover is the only cue -- no ring. The tilt overshoots a little and settles. */
+.scene3-tesla-img {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    transition: translate 250ms ease-out, scale 250ms ease-out, transform 550ms cubic-bezier(0.3, 1.3, 0.5, 1);
+}
+
+.scene3-tesla-wrap.is-open .scene3-tesla-img {
+    transform: translate(var(--tilt-x), var(--tilt-y)) rotate(var(--tilt-rotate));
+}
+
+.scene-3.is-scene3-ready .scene3-tesla-img {
+    pointer-events: auto;
+    cursor: pointer;
+}
+
+.scene-3.is-scene3-ready .scene3-tesla-img:hover {
+    translate: 0 -0.8vh;
+    scale: 1.02;
+}
+
+/* Same as Edison's card, hidden behind the photo. Right-aligned (to the right is only the screen's edge), so
+   it grows to the left, and --tilt-x is in vw to carry the photo past its left edge. */
+.scene3-tesla-card {
+    position: absolute;
+    top: 3%;
+    right: 3%;
+    width: max(94%, 20vw, 260px);
+    box-sizing: border-box;
+    padding: 1.6vh 1.2vw 1.8vh;
+    background-color: #ece0c4;
+    color: #2a2118;
+    box-shadow: 0 0.8vh 2vh rgba(0, 0, 0, 0.45);
+    opacity: 0;
+    transition: opacity 200ms ease-in;
+}
+
+.scene3-tesla-wrap.is-open .scene3-tesla-card {
+    opacity: 1;
+    transition-delay: 0s;
+}
+
+.scene3-tesla-card-name {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: max(1vw, 14px);
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+.scene3-tesla-card-years {
+    margin: 0 0 0.9vh;
+    font-family: var(--font-body);
+    font-size: max(0.85vw, 12px);
+    line-height: 1.4;
+    color: #6b5a44;
+}
+
+.scene3-tesla-card-facts {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: max(0.92vw, 13px);
+    line-height: 1.6;
+}
+
+/* ===================== Chapter 5 - Scene 4 ===================== */
+
+/* A British wireless room, 1914, at night: the receiver at the left with its aerial wire, the text at the
+   right, the operator's snapshot pinned to the wall, and the Atlantic's cables traced faintly on the wall
+   behind them. Everything is in place when the
+   track slides up. Each scroll clicks the knob one tick (js/chapter5.js, handleScene4Tuning); the static over
+   the text, the decoding and the meter all follow it. The scene itself is the wall: dark paint, a faint grain. */
+.scene-4 {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    background:
+        url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='260' height='260'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.04 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>"),
+        linear-gradient(to bottom, #1c1612 0%, #16110d 58%, #0e0a08 100%);
+}
+
+/* The cable chart: the North Atlantic of the US Hydrographic Office's 1913 chart of the world's telegraph
+   cables and radio stations, its ink lifted off the paper onto transparency in pale cream (the red radio-station
+   marks stay warm), fading out toward its edges -- so it lies on the wall itself, with no sheet (the user's
+   idea). Behind everything; the radio, the photo and the form overlap it. Placement knobs: left, top, width,
+   and opacity for how faint it is. */
+.scene4-map {
+    left: 24vw;
+    top: 7vh;
+    width: 62vw;
+    aspect-ratio: 1800 / 1168;
+    opacity: 0.4;
+    pointer-events: none;
+}
+
+/* The desk lamp's light (the lamp is off screen, top left), pooled on the receiver and the wall, and the room
+   falling off into the dark at the edges. Over the wall and the chart, under everything else. */
+.scene4-lamplight {
+    left: 0;
+    top: 0;
+    width: 100vw;
+    height: 100vh;
+    background:
+        radial-gradient(ellipse 60vw 62vh at 33% 54%, rgba(255, 206, 140, 0.17) 0%, rgba(255, 196, 130, 0.07) 45%, rgba(255, 190, 120, 0) 78%),
+        radial-gradient(ellipse at 50% 50%, rgba(0, 0, 0, 0) 55%, rgba(0, 0, 0, 0.45) 100%);
+    pointer-events: none;
+    z-index: 1;
+}
+
+/* The receiver: a mahogany cabinet, its top edge catching the lamp, casting a shadow on the wall. Placement
+   knobs: left, top, width, height. Sized in vh, so it keeps its shape on any screen; everything on its
+   front panel is placed in % of the panel and sized in vh with it. */
+.scene4-radio {
+    left: 4vw;
+    top: 21vh;
+    width: 66vh;
+    height: 40vh;
+    border-radius: 0.6vh;
+    background:
+        url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 360' preserveAspectRatio='none'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='0.004 0.07' numOctaves='3' seed='9' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.1  0 0 0 0 0.04  0 0 0 0 0.02  1.2 0 0 0 -0.5'/></filter><rect width='100%25' height='100%25' filter='url(%23g)'/></svg>"),
+        linear-gradient(to bottom, #5e3220 0%, #45230f 60%, #331a0c 100%);
+    background-size: 100% 100%, auto; /* the grain stretched over the whole cabinet, never tiled */
+    box-shadow:
+        inset 0 0.3vh 0 rgba(255, 214, 165, 0.2),
+        inset 0 -0.4vh 0 rgba(0, 0, 0, 0.45),
+        0 2.4vh 4vh rgba(0, 0, 0, 0.6);
+    z-index: 2;
+}
+
+/* The aerial terminal: a brass post on top of the cabinet, near its left end. The wire is drawn from its top
+   (layoutScene4Aerial). Placement knobs: left, and top (negative: how far it stands up). */
+.scene4-aerial-post {
+    position: absolute;
+    left: 7%;
+    top: -1.8vh;
+    width: 1.1vh;
+    height: 1.8vh;
+    border-radius: 0.3vh 0.3vh 0 0;
+    background: linear-gradient(to right, #6d5020 0%, #f3d68f 40%, #b08a3e 70%, #5e4417 100%);
+    box-shadow: 0 -0.3vh 0 0.1vh #8a6a2c;
+}
+
+/* The aerial wire, drawn by layoutScene4Aerial() from the post through .scene4-insulator-1 and -2 and out at
+   the left edge. The SVG covers the scene; only the paths show. The shadow is the same path, offset onto the
+   wall. */
+.scene4-aerial {
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+    z-index: 2;
+}
+
+.scene4-aerial-shadow {
+    fill: none;
+    stroke: rgba(0, 0, 0, 0.45);
+    stroke-width: 0.5vh;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transform: translate(0.5vh, 0.9vh);
+}
+
+.scene4-aerial-wire {
+    fill: none;
+    stroke: #9a6a45;
+    stroke-width: 0.3vh;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* The porcelain insulators the wire runs through, on the wall: one above the post where the wire turns, one
+   near the left edge where it leaves the room. Placement knobs: left, top (their centres). */
+.scene4-insulator-1 {
+    left: calc(4vw + 5vh);
+    top: 12vh;
+    width: 1.5vh;
+    height: 2.3vh;
+    translate: -50% -50%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #fffaf0 0%, #ddd4c4 50%, #8f8576 100%);
+    box-shadow: 0.4vh 0.7vh 0.8vh rgba(0, 0, 0, 0.55);
+    z-index: 3;
+}
+
+.scene4-insulator-2 {
+    left: 1.6vw;
+    top: 13vh;
+    width: 1.5vh;
+    height: 2.3vh;
+    translate: -50% -50%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #fffaf0 0%, #ddd4c4 50%, #8f8576 100%);
+    box-shadow: 0.4vh 0.7vh 0.8vh rgba(0, 0, 0, 0.55);
+    z-index: 3;
+}
+
+/* Its front panel: black ebonite with a faint grain and the lamp's sheen, set into the cabinet. */
+.scene4-radio-panel {
+    position: absolute;
+    left: 2.6vh;
+    right: 2.6vh;
+    top: 2.2vh;
+    bottom: 2.8vh;
+    border-radius: 0.3vh;
+    background:
+        radial-gradient(ellipse at 22% 12%, rgba(255, 236, 200, 0.08) 0%, rgba(255, 236, 200, 0) 60%),
+        url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='260' height='260'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.05 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>"),
+        linear-gradient(to bottom, #191614 0%, #0e0c0b 100%);
+    box-shadow: inset 0 0 0 0.2vh rgba(0, 0, 0, 0.6), inset 0 0.5vh 1.2vh rgba(0, 0, 0, 0.55), 0 0 0 0.15vh rgba(255, 220, 170, 0.08);
+}
+
+/* Brass panel screws, one rule each (placement knobs: left/right, top/bottom). Each slot sits at its own
+   angle, as real screws do. */
+.scene4-screw-tl {
+    left: 1.6%;
+    top: 3%;
+    width: 1.5vh;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background:
+        linear-gradient(35deg, transparent 44%, rgba(45, 30, 10, 0.85) 44%, rgba(45, 30, 10, 0.85) 56%, transparent 56%),
+        radial-gradient(circle at 35% 30%, #f3d68f 0%, #b08a3e 55%, #5e4417 100%);
+    box-shadow: 0 0.2vh 0.4vh rgba(0, 0, 0, 0.7);
+}
+
+.scene4-screw-tr {
+    right: 1.6%;
+    top: 3%;
+    width: 1.5vh;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background:
+        linear-gradient(-20deg, transparent 44%, rgba(45, 30, 10, 0.85) 44%, rgba(45, 30, 10, 0.85) 56%, transparent 56%),
+        radial-gradient(circle at 35% 30%, #f3d68f 0%, #b08a3e 55%, #5e4417 100%);
+    box-shadow: 0 0.2vh 0.4vh rgba(0, 0, 0, 0.7);
+}
+
+.scene4-screw-bl {
+    left: 1.6%;
+    bottom: 3%;
+    width: 1.5vh;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background:
+        linear-gradient(80deg, transparent 44%, rgba(45, 30, 10, 0.85) 44%, rgba(45, 30, 10, 0.85) 56%, transparent 56%),
+        radial-gradient(circle at 35% 30%, #f3d68f 0%, #b08a3e 55%, #5e4417 100%);
+    box-shadow: 0 0.2vh 0.4vh rgba(0, 0, 0, 0.7);
+}
+
+.scene4-screw-br {
+    right: 1.6%;
+    bottom: 3%;
+    width: 1.5vh;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background:
+        linear-gradient(10deg, transparent 44%, rgba(45, 30, 10, 0.85) 44%, rgba(45, 30, 10, 0.85) 56%, transparent 56%),
+        radial-gradient(circle at 35% 30%, #f3d68f 0%, #b08a3e 55%, #5e4417 100%);
+    box-shadow: 0 0.2vh 0.4vh rgba(0, 0, 0, 0.7);
+}
+
+/* Signal meter: a cream face in a brass rim, top left of the panel. Placement knobs: left, top, width. */
+.scene4-meter {
+    left: 6%;
+    top: 10%;
+    width: 12vh;
+    aspect-ratio: 1;
+    box-sizing: border-box;
+    border-radius: 50%;
+    background: radial-gradient(circle at 45% 35%, #f1e7cf 0%, #ddd0b0 70%, #c9b98f 100%);
+    border: 0.6vh solid #a8823c;
+    box-shadow: inset 0 0 0 0.17vh #f0d48e, inset 0 0.4vh 1vh rgba(0, 0, 0, 0.35), 0 0.7vh 1.6vh rgba(0, 0, 0, 0.7);
+    z-index: 3;
+}
+
+.scene4-meter-face {
+    position: absolute;
+    left: 10%;
+    top: 22%;
+    width: 80%;
+}
+
+.scene4-meter-arc {
+    fill: none;
+    stroke: #3a2c1e;
+    stroke-width: 1.4;
+}
+
+.scene4-meter-ticks {
+    fill: none;
+    stroke: #3a2c1e;
+    stroke-width: 1.8;
+}
+
+/* Pivots on its bottom end, at the arc's centre. applyScene4Tuning swings it with the rotate property. */
+.scene4-meter-needle {
+    position: absolute;
+    left: calc(50% - 0.14vh);
+    bottom: 38%;
+    width: 0.28vh;
+    height: 36%;
+    background: #6e1e14;
+    border-radius: 0.14vh;
+    transform-origin: 50% 100%;
+    rotate: -55deg;
+    will-change: rotate; /* it moves every frame; on its own layer it turns without a repaint */
+}
+
+.scene4-meter-hub {
+    position: absolute;
+    left: calc(50% - 0.6vh);
+    bottom: calc(38% - 0.6vh);
+    width: 1.2vh;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #f3d68f 0%, #8a6a2c 100%);
+}
+
+/* Engraved labels: ivory paint in cut letters. Under the meter: left = the meter's left + half its width. */
+.scene4-label-signal {
+    left: calc(6% + 6vh);
+    top: 49%;
+    margin: 0;
+    translate: -50% 0;
+    font-family: var(--font-heading);
+    font-size: max(0.6vw, 10px);
+    letter-spacing: 0.3em;
+    color: #cdbd93;
+    text-shadow: 0 1px 0 rgba(0, 0, 0, 0.9);
+}
+
+/* The headphone terminals: two brass binding posts, bottom left of the panel, each with the hole a cord's
+   pin goes into. One rule each (placement knobs: left, top). */
+.scene4-terminal-left {
+    left: 8%;
+    top: 66%;
+    width: 2.4vh;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background:
+        radial-gradient(circle, #1a120a 0%, #1a120a 18%, rgba(26, 18, 10, 0) 24%),
+        radial-gradient(circle at 35% 30%, #f3d68f 0%, #b08a3e 55%, #5e4417 100%);
+    box-shadow: inset 0 0 0 0.25vh rgba(94, 68, 23, 0.6), 0 0.3vh 0.6vh rgba(0, 0, 0, 0.75);
+}
+
+.scene4-terminal-right {
+    left: 18%;
+    top: 66%;
+    width: 2.4vh;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background:
+        radial-gradient(circle, #1a120a 0%, #1a120a 18%, rgba(26, 18, 10, 0) 24%),
+        radial-gradient(circle at 35% 30%, #f3d68f 0%, #b08a3e 55%, #5e4417 100%);
+    box-shadow: inset 0 0 0 0.25vh rgba(94, 68, 23, 0.6), 0 0.3vh 0.6vh rgba(0, 0, 0, 0.75);
+}
+
+/* Beside the two terminals, on their right. */
+.scene4-label-phones {
+    left: calc(18% + 3.6vh);
+    top: calc(66% + 1.2vh);
+    margin: 0;
+    translate: 0 -50%;
+    font-family: var(--font-heading);
+    font-size: max(0.55vw, 9px);
+    letter-spacing: 0.3em;
+    color: #cdbd93;
+    text-shadow: 0 1px 0 rgba(0, 0, 0, 0.9);
+}
+
+/* The tuning dial, right of the panel. Placement knobs: left, top (its centre) and width. Sized in vh so it
+   stays round. */
+.scene4-dial {
+    left: 63%;
+    top: 56%;
+    width: 34vh;
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    z-index: 3;
+}
+
+.scene4-scale {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+
+.scene4-scale-tick {
+    stroke: #d9cba6;
+    stroke-linecap: round;
+}
+
+.scene4-scale-num {
+    fill: #d9cba6;
+    font-family: var(--font-heading);
+    font-size: 9px;
+    text-anchor: middle;
+    dominant-baseline: middle;
+}
+
+/* The operator's red grease-pencil mark at the station. */
+.scene4-scale-mark {
+    stroke: rgba(196, 58, 38, 0.9);
+    stroke-width: 2.6;
+    stroke-linecap: round;
+}
+
+/* A warm flare when the knob locks on the station, settling to a faint glow. */
+.scene4-knob-glow {
+    position: absolute;
+    left: 15%;
+    top: 15%;
+    width: 70%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle closest-side, rgba(255, 196, 110, 0.5) 0%, rgba(255, 170, 80, 0.18) 55%, rgba(255, 160, 70, 0) 100%);
+    opacity: 0;
+    transition: opacity 600ms ease-out;
+}
+
+.scene-4.is-scene4-ready .scene4-knob-glow {
+    opacity: 0.45;
+    animation: scene4-lock-flare 900ms ease-out;
+}
+
+@keyframes scene4-lock-flare {
+    0% { opacity: 0; }
+    25% { opacity: 1; }
+    100% { opacity: 0.45; }
+}
+
+/* The knob: knurled ebonite, a glossy face, an ivory pointer. Centred by position, not a transform, so the
+   rotate property applyScene4Tuning sets turns it on the spot. At rotate 0 the pointer points left, at 0 on
+   the scale; at 90deg it points straight up. */
+.scene4-knob {
+    position: absolute;
+    left: 30%;
+    top: 30%;
+    width: 40%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    /* Top to bottom: a soft highlight, the face (a centred disc out to 84% of the radius), and the knurled
+       rim showing round it. closest-side keeps the face a true circle of the knob's own radius. */
+    background:
+        radial-gradient(circle at 38% 32%, rgba(255, 245, 230, 0.13) 0%, rgba(255, 245, 230, 0) 38%),
+        radial-gradient(circle closest-side at 50% 50%, #1b1816 0%, #0d0c0b 70%, #080707 83%, rgba(0, 0, 0, 0) 84%),
+        repeating-conic-gradient(from 0deg, #34302c 0deg 4deg, #0a0908 4deg 8deg);
+    box-shadow: 0 0.8vh 1.8vh rgba(0, 0, 0, 0.75), inset 0 0 0 0.2vh #000;
+    will-change: rotate; /* turned every frame of a scrub; on its own layer it doesn't repaint */
+}
+
+.scene4-knob-pointer {
+    position: absolute;
+    left: 6%;
+    top: calc(50% - 0.28vh);
+    width: 36%;
+    height: 0.56vh;
+    border-radius: 0.28vh;
+    background: #e9dfc6;
+    box-shadow: 0 0 0.4vh rgba(233, 223, 198, 0.35);
+}
+
+/* Under the knob: left = the dial's left. */
+.scene4-label-tuning {
+    left: 63%;
+    top: 82%;
+    margin: 0;
+    translate: -50% 0;
+    font-family: var(--font-heading);
+    font-size: max(0.65vw, 10px);
+    letter-spacing: 0.35em;
+    color: #cdbd93;
+    text-shadow: 0 1px 0 rgba(0, 0, 0, 0.9);
+}
+
+/* The text, straight on the wall (no paper, the user's call), coloured like Scene 2's. One left-aligned block
+   (docs/writing-guide.md, 2.1). Placement knobs: left, top, width. */
+.scene4-text {
+    left: 50vw;
+    top: 64vh;
+    width: 40vw;
+    z-index: 4;
+}
+
+.scene4-dateline {
+    margin: 0 0 1.4vh;
+    font-family: var(--font-body);
+    font-size: max(0.95vw, 13px);
+    letter-spacing: 0.06em;
+    color: #c9a26a;
+    text-shadow: 0 0 10px rgba(0, 0, 0, 0.9);
+}
+
+/* The shadow keeps it clear of the chart's lines behind it. */
+.scene4-body {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: max(1.2vw, 16px);
+    line-height: 1.7;
+    color: #efe2c6;
+    text-shadow: 0 0 10px rgba(0, 0, 0, 0.9);
+}
+
+/* One letter of the message (buildScene4Decode). Until the tuning decodes it, it keeps its own width but
+   hides, and a noise character from data-n is drawn over it -- so the paragraph never re-flows. */
+.scene4-g {
+    position: relative;
+}
+
+.scene4-g.is-noise {
+    color: transparent;
+}
+
+/* Fills the letter's own box and centres the noise character in it, so it sits on the line like the real
+   letter would (a plain top: 0 put it on its own, taller line box and it dropped below the line). */
+.scene4-g.is-noise::after {
+    content: attr(data-n);
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    line-height: 1;
+    color: rgba(239, 226, 198, 0.42);
+}
+
+/* On Marconi's cream card the noise is ink, not cream. */
+.scene4-marconi-card .scene4-g.is-noise::after {
+    color: rgba(70, 58, 44, 0.5);
+}
+
+/* The hotspot is like the rest of the text until the station is locked; then a warm red with a dotted
+   underline -- no ring. */
+.scene-4.is-scene4-ready .scene4-hotspot {
+    color: #ec8f6e;
+    text-decoration: underline dotted rgba(236, 143, 110, 0.85);
+    text-underline-offset: 0.3em;
+    cursor: pointer;
+}
+
+.scene-4.is-scene4-ready .scene4-hotspot:hover {
+    color: #ffb08f;
+}
+
+/* The operator: a snapshot pinned to the wall, top right. The wrapper places it. Placement knobs: right,
+   top, height. The canvas is 735 x 768, so at height 32vh it is 30.6vh wide -- .scene4-marconi-wrap's right
+   offset counts on that. */
+.scene4-operator-wrap {
+    right: 5vw;
+    top: 11vh;
+    height: 32vh;
+    aspect-ratio: 735 / 768;
+    rotate: 2.5deg;
+    z-index: 3;
+}
+
+.scene4-operator {
+    display: block;
+    width: 100%;
+    height: 100%;
+    box-shadow: 0 0 0 1px rgba(200, 190, 160, 0.14), 0 1.4vh 3vh rgba(0, 0, 0, 0.6);
+}
+
+/* The brass drawing pin it hangs from, in the film strip's top edge. */
+.scene4-operator-tack {
+    position: absolute;
+    left: calc(50% - 0.8vh);
+    top: 0.5vh;
+    width: 1.6vh;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #f3d68f 0%, #b08a3e 55%, #5e4417 100%);
+    box-shadow: 0 0.4vh 0.6vh rgba(0, 0, 0, 0.65);
+}
+
+/* Static over the text only (the user's call): a small noise canvas stretched a little past the text, above
+   it, so the specks come out soft, its edges faded out so it reads as a haze, not a box. Its opacity follows
+   the tuning (applyScene4Tuning). */
+.scene4-static {
+    position: absolute;
+    top: -3vh;
+    left: -2vw;
+    width: calc(100% + 4vw);
+    height: calc(100% + 6vh);
+    opacity: 0;
+    pointer-events: none;
+    -webkit-mask-image: radial-gradient(ellipse closest-side, #000 55%, rgba(0, 0, 0, 0) 100%);
+    mask-image: radial-gradient(ellipse closest-side, #000 55%, rgba(0, 0, 0, 0) 100%);
+}
+
+/* On the wall beside the operator photo, on its left, without touching it (the user's call): right = the
+   photo's 5vw + its 30.6vh width + a gap. Placement knobs: right, top and width. When it opens
+   (js/chapter5.js, placeMarconi) it is lifted from this top only if it (or its card, if taller) would come
+   down onto the text. The photo is hidden by being clipped to nothing (.scene4-marconi-photo) until the
+   hotspot is clicked (.is-open). The canvas is 1332 x 743.
+   The wave it opens with starts at --wave-x / --wave-y and reaches --wave-r, all set by setMarconi(): the
+   point on the photo's bottom edge right above the clicked word, and the distance to its farthest corner.
+   --tilt-*: where the photo goes once the S has been heard, to show the label card behind it. Up and to the
+   left, a little smaller: to the right is the operator's photo, below it the text. */
+.scene4-marconi-wrap {
+    right: calc(5vw + 30.6vh + 2.5vw);
+    top: 10vh;
+    width: 24vw;
+    aspect-ratio: 1332 / 743;
+    z-index: 12;
+    pointer-events: none;
+    --wave-x: 50%;
+    --wave-y: 0px;
+    --wave-r: 60vw;
+    --tilt-x: -85%;
+    --tilt-y: -12%;
+    --tilt-rotate: -8deg;
+    --tilt-scale: 0.8;
+}
+
+/* The card and the photo over it, in the wrap's box. */
+.scene4-marconi-body {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+}
+
+/* The photo and everything on it. Revealed by a circle growing from the wave's start (the user's pick,
+   "คลื่นแผ่เปิดรูป"), even-paced, so the circle can be seen spreading -- a hard ease-out had it nearly open in
+   150ms. Then, at 1100ms, it tilts aside to show the card, overshooting a little as it settles. The circle is
+   in the photo's own frame, so it travels with the tilt and never cuts the photo. Closing: the photo comes
+   back over the card first, then the circle shrinks back into the point it came from. */
+.scene4-marconi-photo {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    clip-path: circle(0px at var(--wave-x) var(--wave-y));
+    transition: transform 450ms ease-in-out, clip-path 400ms cubic-bezier(0.5, 0, 0.8, 0.4) 450ms;
+}
+
+.scene4-marconi-wrap.is-open .scene4-marconi-photo {
+    clip-path: circle(var(--wave-r) at var(--wave-x) var(--wave-y));
+    transform: translate(var(--tilt-x), var(--tilt-y)) rotate(var(--tilt-rotate)) scale(var(--tilt-scale));
+    transition: clip-path 1000ms cubic-bezier(0.35, 0.1, 0.35, 1), transform 600ms cubic-bezier(0.3, 1.3, 0.5, 1) 1100ms;
+}
+
+/* Thin wave rings running ahead of the reveal's edge, from the same point, one after another (outside the
+   body, so its clip doesn't cut them). They go faster than the reveal, so the first one always leads it,
+   and spread on past the popup, fading out across the wall. Only while opening. */
+.scene4-marconi-ring {
+    position: absolute;
+    left: var(--wave-x);
+    top: var(--wave-y);
+    width: calc(var(--wave-r) * 2);
+    aspect-ratio: 1;
+    box-sizing: border-box;
+    border: 0.3vh solid rgba(255, 226, 170, 0.85);
+    border-radius: 50%;
+    box-shadow: 0 0 1.2vh rgba(255, 210, 140, 0.45);
+    transform: translate(-50%, -50%) scale(0);
+    opacity: 0;
+    pointer-events: none;
+}
+
+.scene4-marconi-wrap.is-open .scene4-marconi-ring {
+    animation: scene4-wave-ring 900ms cubic-bezier(0.15, 0.6, 0.3, 1) both;
+}
+
+.scene4-marconi-wrap.is-open .scene4-marconi-ring:nth-of-type(2) {
+    animation-delay: 130ms;
+}
+
+.scene4-marconi-wrap.is-open .scene4-marconi-ring:nth-of-type(3) {
+    animation-delay: 260ms;
+}
+
+@keyframes scene4-wave-ring {
+    0% { opacity: 0.85; transform: translate(-50%, -50%) scale(0.02); }
+    100% { opacity: 0; transform: translate(-50%, -50%) scale(1.06); }
+}
+
+.scene4-marconi-img {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+}
+
+/* The picture comes in blurred and dim, then clears once the S has been heard (750ms in, over 1.2s): a
+   blurred copy over the sharp photo that fades off. Fading a copy is opacity only -- animating the blur
+   itself repainted the photo every frame and dropped frames. Closing snaps it back for the next time, but
+   only once the photo is gone (450ms back over the card + 400ms shrinking away), so it never shows blurred. */
+.scene4-marconi-img-blur {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    filter: blur(5px) brightness(0.7) contrast(1.3);
+    will-change: opacity;
+    transition: opacity 0s linear 850ms;
+}
+
+.scene4-marconi-wrap.is-open .scene4-marconi-img-blur {
+    opacity: 0;
+    transition: opacity 1200ms ease-out 750ms; /* once the wave has opened (MARCONI_CLEAR_FROM) */
+}
+
+/* Static over the picture, inside its torn white border. Its opacity is set by frameMarconi. */
+.scene4-marconi-static {
+    position: absolute;
+    left: 5%;
+    top: 6%;
+    width: 90%;
+    height: 86%;
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* His S: three dots and the letter, on a dark pill over the photo's bottom-left corner. frameMarconi lights
+   the dots (.is-lit) and flashes each one while its beep sounds (.is-keyed). */
+.scene4-marconi-s {
+    position: absolute;
+    left: 5%;
+    bottom: 9%;
+    display: flex;
+    align-items: center;
+    gap: 0.7vh;
+    padding: 0.7vh 1vh;
+    border-radius: 2vh;
+    background: rgba(12, 9, 6, 0.66);
+}
+
+.scene4-marconi-dot {
+    width: 1.2vh;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: rgba(255, 190, 110, 0.22);
+    transition: background-color 120ms ease-out, box-shadow 120ms ease-out;
+}
+
+.scene4-marconi-dot.is-lit {
+    background: #ffc46e;
+    box-shadow: 0 0 0.8vh rgba(255, 180, 90, 0.8);
+}
+
+.scene4-marconi-dot.is-keyed {
+    background: #fff1d6;
+    box-shadow: 0 0 1.6vh 0.3vh rgba(255, 200, 120, 1);
+}
+
+.scene4-marconi-s-label {
+    margin-left: 0.5vh;
+    font-family: var(--font-heading);
+    font-size: max(0.85vw, 12px);
+    letter-spacing: 0.1em;
+    color: #e9dfc6;
+}
+
+/* Same as Edison's: hidden behind the photo, just inside its torn edge, as wide as it, as tall as its text.
+   It shows when the photo tilts away (1100ms), and closing, fades out as the photo comes back (like Edison's,
+   so the text doesn't linger). */
+.scene4-marconi-card {
+    position: absolute;
+    top: 3%;
+    left: 3%;
+    width: 94%;
+    box-sizing: border-box;
+    padding: 1.6vh 1.2vw 1.8vh;
+    background-color: #ece0c4;
+    color: #2a2118;
+    box-shadow: 0 0.8vh 2vh rgba(0, 0, 0, 0.45);
+    opacity: 0;
+    transition: opacity 250ms ease-in;
+}
+
+.scene4-marconi-wrap.is-open .scene4-marconi-card {
+    opacity: 1;
+    transition-delay: 1100ms;
+}
+
+.scene4-marconi-card-name {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: max(1vw, 14px);
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+.scene4-marconi-card-years {
+    margin: 0 0 0.9vh;
+    font-family: var(--font-body);
+    font-size: max(0.85vw, 12px);
+    line-height: 1.4;
+    color: #6b5a44;
+}
+
+.scene4-marconi-card-facts {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: max(0.92vw, 13px);
+    line-height: 1.6;
+}

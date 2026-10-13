@@ -1,1 +1,262 @@
-﻿# หน้าเนื้อหา Chapter 5 : ยุคไฟฟ้าและอิเล็กทรอนิกส์
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CHRONOS - Chapter 5: Electrical & Electronic Age</title>
+
+    <!-- CSS (global.css @imports the fonts) -->
+    <link rel="stylesheet" href="css/global.css">
+    <link rel="stylesheet" href="css/chapter5.css">
+</head>
+
+<body class="chapter5-page">
+    <!-- Navbar. data-era is the 0-based era index the picker uses: chapter 5 = 4. -->
+    <div id="navbar-root" data-era="4"></div>
+    <script src="js/navbar.js"></script>
+    <!-- Dev scroll readout. Required: applyScene2Reveal() calls updateScrollDebug() unguarded. -->
+    <script src="js/debug-overlay.js"></script>
+
+    <div class="chapter5-track">
+
+        <!-- ===================== Scene 1 ===================== -->
+        <!-- .is-arriving (added by js/chapter5.js once the art has decoded) plays the lamp coming on:
+             the filament flickers on, the glow spreads, the room comes up out of the dark, then the title.
+             Without it the scene stays dark. Every image is credited in assets/img/chapter5/README.txt. -->
+        <div class="scene-1" id="scene-1">
+            <!-- The bulb's light falloff is baked into this photo (bright in the middle, black at the edges),
+                 so the room only has to fade in. -->
+            <img src="assets/img/chapter5/menlo_park_room_1879.jpg" class="layer layer-room" alt="">
+
+            <!-- The wrapper places the lamp. Inside it: the halo behind the glass, the lamp, and the glowing
+                 filament, which is drawn on the same canvas as the lamp so it stays on the filament at any size. -->
+            <div class="layer scene1-bulb-wrap">
+                <div class="scene1-halo"></div>
+                <img src="assets/img/chapter5/edison_lamp_1879.png" class="scene1-bulb-img" alt="Edison Lamp">
+                <img src="assets/img/chapter5/edison_lamp_1879_glow.png" class="scene1-bulb-glow" alt="">
+            </div>
+
+            <!-- Lab glass close to the camera: dark, blurred, lit only on the edge that faces the lamp (all baked
+                 into the PNGs). Left corner: the Woulfe bottle with the round bottle in front; right corner: the bell jar. -->
+            <img src="assets/img/chapter5/foreground_woulfe_bottle.png" class="layer scene1-glass-woulfe" alt="">
+            <img src="assets/img/chapter5/foreground_round_bottle.png" class="layer scene1-glass-round" alt="">
+            <img src="assets/img/chapter5/foreground_bell_jar.png" class="layer scene1-glass-jar" alt="">
+
+            <div class="scene-title">
+                <h1 class="scene-title-main" data-th="ยุคไฟฟ้าและอิเล็กทรอนิกส์"></h1>
+            </div>
+
+            <!-- ===================== Scene 2 ===================== -->
+            <!-- Same room, so it lives inside .scene-1. The wheel scrubs one timeline (js/chapter5.js): the title
+                 fades, the camera pans left (room, lamp and glass slide right), then the text and Edison's photo
+                 come up out of the dark. Everything below starts hidden. -->
+            <div class="layer scene2-text">
+                <p class="scene2-dateline" data-th="เมนโลพาร์ก รัฐนิวเจอร์ซีย์ 22 ตุลาคม 1879"></p>
+                <p class="scene2-body"
+                    data-th="ไส้&#x2060;หลอดคาร์บอนเส้นนั้นยังเรืองแสงอยู่ โทมัส เอ&#x2060;ดิ&#x2060;สัน กับผู้ช่วยเฝ้าดูมันอยู่ข้างโต๊ะ ไส้&#x2060;หลอดเส้นนี้จะสว่างอยู่ได้ 13&nbsp;ชั่วโมงครึ่งกว่าจะขาด ถนนในเมืองใหญ่ใช้ตะเกียง&#x2060;แก๊สกันมาหลายสิบปีแล้ว ก่อนหน้านี้ก็มีคนทำหลอด&#x2060;ไฟ&#x2060;ได้ แต่ไส้&#x2060;หลอดขาดเร็วเกินกว่าจะใช้จริง">
+                </p>
+            </div>
+
+            <!-- The wrapper places Edison and carries his entrance. The img takes the click (only once the scene has
+                 fully arrived) and lifts on hover. The label card lies hidden behind the photo; a click tilts the
+                 photo aside to show it (.is-open on the wrapper). A museum label: name / years / facts. -->
+            <div class="layer scene2-edison-wrap" id="scene2-edison-wrap">
+                <div class="scene2-edison-card" id="scene2-edison-card">
+                    <p class="scene2-edison-card-name" data-th="โทมัส เอดิสัน (Thomas Edison)"></p>
+                    <p class="scene2-edison-card-years" data-th="1847–1931"></p>
+                    <p class="scene2-edison-card-facts"
+                        data-th="ระหว่างปี&nbsp;1878–1880 ทีมของเขาลองทำไส้&#x2060;หลอดจากวัสดุหลายพันแบบ ตั้งแต่โลหะ ด้ายฝ้าย ไปจนถึงขนเครา ปี&nbsp;1880 ผู้ช่วยคน&#x2060;หนึ่งได้ไผ่จากศาลเจ้าอิวาชิมิซุ ฮา&#x2060;จิ&#x2060;มัง&#x2060;งู ใกล้เกียวโต ไส้&#x2060;หลอดจากไผ่นี้สว่างได้ราว 1,200&nbsp;ชั่วโมง">
+                    </p>
+                </div>
+                <img src="assets/img/chapter5/edison_portrait_1878_framed.png" class="scene2-edison-img" id="scene2-edison-img" alt="Thomas Edison">
+            </div>
+        </div>
+
+        <!-- ===================== Scene 3 ===================== -->
+        <!-- Niagara to Buffalo, 1896. Everything is in place when the page slides up. The wheel then scrubs the
+             power down the line (js/chapter5.js): a spark runs from the generator along the poles, lighting the
+             wire behind it, and when it reaches Buffalo the night street lights up. The wire and poles are drawn
+             by js/chapter5.js from where the two photos actually sit, so they always meet the photos' edges. -->
+        <div class="scene-3" id="scene-3">
+            <div class="layer scene3-stars" id="scene3-stars" aria-hidden="true"></div>
+
+            <svg class="layer scene3-wires" id="scene3-wires" aria-hidden="true">
+                <g id="scene3-poles"></g>
+                <path class="scene3-wire-base" id="scene3-wire-base"></path>
+                <path class="scene3-wire-glow" id="scene3-wire-glow"></path>
+                <path class="scene3-wire-lit" id="scene3-wire-lit"></path>
+            </svg>
+
+            <img src="assets/img/chapter5/niagara_falls_1896_framed.png" class="layer scene3-falls" alt="Niagara Falls">
+            <img src="assets/img/chapter5/niagara_generator_framed.png" class="layer scene3-generator" id="scene3-generator" alt="Niagara generator">
+
+            <!-- The framed photo is the street lit; the night photo covers only its picture area (top 10.915%,
+                 height 78.17% of the canvas) and fades out when the power arrives. The two glows sit on the
+                 globes of the arc lamp in the middle of the street. -->
+            <div class="layer scene3-buffalo-wrap" id="scene3-buffalo-wrap">
+                <img src="assets/img/chapter5/buffalo_main_street_1900_framed.png" class="scene3-buffalo-img" alt="Main Street, Buffalo">
+                <img src="assets/img/chapter5/buffalo_main_street_1900_night.jpg" class="scene3-buffalo-night" id="scene3-buffalo-night" alt="">
+                <div class="scene3-buffalo-glow-left" id="scene3-buffalo-glow-left"></div>
+                <div class="scene3-buffalo-glow-right" id="scene3-buffalo-glow-right"></div>
+            </div>
+
+            <!-- The spark rides the wire; the distance it has covered rides above it. -->
+            <div class="layer scene3-spark-wrap" id="scene3-spark-wrap">
+                <div class="scene3-spark"></div>
+                <span class="scene3-km" id="scene3-km"></span>
+            </div>
+
+            <div class="layer scene3-text">
+                <p class="scene3-dateline" data-th="16 พฤศจิกายน 1896"></p>
+                <p class="scene3-body"
+                    data-th="ไฟถนนและรถรางในเมืองบัฟ&#x2060;ฟา&#x2060;โลเริ่มใช้ไฟฟ้าจากน้ำตกไน&#x2060;แอง&#x2060;กา&#x2060;รา ซึ่งวิ่งมาตามสายไฟไกลราว 42&nbsp;กิโลเมตร ไฟฟ้ากระแส&#x2060;ตรงของเอ&#x2060;ดิ&#x2060;สันส่งได้ไกลไม่ถึง 1.6&nbsp;กิโลเมตร ไฟฟ้าที่มาถึงบัฟ&#x2060;ฟา&#x2060;โลเป็นไฟฟ้ากระแส&#x2060;สลับ ซึ่งแปลงให้มีแรงดันสูงแล้วส่งไปได้ไกลกว่ามาก เครื่องปั่นไฟที่น้ำตกสร้างตามแบบระบบไฟฟ้ากระแส&#x2060;สลับของ นิ&#x2060;โค&#x2060;ลา&nbsp;เทส&#x2060;ลา">
+                </p>
+            </div>
+
+            <!-- Same build as Edison's in Scene 2: the img takes the click (once the power has reached Buffalo) and
+                 tilts aside to show the label card hidden behind it. -->
+            <div class="layer scene3-tesla-wrap" id="scene3-tesla-wrap">
+                <div class="scene3-tesla-card" id="scene3-tesla-card">
+                    <p class="scene3-tesla-card-name" data-th="นิโคลา เทสลา (Nikola Tesla)"></p>
+                    <p class="scene3-tesla-card-years" data-th="1856–1943"></p>
+                    <p class="scene3-tesla-card-facts"
+                        data-th="ปี&nbsp;1888 บริษัทของจอร์จ เวส&#x2060;ติง&#x2060;เฮาส์ ซื้อสิทธิ์ใช้สิทธิบัตรมอเตอร์ไฟฟ้ากระแส&#x2060;สลับของเขา ฝ่ายเอ&#x2060;ดิ&#x2060;สันพยายามทำให้คนกลัวไฟฟ้าแบบนี้ ทั้งช็อตสัตว์ให้คนดู และผลัก&#x2060;ดันให้ใช้ไฟฟ้ากระแส&#x2060;สลับกับเก้าอี้ไฟฟ้าประหารนักโทษ">
+                    </p>
+                </div>
+                <img src="assets/img/chapter5/tesla_portrait_1890_framed.png" class="scene3-tesla-img" id="scene3-tesla-img" alt="Nikola Tesla">
+            </div>
+        </div>
+
+        <!-- ===================== Scene 4 ===================== -->
+        <!-- The First World War, 1914: a British wireless room at night. The receiver -- a mahogany cabinet with
+             a black ebonite front -- is at the left, its aerial wire running up and out through the wall; the
+             text is at the right, the operator's snapshot is pinned to the wall, and the Atlantic's
+             telegraph cables are traced faintly on the wall behind them all. Each
+             scroll clicks the tuning knob on to the next numbered tick
+             (js/chapter5.js, handleScene4Tuning): it rests at 0, then stops at 30, 60, 90, 120 and the station the
+             operator pencilled in at 150. Off-station, static clouds the text and the text is noise; tick by tick the static
+             thins and the message decodes, letter by letter, into Thai. With sound on, the static hiss is
+             synthesised live (Web Audio). Once tuned, "คลื่นวิทยุ" is the hotspot for Marconi's kite photo, which
+             opens on the wall beside the operator's snapshot.
+             The engravings are English on purpose: they are props on a British set. -->
+        <div class="scene-4" id="scene-4">
+            <!-- The cable chart on the wall: the North Atlantic of the US Hydrographic Office's 1913 chart of the
+                 world's telegraph cables and radio stations, its ink lifted off the paper so it lies on the wall
+                 itself (the user's idea), fading out at its edges. -->
+            <img src="assets/img/chapter5/cable_map_1913_lines.png" class="layer scene4-map" alt="">
+
+            <!-- The light of the desk lamp (off screen, top left). -->
+            <div class="layer scene4-lamplight"></div>
+
+            <!-- The aerial wire: up from the post on the receiver's cabinet to the first insulator, then along the
+                 wall through the second and out at the left, to the aerial outside. Drawn by layoutScene4Aerial()
+                 through where the post and the insulators actually sit, so it follows them when they are moved. -->
+            <svg class="layer scene4-aerial" aria-hidden="true">
+                <path class="scene4-aerial-shadow" id="scene4-aerial-shadow"></path>
+                <path class="scene4-aerial-wire" id="scene4-aerial-wire"></path>
+            </svg>
+            <div class="layer scene4-insulator-1" id="scene4-insulator-1"></div>
+            <div class="layer scene4-insulator-2" id="scene4-insulator-2"></div>
+
+            <!-- The receiver. The cabinet places it; everything on its front panel is placed in % of the panel. -->
+            <div class="layer scene4-radio">
+                <div class="scene4-aerial-post" id="scene4-aerial-post"></div>
+                <div class="scene4-radio-panel">
+                    <div class="layer scene4-screw-tl"></div>
+                    <div class="layer scene4-screw-tr"></div>
+                    <div class="layer scene4-screw-bl"></div>
+                    <div class="layer scene4-screw-br"></div>
+
+                    <!-- Signal meter. The needle is swung by applyScene4Tuning: up with the tuning, twitching with each
+                         Morse mark, jittering with the static. -->
+                    <div class="layer scene4-meter">
+                        <svg class="scene4-meter-face" viewBox="-50 -50 100 60" aria-hidden="true">
+                            <path d="M -38 0 A 38 38 0 0 1 38 0" class="scene4-meter-arc"></path>
+                            <path d="M -38 0 L -33 0 M -26.9 -26.9 L -23.3 -23.3 M 0 -38 L 0 -33 M 26.9 -26.9 L 23.3 -23.3 M 38 0 L 33 0" class="scene4-meter-ticks"></path>
+                        </svg>
+                        <div class="scene4-meter-needle" id="scene4-meter-needle"></div>
+                        <div class="scene4-meter-hub"></div>
+                    </div>
+                    <p class="layer scene4-label-signal">SIGNAL</p>
+
+                    <!-- The headphone terminals. -->
+                    <div class="layer scene4-terminal-left"></div>
+                    <div class="layer scene4-terminal-right"></div>
+                    <p class="layer scene4-label-phones">PHONES</p>
+
+                    <!-- Tuning dial. The 0-180 scale (and the operator's red pencil mark at the station) is drawn into the
+                         SVG by buildScene4Scale(); the knob turns over it. -->
+                    <div class="layer scene4-dial" id="scene4-dial">
+                        <svg class="scene4-scale" id="scene4-scale" viewBox="-100 -100 200 200" aria-hidden="true"></svg>
+                        <div class="scene4-knob-glow"></div>
+                        <div class="scene4-knob" id="scene4-knob">
+                            <div class="scene4-knob-pointer"></div>
+                        </div>
+                    </div>
+                    <p class="layer scene4-label-tuning">TUNING</p>
+                </div>
+            </div>
+
+            <!-- The text, straight on the wall (no paper, the user's call). Each letter of the body is wrapped by
+                 buildScene4Decode() so it can show noise until the tuning reaches it, without the paragraph ever
+                 re-flowing. -->
+            <div class="layer scene4-text">
+                <p class="scene4-dateline" data-th="สงครามโลกครั้งที่หนึ่ง ปี&nbsp;1914"></p>
+                <p class="scene4-body" id="scene4-body"><span data-th="เสียงสั้นยาวของรหัสมอร์สดังอยู่ในหูฟังของพนักงานวิทยุชาวอังกฤษ เขากำลังจดข่าวของฝ่ายเยอรมนี หนึ่งวันหลังอังกฤษประกาศสงคราม เรืออังกฤษตัดสายโทรเลขใต้ทะเลของเยอรมนี เยอรมนีจึงต้องส่งข่าวทางวิทยุมากขึ้น และ"></span><span class="scene4-hotspot" id="scene4-hotspot" data-th="คลื่น&#x2060;วิทยุ"></span><span data-th="นั้นใครตั้งเสา&#x2060;อากาศก็รับได้"></span></p>
+                <!-- Static over the text only, thinning a step with each tick toward the station (frameScene4). -->
+                <canvas class="scene4-static" id="scene4-static" width="320" height="140" aria-hidden="true"></canvas>
+            </div>
+
+            <!-- The operator, a snapshot pinned to the wall. The wrapper places it; the tack sits on its top edge. -->
+            <div class="layer scene4-operator-wrap">
+                <img src="assets/img/chapter5/wireless_operator_ww1_framed.png" class="scene4-operator" alt="Wireless operator">
+                <span class="scene4-operator-tack"></span>
+            </div>
+
+            <!-- Marconi, brought up by the hotspot as if his 1901 signal were coming in: the kite photo rises under
+                 static, his S lights and sounds, the photo clears, then it tilts aside by itself to show the label
+                 card hidden behind it, whose facts decode. On the wall beside the operator's snapshot, above the
+                 text. Hidden until then. -->
+            <div class="layer scene4-marconi-wrap" id="scene4-marconi-wrap">
+                <!-- It opens as a radio wave rising from the clicked word below it: the body is revealed by a growing
+                     circle (clip-path), and these three rings run just ahead of its edge, outside the clip. -->
+                <span class="scene4-marconi-ring"></span>
+                <span class="scene4-marconi-ring"></span>
+                <span class="scene4-marconi-ring"></span>
+                <div class="scene4-marconi-body" id="scene4-marconi-body">
+                    <div class="scene4-marconi-card">
+                        <p class="scene4-marconi-card-name" data-th="สัญญาณวิทยุข้ามมหาสมุทรแอตแลนติก"></p>
+                        <p class="scene4-marconi-card-years" data-th="12 ธันวาคม 1901"></p>
+                        <p class="scene4-marconi-card-facts"
+                            data-th="กูก&#x2060;ลิ&#x2060;เอล&#x2060;โม มาร์&#x2060;โค&#x2060;นี ใช้ว่าวยกเสา&#x2060;อากาศขึ้นที่นิว&#x2060;ฟัน&#x2060;ด์&#x2060;แลนด์ แล้วฟังตัวอักษร S ในรหัสมอร์สที่ส่งซ้ำๆ มาจากคอร์น&#x2060;วอลล์ อังกฤษ ห่างออกไปราว 3,500&nbsp;กิโลเมตร ไม่มีเครื่องใดบันทึกสัญญาณไว้ นัก&#x2060;ประวัติศาสตร์บาง&#x2060;ส่วนจึงยังสงสัยว่าเขาได้ยินจริงหรือ&#x2060;ไม่">
+                        </p>
+                    </div>
+                    <!-- The photo and everything on it, which tilt aside together. -->
+                    <div class="scene4-marconi-photo" id="scene4-marconi-photo">
+                        <img src="assets/img/chapter5/marconi_kite_1901_framed.png" class="scene4-marconi-img" alt="Marconi's kite aerial, Signal Hill, 1901">
+                        <img src="assets/img/chapter5/marconi_kite_1901_framed.png" class="scene4-marconi-img-blur" alt="">
+                        <!-- The picture coming in: a blurred copy over the photo that fades off, static over it that clears
+                             (frameMarconi), and his S -- dot dot dot -- lighting in time with the beeps. -->
+                        <canvas class="scene4-marconi-static" id="scene4-marconi-static" width="200" height="110" aria-hidden="true"></canvas>
+                        <div class="scene4-marconi-s" aria-hidden="true">
+                            <span class="scene4-marconi-dot"></span>
+                            <span class="scene4-marconi-dot"></span>
+                            <span class="scene4-marconi-dot"></span>
+                            <span class="scene4-marconi-s-label">S</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Shared mute state (Scene 4 has sound). Must load before the page script. -->
+    <script src="js/audio-settings.js"></script>
+
+    <!-- JS -->
+    <script src="js/chapter5.js"></script>
+</body>
+
+</html>
