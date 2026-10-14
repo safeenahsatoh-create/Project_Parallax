@@ -128,6 +128,46 @@
             </div>
         </div>
 
+        <!-- ===================== Fleming (story 5.3) ===================== -->
+        <!-- England, 1904. One of the valves Fleming first used, in October 1904 (the frontispiece of his 1919
+             book), kept as a print in a pool of light. It arrives looking like a plain lamp. Each scroll plays one
+             beat (js/chapter5.js, handleFlemingBeats), and the text comes up a sentence per beat:
+               1  the plate appears inside the lamp
+               2  the filament heats; the current crosses from it to the plate, one way only
+               3  the last sentence (the radio waves running past the valve were taken out, the user's call)
+             Once all three have played, "แผ่นโลหะ" is the hotspot for de Forest's Audion: a grid draws itself
+             between the filament and the plate, and the label comes up. -->
+        <div class="scene-fleming" id="scene-fleming">
+            <!-- The valve. Everything inside is on the print's canvas (656 x 1464) in %, so it stays on the valve at
+                 any size: the print with the plate painted out, the real plate over its spot, the dark that closes
+                 in when the filament lights, the glow, the current, and the Audion's grid. -->
+            <div class="layer fleming-valve-wrap" id="fleming-valve-wrap">
+                <img src="assets/img/chapter5/fleming_valve_1904.jpg" class="fleming-valve-img" alt="Fleming's oscillation valve, 1904">
+                <img src="assets/img/chapter5/fleming_valve_1904_plate.png" class="fleming-valve-plate" alt="">
+                <div class="fleming-dim"></div>
+                <div class="fleming-halo"></div>
+                <img src="assets/img/chapter5/fleming_valve_1904_glow.png" class="fleming-valve-glow" alt="">
+                <div class="fleming-electrons" id="fleming-electrons"></div>
+                <svg class="fleming-grid" viewBox="0 0 10 100" preserveAspectRatio="none" aria-hidden="true">
+                    <polyline pathLength="1" points="5,0 0,4 10,12 0,20 10,28 0,36 10,44 0,52 10,60 0,68 10,76 0,84 10,92 5,100"></polyline>
+                </svg>
+            </div>
+
+            <div class="layer fleming-text">
+                <p class="fleming-dateline" data-th="อังกฤษ ปี&nbsp;1904"></p>
+                <p class="fleming-body"><span class="fleming-line-1"><span data-th="จอห์น แอม&#x2060;โบรส เฟลม&#x2060;มิง ต่อสายเข้ากับหลอดแก้วที่หน้าตาเหมือนหลอด&#x2060;ไฟของเอ&#x2060;ดิ&#x2060;สัน แต่ในหลอดมี"></span><span class="fleming-hotspot" id="fleming-hotspot" data-th="แผ่น&#x2060;โลหะ"></span><span data-th="อีกแผ่นอยู่ข้างไส้&#x2060;หลอด"></span></span><span class="fleming-line-2" data-th=" เมื่อไส้&#x2060;หลอดร้อน ไฟฟ้าจะวิ่งข้ามสุญ&#x2060;ญา&#x2060;กาศไปหาแผ่น&#x2060;โลหะได้ทางเดียว เอ&#x2060;ดิ&#x2060;สันเห็นไฟฟ้าวิ่งแบบนี้ในหลอด&#x2060;ไฟของเขาตั้งแต่ปี&nbsp;1880 แต่ตอนนั้นยังหาประ&#x2060;โยชน์จากมันไม่เจอ"></span><span class="fleming-line-3" data-th=" ตอนนี้เฟลม&#x2060;มิงทำงานให้บริษัทข&#x2060;อ&#x2060;ง&#x2060;มาร์&#x2060;โค&#x2060;นี และใช้หลอดนี้จับสัญ&#x2060;ญาณวิทยุ"></span></p>
+            </div>
+
+            <!-- De Forest's Audion, brought up by the hotspot. A museum label: name / year / facts. -->
+            <div class="layer fleming-audion-card" id="fleming-audion-card">
+                <p class="fleming-audion-card-name" data-th="ออดิออน (Audion)"></p>
+                <p class="fleming-audion-card-years" data-th="1906"></p>
+                <p class="fleming-audion-card-facts"
+                    data-th="ลี เดอ&nbsp;ฟอ&#x2060;เรสต์ นัก&#x2060;ประดิษฐ์ชาวอเมริกัน ใส่ลวดที่ดัดเป็นตะ&#x2060;แกรงไว้ระหว่างไส้&#x2060;หลอดกับแผ่น&#x2060;โลหะ หลอดจึงจับสัญ&#x2060;ญาณวิทยุได้ไวขึ้นมาก ราวปี&nbsp;1912 นัก&#x2060;วิจัยหลายคนพบ&#x2060;ว่าหลอดแบบนี้ขยายสัญ&#x2060;ญาณที่แผ่วให้แรงขึ้นได้ด้วย">
+                </p>
+            </div>
+        </div>
+
         <!-- ===================== Scene 4 ===================== -->
         <!-- The First World War, 1914: a British wireless room at night. The receiver -- a mahogany cabinet with
              a black ebonite front -- is at the left, its aerial wire running up and out through the wall; the
@@ -246,6 +286,79 @@
                             <span class="scene4-marconi-s-label">S</span>
                         </div>
                     </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===================== Election night (story 5.5) ===================== -->
+        <!-- 2 November 1920, at night. The background is a photo of Pittsburgh by night (Detroit Publishing,
+             1900-1915; the user's pick). Over it, as black silhouettes in the dark foreground: the Westinghouse works
+             with the shack on its roof and the aerial (left), and Conrad's garage (right). The photo of KDKA's
+             transmitting room (c. 1921) is in the sky at the top left, the text at the top right. Silent (the
+             user's pick). Each scroll plays one beat (js/chapter5.js, handleBroadcastBeats), and the text comes up
+             a paragraph per beat:
+               1  the broadcast: rings spread once from the aerial, and windows across the city light behind them
+               2  Conrad standing by: his garage window lights amber
+               3  1930: the city dims, the farm family takes the studio photo's place, and a row of ten houses
+                  comes up, four of them lit
+             From beat 2, "แฟรงก์ คอนราด" is the hotspot for his label: the photo of his garage station rises out of
+             his garage, then tilts aside to show the card behind it. -->
+        <div class="scene-broadcast" id="scene-broadcast">
+            <!-- The photo as one 16:9 cover box, held to the bottom of the screen. Everything drawn on it is in the
+                 SVG's viewBox (1600 x 900, the photo's own frame), so it stays on its buildings at any size. -->
+            <div class="layer broadcast-bg" id="broadcast-bg">
+                <img src="assets/img/chapter5/pittsburg_by_night_bg.jpg" class="broadcast-bg-img" alt="Pittsburgh by night, c. 1900-1915">
+                <div class="broadcast-garage-glow"></div>
+                <svg class="broadcast-town" id="broadcast-town" viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true"></svg>
+            </div>
+
+            <!-- 1930: the night of 1920 dims behind the row of ten (beat 3). -->
+            <div class="layer broadcast-dim"></div>
+
+            <!-- The rings of the broadcast, centred on the aerial's top by layoutBroadcastWaves(). -->
+            <svg class="layer broadcast-waves" id="broadcast-waves" aria-hidden="true">
+                <circle class="broadcast-wave"></circle>
+                <circle class="broadcast-wave"></circle>
+                <circle class="broadcast-wave"></circle>
+            </svg>
+
+            <img src="assets/img/chapter5/kdka_studio_1921_framed.png" class="layer broadcast-studio" alt="KDKA's transmitting room, East Pittsburgh, c. 1921">
+            <img src="assets/img/chapter5/farm_family_radio_1926_framed.png" class="layer broadcast-farm" alt="A farm family listening to their radio, 1926">
+
+            <!-- 1930: ten houses, four with a radio (beat 3). The four are marked .is-radio and light in order (--n). -->
+            <div class="layer broadcast-ten" aria-hidden="true">
+                <span class="broadcast-ten-house" style="--i: 0"></span>
+                <span class="broadcast-ten-house is-radio" style="--i: 1; --n: 0"></span>
+                <span class="broadcast-ten-house" style="--i: 2"></span>
+                <span class="broadcast-ten-house" style="--i: 3"></span>
+                <span class="broadcast-ten-house is-radio" style="--i: 4; --n: 1"></span>
+                <span class="broadcast-ten-house" style="--i: 5"></span>
+                <span class="broadcast-ten-house is-radio" style="--i: 6; --n: 2"></span>
+                <span class="broadcast-ten-house" style="--i: 7"></span>
+                <span class="broadcast-ten-house" style="--i: 8"></span>
+                <span class="broadcast-ten-house is-radio" style="--i: 9; --n: 3"></span>
+            </div>
+
+            <div class="layer broadcast-text" id="broadcast-text">
+                <p class="broadcast-dateline" data-th="อีสต์พิตต์ส&#x2060;เบิร์ก รัฐเพน&#x2060;ซิล&#x2060;เว&#x2060;เนีย 2&nbsp;พฤศจิกายน 1920"></p>
+                <p class="broadcast-para broadcast-para-1" data-th="ในเพิงบนหลังคาโรงงานของบริษัทเวส&#x2060;ติง&#x2060;เฮาส์ ชายคนหนึ่งอ่านผลเลือกตั้งประธานาธิบดีใส่ไมโคร&#x2060;โฟน ใครมีเครื่องรับวิทยุก็ได้ยิน คืน&#x2060;นั้นมีคนฟังอยู่ราว 1,000&nbsp;คน"></p>
+                <p class="broadcast-para broadcast-para-2"><span class="broadcast-hotspot" id="broadcast-hotspot" data-th="แฟรงก์&nbsp;คอน&#x2060;ราด"></span><span data-th=" วิศวกรของบริษัท นั่งเฝ้าเครื่องส่งของตัวเองอยู่ในโรงรถข้างบ้าน เผื่อเครื่องที่โรงงานเสีย"></span></p>
+                <p class="broadcast-para broadcast-para-3" data-th="ถึงปี&nbsp;1930 บ้านในสหรัฐอเมริการาว 4&nbsp;ใน&nbsp;10&nbsp;หลังมีวิทยุไว้ฟังข่าว&#x2060;และ&#x2060;เพลง"></p>
+            </div>
+
+            <!-- Conrad's label, brought up by the hotspot. The wrapper places it; .broadcast-conrad-rise grows out of
+                 his garage in the town (its transform-origin is set by aimConrad()); the photo inside it tilts aside
+                 to show the card behind (the tilt is CSS, like Tesla's). One job per wrapper. -->
+            <div class="layer broadcast-conrad-wrap" id="broadcast-conrad-wrap">
+                <div class="broadcast-conrad-card" id="broadcast-conrad-card">
+                    <p class="broadcast-conrad-card-name" data-th="แฟรงก์ คอนราด (Frank Conrad)"></p>
+                    <p class="broadcast-conrad-card-years" data-th="1874–1941"></p>
+                    <p class="broadcast-conrad-card-facts"
+                        data-th="ตุลาคม&nbsp;1919 เขาเริ่มเปิดแผ่นเสียงออก&#x2060;อากาศจากชั้นบนของโรงรถข้างบ้าน กันยายน&nbsp;1920 ห้างสรรพสินค้าในพิตต์ส&#x2060;เบิร์กลงโฆษณาขายเครื่องรับ และบอกว่าพนักงานได้ยินเพลงจากสถานีของเขา รองประธานของเวส&#x2060;ติง&#x2060;เฮาส์เห็นโฆษณานั้น จึงสั่งให้ตั้งสถานีของบริษัทให้ทันคืนเลือกตั้ง สถานีนี้ต่อมาได้ชื่อว่า&nbsp;KDKA">
+                    </p>
+                </div>
+                <div class="broadcast-conrad-rise" id="broadcast-conrad-rise">
+                    <img src="assets/img/chapter5/conrad_8xk_garage_1920_framed.png" class="broadcast-conrad-img" alt="Frank Conrad's station 8XK in his garage, 1920">
                 </div>
             </div>
         </div>

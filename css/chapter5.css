@@ -7,7 +7,8 @@ body.chapter5-page {
 
 /* Scenes stack as 100vh siblings inside .chapter5-track, same as chapter 4: goToScene() in
    js/chapter5.js slides the track to translateY(-N * 100vh). Scene 2 is the same room as Scene 1 (it
-   lives inside .scene-1), so the track's pages are .scene-1 (Scenes 1-2) and .scene-3.
+   lives inside .scene-1), so the track's pages are .scene-1 (Scenes 1-2), .scene-3, .scene-fleming,
+   .scene-4 and .scene-broadcast.
    The navbar keeps global.css's light-on-dark colours: every scene so far is dark. */
 
 .chapter5-track {
@@ -719,6 +720,299 @@ body.chapter5-page {
 }
 
 .scene3-tesla-card-facts {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: max(0.92vw, 13px);
+    line-height: 1.6;
+}
+
+/* ===================== Chapter 5 - Fleming (story 5.3) ===================== */
+
+/* England, 1904, in the dark of Scene 1's room. The valve is a print baked onto that same colour (#0b0907),
+   so the pool of light it sits in has no edge. Each beat is a class on the scene, set by applyFlemingBeat()
+   in js/chapter5.js, and they add up: .is-beat-1 (the plate), .is-beat-2 (the filament lit, the current),
+   .is-beat-3 (the last sentence); .is-fleming-ready once all three have played; .is-audion-open while the Audion's
+   label is up. Everything below is a transition on those classes, so scrolling back plays it in reverse. */
+.scene-fleming {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    background-color: #0b0907;
+}
+
+/* Placement knobs: left, top, height. Sized in vh: the canvas is 656 x 1464 (the top 280px is paper added
+   above the print, for the pool to fade out in), so it is 66.5vh wide at this height. left puts the bulb's
+   centre (50.6% across the canvas) at 62vw; top puts the bulb near the top of the screen. The legs run off
+   the bottom.
+   The mask softens the pool's left and right edges (the user's ask): clear at the outer stops, solid
+   between the inner ones. Knobs: the four % stops (across the canvas). The bulb, filament and plate sit
+   at 41-58%, inside the solid part. Everything in the wrapper fades with it. */
+.fleming-valve-wrap {
+    left: calc(62vw - 33.65vh);
+    top: -25.4vh;
+    height: 148.4vh;
+    aspect-ratio: 656 / 1464;
+    -webkit-mask-image: linear-gradient(to right, transparent 4%, #000 34%, #000 68%, transparent 98%);
+    mask-image: linear-gradient(to right, transparent 4%, #000 34%, #000 68%, transparent 98%);
+}
+
+/* The print with the plate painted out: what looks like a plain lamp. */
+.fleming-valve-img {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+/* The real plate, over the painted-out spot on the same canvas. Beat 1. */
+.fleming-valve-plate {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 1400ms ease-in-out;
+}
+
+.scene-fleming.is-beat-1 .fleming-valve-plate {
+    opacity: 1;
+}
+
+/* The room's dark closing in on the bulb as the filament lights, so the glow tells against the pale print.
+   The background's own colour, so it has no edge either. Beat 2. */
+.fleming-dim {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 24% 12.1% at 47% 36.1%, rgba(11, 9, 7, 0) 0%, rgba(11, 9, 7, 0.2) 55%, rgba(11, 9, 7, 0.62) 100%);
+    opacity: 0;
+    transition: opacity 1200ms ease-in-out;
+}
+
+.scene-fleming.is-beat-2 .fleming-dim {
+    opacity: 1;
+}
+
+/* Warm light round the filament, inside the glass (the filament's middle is at 46% / 36.9% of the
+   canvas). Beat 2. */
+.fleming-halo {
+    position: absolute;
+    left: 46%;
+    top: 36.9%;
+    width: 46%;
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(circle, rgba(255, 196, 120, 0.42) 0%, rgba(255, 160, 70, 0.16) 35%, rgba(255, 140, 50, 0) 68%);
+    opacity: 0;
+    transition: opacity 1200ms ease-in-out;
+}
+
+.scene-fleming.is-beat-2 .fleming-halo {
+    opacity: 1;
+}
+
+/* The filament's hairpin glowing, drawn along its path on the same canvas (minus the leg the plate hides).
+   Beat 2. */
+.fleming-valve-glow {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 900ms ease-in-out;
+}
+
+.scene-fleming.is-beat-2 .fleming-valve-glow {
+    opacity: 1;
+}
+
+/* The current: sparks leaving the hot filament and crossing to the plate, never the other way. Placed by
+   buildFlemingElectrons() in % of the canvas; a size container, so each spark's run (--run) is in cqw, a
+   share of the canvas's width. They start once the filament is up. Beat 2. */
+.fleming-electrons {
+    position: absolute;
+    inset: 0;
+    container-type: size;
+}
+
+.fleming-electron {
+    position: absolute;
+    width: 0.8cqw;
+    aspect-ratio: 1;
+    margin: -0.4cqw 0 0 -0.4cqw;
+    border-radius: 50%;
+    background: radial-gradient(circle, #fff7e0 0%, #ffd685 45%, rgba(255, 180, 80, 0) 72%);
+    box-shadow: 0 0 0.7cqw 0.2cqw rgba(255, 190, 100, 0.5);
+    opacity: 0;
+}
+
+.scene-fleming.is-beat-2 .fleming-electron {
+    animation: fleming-electron var(--dur) linear var(--delay) infinite;
+}
+
+@keyframes fleming-electron {
+    0% {
+        translate: 0 0;
+        opacity: 0;
+    }
+
+    18% {
+        opacity: 1;
+    }
+
+    82% {
+        opacity: 1;
+    }
+
+    100% {
+        translate: calc(var(--run) * 1cqw) 0;
+        opacity: 0;
+    }
+}
+
+/* De Forest's grid: a zigzag of wire between the filament's leg and the plate, drawn top to bottom when
+   the hotspot opens the Audion's label. Placement knobs: left, top, width, height (in % of the canvas). */
+.fleming-grid {
+    position: absolute;
+    left: 45.5%;
+    top: 32.1%;
+    width: 2.6%;
+    height: 13.35%;
+    overflow: visible;
+    filter: drop-shadow(0 0 3px rgba(255, 190, 110, 0.85));
+    clip-path: inset(0 0 100% 0);
+    transition: clip-path 300ms ease-in;
+}
+
+.fleming-grid polyline {
+    fill: none;
+    stroke: #f2c47e;
+    stroke-width: 1.6px;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+}
+
+.scene-fleming.is-audion-open .fleming-grid {
+    clip-path: inset(0 0 0 0);
+    transition: clip-path 1000ms ease-out;
+}
+
+/* Placement knobs: top, left, width. Same type as Scene 2's text. */
+.fleming-text {
+    top: 12vh;
+    left: 6vw;
+    width: 38vw;
+    z-index: 10;
+}
+
+.fleming-dateline {
+    margin: 0 0 1.6vh;
+    font-family: var(--font-body);
+    font-size: max(0.95vw, 13px);
+    letter-spacing: 0.06em;
+    color: #c9a26a;
+    text-shadow: 0 0 10px rgba(0, 0, 0, 0.9);
+}
+
+/* One left-aligned paragraph block (docs/writing-guide.md, 2.1), a sentence or two per beat. A line that
+   hasn't come up yet still takes its place, so the paragraph never re-flows. */
+.fleming-body {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: max(1.2vw, 16px);
+    line-height: 1.65;
+    color: #efe2c6;
+    text-shadow: 0 0 10px rgba(0, 0, 0, 0.9);
+}
+
+.fleming-line-1 {
+    opacity: 0;
+    transition: opacity 500ms ease-in;
+}
+
+.scene-fleming.is-beat-1 .fleming-line-1 {
+    opacity: 1;
+    transition: opacity 800ms ease-out 300ms;
+}
+
+.fleming-line-2 {
+    opacity: 0;
+    transition: opacity 500ms ease-in;
+}
+
+.scene-fleming.is-beat-2 .fleming-line-2 {
+    opacity: 1;
+    transition: opacity 800ms ease-out 300ms;
+}
+
+.fleming-line-3 {
+    opacity: 0;
+    transition: opacity 500ms ease-in;
+}
+
+.scene-fleming.is-beat-3 .fleming-line-3 {
+    opacity: 1;
+    transition: opacity 800ms ease-out 300ms;
+}
+
+/* Like the rest of the text until all three beats have played; then a warm red with a dotted underline --
+   no ring. */
+.fleming-hotspot {
+    transition: color 400ms ease;
+}
+
+.scene-fleming.is-fleming-ready .fleming-hotspot {
+    color: #ec8f6e;
+    text-decoration: underline dotted rgba(236, 143, 110, 0.85);
+    text-underline-offset: 0.3em;
+    cursor: pointer;
+}
+
+.scene-fleming.is-fleming-ready .fleming-hotspot:hover {
+    color: #ffb08f;
+}
+
+/* The Audion's label, under the text (placeAudionCard() sets its top from where the text ends; the top
+   here is the fallback). Placement knobs: left, width. It comes up at once, as the grid starts to draw
+   (it used to wait for the grid to be half drawn; the user found that too slow). */
+.fleming-audion-card {
+    left: 6vw;
+    top: 44vh;
+    width: 36vw;
+    box-sizing: border-box;
+    padding: 1.6vh 1.2vw 1.8vh;
+    background-color: #ece0c4;
+    color: #2a2118;
+    box-shadow: 0 0.8vh 2vh rgba(0, 0, 0, 0.45);
+    z-index: 11;
+    pointer-events: none;
+    opacity: 0;
+    translate: 0 1.5vh;
+    transition: opacity 250ms ease-in, translate 250ms ease-in;
+}
+
+.scene-fleming.is-audion-open .fleming-audion-card {
+    opacity: 1;
+    translate: 0 0;
+    transition: opacity 300ms ease-out, translate 300ms ease-out;
+}
+
+.fleming-audion-card-name {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: max(1vw, 14px);
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+.fleming-audion-card-years {
+    margin: 0 0 0.9vh;
+    font-family: var(--font-body);
+    font-size: max(0.85vw, 12px);
+    line-height: 1.4;
+    color: #6b5a44;
+}
+
+.fleming-audion-card-facts {
     margin: 0;
     font-family: var(--font-body);
     font-size: max(0.92vw, 13px);
@@ -1465,6 +1759,411 @@ body.chapter5-page {
 }
 
 .scene4-marconi-card-facts {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: max(0.92vw, 13px);
+    line-height: 1.6;
+}
+
+/* ===================== Chapter 5 - Election night (story 5.5) ===================== */
+
+/* 2 November 1920, at night, over a photo of Pittsburgh by night (the user's pick, replacing a drawn town).
+   The listeners' windows, the works, the shack, the aerial and Conrad's garage are drawn into .broadcast-town
+   by buildBroadcastTown() in js/chapter5.js. Each beat is a class on the scene, set by applyBroadcastBeat(),
+   and they add up: .is-beat-1 (the broadcast), .is-beat-2 (Conrad standing by), .is-beat-3 (1930);
+   .is-conrad-ready from beat 2, once his name is on screen. Everything is a one-shot transition or animation
+   on those classes -- nothing loops (the user dislikes motion that runs forever). Going back, things go out
+   at once, with no delays.
+   The background colour is the photo's own top edge, for any strip the cover box leaves. */
+.scene-broadcast {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    background-color: #07080d;
+}
+
+/* The photo as a 16:9 cover box (as chapter 4's art), held to the bottom of the screen so the foreground,
+   where the works and the garage stand, is never cropped; on a screen wider than 16:9 the sky is cut
+   instead. */
+.broadcast-bg {
+    left: 50%;
+    bottom: 0;
+    width: max(100vw, 177.78vh);
+    height: max(100vh, 56.25vw);
+    translate: -50% 0;
+    z-index: 1;
+}
+
+/* On beat 3 the night of 1920 dims behind the row of ten: a sheet of the night's own dark over the photo.
+   (Fading the photo group itself made the compositor redraw the whole group every frame.) */
+.broadcast-dim {
+    inset: 0;
+    z-index: 2;
+    background-color: #06070b;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 500ms ease-in;
+}
+
+.scene-broadcast.is-beat-3 .broadcast-dim {
+    opacity: 0.72;
+    transition: opacity 1200ms ease-in-out;
+}
+
+/* Its own layer, so the windows lighting in the SVG over it don't make the whole photo repaint each frame. */
+.broadcast-bg-img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    will-change: transform;
+}
+
+/* The rings: centred on the aerial's top by layoutBroadcastWaves(), which also sets --wave-reach (px, to the
+   farthest corner of the scene). They spread once on beat 1, a little apart (staggered by nth-child).
+   (Tried as big divs scaled up by a transform: rasterising those boxes dropped far more frames.) */
+.broadcast-waves {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 3;
+    pointer-events: none;
+}
+
+.broadcast-wave {
+    fill: none;
+    stroke: #ffe2a8;
+    stroke-width: 1.5px;
+    r: 0;
+    opacity: 0;
+}
+
+/* No fill-mode: once spread (and faded out) each ring drops back to r 0, rather than staying a huge invisible
+   circle that later repaints would still have to draw. */
+.scene-broadcast.is-beat-1 .broadcast-wave {
+    animation: broadcast-wave 2400ms cubic-bezier(0.33, 1, 0.68, 1);
+}
+
+.scene-broadcast.is-beat-1 .broadcast-wave:nth-child(2) {
+    animation-delay: 280ms;
+}
+
+.scene-broadcast.is-beat-1 .broadcast-wave:nth-child(3) {
+    animation-delay: 560ms;
+}
+
+@keyframes broadcast-wave {
+    0% {
+        r: 0;
+        opacity: 0.75;
+    }
+
+    100% {
+        r: var(--wave-reach, 2000px);
+        opacity: 0;
+    }
+}
+
+.broadcast-town {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+
+/* The soft amber light round Conrad's garage window, behind the silhouettes. Placed in % of the photo's frame
+   (the window's centre is 1379, 859 of 1600 x 900 -- GARAGE_WIN in js/chapter5.js). Beat 2. */
+.broadcast-garage-glow {
+    position: absolute;
+    left: 86.19%;
+    top: 95.44%;
+    width: 9%;
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 168, 79, 0.6) 0%, rgba(255, 154, 60, 0.18) 45%, rgba(255, 154, 60, 0) 70%);
+}
+
+/* The black silhouettes: the works with the shack, and Conrad's garage (the fog-to-black gradient is defined
+   by buildBroadcastTown()). */
+.broadcast-silhouette {
+    fill: url(#broadcast-silhouette-grad);
+}
+
+/* The aerial over the works, and the short mast on Conrad's garage. Thin at any size (the viewBox stretches
+   with the screen). */
+.broadcast-mast {
+    fill: none;
+    stroke: #040508;
+    stroke-width: 1.6px;
+    vector-effect: non-scaling-stroke;
+}
+
+/* The listeners' windows, on the photo's buildings: dark until beat 1, then each lights as the first ring
+   reaches it (--d, its delay, comes from its distance to the aerial). */
+.broadcast-win {
+    fill: #ffd88a;
+    opacity: 0;
+    transition: opacity 250ms ease-in;
+}
+
+.scene-broadcast.is-beat-1 .broadcast-win {
+    opacity: 0.95;
+    transition: opacity 500ms ease-out var(--d, 0ms);
+}
+
+/* The shack's window: on the air from the start. */
+.broadcast-shack-win {
+    fill: #ffe6b0;
+    opacity: 0.95;
+}
+
+/* Conrad's garage window: amber, warmer than any listener's, with a soft glow round it. Beat 2. */
+.broadcast-garage-win {
+    fill: #ffa84f;
+    opacity: 0.05;
+    transition: opacity 250ms ease-in;
+}
+
+.broadcast-garage-glow {
+    opacity: 0;
+    transition: opacity 250ms ease-in;
+}
+
+.scene-broadcast.is-beat-2 .broadcast-garage-win {
+    opacity: 1;
+    transition: opacity 700ms ease-out 200ms;
+}
+
+.scene-broadcast.is-beat-2 .broadcast-garage-glow {
+    opacity: 1;
+    transition: opacity 1200ms ease-out 200ms;
+}
+
+/* Placement knobs: left, top, height. Above the works, as if it were the inside of the shack on its roof.
+   The canvas is 1400 x 915. On beat 3 it gives way to the farm family. */
+.broadcast-studio {
+    left: 4vw;
+    top: 12vh;
+    height: 32vh;
+    aspect-ratio: 1400 / 915;
+    z-index: 5;
+    transition: opacity 400ms ease-out, translate 400ms ease-out;
+}
+
+.scene-broadcast.is-beat-3 .broadcast-studio {
+    opacity: 0;
+    translate: 0 -2vh;
+    transition: opacity 700ms ease-in, translate 700ms ease-in;
+}
+
+/* Placement knobs: left, top, height. The canvas is 1400 x 1420. Beat 3. */
+.broadcast-farm {
+    left: 5vw;
+    top: 9vh;
+    height: 44vh;
+    aspect-ratio: 1400 / 1420;
+    z-index: 5;
+    opacity: 0;
+    translate: 0 2vh;
+    transition: opacity 300ms ease-in, translate 300ms ease-in;
+}
+
+.scene-broadcast.is-beat-3 .broadcast-farm {
+    opacity: 1;
+    translate: 0 0;
+    transition: opacity 900ms ease-out 450ms, translate 900ms ease-out 450ms;
+}
+
+/* 1930: ten houses in a row at the bottom, centred. Placement knobs: bottom, gap, and the houses' width and
+   height. They come up one after another (--i), then the four with a radio light one by one (--n). */
+.broadcast-ten {
+    left: 50%;
+    bottom: 5vh;
+    translate: -50% 0;
+    display: flex;
+    align-items: flex-end;
+    gap: 1.3vw;
+    z-index: 6;
+    pointer-events: none;
+}
+
+.broadcast-ten-house {
+    position: relative;
+    width: 3.2vw;
+    height: 6vh;
+    background-color: #242b40;
+    clip-path: polygon(0 40%, 50% 0, 100% 40%, 100% 100%, 0 100%);
+    opacity: 0;
+    translate: 0 2.5vh;
+    transition: opacity 250ms ease-in, translate 250ms ease-in;
+}
+
+.scene-broadcast.is-beat-3 .broadcast-ten-house {
+    opacity: 1;
+    translate: 0 0;
+    transition: opacity 600ms ease-out calc(800ms + var(--i) * 70ms), translate 600ms ease-out calc(800ms + var(--i) * 70ms);
+}
+
+/* The window: dark in every house, lit (::after) in the four. */
+.broadcast-ten-house::before,
+.broadcast-ten-house::after {
+    content: '';
+    position: absolute;
+    left: 34%;
+    top: 54%;
+    width: 32%;
+    height: 26%;
+    background-color: #12151f;
+}
+
+.broadcast-ten-house::after {
+    background-color: #ffd88a;
+    opacity: 0;
+    transition: opacity 200ms ease-in;
+}
+
+.scene-broadcast.is-beat-3 .broadcast-ten-house.is-radio::after {
+    opacity: 1;
+    transition: opacity 400ms ease-out calc(1900ms + var(--n) * 380ms);
+}
+
+/* Placement knobs: top, right, width. Same type as Scene 2's text, in Scene 2's warm colours. */
+.broadcast-text {
+    top: 12vh;
+    right: 6vw;
+    width: 36vw;
+    z-index: 10;
+}
+
+.broadcast-dateline {
+    margin: 0 0 1.6vh;
+    font-family: var(--font-body);
+    font-size: max(0.95vw, 13px);
+    letter-spacing: 0.06em;
+    color: #c9a26a;
+    text-shadow: 0 0 10px rgba(0, 0, 0, 0.9);
+}
+
+/* A paragraph per beat. One that hasn't come up yet still takes its place, so nothing re-flows. */
+.broadcast-para {
+    margin: 0 0 1.4vh;
+    font-family: var(--font-body);
+    font-size: max(1.2vw, 16px);
+    line-height: 1.65;
+    color: #efe2c6;
+    text-shadow: 0 0 10px rgba(0, 0, 0, 0.9);
+    opacity: 0;
+    transition: opacity 500ms ease-in;
+}
+
+.scene-broadcast.is-beat-1 .broadcast-para-1,
+.scene-broadcast.is-beat-2 .broadcast-para-2,
+.scene-broadcast.is-beat-3 .broadcast-para-3 {
+    opacity: 1;
+    transition: opacity 800ms ease-out 300ms;
+}
+
+/* Like the rest of the text until his paragraph is up; then a warm red with a dotted underline -- no ring. */
+.broadcast-hotspot {
+    transition: color 400ms ease;
+}
+
+.scene-broadcast.is-conrad-ready .broadcast-hotspot {
+    color: #ec8f6e;
+    text-decoration: underline dotted rgba(236, 143, 110, 0.85);
+    text-underline-offset: 0.3em;
+    cursor: pointer;
+}
+
+.scene-broadcast.is-conrad-ready .broadcast-hotspot:hover {
+    color: #ffb08f;
+}
+
+/* Placement knobs: left, top, width. Between the photo at the left and the text at the right, above the
+   town. The canvas is 844 x 630.
+   --tilt-*: where the photo goes to show the card behind it -- down, over the town (the text is to the
+   right, and the studio photo to the left). aimConrad() sets --tilt-y in px from the card's real height,
+   so the photo always clears the whole card; the value here is the fallback. */
+.broadcast-conrad-wrap {
+    left: 35vw;
+    top: 13vh;
+    width: 20vw;
+    aspect-ratio: 844 / 630;
+    z-index: 8;
+    pointer-events: none;
+    --tilt-x: -8%;
+    --tilt-y: 125%;
+    --tilt-rotate: -7deg;
+}
+
+/* Grows out of Conrad's garage (aimConrad() puts its transform-origin there). Opening: at once. Closing:
+   after the photo has come back over the card. */
+.broadcast-conrad-rise {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    scale: 0.04;
+    transition: opacity 300ms ease-in 250ms, scale 400ms ease-in 250ms;
+}
+
+.broadcast-conrad-wrap.is-open .broadcast-conrad-rise {
+    opacity: 1;
+    scale: 1;
+    transition: opacity 250ms ease-out, scale 500ms cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+/* The tilt starts as the rise lands. Coming back, it goes at once. */
+.broadcast-conrad-img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    transition: transform 400ms ease-in-out;
+}
+
+.broadcast-conrad-wrap.is-open .broadcast-conrad-img {
+    transform: translate(var(--tilt-x), var(--tilt-y)) rotate(var(--tilt-rotate));
+    transition: transform 550ms cubic-bezier(0.3, 1.3, 0.5, 1) 450ms;
+}
+
+/* Same card as Tesla's and Marconi's, hidden behind the photo until the tilt shows it. */
+.broadcast-conrad-card {
+    position: absolute;
+    top: 3%;
+    left: 3%;
+    width: max(94%, 20vw, 260px);
+    box-sizing: border-box;
+    padding: 1.6vh 1.2vw 1.8vh;
+    background-color: #ece0c4;
+    color: #2a2118;
+    box-shadow: 0 0.8vh 2vh rgba(0, 0, 0, 0.45);
+    opacity: 0;
+    transition: opacity 200ms ease-in;
+}
+
+.broadcast-conrad-wrap.is-open .broadcast-conrad-card {
+    opacity: 1;
+    transition: opacity 300ms ease-out 450ms;
+}
+
+.broadcast-conrad-card-name {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: max(1vw, 14px);
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+.broadcast-conrad-card-years {
+    margin: 0 0 0.9vh;
+    font-family: var(--font-body);
+    font-size: max(0.85vw, 12px);
+    line-height: 1.4;
+    color: #6b5a44;
+}
+
+.broadcast-conrad-card-facts {
     margin: 0;
     font-family: var(--font-body);
     font-size: max(0.92vw, 13px);

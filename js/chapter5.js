@@ -17,6 +17,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const kmEl = document.getElementById('scene3-km');
     const teslaImgEl = document.getElementById('scene3-tesla-img');
     const teslaWrapEl = document.getElementById('scene3-tesla-wrap');
+    const flemingEl = document.getElementById('scene-fleming');
+    const flemingTextEl = flemingEl.querySelector('.fleming-text');
+    const flemingHotspotEl = document.getElementById('fleming-hotspot');
+    const audionCardEl = document.getElementById('fleming-audion-card');
     const scene4El = document.getElementById('scene-4');
     const knobEl = document.getElementById('scene4-knob');
     const needleEl = document.getElementById('scene4-meter-needle');
@@ -31,6 +35,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const aerialShadowEl = document.getElementById('scene4-aerial-shadow');
     const aerialPostEl = document.getElementById('scene4-aerial-post');
     const insulatorEls = [document.getElementById('scene4-insulator-1'), document.getElementById('scene4-insulator-2')];
+    const broadcastEl = document.getElementById('scene-broadcast');
+    const townEl = document.getElementById('broadcast-town');
+    const wavesEl = document.getElementById('broadcast-waves');
+    const broadcastHotspotEl = document.getElementById('broadcast-hotspot');
+    const conradWrapEl = document.getElementById('broadcast-conrad-wrap');
+    const conradRiseEl = document.getElementById('broadcast-conrad-rise');
 
     /* ===================== Language ===================== */
     // Site is Thai-only. Render data-th content once on load.
@@ -65,12 +75,13 @@ document.addEventListener('DOMContentLoaded', () => {
     const decodes = Array.from(scene1El.querySelectorAll('img'), (img) => img.decode().catch(() => {}));
     Promise.all(decodes).then(startScene1Arrival);
     setTimeout(startScene1Arrival, ARRIVAL_WAIT_MS);
-    [scene3El, scene4El].forEach((el) => el.querySelectorAll('img').forEach((img) => img.decode().catch(() => {})));
+    [scene3El, flemingEl, scene4El].forEach((el) => el.querySelectorAll('img').forEach((img) => img.decode().catch(() => {})));
 
     /* ===================== Scene paging ===================== */
     // Scenes are 100vh siblings in one track, so page N rests at translateY(-N * 100vh). Same shape as
-    // js/chapter4.js. Page 0 is the Menlo Park room (Scenes 1 and 2), page 1 is Scene 3, page 2 Scene 4.
-    const SCENE_COUNT = 3;
+    // js/chapter4.js. Page 0 is the Menlo Park room (Scenes 1 and 2), page 1 is Scene 3 (Buffalo), page 2
+    // Fleming's valve (story 5.3), page 3 Scene 4 (the tuning).
+    const SCENE_COUNT = 5;
     const SCENE_TRANSITION_MS = 700; // keep in sync with .chapter5-track's CSS transition-duration
 
     let sceneIndex = 0;
@@ -81,14 +92,21 @@ document.addEventListener('DOMContentLoaded', () => {
         if (sceneTransitioning || newIndex < 0 || newIndex >= SCENE_COUNT || newIndex === sceneIndex) return;
         setEdisonCard(false);
         setTeslaCard(false);
+        setAudion(false);
         setMarconi(false);
+        setConrad(false);
         sceneTransitioning = true;
         sceneLeaving = sceneIndex;
         sceneIndex = newIndex;
         trackEl.style.transform = `translateY(-${sceneIndex * 100}vh)`;
-        const gesture = [['scene2-reveal', scene2Shown], ['scene3-power', scene3Shown], ['scene4-tuning', scene4Shown]][sceneIndex];
+        const gesture = [['scene2-reveal', scene2Shown], ['scene3-power', scene3Shown],
+            ['fleming-beats', flemingBeat / FLEMING_BEATS], ['scene4-tuning', scene4Shown],
+            ['broadcast-beats', broadcastBeat / BROADCAST_BEATS]][sceneIndex];
         updateScrollDebug(gesture[0], gesture[1], 1);
         syncAudioRunning();   // Scene 4's sound wakes on the way in and sleeps on the way out
+        // Election night's farm family and Conrad's garage stay hidden until beat 3 / the hotspot; decode them on
+        // the way in, so a large PNG isn't first decoded in the middle of a beat.
+        if (sceneIndex === 4) broadcastEl.querySelectorAll('img').forEach((img) => img.decode().catch(() => {}));
         setTimeout(() => { sceneTransitioning = false; sceneLeaving = -1; }, SCENE_TRANSITION_MS);
     }
 
@@ -334,8 +352,202 @@ document.addEventListener('DOMContentLoaded', () => {
     window.addEventListener('resize', () => {
         if (wireLayoutQueued) return;
         wireLayoutQueued = true;
-        requestAnimationFrame(() => { wireLayoutQueued = false; layoutScene3Wire(); layoutScene4Aerial(); });
+        requestAnimationFrame(() => { wireLayoutQueued = false; layoutScene3Wire(); layoutScene4Aerial(); layoutBroadcastWaves(); });
     });
+
+    /* ===================== Fleming - the valve, beat by beat ===================== */
+    // Each scroll plays one beat (the user's pick). A scroll here is a *round* of wheel events, as in
+    // js/chapter4.js's Scene 2: a pause longer than FLEMING_ROUND_GAP_MS starts a new one, so a mouse notch,
+    // a trackpad flick with its momentum tail, or the rest of the flick that slid this page in, each count
+    // once. 0 = what looks like a plain lamp, 1 = its plate, 2 = the filament lit and the current crossing to the
+    // plate, 3 = the last sentence (the radio waves that ran past the valve were taken out, the user's call).
+    // The beats are classes on the scene and every change is a CSS transition (css/chapter5.css), so
+    // scrolling back takes them off one at a time. Only a scroll-up at 0 goes back to Buffalo, and only a
+    // scroll-down at 3 goes on to the tuning.
+    const FLEMING_BEATS = 3;
+    const FLEMING_ROUND_GAP_MS = 250;
+    let flemingBeat = 0;
+    let audionOpen = false;
+
+    function applyFlemingBeat() {
+        for (let n = 1; n <= FLEMING_BEATS; n++) flemingEl.classList.toggle(`is-beat-${n}`, flemingBeat >= n);
+        flemingEl.classList.toggle('is-fleming-ready', flemingBeat >= FLEMING_BEATS);
+        if (flemingBeat < FLEMING_BEATS) setAudion(false);
+        updateScrollDebug('fleming-beats', flemingBeat, FLEMING_BEATS);
+    }
+
+    // On the print's canvas (656 x 1464), in % across and down, measured on the print.
+    const FILAMENT_LEG = [[44.51, 46.45], [44.21, 42.35], [43.45, 38.25], [42.07, 34.84], [41.31, 31.42]];   // bottom up
+    const PLATE_FACE_X = 49.7;              // the plate's left face
+    const PLATE_TOP_Y = 31.28;
+    const PLATE_BOTTOM_Y = 45.9;
+
+    // The sparks of current, seeded so they are the same every visit: each leaves a point on the filament's
+    // left leg and runs right to the plate's face (--run, in % of the canvas = cqw of .fleming-electrons).
+    // They start one after another once the filament has come up.
+    const ELECTRON_COUNT = 10;
+
+    function buildFlemingElectrons() {
+        let seed = 1904;
+        const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+        const legX = (y) => {
+            for (let i = 1; i < FILAMENT_LEG.length; i++) {
+                const [x0, y0] = FILAMENT_LEG[i - 1];
+                const [x1, y1] = FILAMENT_LEG[i];
+                if (y >= y1) return x0 + (x1 - x0) * ((y0 - y) / (y0 - y1));
+            }
+            return FILAMENT_LEG[FILAMENT_LEG.length - 1][0];
+        };
+        const host = document.getElementById('fleming-electrons');
+        for (let i = 0; i < ELECTRON_COUNT; i++) {
+            const y = PLATE_TOP_Y + 1.5 + rnd() * (PLATE_BOTTOM_Y - PLATE_TOP_Y - 3);
+            const x = legX(y) + 0.4;
+            const dur = 0.8 + rnd() * 0.5;
+            const el = document.createElement('span');
+            el.className = 'fleming-electron';
+            el.style.left = `${x.toFixed(2)}%`;
+            el.style.top = `${y.toFixed(2)}%`;
+            el.style.setProperty('--run', (PLATE_FACE_X - 0.5 - x).toFixed(2));
+            el.style.setProperty('--dur', `${dur.toFixed(2)}s`);
+            el.style.setProperty('--delay', `${(0.6 + rnd() * dur).toFixed(2)}s`);
+            host.appendChild(el);
+        }
+    }
+
+    buildFlemingElectrons();
+
+    /* ===================== Election night - the town, beat by beat ===================== */
+    // Each scroll plays one beat, counted in wheel rounds exactly as on Fleming's page. 0 = the city at night,
+    // only the shack lit; 1 = the broadcast (rings spread once from the aerial, listeners' windows light behind
+    // them); 2 = Conrad standing by (his garage lights amber, his name becomes the hotspot); 3 = 1930 (the city
+    // dims, the farm family, ten houses with four lit). Classes on the scene; every change is a CSS transition or
+    // a one-shot animation (css/chapter5.css), so scrolling back takes them off one at a time. Only a scroll-up
+    // at 0 goes back to the tuning.
+    const BROADCAST_BEATS = 3;
+    const BROADCAST_ROUND_GAP_MS = 250;
+    let broadcastBeat = 0;
+
+    function applyBroadcastBeat() {
+        for (let n = 1; n <= BROADCAST_BEATS; n++) broadcastEl.classList.toggle(`is-beat-${n}`, broadcastBeat >= n);
+        broadcastEl.classList.toggle('is-conrad-ready', broadcastBeat >= 2);
+        if (broadcastBeat < 2) setConrad(false);
+        updateScrollDebug('broadcast-beats', broadcastBeat, BROADCAST_BEATS);
+    }
+
+    // Everything drawn on the photo is in its own frame, the SVG's viewBox (1600 x 900), so it is built once
+    // and stays on its buildings at any size: the black silhouettes (the works with the shack and the aerial,
+    // left; his house and garage, right) and the windows. The glow round the garage is a div behind the SVG
+    // (.broadcast-garage-glow), so it fades on the compositor.
+    // The listeners' windows are scattered over the photo's buildings (LISTENER_BUILDINGS, boxes measured on the
+    // photo: x0, y0, x1, y1, how many), snapped to a grid so they sit in rows like real windows.
+    const WAVE_MS = 2400;          // keep in sync with the broadcast-wave animation (css/chapter5.css)
+    const WINDOW_SCATTER_MS = 250; // listeners don't all switch on the instant the ring passes
+    const LISTENER_BUILDINGS = [
+        [357, 513, 400, 575, 4], [400, 550, 450, 600, 3], [480, 511, 539, 585, 5], [539, 500, 645, 585, 9],
+        [645, 490, 700, 585, 4], [747, 553, 827, 655, 7], [1013, 516, 1085, 612, 7], [1095, 468, 1152, 607, 7],
+        [1200, 479, 1221, 575, 2], [1227, 569, 1435, 639, 8], [869, 575, 1008, 639, 6], [0, 553, 80, 628, 4],
+        [150, 550, 200, 625, 3], [0, 765, 75, 828, 2], [96, 738, 192, 801, 3], [1250, 625, 1500, 700, 6],
+    ];
+    const WIN_W = 4.5;
+    const WIN_H = 5.5;
+    const WIN_GRID = [9, 11];
+    const AERIAL_TOP = { x: 520, y: 700 };   // the rings start here and every listener's delay is measured from it
+    const GARAGE_WIN = { x: 1379, y: 859 };  // the centre of Conrad's garage window
+    const SVG_NS5 = 'http://www.w3.org/2000/svg';
+    const bgEl = document.getElementById('broadcast-bg');
+    const listenerWins = [];                 // { el, x, y, jitter } in viewBox units
+    let broadcastGarage = { x: 0, y: 0 };    // the garage window's centre, px in the scene
+
+    function svgEl(tag, attrs, parent) {
+        const el = document.createElementNS(SVG_NS5, tag);
+        for (const k in attrs) el.setAttribute(k, attrs[k]);
+        parent.appendChild(el);
+        return el;
+    }
+
+    function buildBroadcastTown() {
+        let seed = 1920;
+        const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+        const defs = svgEl('defs', {}, townEl);
+        // The silhouettes catch a little of the photo's fog at the top and go black toward the bottom, so they
+        // sit in the picture rather than on it.
+        const fog = svgEl('linearGradient', { id: 'broadcast-silhouette-grad', x1: 0, y1: 0, x2: 0, y2: 1 }, defs);
+        svgEl('stop', { offset: '0%', 'stop-color': '#151a26' }, fog);
+        svgEl('stop', { offset: '30%', 'stop-color': '#0a0c13' }, fog);
+        svgEl('stop', { offset: '100%', 'stop-color': '#040508' }, fog);
+
+        // The works: a long hall along the river bank with a sawtooth roof over its left end, the shack on its
+        // flat roof with the window lit -- on the air -- and the aerial strung from a short mast on the sawtooth
+        // to the tall one on the shack.
+        const roof = 792;
+        let works = `M300 900V${roof}`;
+        for (let t = 0; t < 3; t++) works += `L${300 + t * 43} ${roof - 16}L${343 + t * 43} ${roof}`;
+        works += 'H478V770L528 765V792H610V900Z';
+        svgEl('path', { d: works, class: 'broadcast-silhouette' }, townEl);
+        svgEl('rect', { x: 488, y: 775, width: 15, height: 8, class: 'broadcast-shack-win' }, townEl);
+        svgEl('path', {
+            d: `M${AERIAL_TOP.x} 767V${AERIAL_TOP.y}M${AERIAL_TOP.x - 8} 712H${AERIAL_TOP.x + 8}M${AERIAL_TOP.x - 5} 740H${AERIAL_TOP.x + 5}`
+                + `M343 776V728Q432 730 ${AERIAL_TOP.x} 712`,
+            class: 'broadcast-mast',
+        }, townEl);
+
+        // Conrad's house, his garage built on at the right with its short mast, and the garage window that
+        // lights amber on beat 2.
+        svgEl('path', { d: 'M1275 900V822L1310 798L1345 822V838H1425V900Z', class: 'broadcast-silhouette' }, townEl);
+        svgEl('path', { d: 'M1410 838V790M1403 796H1417', class: 'broadcast-mast' }, townEl);
+        svgEl('rect', { x: GARAGE_WIN.x - 13, y: GARAGE_WIN.y - 7, width: 26, height: 14, class: 'broadcast-garage-win' }, townEl);
+
+        LISTENER_BUILDINGS.forEach(([x0, y0, x1, y1, n]) => {
+            const taken = new Set();
+            const cols = Math.max(1, Math.floor((x1 - x0) / WIN_GRID[0]));
+            const rows = Math.max(1, Math.floor((y1 - y0) / WIN_GRID[1]));
+            for (let i = 0, tries = 0; i < n && tries < 50; tries++) {
+                const c = Math.floor(rnd() * cols);
+                const r = Math.floor(rnd() * rows);
+                if (taken.has(`${c},${r}`)) continue;
+                taken.add(`${c},${r}`);
+                const x = x0 + (c + 0.5) * ((x1 - x0) / cols);
+                const y = y0 + (r + 0.5) * ((y1 - y0) / rows);
+                const el = svgEl('rect', { x: x - WIN_W / 2, y: y - WIN_H / 2, width: WIN_W, height: WIN_H, class: 'broadcast-win' }, townEl);
+                listenerWins.push({ el, x, y, jitter: rnd() });
+                i++;
+            }
+        });
+    }
+
+    // From the photo's frame to px on screen (the cover box's size depends on the window): where the rings
+    // start and how far they must reach (the farthest corner of the scene), when each listener lights, and
+    // where the garage window is, for Conrad's label to grow from. Re-run on resize.
+    function layoutBroadcastWaves() {
+        const scene = broadcastEl.getBoundingClientRect();
+        const bg = bgEl.getBoundingClientRect();
+        if (!bg.width) return;
+        const toPx = (p) => ({
+            x: bg.left - scene.left + (p.x / 1600) * bg.width,
+            y: bg.top - scene.top + (p.y / 900) * bg.height,
+        });
+        const origin = toPx(AERIAL_TOP);
+        const W = scene.width;
+        const H = scene.height;
+        const reach = Math.max(Math.hypot(origin.x, origin.y), Math.hypot(W - origin.x, origin.y),
+            Math.hypot(origin.x, H - origin.y), Math.hypot(W - origin.x, H - origin.y));
+        // The ring eases out (cubic), so invert that to find when it passes each window.
+        listenerWins.forEach(({ el, x, y, jitter }) => {
+            const p = toPx({ x, y });
+            const t = 1 - Math.cbrt(1 - Math.min(1, Math.hypot(p.x - origin.x, p.y - origin.y) / reach));
+            el.style.setProperty('--d', `${Math.round(t * WAVE_MS + jitter * WINDOW_SCATTER_MS)}ms`);
+        });
+        wavesEl.querySelectorAll('circle').forEach((c) => {
+            c.setAttribute('cx', origin.x.toFixed(1));
+            c.setAttribute('cy', origin.y.toFixed(1));
+        });
+        wavesEl.style.setProperty('--wave-reach', `${Math.ceil(reach)}px`);
+        broadcastGarage = toPx(GARAGE_WIN);
+    }
+
+    buildBroadcastTown();
+    layoutBroadcastWaves();
 
     /* ===================== Scene 4 - tuning in ===================== */
     // You are at the receiver. The knob clicks round one numbered tick of the scale per scroll (the user's
@@ -481,7 +693,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         scene4El.classList.toggle('is-scene4-ready', t >= 1);
         if (t < 1) setMarconi(false);
-        if (sceneIndex === 2) updateScrollDebug('scene4-tuning', t, 1);
+        if (sceneIndex === 3) updateScrollDebug('scene4-tuning', t, 1);
     }
 
     // Called every frame: the knob eases round to the tick it was clicked to.
@@ -493,7 +705,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     /* ===================== Scene 4 - the Morse on the air ===================== */
-    // One message on a loop: five-letter cipher groups (the same kind of groups the paper in story 5.4 is
+    // One message on a loop: five-letter cipher groups (the same kind of groups the paper in story 5.6 is
     // covered with). Laid out in Morse units -- dot 1, dash 3, 1 between marks, 3 between letters, 7 between
     // groups -- with a pause before it repeats. A pure function of the clock, so the beep (audio clock) and
     // the meter needle (the same clock when sound is running) key together.
@@ -619,7 +831,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function audioWanted() {
         const muted = window.AudioSettings ? AudioSettings.muted : false;
-        return audioUnlocked && !muted && sceneIndex === 2;
+        return audioUnlocked && !muted && sceneIndex === 3;
     }
 
     function syncAudioRunning() {
@@ -670,7 +882,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!audioCtx || audioCtx.state !== 'running') return;
         const now = audioCtx.currentTime;
         const muted = window.AudioSettings ? AudioSettings.muted : false;
-        const audible = !muted && sceneIndex === 2 ? 1 : 0;
+        const audible = !muted && sceneIndex === 3 ? 1 : 0;
         const t = scene4Shown;
         const levels = {
             staticLevel: audible * SOUND.staticLevel * (SOUND.staticFloor + (1 - SOUND.staticFloor) * scene4Noise()),
@@ -827,7 +1039,7 @@ document.addEventListener('DOMContentLoaded', () => {
         stepScene2Reveal(now);
         stepScene3Power(now);
         stepScene4Tuning();
-        if (sceneIndex === 2 || sceneLeaving === 2) frameScene4(now);
+        if (sceneIndex === 3 || sceneLeaving === 3) frameScene4(now);
         updateScene4Sound();
         requestAnimationFrame(renderFrame);
     }
@@ -856,6 +1068,67 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     teslaImgEl.addEventListener('click', () => setTeslaCard(!teslaCardOpen));
+
+    /* ===================== Fleming - the Audion, from the hotspot ===================== */
+    // Clicking "แผ่นโลหะ" once all three beats have played puts de Forest's grid into the valve (the user's
+    // pick): it draws itself between the filament and the plate, and the label comes up under the text
+    // (all CSS, keyed on .is-audion-open). Clicking the word again, clicking anywhere
+    // else, or scrolling back puts it away.
+    const AUDION_GAP_VH = 2.5;
+
+    function placeAudionCard() {
+        const scene = flemingEl.getBoundingClientRect();
+        const text = flemingTextEl.getBoundingClientRect();
+        audionCardEl.style.top = `${Math.round(text.bottom - scene.top + (AUDION_GAP_VH * scene.height) / 100)}px`;
+    }
+
+    function setAudion(open) {
+        if (open === audionOpen) return;
+        audionOpen = open;
+        if (open) placeAudionCard();
+        flemingEl.classList.toggle('is-audion-open', open);
+    }
+
+    flemingHotspotEl.addEventListener('click', () => {
+        if (flemingBeat >= FLEMING_BEATS) setAudion(!audionOpen);
+    });
+
+    /* ===================== Election night - Conrad's label, from the hotspot ===================== */
+    // Clicking "แฟรงก์ คอนราด" (from beat 2) brings up the photo of his garage station: it grows out of his
+    // garage in the town, then tilts aside to show the card behind it (all CSS, keyed on .is-open). Clicking
+    // the name again, clicking anywhere else, or scrolling back puts it away.
+    let conradOpen = false;
+
+    // The rise grows from the garage window, wherever the town put it at this size. Set while the label is
+    // shut (it is invisible then), and flushed so the opening grows from here. The tilt takes the photo down
+    // until its top edge (raised a little at one corner by the rotation) is CONRAD_GAP_VH below the card.
+    const CONRAD_GAP_VH = 2.5;
+    const conradCardEl = document.getElementById('broadcast-conrad-card');
+
+    function aimConrad() {
+        const scene = broadcastEl.getBoundingClientRect();
+        const wrap = conradWrapEl.getBoundingClientRect();
+        const x = scene.left + broadcastGarage.x - wrap.left;
+        const y = scene.top + broadcastGarage.y - wrap.top;
+        conradRiseEl.style.transformOrigin = `${Math.round(x)}px ${Math.round(y)}px`;
+        const rotate = parseFloat(getComputedStyle(conradWrapEl).getPropertyValue('--tilt-rotate')) || 0;
+        const lift = (wrap.width / 2) * Math.abs(Math.sin((rotate * Math.PI) / 180));
+        const cardBottom = conradCardEl.offsetTop + conradCardEl.offsetHeight;
+        const tiltY = cardBottom + lift + (CONRAD_GAP_VH * scene.height) / 100;
+        conradWrapEl.style.setProperty('--tilt-y', `${Math.round(tiltY)}px`);
+        getComputedStyle(conradRiseEl).transformOrigin;
+    }
+
+    function setConrad(open) {
+        if (open === conradOpen) return;
+        conradOpen = open;
+        if (open) aimConrad();
+        conradWrapEl.classList.toggle('is-open', open);
+    }
+
+    broadcastHotspotEl.addEventListener('click', () => {
+        if (broadcastBeat >= 2) setConrad(!conradOpen);
+    });
 
     /* ===================== Scene 4 - Marconi, from the hotspot ===================== */
     // Clicking "คลื่นวิทยุ" picks up Marconi's 1901 signal (the user's pick, "รับสัญญาณ S"): the popup opens as a
@@ -927,21 +1200,32 @@ document.addEventListener('DOMContentLoaded', () => {
     document.addEventListener('click', (e) => {
         if (edisonCardOpen && e.target !== edisonImgEl) setEdisonCard(false);
         if (teslaCardOpen && e.target !== teslaImgEl) setTeslaCard(false);
+        if (audionOpen && !flemingHotspotEl.contains(e.target)) setAudion(false);
         // contains(): the word is split into one span per letter (wrapScene4Glyphs), so the click's target
         // is a letter inside it.
         if (marconiOpen && !hotspotEl.contains(e.target)) setMarconi(false);
+        if (conradOpen && !broadcastHotspotEl.contains(e.target)) setConrad(false);
     });
 
     /* ===================== Input ===================== */
     const WHEEL_DEADZONE = 10; // px; swallows trackpad micro-deltas before any gesture sees them
+    // Time since the wheel event before this one -- every event, during a slide or in the dead zone too, so
+    // a burst is still one burst after the page it started on has gone (handleFlemingBeats).
+    let lastWheelAt = -Infinity;
+    let wheelGap = Infinity;
 
     function handleWheel(e) {
         e.preventDefault();
+        const now = performance.now();
+        wheelGap = now - lastWheelAt;
+        lastWheelAt = now;
         if (!scene1Ready || sceneTransitioning) return;
         if (Math.abs(e.deltaY) < WHEEL_DEADZONE) return;
         if (sceneIndex === 0) { handleScene2Reveal(e); return; }
         if (sceneIndex === 1) { handleScene3Power(e); return; }
-        if (sceneIndex === 2) { handleScene4Tuning(e); return; }
+        if (sceneIndex === 2) { handleFlemingBeats(e); return; }
+        if (sceneIndex === 3) { handleScene4Tuning(e); return; }
+        if (sceneIndex === 4) { handleBroadcastBeats(e); return; }
     }
 
     // The wheel moves the target; stepScene2Reveal() does the drawing and the play-out. Only a scroll-down
@@ -965,7 +1249,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // Same shape for Scene 3. Only a scroll-up with the line fully dark again hands back to Scene 2, and only
-    // a scroll-down with Buffalo fully lit goes on to Scene 4.
+    // a scroll-down with Buffalo fully lit goes on to Fleming's valve.
     function handleScene3Power(e) {
         if (scene3Shown <= 0 && scene3Target <= 0 && e.deltaY < 0) {
             goToScene(0);
@@ -985,12 +1269,35 @@ document.addEventListener('DOMContentLoaded', () => {
         scene3LastWheelAt = performance.now();
     }
 
+    // One beat per round of wheel events (the first event after a pause); applyFlemingBeat() puts the
+    // classes on. A scroll-up also puts the Audion's label away.
+    function handleFlemingBeats(e) {
+        if (wheelGap <= FLEMING_ROUND_GAP_MS) return;
+        const dir = Math.sign(e.deltaY);
+        if (dir < 0) setAudion(false);
+        if (dir < 0 && flemingBeat === 0) {
+            goToScene(1);
+            return;
+        }
+        if (dir > 0 && flemingBeat === FLEMING_BEATS) {
+            goToScene(3);
+            return;
+        }
+        flemingBeat += dir;
+        applyFlemingBeat();
+    }
+
     // Scene 4 clicks the knob one tick per scroll (SCENE4_STEP_LOCK_MS apart). Only a scroll-up with the knob
-    // fully back at the start (on screen, not just asked for) hands back to Scene 3. A scroll-down on the
-    // station does nothing yet -- Scene 5 seam: that is where goToScene(3) will go.
+    // fully back at the start (on screen, not just asked for) hands back to Fleming's valve. A scroll-down on
+    // the station, fully turned, goes on to election night -- but only as a new round of the wheel, so the
+    // rest of the burst that clicked the last tick doesn't carry straight through.
     function handleScene4Tuning(e) {
         if (scene4Step === 0 && scene4Shown <= 0 && e.deltaY < 0) {
-            goToScene(1);
+            goToScene(2);
+            return;
+        }
+        if (scene4Step === SCENE4_STEPS && scene4Shown >= 1 && e.deltaY > 0) {
+            if (wheelGap > BROADCAST_ROUND_GAP_MS) goToScene(4);
             return;
         }
         if (e.deltaY < 0) setMarconi(false);
@@ -1001,6 +1308,22 @@ document.addEventListener('DOMContentLoaded', () => {
         scene4LastStepAt = now;
         scene4Step = next;
         scene4Target = scene4Step / SCENE4_STEPS;
+    }
+
+    // One beat per round of wheel events, as on Fleming's page; applyBroadcastBeat() puts the classes on. A
+    // scroll-up also puts Conrad's label away. A scroll-down at 3 does nothing yet -- the next seam: the ending
+    // (story 5.6) will go on from here with goToScene(5).
+    function handleBroadcastBeats(e) {
+        if (wheelGap <= BROADCAST_ROUND_GAP_MS) return;
+        const dir = Math.sign(e.deltaY);
+        if (dir < 0) setConrad(false);
+        if (dir < 0 && broadcastBeat === 0) {
+            goToScene(3);
+            return;
+        }
+        if (dir > 0 && broadcastBeat === BROADCAST_BEATS) return;
+        broadcastBeat += dir;
+        applyBroadcastBeat();
     }
 
     window.addEventListener('wheel', handleWheel, { passive: false });

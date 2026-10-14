@@ -7,8 +7,10 @@ either CC0 or public domain, so none of them needs permission. Add a new entry
 whenever you add an image.
 
 The frames (film strip, torn-edge print border) were drawn for this project.
-"Story 5.x" is the scene id in assets/data/chapter5.json. Scenes 1 to 4 are built
-so far; the other images are ready for the scenes still to come.
+"Story 5.x" is the scene id in assets/data/chapter5.json. Scenes 1 to 4 on screen
+(stories 5.1, 5.2 and 5.4), the Fleming page between Scenes 3 and 4 (story 5.3) and
+the election-night page after Scene 4 (story 5.5) are built so far; the other images
+are ready for the ending still to come.
 
 
 edison_lamp_1879.png  (Scene 1, the lamp)
@@ -130,7 +132,33 @@ buffalo_main_street_1900_night.jpg   (the same street at night, laid over the ph
               and turned blue; the page fades it off when the power arrives. The glow
               on the arc lamp's two globes is CSS, not part of either file.
 
-wireless_operator_ww1_framed.png  (Scene 4 / story 5.3, the wireless operator)
+fleming_valve_1904.jpg        (Fleming page / story 5.3, the valve, its plate PAINTED OUT)
+fleming_valve_1904_plate.png  (the real plate, over the same spot on the same canvas)
+fleming_valve_1904_glow.png   (the filament glowing, on the same canvas)
+-------------------------------------------------------------------------------------
+  Photo     : "Fleming valves" - "Photograph of the oscillation valves first employed
+              by Dr. J. A. Fleming, FRS, in October 1904, for the rectification of
+              high-frequency electric oscillations as used in wireless telegraphy".
+              Frontispiece of J. A. Fleming, "The Thermionic Valve and its Developments
+              in Radiotelegraphy and Telephony" (The Wireless Press, London, 1919). The
+              right-hand valve of the three is the one used.
+  Author    : John Ambrose Fleming (the book; the photographer is not named)
+  Licence   : public domain (Commons: PD-US - published in 1919, before 1930)
+  Source    : https://commons.wikimedia.org/wiki/File:Fleming_valves.jpg
+  Note      : THE PAGE OPENS ON AN EDITED PICTURE. In the .jpg the plate has been
+              painted out, so the valve looks like a plain lamp; no plain lamp is in
+              the photo (the coil in the left-hand valve is its plate, not a lamp
+              filament). The real plate then fades in over it from the _plate.png.
+              Where the plate was, the filament's right leg (hidden behind it in the
+              photo) was drawn in, and a lead wire that crossed in front of it was
+              joined up across the gap.
+  Edits     : cropped to the right-hand valve; 280px of bare paper from the same
+              print added above it (the print crops close over the bulb); toned warm;
+              the paper faded out to the scene's dark (#0b0907, baked into the .jpg)
+              in a soft pool round the bulb. The glow is the filament's loop traced
+              from the photo and drawn glowing.
+
+wireless_operator_ww1_framed.png  (Scene 4 / story 5.4, the wireless operator)
 -------------------------------------------------------------------------------
   Photo     : "The Royal Navy on the Home Front, 1914-1918" - "The wireless room
               and operator of a Standard ship". Imperial War Museums Q 18375.
@@ -153,7 +181,7 @@ telegraph_key.png  (not used - taken out of Scene 4 when it became the receiver 
   Edits     : cut out along a hand-traced outline (the board, the overhanging knob
               and the brass bar's end).
 
-marconi_kite_1901_framed.png  (Scene 4 / story 5.3, brought up by the "radio waves" hotspot)
+marconi_kite_1901_framed.png  (Scene 4 / story 5.4, brought up by the "radio waves" hotspot)
 --------------------------------------------------------------------------------------------
   Photo     : "Marconi at Newfoundland" - Marconi's assistants raising the kite
               aerial at Signal Hill, 12 December 1901. Printed in McClure's
@@ -163,7 +191,7 @@ marconi_kite_1901_framed.png  (Scene 4 / story 5.3, brought up by the "radio wav
   Source    : https://commons.wikimedia.org/wiki/File:Marconi_at_newfoundland.jpg
   Edits     : a scan blemish at the top-left trimmed, toned, torn-edge print border.
 
-cable_map_1913_lines.png  (Scene 4 / story 5.3, the cable chart traced on the wall)
+cable_map_1913_lines.png  (Scene 4 / story 5.4, the cable chart traced on the wall)
 ---------------------------------------------------------------------------------
   Map       : "The telegraph communications of the world, afforded by the submarine
               cables, the principal land lines, and the radiotelegraph stations",
@@ -181,7 +209,7 @@ cable_map_1913_lines.png  (Scene 4 / story 5.3, the cable chart traced on the wa
               warm, the land left as a faint tint, and the whole fades out toward
               its edges, so it lies straight on the dark wall.
 
-philco_cathedral_radio.png  (story 5.4, the radio - not placed yet)
+philco_cathedral_radio.png  (story 5.6, the radio - not placed yet)
 ------------------------------------------------------------------
   Photo     : "Philco radio - Bayernhof Museum"
   Author    : Daderot
@@ -191,7 +219,7 @@ philco_cathedral_radio.png  (story 5.4, the radio - not placed yet)
               colour; the shaded right side mirrors the left about the cabinet's
               centre line.
 
-vacuum_tube_ux201a.png  (story 5.4, the warm tube in your hand - not placed yet)
+vacuum_tube_ux201a.png  (story 5.6, the warm tube in your hand - not placed yet)
 -------------------------------------------------------------------------------
   Photo     : "UX201A, RCA, c. 1925" - National Electronics Museum
   Author    : Daderot
@@ -201,8 +229,8 @@ vacuum_tube_ux201a.png  (story 5.4, the warm tube in your hand - not placed yet)
               bracket. The museum's wire was painted out where it wrapped round
               the base.
 
-farm_family_radio_1926_framed.png  (story 5.4, listening at home - not placed yet)
---------------------------------------------------------------------------------
+farm_family_radio_1926_framed.png  (election night / story 5.5, 1930: listening at home)
+------------------------------------------------------------------------------------
   Photo     : "A Farm Family Listening to Their Radio", 14 August 1926. U.S.
               National Archives, NARA 5729282.
   Author    : unknown (U.S. government photographer)
@@ -210,3 +238,50 @@ farm_family_radio_1926_framed.png  (story 5.4, listening at home - not placed ye
   Source    : https://commons.wikimedia.org/wiki/File:A_Farm_Family_Listening_to_Their_Radio_-_NARA_-_5729282_(page_1).jpg
   Edits     : cropped off the negative's black border, its scan number and the
               bright curtain at the right edge, toned, film-strip frame.
+
+kdka_studio_1921_framed.png  (election night / story 5.5, above the shack on the works' roof)
+--------------------------------------------------------------------------------------------
+  Photo     : KDKA's transmitting room, East Pittsburgh - "Still another radio-phone
+              broadcasting station, showing the announcer and the receiving operators.
+              This is KDKA of East Pittsburgh, Pa., the forerunner of all the other
+              radio-phone broadcasting stations in the United States." From Austin C.
+              Lescarboura, "Radio for Everybody" (Scientific American Publishing,
+              New York, 1922).
+  Author    : Austin C. Lescarboura (the book; the photographer is not named)
+  Licence   : public domain (Commons: PD-US-expired - published in 1922)
+  Source    : https://commons.wikimedia.org/wiki/File:Radio_for_everybody;_being_a_popular_guide_to_practical_radio-phone_reception_and_transmission_and_to_the_dot-and-dash_reception_and_transmission_of_the_radio_telegraph,_for_the_layman_who_wants_to_(14777715583).jpg
+              (the same picture at low resolution: File:KDKA_-_Early_studio_-_circa_1921.jpg)
+  Note      : NOT THE ELECTION NIGHT ITSELF. The photo is dated about 1921, a year or so
+              after 2 November 1920; no photo of the rooftop shack on that night was
+              found on Commons. It is the same station.
+  Edits     : cropped inside the book's printed border, toned, film-strip frame.
+
+conrad_8xk_garage_1920_framed.png  (election night / story 5.5, Conrad's label - from the hotspot)
+-------------------------------------------------------------------------------------------------
+  Photo     : "Frank Conrad's radio station 8XK in the garage of his home in
+              Wilkinsburg, PA, July 1920". Credited "Brown Bros. Photos" on the print;
+              the Commons file gives a 1958 article by T. R. Kennedy Jr. as where it
+              was found.
+  Author    : Brown Bros. (photographers)
+  Licence   : public domain (Commons: PD-US)
+  Source    : https://commons.wikimedia.org/wiki/File:Frank_Conrad_radio_station_8XK_1920.jpg
+  Edits     : the "Brown Bros. Photos" credit along the bottom cropped off, toned,
+              torn-edge print border.
+
+pittsburg_by_night_bg.jpg  (election night / story 5.5, the background)
+-----------------------------------------------------------------------
+  Photo     : "Pittsburg by night" - the downtown skyline across the river at night,
+              steel mills' glow and smoke. Detroit Publishing Co. no. 068033, glass
+              negative, between 1900 and 1915. Library of Congress, det.4a27568.
+  Author    : Detroit Publishing Co.
+  Licence   : public domain (Commons: PD-1923 - published before 1930)
+  Source    : https://commons.wikimedia.org/wiki/File:Pittsburg_by_night_(det.4a27568).tif
+  Note      : DOWNTOWN PITTSBURGH, NOT EAST PITTSBURGH. The Westinghouse works and the
+              rooftop shack were in East Pittsburgh, about 15 km up the valley; the
+              works, the shack, the aerial and Conrad's garage on this page are drawn
+              silhouettes, not part of the photo. Taken 5 to 20 years before 1920.
+  Edits     : cropped to 16:9 inside the plate's border, stopping above the words
+              "PITTSBURG BY NIGHT" scratched into the plate; about 15% of sky added
+              above the plate's top edge (each column's own sky, darkening upward);
+              dust specks taken out of the sky; toned to a blue night with warm lights,
+              the highlights pressed down. Made by make_bynight.py.
