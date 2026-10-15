@@ -7,10 +7,10 @@ either CC0 or public domain, so none of them needs permission. Add a new entry
 whenever you add an image.
 
 The frames (film strip, torn-edge print border) were drawn for this project.
-"Story 5.x" is the scene id in assets/data/chapter5.json. Scenes 1 to 4 on screen
-(stories 5.1, 5.2 and 5.4), the Fleming page between Scenes 3 and 4 (story 5.3) and
-the election-night page after Scene 4 (story 5.5) are built so far; the other images
-are ready for the ending still to come.
+"Story 5.x" is the scene id in assets/data/chapter5.json. All six stories are built:
+Scenes 1 to 4 on screen (stories 5.1, 5.2 and 5.4), the Fleming page between Scenes 3
+and 4 (story 5.3), the election-night page after Scene 4 (story 5.5) and the ending
+(story 5.6).
 
 
 edison_lamp_1879.png  (Scene 1, the lamp)
@@ -209,8 +209,8 @@ cable_map_1913_lines.png  (Scene 4 / story 5.4, the cable chart traced on the wa
               warm, the land left as a faint tint, and the whole fades out toward
               its edges, so it lies straight on the dark wall.
 
-philco_cathedral_radio.png  (story 5.6, the radio - not placed yet)
-------------------------------------------------------------------
+philco_cathedral_radio.png  (the ending / story 5.6, the radio)
+---------------------------------------------------------------
   Photo     : "Philco radio - Bayernhof Museum"
   Author    : Daderot
   Licence   : CC0 1.0 (public domain dedication) - no attribution required
@@ -219,8 +219,8 @@ philco_cathedral_radio.png  (story 5.6, the radio - not placed yet)
               colour; the shaded right side mirrors the left about the cabinet's
               centre line.
 
-vacuum_tube_ux201a.png  (story 5.6, the warm tube in your hand - not placed yet)
--------------------------------------------------------------------------------
+vacuum_tube_ux201a.png  (not used - taken out of the ending; the tube is in the words only)
+-----------------------------------------------------------------------------------------
   Photo     : "UX201A, RCA, c. 1925" - National Electronics Museum
   Author    : Daderot
   Licence   : CC0 1.0 (public domain dedication) - no attribution required
@@ -228,6 +228,32 @@ vacuum_tube_ux201a.png  (story 5.6, the warm tube in your hand - not placed yet)
   Edits     : cut out along a hand-traced outline, without the museum's holder
               bracket. The museum's wire was painted out where it wrapped round
               the base.
+
+intercept_sheet_1940s.jpg, intercept_sheet_1940s_blank.webp, intercept_sheet_1940s_under1.webp, intercept_sheet_1940s_under2.webp
+  (the ending / story 5.6, the paper of five-letter groups and the two sheets under it)
+------------------------------------------------------------------------------------------------------------------------------------
+  Photo     : "Typical Bletchley intercept sheet" - "Typical intercept sheet as
+              received at Bletchley Park". Not dated; Second World War.
+  Author    : USAF
+  Licence   : public domain (US government work)
+  Source    : https://commons.wikimedia.org/wiki/File:Typical_Bletchley_intercept_sheet.jpg
+  Edits     : the scanner's white round the paper taken out (the torn edges kept),
+              dimmed and lit warm from the left, a tight shadow, all baked onto
+              the ending's wall colour (#0b0907) with 60px of it round the paper,
+              (canvas 1428 x 1920). The _blank copy has every typed line painted
+              out (a ramp between the paper above and below each line, plus the
+              paper's grain); the pencil marks, stamps and creases are kept. The
+              page types the lines back in from the first file. The _blank and
+              _under sheets are transparent round the paper (WebP), the shadow in
+              their alpha. The two _under sheets are NOT other photos: they are
+              this same paper with its pencil marks painted out (_under1 turned
+              over left to right), retyped with the sheet's own words in a new
+              order, dimmer, at 60% size. Made by parallax_ch5_tools/make_ending_sheet.py, which also
+              measures the word boxes in js/chapter5.js (SHEET_GROUPS).
+  Note      : this sheet is from the war, after chapter 5's years. It is on
+              purpose: a chapter ends on a small thing from the next one
+              (docs/writing-guide.md, section 3), and chapter 6 opens on the
+              intercepts at Bletchley Park.
 
 farm_family_radio_1926_framed.png  (election night / story 5.5, 1930: listening at home)
 ------------------------------------------------------------------------------------

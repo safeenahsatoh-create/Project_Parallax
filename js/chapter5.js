@@ -41,6 +41,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const broadcastHotspotEl = document.getElementById('broadcast-hotspot');
     const conradWrapEl = document.getElementById('broadcast-conrad-wrap');
     const conradRiseEl = document.getElementById('broadcast-conrad-rise');
+    const endingEl = document.getElementById('scene-ending');
 
     /* ===================== Language ===================== */
     // Site is Thai-only. Render data-th content once on load.
@@ -81,7 +82,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Scenes are 100vh siblings in one track, so page N rests at translateY(-N * 100vh). Same shape as
     // js/chapter4.js. Page 0 is the Menlo Park room (Scenes 1 and 2), page 1 is Scene 3 (Buffalo), page 2
     // Fleming's valve (story 5.3), page 3 Scene 4 (the tuning).
-    const SCENE_COUNT = 5;
+    const SCENE_COUNT = 6;
     const SCENE_TRANSITION_MS = 700; // keep in sync with .chapter5-track's CSS transition-duration
 
     let sceneIndex = 0;
@@ -98,15 +99,20 @@ document.addEventListener('DOMContentLoaded', () => {
         sceneTransitioning = true;
         sceneLeaving = sceneIndex;
         sceneIndex = newIndex;
+        resetReadGate();
         trackEl.style.transform = `translateY(-${sceneIndex * 100}vh)`;
         const gesture = [['scene2-reveal', scene2Shown], ['scene3-power', scene3Shown],
             ['fleming-beats', flemingBeat / FLEMING_BEATS], ['scene4-tuning', scene4Shown],
-            ['broadcast-beats', broadcastBeat / BROADCAST_BEATS]][sceneIndex];
+            ['broadcast-beats', broadcastBeat / BROADCAST_BEATS], ['ending-beats', endingBeat / ENDING_BEATS]][sceneIndex];
         updateScrollDebug(gesture[0], gesture[1], 1);
-        syncAudioRunning();   // Scene 4's sound wakes on the way in and sleeps on the way out
-        // Election night's farm family and Conrad's garage stay hidden until beat 3 / the hotspot; decode them on
-        // the way in, so a large PNG isn't first decoded in the middle of a beat.
-        if (sceneIndex === 4) broadcastEl.querySelectorAll('img').forEach((img) => img.decode().catch(() => {}));
+        syncAudioRunning();   // the radio's sound (tuning page, ending) wakes on the way in and sleeps on the way out
+        // Election night's farm family and Conrad's garage, and the ending's intercept sheet, stay hidden until a
+        // beat or a hotspot; decode them on the way in, so a large image isn't first decoded in the middle of a
+        // beat. The ending's art is decoded a page early too, so its radio isn't decoded while the page slides
+        // in. The typed sheet is only a CSS background (the word boxes), so it is decoded through an Image.
+        const hiddenArt = { 4: [broadcastEl, endingEl], 5: [endingEl] }[sceneIndex] || [];
+        hiddenArt.forEach((el) => el.querySelectorAll('img').forEach((img) => img.decode().catch(() => {})));
+        if (hiddenArt.includes(endingEl)) typedSheet.decode().catch(() => {});
         setTimeout(() => { sceneTransitioning = false; sceneLeaving = -1; }, SCENE_TRANSITION_MS);
     }
 
@@ -549,6 +555,88 @@ document.addEventListener('DOMContentLoaded', () => {
     buildBroadcastTown();
     layoutBroadcastWaves();
 
+    /* ===================== The ending - the tube out, then the intercept sheet ===================== */
+    // Each scroll plays one beat, in wheel rounds as on Fleming's page. 0 = the radio on, its dial lit, humming
+    // with sound on; 1 = the tube out (in the words only), the dial dead, the hum sagging into silence
+    // (updateScene4Sound); 2 = the view turns to the intercept sheet, its lines typing in to a typewriter's keys
+    // (playEndingTypewriter). All the pictures are CSS on the classes.
+    const ENDING_BEATS = 2;
+    const ENDING_ROUND_GAP_MS = 250;
+    let endingBeat = 0;
+
+    function applyEndingBeat() {
+        for (let n = 1; n <= ENDING_BEATS; n++) endingEl.classList.toggle(`is-beat-${n}`, endingBeat >= n);
+        updateScrollDebug('ending-beats', endingBeat, ENDING_BEATS);
+    }
+
+    // The intercept sheet's typed words, row by row, as [left, top, width, height] in % of the sheet's canvas and
+    // n, the characters typed. Measured off the photo by parallax_ch5_tools/make_ending_sheet.py, which also
+    // paints these bands out of intercept_sheet_1940s_blank.webp; each row's boxes tile its painted band exactly.
+    // (n is no longer used: the words used to type in letter by letter.)
+    const SHEET_GROUPS = [
+        [[15.826, 14.635, 5.602, 1.875, 4], [21.429, 14.635, 8.613, 1.875, 6], [30.042, 14.635, 7.493, 1.875, 5], [37.535, 14.635, 5.742, 1.875, 4]],
+        [[15.616, 17.344, 6.303, 1.615, 5]],
+        [[15.826, 35.469, 4.692, 1.927, 3], [20.518, 35.469, 10.784, 1.927, 8], [31.303, 35.469, 13.866, 1.927, 11], [45.168, 35.469, 7.493, 1.927, 5], [52.661, 35.469, 16.036, 1.927, 13], [68.697, 35.469, 2.521, 1.927, 1]],
+        [[15.686, 38.177, 6.793, 1.719, 5], [22.479, 38.177, 7.633, 1.719, 5], [30.112, 38.177, 7.563, 1.719, 5], [37.675, 38.177, 7.423, 1.719, 5], [45.098, 38.177, 7.563, 1.719, 5], [52.661, 38.177, 7.563, 1.719, 5], [60.224, 38.177, 7.493, 1.719, 5], [67.717, 38.177, 6.793, 1.719, 5]],
+        [[15.756, 40.677, 6.863, 1.979, 5], [22.619, 40.677, 7.493, 1.979, 5], [30.112, 40.677, 7.563, 1.979, 5], [37.675, 40.677, 7.493, 1.979, 5], [45.168, 40.677, 7.493, 1.979, 5], [52.661, 40.677, 7.493, 1.979, 5], [60.154, 40.677, 7.283, 1.979, 5], [67.437, 40.677, 7.003, 1.979, 5]],
+        [[15.826, 43.333, 6.863, 1.927, 5], [22.689, 43.333, 7.423, 1.927, 5], [30.112, 43.333, 7.493, 1.927, 5], [37.605, 43.333, 7.563, 1.927, 5], [45.168, 43.333, 7.493, 1.927, 5], [52.661, 43.333, 7.423, 1.927, 5], [60.084, 43.333, 7.493, 1.927, 5], [67.577, 43.333, 6.793, 1.927, 5]],
+        [[15.826, 45.938, 6.863, 2.031, 5], [22.689, 45.938, 7.423, 2.031, 5], [30.112, 45.938, 7.493, 2.031, 5], [37.605, 45.938, 7.563, 2.031, 5], [45.168, 45.938, 7.423, 2.031, 5], [52.591, 45.938, 7.493, 2.031, 5], [60.084, 45.938, 7.563, 2.031, 5], [67.647, 45.938, 6.793, 2.031, 5]],
+        [[15.756, 48.49, 6.863, 2.135, 5], [22.619, 48.49, 7.493, 2.135, 5], [30.112, 48.49, 7.563, 2.135, 5], [37.675, 48.49, 7.423, 2.135, 5], [45.098, 48.49, 7.563, 2.135, 5], [52.661, 48.49, 7.493, 2.135, 5], [60.154, 48.49, 7.493, 2.135, 5], [67.647, 48.49, 6.723, 2.135, 5]],
+        [[15.826, 51.198, 6.863, 1.927, 5], [22.689, 51.198, 7.353, 1.927, 5], [30.042, 51.198, 7.563, 1.927, 5], [37.605, 51.198, 7.563, 1.927, 5], [45.168, 51.198, 5.882, 1.927, 4]],
+        [[15.826, 54.01, 4.692, 1.875, 3], [20.518, 54.01, 5.322, 1.875, 3], [25.84, 54.01, 6.933, 1.875, 5]],
+        [[16.106, 56.458, 5.042, 1.823, 4], [21.148, 56.458, 4.202, 1.823, 3]],
+    ];
+    // The typing's pace (knobs): a whole word appears at once, one key's knock with it (the user's pick: letter by
+    // letter took ~18s and dragged). wordMs between words, returnMs more at each new row. The whole sheet takes
+    // about 5s. Only the first `rows` rows of SHEET_GROUPS type in (the header, the call signs and three rows of
+    // groups); the rest of the sheet stays blank, as if the message were still coming in. The whole sheet was
+    // too much (the user's call); raise `rows` (up to 11) to type more of it.
+    const TYPE = { startMs: 1300, wordMs: 60, returnMs: 150, rows: 6 };
+    const endingKeys = [];      // every word's time from beat 2, ms: what the typewriter's sound is played from
+    const typedSheet = new Image();     // the sheet as typed, behind the word boxes; decoded by goToScene
+    typedSheet.src = 'assets/img/chapter5/intercept_sheet_1940s.jpg';
+
+    // The two sheets under the top one each slide in at their own speed, new every time (the user's call): a random
+    // extra start offset and turn, duration and delay, set before beat 2's class goes on. One is always quick
+    // and one slow (which is which is random too), so they never arrive together. The top sheet's own slide is
+    // 1400ms (CSS).
+    const UNDER_SPEEDS = [[700, 1200], [1800, 2600]];      // ms: the quick one, the slow one
+    function randomizeEndingSheets() {
+        const between = (lo, hi) => lo + Math.random() * (hi - lo);
+        const order = Math.random() < 0.5 ? [0, 1] : [1, 0];
+        endingEl.querySelectorAll('.ending-sheet-under').forEach((el, i) => {
+            const [lo, hi] = UNDER_SPEEDS[order[i]];
+            el.style.setProperty('--in-ms', `${Math.round(between(lo, hi))}ms`);
+            el.style.setProperty('--in-delay', `${Math.round(between(0, 350))}ms`);
+            el.style.setProperty('--in-x', `${between(8, 30).toFixed(1)}vw`);
+            el.style.setProperty('--in-y', `${between(4, 18).toFixed(1)}vh`);
+            el.style.setProperty('--in-rot', `${between(-8, 8).toFixed(1)}deg`);
+        });
+    }
+
+    // One box per word, its piece of the typed sheet set as a background sized and placed to line up with the
+    // blank sheet beneath, and its turn (--t) for the CSS reveal.
+    function buildEndingGroups() {
+        const el = document.getElementById('ending-sheet-type');
+        let t = TYPE.startMs;
+        SHEET_GROUPS.slice(0, TYPE.rows).forEach((row, r) => {
+            if (r > 0) t += TYPE.returnMs;
+            row.forEach(([left, top, w, h], i) => {
+                if (i > 0) t += TYPE.wordMs;
+                const box = document.createElement('div');
+                box.className = 'ending-type-g';
+                Object.assign(box.style, {
+                    left: `${left}%`, top: `${top}%`, width: `${w}%`, height: `${h}%`,
+                    backgroundSize: `${10000 / w}% ${10000 / h}%`,
+                    backgroundPosition: `${left / (100 - w) * 100}% ${top / (100 - h) * 100}%`,
+                });
+                box.style.setProperty('--t', `${t}ms`);
+                el.appendChild(box);
+                endingKeys.push({ at: t, ret: i === 0 && r > 0 });
+            });
+        });
+    }
+
     /* ===================== Scene 4 - tuning in ===================== */
     // You are at the receiver. The knob clicks round one numbered tick of the scale per scroll (the user's
     // call: it rests at 0, then stops at 30, 60, 90, 120 and the station at 150; no play-out). 0 = off-station (static on the text, the
@@ -747,7 +835,9 @@ document.addEventListener('DOMContentLoaded', () => {
     // schedule (taken out once, then put back -- the user missed it). Off-station the tone is faint and
     // whistles high; each click of the knob brings it up and down in pitch until it sits steady on the
     // station. While Marconi's popup is open the station tone ducks out and a softer, older note plays his S
-    // (dot dot dot) on a loop instead. Silent unless Scene 4 is the page on screen, and always through the
+    // (dot dot dot) on a loop instead. The ending has its own sound, so it doesn't repeat this page (the user's
+    // call): the low hum of a valve set, which sags and dies when the tube comes out, then a typewriter's keys
+    // as the intercept sheet types in. Silent unless one of those two pages is on screen, and always through the
     // site's shared mute (js/audio-settings.js). Browsers only let sound start after a click, tap or key
     // press, so the context is made on the first of those anywhere in the chapter.
     const SOUND = {
@@ -760,6 +850,12 @@ document.addEventListener('DOMContentLoaded', () => {
         sHz: 520,              // lower and duller than the station, through a low-pass: an older receiver
         fadeS: 0.12,           // how quickly levels follow
         lookaheadS: 0.3,       // how far ahead Morse keying is scheduled
+        humLevel: 0.06,        // the ending's radio, on: mains hum through a valve set's small speaker
+        humHz: 60,
+        humSagHz: 34,          // where its pitch sags to as the tube comes out
+        humDieS: 0.5,          // time constant of its dying away (silent in ~2s)
+        keyLevel: 0.2,         // the typewriter: one key
+        returnLevel: 0.3,      // the heavier knock of the carriage return, before each new row
     };
     // Marconi's S: three dots, MARCONI_S_UNIT_MS each with a unit between, first heard MARCONI_S_FIRST_MS after
     // the popup opens, repeating every MARCONI_S_PERIOD_MS. The dots on the popup light to the same clock.
@@ -777,7 +873,14 @@ document.addEventListener('DOMContentLoaded', () => {
     let morseScheduledTo = 0;
     let sStartAt = -1;          // audio time of the S loop's first dot; -1 = not started for this opening
     let sScheduledTo = 0;
-    const lastAudio = { staticLevel: -1, toneLevel: -1, hz: -1, sLevel: -1 };
+    let humGain = null;
+    let humOscs = [];
+    let keyBuf = null;
+    let keyBus = null;
+    let typeStartedAt = -1;     // page time beat 2 began typing; -1 = not typing
+    let typeNext = 0;           // the next key in endingKeys to schedule
+    const typeQueued = new Set();   // keys scheduled but not yet played, so going back can stop them
+    const lastAudio = { staticLevel: -1, toneLevel: -1, hz: -1, sLevel: -1, hum: -1 };
 
     function buildScene4Audio() {
         const AC = window.AudioContext || window.webkitAudioContext;
@@ -820,9 +923,38 @@ document.addEventListener('DOMContentLoaded', () => {
         sGain.gain.value = 0;
         sOsc.connect(sDull).connect(sKeyGain).connect(sGain).connect(audioCtx.destination);
         sOsc.start();
+
+        // The ending's hum: the mains note and its octave, dulled, as a small speaker gives it.
+        const humDull = audioCtx.createBiquadFilter();
+        humDull.type = 'lowpass';
+        humDull.frequency.value = 350;
+        humGain = audioCtx.createGain();
+        humGain.gain.value = 0;
+        humDull.connect(humGain).connect(audioCtx.destination);
+        humOscs = [['sawtooth', 1, 1], ['sine', 2, 0.6]].map(([type, mult, level]) => {
+            const osc = audioCtx.createOscillator();
+            osc.type = type;
+            osc.frequency.value = SOUND.humHz * mult;
+            const g = audioCtx.createGain();
+            g.gain.value = level;
+            osc.connect(g).connect(humDull);
+            osc.start();
+            return { osc, mult };
+        });
+
+        // The typewriter: one short burst of noise that dies in ~30ms, played once per key through a band-pass,
+        // a little higher or lower each time.
+        keyBuf = audioCtx.createBuffer(1, Math.round(audioCtx.sampleRate * 0.05), audioCtx.sampleRate);
+        const kd = keyBuf.getChannelData(0);
+        for (let i = 0; i < kd.length; i++) kd[i] = (Math.random() * 2 - 1) * Math.exp(-i / (audioCtx.sampleRate * 0.006));
+        keyBus = audioCtx.createBiquadFilter();
+        keyBus.type = 'bandpass';
+        keyBus.frequency.value = 2400;
+        keyBus.Q.value = 1.1;
+        keyBus.connect(audioCtx.destination);
     }
 
-    // The context only runs while it can be heard: on Scene 4, unmuted, after a click/tap/key. Anywhere else it
+    // The context only runs while it can be heard: on Scene 4 or the ending, unmuted, after a click/tap/key. Anywhere else it
     // is suspended -- a running context costs a little all the time, even silent -- and it is resumed on the
     // way back in. Suspending waits AUDIO_SUSPEND_MS, so the levels have faded out first.
     const AUDIO_SUSPEND_MS = 500;
@@ -831,7 +963,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function audioWanted() {
         const muted = window.AudioSettings ? AudioSettings.muted : false;
-        return audioUnlocked && !muted && sceneIndex === 3;
+        return audioUnlocked && !muted && (sceneIndex === 3 || sceneIndex === 5);
     }
 
     function syncAudioRunning() {
@@ -884,17 +1016,30 @@ document.addEventListener('DOMContentLoaded', () => {
         const muted = window.AudioSettings ? AudioSettings.muted : false;
         const audible = !muted && sceneIndex === 3 ? 1 : 0;
         const t = scene4Shown;
-        const levels = {
+        let levels = {
             staticLevel: audible * SOUND.staticLevel * (SOUND.staticFloor + (1 - SOUND.staticFloor) * scene4Noise()),
             toneLevel: audible * SOUND.toneLevel * clamp01(t * 1.4) * (marconiOpen ? 0 : 1),
             hz: SOUND.toneHz + SOUND.toneOffHz * (1 - clamp01(t)),
             sLevel: audible * SOUND.sLevel * (marconiOpen ? 1 : 0),
         };
+        // The ending: none of the tuning page's sound, only the hum while the radio is on. When the tube comes
+        // out it dies slowly and its pitch sags as it goes, the way a valve set winds down.
+        const humOn = !muted && sceneIndex === 5 && endingBeat === 0 ? 1 : 0;
+        levels.hum = humOn * SOUND.humLevel;
+        if (sceneIndex === 5) Object.assign(levels, { staticLevel: 0, toneLevel: 0, sLevel: 0 });
         if (Math.abs(levels.staticLevel - lastAudio.staticLevel) > 0.0005) staticGain.gain.setTargetAtTime(levels.staticLevel, now, SOUND.fadeS);
         if (Math.abs(levels.toneLevel - lastAudio.toneLevel) > 0.0005) toneGain.gain.setTargetAtTime(levels.toneLevel, now, SOUND.fadeS);
         if (Math.abs(levels.hz - lastAudio.hz) > 0.5) toneOsc.frequency.setTargetAtTime(levels.hz, now, 0.05);
         if (Math.abs(levels.sLevel - lastAudio.sLevel) > 0.0005) sGain.gain.setTargetAtTime(levels.sLevel, now, 0.05);
+        if (Math.abs(levels.hum - lastAudio.hum) > 0.0005) {
+            const dying = levels.hum < lastAudio.hum && sceneIndex === 5 && endingBeat > 0;
+            humGain.gain.setTargetAtTime(levels.hum, now, dying ? SOUND.humDieS : SOUND.fadeS);
+            const hz = dying ? SOUND.humSagHz : SOUND.humHz;
+            for (const { osc, mult } of humOscs) osc.frequency.setTargetAtTime(hz * mult, now, dying ? 0.6 : 0.05);
+        }
         Object.assign(lastAudio, levels);
+
+        scheduleEndingKeys(now, muted);
 
         // The station's keying: every mark starting between what's already scheduled and the lookahead.
         if (morseScheduledTo < now) morseScheduledTo = now;
@@ -928,6 +1073,42 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }
         sScheduledTo = until;
+    }
+
+    // The typewriter, on beat 2 of the ending: every key due within the lookahead is put on the audio clock, at
+    // the time its word is uncovered (endingKeys, the CSS reveal's own table). Keys whose moment has already
+    // passed -- sound switched on, or the page woken, halfway through -- are skipped, not played in a heap.
+    function playEndingTypewriter() {
+        typeStartedAt = performance.now();
+        typeNext = 0;
+    }
+
+    function stopEndingTypewriter() {
+        typeStartedAt = -1;
+        for (const src of typeQueued) {
+            try { src.stop(); } catch (err) { /* already stopped */ }
+        }
+        typeQueued.clear();
+    }
+
+    function scheduleEndingKeys(now, muted) {
+        if (typeStartedAt < 0 || muted || sceneIndex !== 5) return;
+        const sinceStartS = (performance.now() - typeStartedAt) / 1000;
+        const until = sinceStartS + SOUND.lookaheadS;
+        while (typeNext < endingKeys.length && endingKeys[typeNext].at / 1000 < until) {
+            const key = endingKeys[typeNext++];
+            const lateS = sinceStartS - key.at / 1000;
+            if (lateS > 0.05) continue;
+            const src = audioCtx.createBufferSource();
+            src.buffer = keyBuf;
+            src.playbackRate.value = (key.ret ? 0.55 : 0.85) + Math.random() * 0.3;
+            const g = audioCtx.createGain();
+            g.gain.value = (key.ret ? SOUND.returnLevel : SOUND.keyLevel) * (0.75 + Math.random() * 0.25);
+            src.connect(g).connect(keyBus);
+            src.onended = () => typeQueued.delete(src);
+            typeQueued.add(src);
+            src.start(now + Math.max(0, -lateS));
+        }
     }
 
     function stopMarconiS() {
@@ -1030,6 +1211,7 @@ document.addEventListener('DOMContentLoaded', () => {
     layoutScene4Aerial();
     decodeGlyphs =wrapScene4Glyphs(document.getElementById('scene4-body'), 1914);
     marconiGlyphs = wrapScene4Glyphs(marconiWrapEl.querySelector('.scene4-marconi-card-facts'), 1901);
+    buildEndingGroups();
     // The resting pose at 0. Not applyScene4Tuning(): that also closes Marconi, whose state is declared
     // further down and doesn't exist yet at this point.
     knobEl.style.rotate = `${DIAL_START}deg`;
@@ -1041,6 +1223,7 @@ document.addEventListener('DOMContentLoaded', () => {
         stepScene4Tuning();
         if (sceneIndex === 3 || sceneLeaving === 3) frameScene4(now);
         updateScene4Sound();
+        updateReadGate();
         requestAnimationFrame(renderFrame);
     }
     requestAnimationFrame(renderFrame);
@@ -1207,6 +1390,59 @@ document.addEventListener('DOMContentLoaded', () => {
         if (conradOpen && !broadcastHotspotEl.contains(e.target)) setConrad(false);
     });
 
+    /* ===================== Holding a page ===================== */
+    // A page doesn't hand straight on to the next one, or back to the one before (the user's call): once it's at
+    // its last state (all its text up), it takes LEAVE_ROUNDS scroll-downs to go on, and at its first state it
+    // takes LEAVE_ROUNDS scroll-ups to go back -- the first does nothing, the second goes. Each has to be its own
+    // round of the wheel (a pause, then a scroll), so one long trackpad swipe counts once. Moving off that state,
+    // or changing page, starts the count again.
+    const LEAVE_ROUNDS = 2;
+    const LEAVE_ROUND_GAP_MS = 250;
+    let leaveRounds = 0;        // scroll-downs at the last state
+    let backRounds = 0;         // scroll-ups at the first state
+
+    function resetReadGate() {
+        leaveRounds = 0;
+        backRounds = 0;
+    }
+
+    // Per page: is it at its last state (the one it goes on from)? Checked every frame.
+    function atLastState() {
+        switch (sceneIndex) {
+            case 0: return scene2Shown >= 1;
+            case 1: return scene3Shown >= 1;
+            case 2: return flemingBeat === FLEMING_BEATS;
+            case 3: return scene4Step === SCENE4_STEPS && scene4Shown >= 1;
+            case 4: return broadcastBeat === BROADCAST_BEATS;
+            default: return false;
+        }
+    }
+
+    // ...and at its first state (the one it goes back from)? Scenes 1-2 is the first page: nothing to go back to.
+    function atFirstState() {
+        switch (sceneIndex) {
+            case 1: return scene3Shown <= 0;
+            case 2: return flemingBeat === 0;
+            case 3: return scene4Step === 0 && scene4Shown <= 0;
+            case 4: return broadcastBeat === 0;
+            case 5: return endingBeat === 0;
+            default: return false;
+        }
+    }
+
+    function updateReadGate() {
+        if (!atLastState()) leaveRounds = 0;
+        if (!atFirstState()) backRounds = 0;
+    }
+
+    // Called on a scroll that would change page (dir 1 = on, -1 = back): counts it (when it's a new round) and
+    // says whether this one goes.
+    function readGateOpen(dir = 1) {
+        if (wheelGap <= LEAVE_ROUND_GAP_MS) return false;
+        if (dir > 0) return ++leaveRounds >= LEAVE_ROUNDS;
+        return ++backRounds >= LEAVE_ROUNDS;
+    }
+
     /* ===================== Input ===================== */
     const WHEEL_DEADZONE = 10; // px; swallows trackpad micro-deltas before any gesture sees them
     // Time since the wheel event before this one -- every event, during a slide or in the dead zone too, so
@@ -1226,6 +1462,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (sceneIndex === 2) { handleFlemingBeats(e); return; }
         if (sceneIndex === 3) { handleScene4Tuning(e); return; }
         if (sceneIndex === 4) { handleBroadcastBeats(e); return; }
+        if (sceneIndex === 5) { handleEndingBeats(e); return; }
     }
 
     // The wheel moves the target; stepScene2Reveal() does the drawing and the play-out. Only a scroll-down
@@ -1233,7 +1470,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // fully back does nothing.
     function handleScene2Reveal(e) {
         if (scene2Shown >= 1 && scene2Target >= 1 && e.deltaY > 0) {
-            goToScene(1);
+            if (readGateOpen()) goToScene(1);
             return;
         }
         if (e.deltaY < 0 && edisonCardOpen) setEdisonCard(false);
@@ -1252,11 +1489,11 @@ document.addEventListener('DOMContentLoaded', () => {
     // a scroll-down with Buffalo fully lit goes on to Fleming's valve.
     function handleScene3Power(e) {
         if (scene3Shown <= 0 && scene3Target <= 0 && e.deltaY < 0) {
-            goToScene(0);
+            if (readGateOpen(-1)) goToScene(0);
             return;
         }
         if (scene3Shown >= 1 && scene3Target >= 1 && e.deltaY > 0) {
-            goToScene(2);
+            if (readGateOpen()) goToScene(2);
             return;
         }
         if (e.deltaY < 0 && teslaCardOpen) setTeslaCard(false);
@@ -1276,11 +1513,11 @@ document.addEventListener('DOMContentLoaded', () => {
         const dir = Math.sign(e.deltaY);
         if (dir < 0) setAudion(false);
         if (dir < 0 && flemingBeat === 0) {
-            goToScene(1);
+            if (readGateOpen(-1)) goToScene(1);
             return;
         }
         if (dir > 0 && flemingBeat === FLEMING_BEATS) {
-            goToScene(3);
+            if (readGateOpen()) goToScene(3);
             return;
         }
         flemingBeat += dir;
@@ -1293,11 +1530,11 @@ document.addEventListener('DOMContentLoaded', () => {
     // rest of the burst that clicked the last tick doesn't carry straight through.
     function handleScene4Tuning(e) {
         if (scene4Step === 0 && scene4Shown <= 0 && e.deltaY < 0) {
-            goToScene(2);
+            if (readGateOpen(-1)) goToScene(2);
             return;
         }
         if (scene4Step === SCENE4_STEPS && scene4Shown >= 1 && e.deltaY > 0) {
-            if (wheelGap > BROADCAST_ROUND_GAP_MS) goToScene(4);
+            if (wheelGap > BROADCAST_ROUND_GAP_MS && readGateOpen()) goToScene(4);
             return;
         }
         if (e.deltaY < 0) setMarconi(false);
@@ -1311,19 +1548,38 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // One beat per round of wheel events, as on Fleming's page; applyBroadcastBeat() puts the classes on. A
-    // scroll-up also puts Conrad's label away. A scroll-down at 3 does nothing yet -- the next seam: the ending
-    // (story 5.6) will go on from here with goToScene(5).
+    // scroll-up also puts Conrad's label away. A scroll-down at 3 goes on to the ending.
     function handleBroadcastBeats(e) {
         if (wheelGap <= BROADCAST_ROUND_GAP_MS) return;
         const dir = Math.sign(e.deltaY);
         if (dir < 0) setConrad(false);
         if (dir < 0 && broadcastBeat === 0) {
-            goToScene(3);
+            if (readGateOpen(-1)) goToScene(3);
             return;
         }
-        if (dir > 0 && broadcastBeat === BROADCAST_BEATS) return;
+        if (dir > 0 && broadcastBeat === BROADCAST_BEATS) {
+            if (readGateOpen()) goToScene(5);
+            return;
+        }
         broadcastBeat += dir;
         applyBroadcastBeat();
+    }
+
+    // The same for the ending. A scroll-up at 0 goes back to election night; a scroll-down at 2 does nothing:
+    // the chapter ends on the intercept sheet (the user's pick). Beat 2 starts the typewriter; leaving it stops it.
+    function handleEndingBeats(e) {
+        if (wheelGap <= ENDING_ROUND_GAP_MS) return;
+        const dir = Math.sign(e.deltaY);
+        if (dir < 0 && endingBeat === 0) {
+            if (readGateOpen(-1)) goToScene(4);
+            return;
+        }
+        if (dir > 0 && endingBeat === ENDING_BEATS) return;
+        endingBeat += dir;
+        if (endingBeat === 2) randomizeEndingSheets();
+        applyEndingBeat();
+        if (endingBeat === 2) playEndingTypewriter();
+        else stopEndingTypewriter();
     }
 
     window.addEventListener('wheel', handleWheel, { passive: false });

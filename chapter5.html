@@ -363,6 +363,46 @@
             </div>
         </div>
 
+        <!-- ===================== The ending (story 5.6) ===================== -->
+        <!-- A dark room, no table (the user's call); a Philco cathedral radio, its dial lit, the only light. With sound on, it
+             hums, the low hum of a valve set. Two scroll beats (js/chapter5.js, handleEndingBeats), a centred line each
+             (docs/writing-guide.md: a chapter's ending keeps centred lines):
+               1  the tube comes out (only in the words -- no picture of it): the dial dies and the hum sags into silence
+               2  the view turns right, past the dead radio, to a real intercept sheet, and its lines type in, a
+                  typewriter's keys with them
+             The chapter ends there, on the letters (the user's pick); a scroll-down at 2 does nothing. The
+             ending's form, letters, hands on to chapter 6, which opens on the intercepts at Bletchley Park. -->
+        <div class="scene-ending" id="scene-ending">
+            <!-- The dial's light in the dark round the radio, which dies with it on beat 1. -->
+            <div class="layer ending-lamplight"></div>
+
+            <!-- The radio. Its dial's glow is placed in % of the photo (the dial window's centre). -->
+            <div class="layer ending-radio-wrap">
+                <img src="assets/img/chapter5/philco_cathedral_radio.png" class="ending-radio" alt="Philco cathedral radio">
+                <!-- Shade over the cabinet only (masked by the photo itself): lit round the dial, dark at the edges;
+                     the second one darkens it all when the dial dies. -->
+                <div class="ending-radio-shade"></div>
+                <div class="ending-radio-shade ending-radio-dark"></div>
+                <div class="ending-dial-glow"></div>
+            </div>
+
+            <!-- The intercept sheet (beat 2): the sheet with its typed lines painted out, and over it one box per
+                 typed word (built by buildEndingGroups(), placed in % of the sheet), each showing the same word cut
+                 from the sheet as typed, uncovered a word at a time. Under it, two more sheets from the night's
+                 traffic (the user's pick), dimmer, turned askew. -->
+            <div class="layer ending-sheet-wrap">
+                <img src="assets/img/chapter5/intercept_sheet_1940s_under2.webp" class="ending-sheet-under ending-sheet-under-2" alt="">
+                <img src="assets/img/chapter5/intercept_sheet_1940s_under1.webp" class="ending-sheet-under ending-sheet-under-1" alt="">
+                <img src="assets/img/chapter5/intercept_sheet_1940s_blank.webp" class="ending-sheet" alt="An intercept sheet of five-letter groups">
+                <div class="ending-sheet-type" id="ending-sheet-type" aria-hidden="true"></div>
+            </div>
+
+            <div class="layer ending-text">
+                <p class="ending-line ending-line-1" data-th="หลอดสุญ&#x2060;ญา&#x2060;กาศที่เพิ่งถอดออกจากเครื่องรับวิทยุยังอุ่นอยู่ในมือคุณ"></p>
+                <p class="ending-line ending-line-2" data-th="ข้างเครื่องรับ มีกระดาษแผ่นหนึ่งเต็มไปด้วยตัวอักษรที่อ่านไม่ออก เรียงกันเป็นกลุ่มละห้าตัว"></p>
+            </div>
+        </div>
+
     </div>
 
     <!-- Shared mute state (Scene 4 has sound). Must load before the page script. -->

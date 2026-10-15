@@ -8,7 +8,7 @@ body.chapter5-page {
 /* Scenes stack as 100vh siblings inside .chapter5-track, same as chapter 4: goToScene() in
    js/chapter5.js slides the track to translateY(-N * 100vh). Scene 2 is the same room as Scene 1 (it
    lives inside .scene-1), so the track's pages are .scene-1 (Scenes 1-2), .scene-3, .scene-fleming,
-   .scene-4 and .scene-broadcast.
+   .scene-4, .scene-broadcast and .scene-ending.
    The navbar keeps global.css's light-on-dark colours: every scene so far is dark. */
 
 .chapter5-track {
@@ -2168,4 +2168,213 @@ body.chapter5-page {
     font-family: var(--font-body);
     font-size: max(0.92vw, 13px);
     line-height: 1.6;
+}
+
+/* ===================== Chapter 5 - The ending (story 5.6) ===================== */
+
+/* A dark room lit only by the radio's dial -- no table, no floor: nothing for the radio or the sheet to be seen
+   floating over (the user's call). Two beats, classes set by applyEndingBeat() in js/chapter5.js:
+   .is-beat-1 (the tube out -- in the words only -- and the radio dies), .is-beat-2 (the view turns to the intercept
+   sheet and its lines type in). One-shot transitions and animations; going back, things go out at once. */
+.scene-ending {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    background-color: #0b0907;
+}
+
+/* The dial's warm light in the dark round the radio. Placement knobs: the centre (on the dial: the radio's
+   left + half its width, its top + 57.5% of its height) and the ellipse's size. On beat 1 it dies with the dial. */
+.ending-lamplight {
+    inset: 0;
+    background: radial-gradient(ellipse 30vw 38vh at calc(12vw + 24.7vh) 56vh, rgba(255, 170, 90, 0.22) 0%, rgba(255, 150, 70, 0.07) 45%, rgba(255, 140, 60, 0) 100%);
+    pointer-events: none;
+    transition: opacity 400ms ease-out;
+}
+
+.scene-ending.is-beat-1 .ending-lamplight {
+    animation: ending-dial-dies 1800ms ease-in 300ms both;
+}
+
+/* Placement knobs: left, top, height. The canvas is 1274 x 1600. Its base fades into the dark (the mask), so it
+   needs nothing to stand on. */
+.ending-radio-wrap {
+    left: 12vw;
+    top: 20vh;
+    height: 62vh;
+    aspect-ratio: 1274 / 1600;
+    -webkit-mask-image: linear-gradient(to bottom, #000 76%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 76%, transparent 100%);
+}
+
+.ending-radio {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+/* The photo is evenly lit from the front; in this dark room only the dial lights it. A shade the shape of the
+   cabinet (the photo is its own mask): clear round the dial, dark toward the edges. */
+.ending-radio-shade {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 60% 48% at 50% 57.5%, rgba(8, 6, 4, 0.1) 0%, rgba(8, 6, 4, 0.5) 45%, rgba(8, 6, 4, 0.78) 100%);
+    -webkit-mask: url('../assets/img/chapter5/philco_cathedral_radio.png') center / 100% 100% no-repeat;
+    mask: url('../assets/img/chapter5/philco_cathedral_radio.png') center / 100% 100% no-repeat;
+    pointer-events: none;
+}
+
+/* When the dial dies (beat 1), the rest of the cabinet goes dark with it. */
+.ending-radio-dark {
+    background: rgba(8, 6, 4, 0.72);
+    opacity: 0;
+    transition: opacity 400ms ease-out;
+}
+
+.scene-ending.is-beat-1 .ending-radio-dark {
+    opacity: 1;
+    transition: opacity 1800ms ease-in 500ms;
+}
+
+/* The lit dial: a warm glow over the dial window (its centre is at 50% / 57.5% of the photo). Beat 1: it
+   flickers once and goes out, a beat after the tube starts to leave. */
+.ending-dial-glow {
+    position: absolute;
+    left: 50%;
+    top: 57.5%;
+    width: 42%;
+    aspect-ratio: 1.4;
+    translate: -50% -50%;
+    border-radius: 50%;
+    background: radial-gradient(ellipse, rgba(255, 200, 120, 0.85) 0%, rgba(255, 165, 75, 0.4) 28%, rgba(255, 140, 50, 0) 70%);
+    mix-blend-mode: screen;
+    pointer-events: none;
+}
+
+.scene-ending.is-beat-1 .ending-dial-glow {
+    animation: ending-dial-dies 1800ms ease-in 300ms both;
+}
+
+@keyframes ending-dial-dies {
+    0% { opacity: 1; }
+    18% { opacity: 0.55; }
+    26% { opacity: 0.9; }
+    60% { opacity: 0.25; }
+    100% { opacity: 0; }
+}
+
+/* Beat 2 turns the view right: the dead radio slides off to the left. It keeps beat 1's darkness and no more:
+   dimmed further, it vanished into the wall (the user saw it go). */
+.ending-radio-wrap,
+.ending-lamplight {
+    transition: translate 400ms ease-in;
+}
+
+.scene-ending.is-beat-2 .ending-radio-wrap,
+.scene-ending.is-beat-2 .ending-lamplight {
+    translate: -10vw 0;
+    transition: translate 1400ms cubic-bezier(0.3, 0.6, 0.3, 1);
+}
+
+/* The intercept sheet (assets/img/chapter5/intercept_sheet_1940s*, canvas 1428 x 1920, with its own dim light
+   and tight shadow baked in; the blank top sheet and the two under it are transparent round the paper). Big, its lower half (blank paper) running off the bottom of the
+   frame, so it needs nothing to lie on. Placement knobs: right, top, height, rotate. Out of frame to the right
+   until beat 2. */
+.ending-sheet-wrap {
+    right: 12vw;
+    top: 24vh;
+    height: 100vh;
+    aspect-ratio: 1428 / 1920;
+    rotate: -3deg;
+    translate: 60vw 20vh;
+    pointer-events: none;
+    transition: translate 400ms ease-in;
+}
+
+.scene-ending.is-beat-2 .ending-sheet-wrap {
+    translate: 0 0;
+    transition: translate 1400ms cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+.ending-sheet {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+/* Two more sheets under the top one (the user's pick), on the same canvas size, so each is the wrap's box turned
+   and shifted. Placement knobs: rotate, translate (their resting places). They ride in with the top sheet, and
+   each also slides on its own on top of that, at its own speed (the user's call): `transform` carries the extra
+   start offset and turn, --in-* set at random by randomizeEndingSheets() each time beat 2 starts. */
+.ending-sheet-under {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    transform: translate(var(--in-x, 20vw), var(--in-y, 10vh)) rotate(var(--in-rot, 0deg));
+    transition: transform 300ms ease-in;
+}
+
+.scene-ending.is-beat-2 .ending-sheet-under {
+    transform: none;
+    transition: transform var(--in-ms, 1400ms) cubic-bezier(0.2, 0.8, 0.3, 1) var(--in-delay, 0ms);
+}
+
+.ending-sheet-under-1 {
+    rotate: 7deg;
+    translate: 9% 1%;
+}
+
+.ending-sheet-under-2 {
+    rotate: -9deg;
+    translate: -12% 5%;
+}
+
+.ending-sheet-type {
+    position: absolute;
+    inset: 0;
+}
+
+/* One box per typed word, placed and given its piece of the typed sheet by buildEndingGroups(). Beat 2 uncovers
+   the whole word at once at --t: the same table the typewriter's sound is played from. Going back, it is
+   covered at once. */
+.ending-type-g {
+    position: absolute;
+    background-image: url('../assets/img/chapter5/intercept_sheet_1940s.jpg');
+    background-repeat: no-repeat;
+    clip-path: inset(0 100% 0 0);
+}
+
+.scene-ending.is-beat-2 .ending-type-g {
+    clip-path: inset(0 0 0 0);
+    transition: clip-path 0s linear var(--t);
+}
+
+/* Placement knobs: top, width. Centred lines, the chapter-ending form (docs/writing-guide.md), one per beat. */
+.ending-text {
+    top: 9vh;
+    left: 50%;
+    width: 84vw;
+    translate: -50% 0;
+    text-align: center;
+    z-index: 10;
+}
+
+.ending-line {
+    margin: 0 0 1.4vh;
+    font-family: var(--font-body);
+    font-size: max(1.3vw, 17px);
+    line-height: 1.6;
+    color: #efe2c6;
+    text-shadow: 0 0 10px rgba(0, 0, 0, 0.9);
+    opacity: 0;
+    transition: opacity 500ms ease-in;
+}
+
+.scene-ending.is-beat-1 .ending-line-1,
+.scene-ending.is-beat-2 .ending-line-2 {
+    opacity: 1;
+    transition: opacity 900ms ease-out 400ms;
 }
