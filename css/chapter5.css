@@ -404,13 +404,15 @@ body.chapter5-page {
 /* Niagara to Buffalo, 1896, at night. Everything below is in place when the track slides up; the wheel
    then scrubs the power down the line (js/chapter5.js, applyScene3Power): the spark runs along the wire
    from the generator to Buffalo, lighting the wire behind it, and Buffalo's night photo fades off its lit
-   one while the arc lamp sputters on. */
+   one while the arc lamp sputters on.
+   The sky is the blue hour after sunset (the user's pick): lighter toward a warm glow left on the horizon at
+   about 76vh, the ground dark below it. */
 .scene-3 {
     position: relative;
     width: 100vw;
     height: 100vh;
     overflow: hidden;
-    background: linear-gradient(to bottom, #0b0e17 0%, #080a10 70%, #06070b 100%);
+    background: linear-gradient(to bottom, #141b31 0%, #1f2b48 40%, #3a4260 64%, #6a5b5e 76%, #2a2628 84%, #0e0d10 100%);
 }
 
 /* Faint stars in the night sky, thicker toward the top and gone before the poles. The layer is a 1px point;
@@ -745,16 +747,17 @@ body.chapter5-page {
    above the print, for the pool to fade out in), so it is 66.5vh wide at this height. left puts the bulb's
    centre (50.6% across the canvas) at 62vw; top puts the bulb near the top of the screen. The legs run off
    the bottom.
-   The mask softens the pool's left and right edges (the user's ask): clear at the outer stops, solid
-   between the inner ones. Knobs: the four % stops (across the canvas). The bulb, filament and plate sit
-   at 41-58%, inside the solid part. Everything in the wrapper fades with it. */
+   The mask keeps the print's pale paper to a small round pool about the bulb (the user's pick, 2026-10-20: the
+   tall pale column behind the valve read as a background): solid out to 30% of the ellipse, gone at its edge.
+   Knobs: the ellipse's size (in % of the canvas) and centre (the bulb, 50.6% / 41%). The base and legs fade
+   into the dark below it. Everything in the wrapper fades with it. */
 .fleming-valve-wrap {
     left: calc(62vw - 33.65vh);
     top: -25.4vh;
     height: 148.4vh;
     aspect-ratio: 656 / 1464;
-    -webkit-mask-image: linear-gradient(to right, transparent 4%, #000 34%, #000 68%, transparent 98%);
-    mask-image: linear-gradient(to right, transparent 4%, #000 34%, #000 68%, transparent 98%);
+    -webkit-mask-image: radial-gradient(ellipse 46% 25% at 50.6% 41%, #000 30%, transparent 100%);
+    mask-image: radial-gradient(ellipse 46% 25% at 50.6% 41%, #000 30%, transparent 100%);
 }
 
 /* The print with the plate painted out: what looks like a plain lamp. */
@@ -1033,7 +1036,7 @@ body.chapter5-page {
     overflow: hidden;
     background:
         url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='260' height='260'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.04 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>"),
-        linear-gradient(to bottom, #1c1612 0%, #16110d 58%, #0e0a08 100%);
+        linear-gradient(to bottom, #1f1813 0%, #1a140f 58%, #15100c 100%);
 }
 
 /* The cable chart: the North Atlantic of the US Hydrographic Office's 1913 chart of the world's telegraph
@@ -1051,7 +1054,8 @@ body.chapter5-page {
 }
 
 /* The desk lamp's light (the lamp is off screen, top left), pooled on the receiver and the wall, and the room
-   falling off into the dark at the edges. Over the wall and the chart, under everything else. */
+   falling off a little toward the edges (lighter than it was: the user asked for less black there). Over the wall
+   and the chart, under everything else. */
 .scene4-lamplight {
     left: 0;
     top: 0;
@@ -1059,7 +1063,7 @@ body.chapter5-page {
     height: 100vh;
     background:
         radial-gradient(ellipse 60vw 62vh at 33% 54%, rgba(255, 206, 140, 0.17) 0%, rgba(255, 196, 130, 0.07) 45%, rgba(255, 190, 120, 0) 78%),
-        radial-gradient(ellipse at 50% 50%, rgba(0, 0, 0, 0) 55%, rgba(0, 0, 0, 0.45) 100%);
+        radial-gradient(ellipse at 50% 50%, rgba(0, 0, 0, 0) 65%, rgba(0, 0, 0, 0.18) 100%);
     pointer-events: none;
     z-index: 1;
 }

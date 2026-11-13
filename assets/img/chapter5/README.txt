@@ -157,6 +157,8 @@ fleming_valve_1904_glow.png   (the filament glowing, on the same canvas)
               the paper faded out to the scene's dark (#0b0907, baked into the .jpg)
               in a soft pool round the bulb. The glow is the filament's loop traced
               from the photo and drawn glowing.
+              The page (css/chapter5.css, .fleming-valve-wrap) masks the print to a
+              smaller round pool about the bulb.
 
 wireless_operator_ww1_framed.png  (Scene 4 / story 5.4, the wireless operator)
 -------------------------------------------------------------------------------

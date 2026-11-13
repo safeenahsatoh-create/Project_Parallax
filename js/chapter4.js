@@ -53,7 +53,42 @@ document.addEventListener('DOMContentLoaded', () => {
         // Scenes 4 to 7 are light walls again. Scene 3 keeps the dark-scene navbar it already had.
         document.body.classList.toggle('ch4-dark-scene', sceneIndex === 1 || sceneIndex === 2);
         trackEl.style.transform = `translateY(-${sceneIndex * 100}vh)`;
+        TimelineNav.setActive(sceneIndex);
         setTimeout(() => { sceneTransitioning = false; }, SCENE_TRANSITION_MS);
+    }
+
+    // The year ribbon (js/timeline-nav.js): dragging it scrolls the track with it (scrubTrack), and letting
+    // go slides from there onto the scene it lands on (jumpToScene), which starts from its beginning, as if
+    // you had just scrolled into it from the scene before.
+    function scrubTrack(f) {
+        trackEl.style.transition = 'none';
+        trackEl.style.transform = `translateY(-${f * (SCENE_COUNT - 1) * 100}vh)`;
+    }
+
+    function jumpToScene(newIndex) {
+        trackEl.style.transition = '';
+        if (newIndex === sceneIndex || sceneTransitioning || scene1TrainAnimating) {
+            trackEl.style.transform = `translateY(-${sceneIndex * 100}vh)`;
+            return newIndex === sceneIndex;
+        }
+        goToScene(newIndex);
+        if (newIndex === 0) {
+            // The train back in Scene 1, full size -- also when it was still flying out.
+            trainEl.classList.remove('train-exiting');
+            scene1El.appendChild(trainEl);
+            trainEl.style.opacity = '';
+            scene1TrainShrunk = false;
+            trainEl.style.transition = 'none';
+            applyScene1Train();
+            void trainEl.offsetWidth;
+            trainEl.style.transition = '';
+        }
+        if (newIndex === 1) enterScene2Forward();
+        if (newIndex === 2) enterScene3Forward();
+        if (newIndex === 3) enterScene4Forward();
+        if (newIndex === 4) enterScene5Forward();
+        if (newIndex === 5) enterScene6Forward();
+        if (newIndex === 6) enterScene7Forward();
     }
 
     /* ===================== Scene 1 - train shrink ===================== */
@@ -734,6 +769,14 @@ document.addEventListener('DOMContentLoaded', () => {
     // and on load the live gesture is the train, not the clouds.
     applyScene2Clouds();
     applyScene1Train();
+
+    // Scenes 1 and 7 (the title and the ending) carry the years of the scenes beside them.
+    TimelineNav.mount({
+        years: ['1835', '1835', '1851', '1764', '1785', '1830', '1830'],
+        canJump: () => !sceneTransitioning && !scene1TrainAnimating,
+        scrub: scrubTrack,
+        jump: jumpToScene,
+    });
 
     // Decode every image up front. Otherwise Scene 2's art (the skyline alone is a 3.6MB PNG)
     // decodes on first sight -- i.e. in the exact frames the train crosses into Scene 2.

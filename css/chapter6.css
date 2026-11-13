@@ -1,0 +1,2161 @@
+/* The Bombe page's letters (the cipher line, the crib, the stop, Turing's tape) are a typewriter face. */
+@import url('https://fonts.googleapis.com/css2?family=Courier+Prime:wght@700&display=swap');
+
+/* ===================== Chapter 6 - Page shell ===================== */
+
+body.chapter6-page {
+    overflow: hidden;
+    height: 100vh;
+}
+
+/* Pages stack as 100vh siblings inside .chapter6-track, as in chapters 4-5: goToScene() in js/chapter6.js
+   slides the track to translateY(-N * 100vh). Page 0 is the title (the blueprint), page 1 Bletchley
+   Park, page 2 the Bombe, page 3 ENIAC, page 4 the radio, page 5 the Moon. The navbar keeps global.css's
+   light-on-dark colours: every page is dark, the Moon's to the end. */
+.chapter6-track {
+    transition: transform 700ms ease-in-out; /* keep in sync with SCENE_TRANSITION_MS in js/chapter6.js */
+    will-change: transform;
+}
+
+.layer {
+    position: absolute;
+}
+
+/* ===================== Chapter 6 - The title: a blueprint ===================== */
+
+/* Blueprint paper: the blue, a fine grid every 2vh and a heavier one every 10vh. The grid is its own layer,
+   a little larger than the screen, so the pointer's depth can shift it without showing an edge. */
+.scene-blueprint {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    background-color: #12355e;
+}
+
+.blueprint-grid {
+    inset: -4vh -4vw;
+    background-image:
+        linear-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.08) 1px, transparent 1px),
+        linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+        radial-gradient(ellipse 80% 70% at 50% 45%, rgba(40, 90, 150, 0.35) 0%, rgba(8, 26, 50, 0.45) 100%);
+    background-size: 10vh 10vh, 10vh 10vh, 2vh 2vh, 2vh 2vh, 100% 100%;
+    opacity: 0;
+    will-change: translate;
+}
+
+.blueprint-title {
+    left: 5.5vw;
+    top: 8vh;
+    z-index: 20;     /* over the objects, whatever their depth */
+    opacity: 0;
+    will-change: translate;
+}
+
+.scene-title-main {
+    font-family: var(--font-heading);
+    font-size: 5.6vw;
+    line-height: 1.1;
+    color: #eaf4ff;
+    margin: 0;
+    white-space: nowrap;
+}
+
+.blueprint-items {
+    inset: 0;
+}
+
+/* One object (built by buildBlueprint): placed and sized from BLUEPRINT, shifted by the pointer's depth
+   (translate, set every frame), stacked by depth (z-index). Inside: the photo and its line drawing on the same
+   canvas, turned together (--turn). */
+.bp-item {
+    position: absolute;
+    will-change: translate;
+}
+
+.bp-art {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    rotate: var(--turn, 0deg);
+}
+
+.bp-art img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.bp-real {
+    opacity: 0;
+    filter: drop-shadow(0 1.2vh 1.6vh rgba(4, 16, 32, 0.55));
+}
+
+.bp-lines {
+    clip-path: inset(0 100% 0 0);
+}
+
+/* The drawing, once (about 3.9 s; --i is each object's turn):
+   0.0-0.8 s  the paper and the title
+   0.5 s on   each object is drawn in line, left to right, 0.18 s apart
+   1.9 s on   each fills in as itself, its line drawing fading under it */
+.scene-blueprint.is-drawing .blueprint-grid {
+    opacity: 1;
+    transition: opacity 800ms ease-out;
+}
+
+.scene-blueprint.is-drawing .blueprint-title {
+    opacity: 1;
+    transition: opacity 800ms ease-out 200ms;
+}
+
+.scene-blueprint.is-drawing .bp-lines {
+    clip-path: inset(0 0 0 0);
+    opacity: 0;
+    transition: clip-path 900ms cubic-bezier(0.4, 0, 0.3, 1) calc(500ms + var(--i) * 180ms),
+        opacity 800ms ease-in calc(2100ms + var(--i) * 150ms);
+}
+
+.scene-blueprint.is-drawing .bp-real {
+    opacity: 1;
+    transition: opacity 800ms ease-out calc(1900ms + var(--i) * 150ms);
+}
+
+/* ===================== Chapter 6 - Bletchley Park (story 6.1) ===================== */
+
+/* A wooden hut at night (the user's pick: each page shows its place's wall): painted weatherboard, cream above a
+   dark rail at 64vh, the boards' own green below; dark at the edges, where the lamp doesn't reach. The boards are
+   wall_hut_planks.svg. */
+.scene-bletchley {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    background:
+        radial-gradient(ellipse 75vw 80vh at 55vw 45vh, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.35) 60%, rgba(0, 0, 0, 0.8) 100%),
+        linear-gradient(rgba(0, 0, 0, 0) 0 64vh, #2a2117 64vh 65.5vh, rgba(0, 0, 0, 0) 65.5vh),
+        linear-gradient(#6a604c 0 64vh, rgba(0, 0, 0, 0) 64vh),
+        url(../assets/img/chapter6/wall_hut_planks.svg) 0 0 / 30vw auto,
+        #0b0907;
+}
+
+/* A desk lamp's pool on the sheets, from the left. */
+.bletchley-lamplight {
+    inset: 0;
+    background: radial-gradient(ellipse 46vw 62vh at 66vw 60vh, rgba(255, 200, 130, 0.22) 0%, rgba(255, 170, 90, 0.06) 55%, rgba(255, 160, 80, 0) 100%);
+    pointer-events: none;
+    opacity: 0;
+}
+
+/* Placement knobs: right, top, height, rotate. The canvas is 1428 x 1920; the paper's lower half (blank) runs
+   off the bottom of the frame, as in chapter 5's ending. js/chapter6.js reads the turn back (rotate) to map the
+   pointer into the sheet, so the turn lives only here. */
+.bletchley-sheet-wrap {
+    right: 9vw;
+    top: 12vh;
+    height: 100vh;
+    aspect-ratio: 1428 / 1920;
+    rotate: -2deg;
+    translate: 50vw 30vh;
+}
+
+.bletchley-sheet {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+/* The night's other sheets under it: chapter 5's two, turned and shifted the same way (they are the same
+   canvas size). They come in a beat behind the top one. */
+.bletchley-sheet-under {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+}
+
+.bletchley-sheet-under-1 {
+    rotate: 7deg;
+    translate: 9% 1%;
+}
+
+.bletchley-sheet-under-2 {
+    rotate: -9deg;
+    translate: -12% 5%;
+}
+
+/* The lens. js/chapter6.js moves it (translate, in px of the sheet box) and the decrypt inside it the other
+   way, magnified by LENS_ZOOM, so what shows through is the decrypt at the very spot under the glass.
+   Size knob: --lens-d. It hovers a little over the paper (the shadow). */
+.bletchley-lens {
+    --lens-d: 30vh;
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: var(--lens-d);
+    height: var(--lens-d);
+    border-radius: 50%;
+    pointer-events: none;
+    opacity: 0;
+    box-shadow: 0.8vh 1.4vh 1.6vh rgba(0, 0, 0, 0.5);   /* not a filter: it moves every frame */
+    will-change: transform;
+}
+
+.bletchley-lens-glass {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    overflow: hidden;
+    background: #0b0907;
+}
+
+.bletchley-lens-decrypt {
+    position: absolute;
+    left: 0;
+    top: 0;
+    max-width: none;
+    will-change: transform;
+}
+
+/* The rim, and the glass catching the lamp: a bright arc top-left, a dim one bottom-right. */
+.bletchley-lens-rim {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 0.9vh solid #1c1712;
+    box-shadow:
+        inset 0 0 0 0.25vh rgba(214, 180, 120, 0.45),
+        inset 0 0 3vh rgba(0, 0, 0, 0.35),
+        0 0 0 0.2vh rgba(0, 0, 0, 0.6);
+    background:
+        radial-gradient(circle at 30% 26%, rgba(255, 244, 220, 0.22) 0%, rgba(255, 244, 220, 0) 34%),
+        radial-gradient(circle at 74% 78%, rgba(255, 230, 190, 0.08) 0%, rgba(255, 230, 190, 0) 30%);
+}
+
+/* Placement knobs: top, left, width. One left-aligned paragraph block (docs/writing-guide.md, 2.1). */
+.bletchley-text {
+    top: 18vh;
+    left: 6vw;
+    width: 30vw;
+    z-index: 10;
+}
+
+.bletchley-dateline {
+    margin: 0 0 1.6vh;
+    font-family: var(--font-body);
+    font-size: max(0.95vw, 13px);
+    letter-spacing: 0.06em;
+    color: #c9a26a;
+    opacity: 0;
+    transition: opacity 400ms ease-in;
+}
+
+.bletchley-body {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: max(1.2vw, 16px);
+    line-height: 1.65;
+    color: #efe2c6;
+    text-shadow: 0 0 10px rgba(0, 0, 0, 0.9);
+    opacity: 0;
+    transition: opacity 400ms ease-in;
+}
+
+/* The word that opens the Enigma's label: the same red ink and dotted rule as chapter 5's hotspots, live
+   once the text is up. */
+.bletchley-hotspot {
+    transition: color 400ms ease;
+}
+
+.scene-bletchley.is-ready .bletchley-hotspot {
+    color: #ec8f6e;
+    cursor: pointer;
+    text-decoration: underline dotted rgba(236, 143, 110, 0.7);
+    text-underline-offset: 0.3em;
+}
+
+/* Placement knobs: left, top, width. The canvas is 1079 x 770 (a deckled print). Under the text. */
+.bletchley-team {
+    left: 6vw;
+    top: 56vh;
+    width: 27vw;
+    rotate: -1.5deg;
+    opacity: 0;
+    translate: 0 3vh;
+    transition: opacity 400ms ease-in, translate 400ms ease-in;
+}
+
+/* The Enigma's label (click on the word): the machine rises from below the bottom edge in the gap between
+   the text and the sheets, its card where the print was (the print steps back). Placement knobs: left,
+   bottom, height for the machine (canvas 771 x 1464); the card's left, top, width. */
+.bletchley-enigma {
+    inset: 0;
+    z-index: 20;
+    pointer-events: none;
+}
+
+.bletchley-enigma-img {
+    position: absolute;
+    left: 34vw;
+    bottom: -14vh;
+    height: 74vh;
+    translate: 0 80vh;
+    rotate: 3deg;
+    filter: drop-shadow(0 2vh 3vh rgba(0, 0, 0, 0.7));
+    transition: translate 350ms ease-in;
+}
+
+.bletchley-enigma-card {
+    position: absolute;
+    left: 6vw;
+    top: 56vh;
+    width: 26vw;
+    box-sizing: border-box;
+    padding: 2.2vh 1.6vw 2.4vh;
+    background: #e8dcc0;
+    color: #2a2118;
+    box-shadow: 0 0.6vh 2vh rgba(0, 0, 0, 0.6);
+    opacity: 0;
+    translate: 0 2vh;
+    transition: opacity 200ms ease-in, translate 200ms ease-in;
+}
+
+.bletchley-card-name {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: max(1.15vw, 15px);
+    font-weight: 700;
+}
+
+.bletchley-card-years {
+    margin: 0.4vh 0 1vh;
+    font-family: var(--font-body);
+    font-size: max(0.9vw, 12px);
+    color: #6b5a44;
+}
+
+.bletchley-card-facts {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: max(0.95vw, 13px);
+    line-height: 1.6;
+}
+
+.scene-bletchley.is-enigma-open .bletchley-enigma-img {
+    translate: 0 0;
+    transition: translate 900ms cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+.scene-bletchley.is-enigma-open .bletchley-enigma-card {
+    opacity: 1;
+    translate: 0 0;
+    transition: opacity 300ms ease-out, translate 300ms ease-out;
+}
+
+/* ===================== Bletchley - arrival ===================== */
+/* About 2.6 s, the first time the page is reached: the lamp's pool comes up, the sheets slide in from the
+   bottom right (the top one first, the night's others a beat behind it), the text and the team's photo come
+   up on the left, then the lens settles on the sheet. Once played it stays (.is-arriving is never taken off). */
+.scene-bletchley.is-arriving .bletchley-lamplight {
+    animation: bletchley-fade-in 1.4s ease-out 0.1s both;
+}
+
+.scene-bletchley.is-arriving .bletchley-sheet-wrap {
+    animation: bletchley-sheet-in 1.5s cubic-bezier(0.2, 0.8, 0.3, 1) 0.2s both;
+}
+
+.scene-bletchley.is-arriving .bletchley-sheet-under-1 {
+    animation: bletchley-under-in 1.9s cubic-bezier(0.2, 0.8, 0.3, 1) 0.2s both;
+}
+
+.scene-bletchley.is-arriving .bletchley-sheet-under-2 {
+    animation: bletchley-under-in 2.4s cubic-bezier(0.2, 0.8, 0.3, 1) 0.2s both;
+}
+
+.scene-bletchley.is-arriving .bletchley-dateline {
+    opacity: 1;
+    transition: opacity 700ms ease-out 0.9s;
+}
+
+.scene-bletchley.is-arriving .bletchley-body {
+    opacity: 1;
+    transition: opacity 900ms ease-out 1.1s;
+}
+
+.scene-bletchley.is-arriving .bletchley-team {
+    opacity: 1;
+    translate: 0 0;
+    transition: opacity 900ms ease-out 1.5s, translate 900ms ease-out 1.5s;
+}
+
+/* Once arrived, the print comes back from the Enigma's label at once -- without this it would wait out the
+   arrival's 1.5 s delay every time the label closes. */
+.scene-bletchley.is-ready .bletchley-team {
+    transition: opacity 300ms ease-out, translate 300ms ease-out;
+}
+
+/* With the Enigma's label open the print steps back (after the arrival rule, which it overrides). */
+.scene-bletchley.is-enigma-open .bletchley-team {
+    opacity: 0.15;
+    transition: opacity 300ms ease-out;
+}
+
+.scene-bletchley.is-arriving .bletchley-lens {
+    animation: bletchley-fade-in 0.8s ease-out 1.8s both;
+}
+
+@keyframes bletchley-fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes bletchley-sheet-in {
+    from { translate: 50vw 30vh; }
+    to { translate: 0 0; }
+}
+
+@keyframes bletchley-under-in {
+    from { transform: translate(14vw, 10vh); }
+    to { transform: none; }
+}
+
+/* ===================== Chapter 6 - The Bombe (story 6.2) ===================== */
+
+/* The same night as Bletchley, a different room: the Bombes stood in brick huts. Brick (wall_brick.svg), dark at
+   the edges; the lamp from the left, over the machine. */
+.scene-bombe {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    background:
+        radial-gradient(ellipse 75vw 80vh at 55vw 45vh, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.35) 60%, rgba(0, 0, 0, 0.8) 100%),
+        url(../assets/img/chapter6/wall_brick.svg) 0 0 / 9vw auto,
+        #0b0907;
+}
+
+.bombe-lamplight {
+    inset: 0;
+    background: radial-gradient(ellipse 46vw 62vh at 22vw 36vh, rgba(255, 200, 130, 0.22) 0%, rgba(255, 170, 90, 0.06) 55%, rgba(255, 160, 80, 0) 100%);
+    pointer-events: none;
+    opacity: 0;
+}
+
+/* Placement knobs: left, top, height, rotate. The canvas is 1430 x 1282 (a deckled print); the drums inside
+   are placed in % of it, so they follow wherever it goes. Its shadow is a box behind it, not a filter: a filter
+   here would be redrawn every frame the drums turn. */
+.bombe-print-wrap {
+    left: 5vw;
+    top: 8vh;
+    height: 52vh;
+    aspect-ratio: 1430 / 1282;
+    rotate: -1deg;
+    opacity: 0;
+    translate: -8vw 0;
+    transition: opacity 300ms ease-in;
+}
+
+.bombe-print-wrap::before {
+    content: '';
+    position: absolute;
+    inset: 4% 3% 3%;
+    box-shadow: 0 2vh 4vh rgba(0, 0, 0, 0.7);
+}
+
+.bombe-print {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+/* One drum's face (built by buildBombe): a disc of the same print, over the drum it shows, turned by
+   js/chapter6.js. Only the face turns -- the lit rim round it stays still, as the light would. */
+.bombe-drum {
+    position: absolute;
+    border-radius: 50%;
+    background-image: url(../assets/img/chapter6/bombe_1945_print.webp);
+    -webkit-mask-image: radial-gradient(circle closest-side, #000 82%, transparent 100%);
+    mask-image: radial-gradient(circle closest-side, #000 82%, transparent 100%);
+}
+
+/* Each face gets its own layer only while the machine runs: 108 layers held all the time cost frames as
+   the page slides in. */
+.scene-bombe.is-running .bombe-drum {
+    will-change: transform;
+}
+
+/* The stop's letters on the middle bank's indicator drums. */
+.bombe-ind-letter {
+    position: absolute;
+    translate: -50% -50%;
+    font-family: 'Courier Prime', 'Courier New', monospace;
+    font-weight: 700;
+    font-size: 1.6vh;
+    color: #ffd9a0;
+    text-shadow: 0 0 0.8vh rgba(255, 180, 90, 0.9);
+    opacity: 0;
+    transition: opacity 300ms ease-out;
+}
+
+.scene-bombe.is-stopped .bombe-ind-letter {
+    opacity: 1;
+}
+
+/* Placement knobs: top, right, width. One left-aligned paragraph block (docs/writing-guide.md, 2.1), on the right of the page (the user's call), the Bombe on the left. */
+.bombe-text {
+    top: 17vh;
+    right: 6vw;
+    width: 32vw;
+    z-index: 10;
+}
+
+.bombe-body {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: max(1.2vw, 16px);
+    line-height: 1.65;
+    color: #efe2c6;
+    text-shadow: 0 0 10px rgba(0, 0, 0, 0.9);
+    opacity: 0;
+    transition: opacity 400ms ease-in;
+}
+
+/* Turing's name: the same red ink and dotted rule as the Enigma's word, live once the page has arrived. Kept
+   on one line (the browser otherwise breaks it inside "แอ|ลัน" or "ทัว|ริง"). */
+.bombe-hotspot {
+    white-space: nowrap;
+    transition: color 400ms ease;
+}
+
+.scene-bombe.is-ready .bombe-hotspot {
+    color: #ec8f6e;
+    cursor: pointer;
+    text-decoration: underline dotted rgba(236, 143, 110, 0.7);
+    text-underline-offset: 0.3em;
+}
+
+/* The crib. Placement knobs: left, bottom, and --cell (one letter's width; the cipher line is 28 of them).
+   The guessed word is dragged along the track under the cipher (js/chapter6.js moves it with translate). */
+.bombe-crib {
+    --cell: 2.7vw;
+    left: 6vw;
+    bottom: 8vh;
+    z-index: 12;
+    user-select: none;
+    -webkit-user-select: none;
+    opacity: 0;
+    transition: opacity 300ms ease-in;
+}
+
+.bombe-crib-label {
+    margin: 0 0 0.8vh;
+    font-family: var(--font-body);
+    font-size: max(0.95vw, 13px);
+    letter-spacing: 0.06em;
+    color: #c9a26a;
+}
+
+.bombe-cipher {
+    display: flex;
+    width: max-content;
+    background: #e8dcc0;
+    box-shadow: 0 0.6vh 2vh rgba(0, 0, 0, 0.6);
+}
+
+.bombe-guess-track {
+    position: relative;
+    height: calc(var(--cell) * 1.4);
+}
+
+.bombe-guess {
+    position: absolute;
+    left: 0;
+    top: 0.6vh;
+    display: flex;
+    background: #1d1813;
+    border: 1px solid #6b5a44;
+    box-shadow: 0 0.6vh 2vh rgba(0, 0, 0, 0.6);
+    touch-action: none;
+    will-change: transform;
+    transition: border-color 300ms ease;
+}
+
+.scene-bombe.is-ready .bombe-guess {
+    cursor: grab;
+}
+
+.scene-bombe.is-ready .bombe-guess.is-dragging {
+    cursor: grabbing;
+}
+
+/* The arrows on the crib's two ends (built by buildCrib): a letter's size, outside the letters so the crib's
+   letters still line up with the cipher's. They step back at either end of the line. */
+.bombe-guess-arrow {
+    position: absolute;
+    top: -1px;
+    width: var(--cell);
+    height: calc(var(--cell) * 1.15 + 2px);
+    margin: 0;
+    padding: 0 calc(var(--cell) * 0.28);
+    box-sizing: border-box;
+    border: 1px solid #6b5a44;
+    background: #2a2118;
+    color: #efe2c6;
+    cursor: pointer;
+    transition: background-color 150ms ease, color 150ms ease, opacity 200ms ease;
+}
+
+.bombe-guess-arrow svg {
+    display: block;
+    width: 100%;
+    fill: currentColor;
+}
+
+.bombe-guess-arrow:hover:not(:disabled) {
+    background: #4a3a2a;
+    color: #fff3e6;
+}
+
+.bombe-guess-arrow:focus-visible {
+    outline: 2px solid #ec8f6e;
+    outline-offset: 2px;
+}
+
+.bombe-guess-arrow:disabled {
+    opacity: 0.3;
+    cursor: default;
+}
+
+.bombe-guess-arrow-prev {
+    right: calc(100% + 0.4vw);
+}
+
+.bombe-guess-arrow-next {
+    left: calc(100% + 0.4vw);
+}
+
+.scene-bombe:not(.is-ready) .bombe-guess-arrow {
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* One letter, in either line. */
+.bombe-letter {
+    flex: none;
+    width: var(--cell);
+    height: calc(var(--cell) * 1.15);
+    box-sizing: border-box;
+    display: grid;
+    place-items: center;
+    font-family: 'Courier Prime', 'Courier New', monospace;
+    font-weight: 700;
+    font-size: calc(var(--cell) * 0.55);
+    transition: background-color 150ms ease, color 150ms ease;
+}
+
+.bombe-cipher .bombe-letter {
+    color: #2a2118;
+    border-right: 1px solid #cdbf9f;
+}
+
+.bombe-guess .bombe-letter {
+    color: #efe2c6;
+    border-right: 1px solid #3a3027;
+}
+
+/* A letter on the same letter: struck out, in both lines, with a red tie across the gap between them. */
+.bombe-letter.is-clash {
+    background-color: #8a2a18;
+    color: #fff3e6 !important;
+}
+
+.bombe-guess .bombe-letter {
+    position: relative;
+}
+
+.bombe-guess .bombe-letter.is-clash::before {
+    content: '';
+    position: absolute;
+    left: calc(50% - 1px);
+    bottom: 100%;
+    width: 2px;
+    height: calc(0.6vh + 2px);
+    background: #ec8f6e;
+}
+
+/* Where nothing clashes. */
+.bombe-guess.is-clear {
+    border-color: #7fc2ac;
+}
+
+.bombe-guess.is-clear .bombe-letter {
+    color: #bfe9da;
+}
+
+/* "เล่นใหม่", shown at the stop: right of the two lines under the crib, out of the flow so the crib block
+   doesn't shift when it appears. Placement knobs: left (in letters past the cipher's 28), bottom. */
+.bombe-replay {
+    position: absolute;
+    left: calc(var(--cell) * 28 + 1.5vw);
+    bottom: 0;
+    margin: 0;
+    padding: 0.7vh 1.2vw;
+    border: 1px solid #6b5a44;
+    background: #2a2118;
+    color: #efe2c6;
+    font-family: var(--font-body);
+    font-size: max(1vw, 14px);
+    white-space: nowrap;
+    cursor: pointer;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 200ms ease, background-color 150ms ease;
+}
+
+.scene-bombe.is-stopped .bombe-replay {
+    opacity: 1;
+    pointer-events: auto;
+    transition: opacity 300ms ease-out 400ms, background-color 150ms ease;
+}
+
+.bombe-replay:hover {
+    background: #4a3a2a;
+}
+
+.bombe-replay:focus-visible {
+    outline: 2px solid #ec8f6e;
+    outline-offset: 2px;
+}
+
+/* The rule, fixed, over the line that changes. */
+.bombe-rule {
+    margin: 0.3vh 0 0;
+    font-family: var(--font-body);
+    font-size: max(1vw, 14px);
+    color: #efe2c6;
+}
+
+.bombe-verdict {
+    margin: 0.2vh 0 0;
+    min-height: 1.6em;
+    font-family: var(--font-body);
+    font-size: max(1vw, 14px);
+    color: #c9a26a;
+}
+
+.bombe-verdict.is-clash {
+    color: #ec8f6e;
+}
+
+.bombe-verdict.is-clear {
+    color: #7fc2ac;
+}
+
+/* The stop's slip, pinned on the print's side panel (it lives inside .bombe-print-wrap). Placement knobs:
+   left, top, in % of the print. */
+.bombe-slip {
+    left: 62%;
+    top: 58%;
+    z-index: 14;
+    padding: 1vh 1vw;
+    white-space: nowrap;
+    background: #e8dcc0;
+    color: #2a2118;
+    box-shadow: 0 0.6vh 2vh rgba(0, 0, 0, 0.6);
+    rotate: -3deg;
+    pointer-events: none;
+    opacity: 0;
+    translate: 0 2vh;
+    transition: opacity 200ms ease-in, translate 200ms ease-in;
+}
+
+.scene-bombe.is-stopped .bombe-slip {
+    opacity: 1;
+    translate: 0 0;
+    transition: opacity 300ms ease-out 200ms, translate 300ms ease-out 200ms;
+}
+
+.bombe-slip-word {
+    margin: 0;
+    font-family: 'Courier Prime', 'Courier New', monospace;
+    font-weight: 700;
+    font-size: max(1.2vw, 15px);
+    letter-spacing: 0.2em;
+    color: #8a2a18;
+}
+
+.bombe-slip-letters {
+    margin: 0;
+    font-family: 'Courier Prime', 'Courier New', monospace;
+    font-weight: 700;
+    font-size: max(0.85vw, 12px);
+    letter-spacing: 0.3em;
+}
+
+/* Turing's label (click on his name): in the empty middle between the Bombe and the text (the user's call), his
+   print on top and the card under it. The print pops up first over the card, hiding it, then springs up to its
+   place (js/chapter6.js, playTuringReveal); the Bombe and the crib step back. Both are centred on the page (left 50% and translate -50%). Placement knobs: top, height for the print
+   (canvas 727 x 971); the card's top, width. */
+.bombe-turing {
+    inset: 0;
+    z-index: 20;
+    pointer-events: none;
+}
+
+.bombe-turing-img {
+    position: absolute;
+    left: 50%;
+    top: 7vh;
+    height: 22vh;
+    z-index: 2;                 /* in front of the card: it starts over it */
+    opacity: 0;
+    translate: -50% 0;
+    rotate: -3deg;
+    filter: drop-shadow(0 1.5vh 2.5vh rgba(0, 0, 0, 0.7));
+    transition: opacity 200ms ease-in;
+}
+
+.bombe-turing-card {
+    position: absolute;
+    z-index: 1;
+    left: 50%;
+    top: 30vh;
+    width: 23vw;
+    background: #e8dcc0;
+    color: #2a2118;
+    box-shadow: 0 0.6vh 2vh rgba(0, 0, 0, 0.6);
+    opacity: 0;
+    translate: -50% 2vh;
+    transition: opacity 200ms ease-in, translate 200ms ease-in;
+}
+
+/* The tape: a row of cells under a fixed head; js/chapter6.js writes a 0 or 1 into the cell under the head,
+   then moves the tape one cell on. Size knob: --tape-cell. */
+.bombe-tape {
+    --tape-cell: 2.4vw;
+    position: relative;
+    height: calc(var(--tape-cell) + 1vw);
+    overflow: hidden;
+    background: #d8c9a4;
+    border-bottom: 1px solid #b9a77f;
+}
+
+.bombe-tape-cells {
+    position: absolute;
+    left: 0;
+    top: 0.5vw;
+    display: flex;
+    will-change: transform;
+}
+
+.bombe-tape-cell {
+    flex: none;
+    width: var(--tape-cell);
+    height: var(--tape-cell);
+    box-sizing: border-box;
+    margin-right: -1px;
+    border: 1px solid #9c8a66;
+    background: #f1e7cf;
+    display: grid;
+    place-items: center;
+    font-family: 'Courier Prime', 'Courier New', monospace;
+    font-weight: 700;
+    font-size: calc(var(--tape-cell) * 0.55);
+    color: #2a2118;
+}
+
+.bombe-tape-cell.is-written {
+    color: #8a2a18;
+}
+
+.bombe-tape-head {
+    position: absolute;
+    top: 0;
+    width: var(--tape-cell);
+    height: 100%;
+    box-sizing: border-box;
+    border: 2px solid #8a2a18;
+    border-top-width: 0.45vw;
+}
+
+.bombe-turing-text {
+    padding: 2vh 1.6vw 2.4vh;
+}
+
+.bombe-card-name {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: max(1.15vw, 15px);
+    font-weight: 700;
+}
+
+.bombe-card-years {
+    margin: 0.4vh 0 1vh;
+    font-family: var(--font-body);
+    font-size: max(0.9vw, 12px);
+    color: #6b5a44;
+}
+
+.bombe-card-facts {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: max(0.95vw, 13px);
+    line-height: 1.6;
+}
+
+/* Open, the print's motion is js/chapter6.js's (playTuringReveal): from over the card up to here. */
+.scene-bombe.is-turing-open .bombe-turing-img {
+    opacity: 1;
+    transition: none;
+}
+
+.scene-bombe.is-turing-open .bombe-turing-card {
+    opacity: 1;
+    translate: -50% 0;
+    transition: opacity 200ms ease-out 250ms, translate 200ms ease-out 250ms;   /* once the print covers it */
+}
+
+/* ===================== The Bombe - arrival ===================== */
+/* About 2.4 s, the first time the page is reached: the lamp comes up, the print slides in from the right,
+   the text comes up, then the crib. Once played it stays (.is-arriving is never taken off). */
+.scene-bombe.is-arriving .bombe-lamplight {
+    animation: bletchley-fade-in 1.4s ease-out 0.1s both;
+}
+
+.scene-bombe.is-arriving .bombe-print-wrap {
+    opacity: 1;
+    translate: 0 0;
+    transition: opacity 900ms ease-out 0.2s, translate 1.2s cubic-bezier(0.2, 0.8, 0.3, 1) 0.2s;
+}
+
+.scene-bombe.is-arriving .bombe-body {
+    opacity: 1;
+    transition: opacity 900ms ease-out 0.8s;
+}
+
+.scene-bombe.is-arriving .bombe-crib {
+    opacity: 1;
+    transition: opacity 900ms ease-out 1.4s;
+}
+
+/* Once arrived, the Bombe and the crib come back from Turing's label at once, not after the arrival's delays. */
+.scene-bombe.is-ready .bombe-print-wrap,
+.scene-bombe.is-ready .bombe-crib {
+    transition: opacity 300ms ease-out, translate 300ms ease-out;
+}
+
+/* With Turing's label open the Bombe and the crib step back (after the arrival rules, which they override). */
+.scene-bombe.is-turing-open .bombe-print-wrap,
+.scene-bombe.is-turing-open .bombe-crib {
+    opacity: 0.15;
+    transition: opacity 300ms ease-out;
+}
+
+/* ===================== Chapter 6 - ENIAC (story 6.3) ===================== */
+
+/* A real room behind the machine (the user's pick): ENIAC's rows of panels at Aberdeen (eniac_room_bg.webp), toned,
+   blurred, under a sheet of the dark and dark at the edges, so the print stays the subject. Clipped, not just
+   hidden: the tube in your hand reaches below the edge, and a hidden box can still be scrolled to show it (a click
+   on it did, lifting the whole page). */
+.scene-eniac {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    overflow: clip;
+    background:
+        radial-gradient(ellipse 75vw 80vh at 55vw 45vh, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.35) 60%, rgba(0, 0, 0, 0.8) 100%),
+        linear-gradient(rgba(11, 9, 7, 0.5), rgba(11, 9, 7, 0.5)),
+        url(../assets/img/chapter6/eniac_room_bg.webp) 30% 50% / cover no-repeat,
+        #0b0907;
+}
+
+.eniac-lamplight {
+    inset: 0;
+    background: radial-gradient(ellipse 54vw 66vh at 66vw 48vh, rgba(255, 190, 120, 0.10) 0%, rgba(255, 170, 90, 0.035) 50%, rgba(255, 160, 80, 0) 100%);
+    pointer-events: none;
+    opacity: 0;
+}
+
+/* Placement knobs: top, left, width. One left-aligned paragraph block (docs/writing-guide.md, 2.1). */
+.eniac-text {
+    top: 14vh;
+    left: 6vw;
+    width: 30vw;
+    z-index: 10;
+}
+
+.eniac-dateline {
+    margin: 0 0 1.6vh;
+    font-family: var(--font-body);
+    font-size: max(0.95vw, 13px);
+    letter-spacing: 0.06em;
+    color: #c9a26a;
+    opacity: 0;
+    transition: opacity 400ms ease-in;
+}
+
+.eniac-body {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: max(1.2vw, 16px);
+    line-height: 1.65;
+    color: #efe2c6;
+    text-shadow: 0 0 10px rgba(0, 0, 0, 0.9);
+    opacity: 0;
+    transition: opacity 400ms ease-in;
+}
+
+/* The word that opens Colossus's label: the same red ink and dotted rule as the other labels' words, live
+   once the page has arrived. Kept on one line. */
+.eniac-hotspot {
+    white-space: nowrap;
+    transition: color 400ms ease;
+}
+
+.scene-eniac.is-ready .eniac-hotspot {
+    color: #ec8f6e;
+    cursor: pointer;
+    text-decoration: underline dotted rgba(236, 143, 110, 0.7);
+    text-underline-offset: 0.3em;
+}
+
+/* Placement knobs: right, top, width, rotate. The canvas is 1723 x 1350 (a deckled print). The width is held
+   to the height too, so on a narrow window the print doesn't grow down over the tube in your hand. */
+.eniac-print-wrap {
+    right: 4vw;
+    top: 9vh;
+    width: min(54vw, 94vh);
+    aspect-ratio: 1723 / 1350;
+    rotate: -1deg;
+    opacity: 0;
+    translate: 8vw 0;
+}
+
+.eniac-print-wrap::before {
+    content: '';
+    position: absolute;
+    inset: 4% 3% 3%;
+    box-shadow: 0 2vh 4vh rgba(0, 0, 0, 0.7);
+}
+
+/* Dimmed, so the tubes' own glow reads. */
+.eniac-print {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    filter: brightness(0.62) sepia(0.15);
+}
+
+/* The machine off: the print darker still. Lifts as the machine comes on. */
+.eniac-shade {
+    position: absolute;
+    inset: 4% 3% 3%;
+    background: #000;
+    opacity: 0;
+    transition: opacity 1.6s ease-out;
+}
+
+.scene-eniac.is-dark .eniac-shade {
+    opacity: 0.5;
+}
+
+.eniac-glow {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+/* Clicks on a smoking tube replace it too (js/chapter6.js finds the nearest one). */
+.scene-eniac.is-on .eniac-print-wrap {
+    cursor: pointer;
+}
+
+/* The tube in your hand. Placement knobs: right, bottom, height, and the turn (rotate, in transform: a flight
+   replaces it, so the tube rights itself on the way). It waits below the edge and rises when there is a socket
+   for it (.is-up, js/chapter6.js). The canvas is 628 x 1600. */
+.eniac-hand {
+    right: 7vw;
+    bottom: -6vh;
+    height: 36vh;
+    z-index: 25;
+    transform: rotate(14deg);
+    transform-origin: 50% 0;
+    translate: 0 44vh;
+    filter: drop-shadow(0 0 1.6vh rgba(255, 170, 80, 0.55)) drop-shadow(0 2vh 3vh rgba(0, 0, 0, 0.7));
+    transition: translate 1s cubic-bezier(0.2, 0.8, 0.3, 1);
+    pointer-events: none;
+}
+
+.eniac-hand.is-up {
+    translate: 0 0;
+    cursor: pointer;
+    pointer-events: auto;
+}
+
+.eniac-hand.is-up:hover {
+    translate: 0 -1.2vh;
+    transition: translate 250ms ease-out;
+}
+
+/* On its way to a socket: js/chapter6.js sets the transform (to the socket, shrunk to a tube on the print). */
+.eniac-hand.is-flying {
+    transition: transform 1.1s cubic-bezier(0.5, 0, 0.2, 1), opacity 300ms ease-in 0.8s;
+    pointer-events: none;
+}
+
+/* Back below the edge at once, for the next tube. */
+.eniac-hand.is-reset {
+    transition: none;
+}
+
+/* Colossus's label (click on the word): the card in the empty space under the text, Colossus's print rising
+   from the bottom edge beside it; ENIAC steps back and the tube in your hand drops away. Placement knobs:
+   left, bottom, width for the print (canvas 1484 x 1018) and for the card. */
+.eniac-colossus {
+    inset: 0;
+    z-index: 20;
+    pointer-events: none;
+}
+
+.eniac-colossus-img {
+    position: absolute;
+    left: 31vw;
+    bottom: 8vh;
+    width: 23vw;
+    rotate: 2deg;
+    translate: 0 70vh;
+    filter: drop-shadow(0 1.5vh 2.5vh rgba(0, 0, 0, 0.7));
+    transition: translate 350ms ease-in;
+}
+
+.eniac-colossus-card {
+    position: absolute;
+    left: 6vw;
+    bottom: 7vh;
+    width: 24vw;
+    box-sizing: border-box;
+    padding: 2.2vh 1.6vw 2.4vh;
+    background: #e8dcc0;
+    color: #2a2118;
+    box-shadow: 0 0.6vh 2vh rgba(0, 0, 0, 0.6);
+    opacity: 0;
+    translate: 0 2vh;
+    transition: opacity 200ms ease-in, translate 200ms ease-in;
+}
+
+.eniac-card-name {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: max(1.15vw, 15px);
+    font-weight: 700;
+}
+
+.eniac-card-years {
+    margin: 0.4vh 0 1vh;
+    font-family: var(--font-body);
+    font-size: max(0.9vw, 12px);
+    color: #6b5a44;
+}
+
+.eniac-card-facts {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: max(0.95vw, 13px);
+    line-height: 1.6;
+}
+
+.scene-eniac.is-colossus-open .eniac-colossus-img {
+    translate: 0 0;
+    transition: translate 900ms cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+.scene-eniac.is-colossus-open .eniac-colossus-card {
+    opacity: 1;
+    translate: 0 0;
+    transition: opacity 300ms ease-out, translate 300ms ease-out;
+}
+
+/* ===================== ENIAC - arrival ===================== */
+/* About 2.4 s, the first time the page is reached: the lamp comes up, the print slides in from the right
+   (dark), the text comes up; then the tube rises in your hand. Once played it stays. */
+.scene-eniac.is-arriving .eniac-lamplight {
+    animation: bletchley-fade-in 1.4s ease-out 0.1s both;
+}
+
+.scene-eniac.is-arriving .eniac-print-wrap {
+    opacity: 1;
+    translate: 0 0;
+    transition: opacity 900ms ease-out 0.2s, translate 1.2s cubic-bezier(0.2, 0.8, 0.3, 1) 0.2s;
+}
+
+.scene-eniac.is-arriving .eniac-dateline {
+    opacity: 1;
+    transition: opacity 700ms ease-out 0.8s;
+}
+
+.scene-eniac.is-arriving .eniac-body {
+    opacity: 1;
+    transition: opacity 900ms ease-out 1s;
+}
+
+/* Once arrived, ENIAC comes back from Colossus's label at once, not after the arrival's delays. */
+.scene-eniac.is-ready .eniac-print-wrap {
+    transition: opacity 300ms ease-out, translate 300ms ease-out;
+}
+
+/* With Colossus's label open ENIAC steps back and the tube drops away (after the arrival rules). */
+.scene-eniac.is-colossus-open .eniac-print-wrap {
+    opacity: 0.15;
+    transition: opacity 300ms ease-out;
+}
+
+.scene-eniac.is-colossus-open .eniac-hand {
+    translate: 0 44vh;
+    pointer-events: none;
+}
+
+/* ===================== Chapter 6 - The transistor radio (story 6.4) ===================== */
+
+/* A real living room of the 1950s (living_1959_bg.webp, the user's pick), toned and blurred as ENIAC's room, under
+   a sheet of the dark and dark at the edges. No sideboard (the user's call): the radio stands on its own shadow.
+   Clipped, as ENIAC's page, so nothing reaching past the edge can scroll it. */
+.scene-radio {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    overflow: clip;
+    background:
+        radial-gradient(ellipse 75vw 80vh at 55vw 45vh, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.35) 60%, rgba(0, 0, 0, 0.8) 100%),
+        linear-gradient(rgba(11, 9, 7, 0.45), rgba(11, 9, 7, 0.45)),
+        url(../assets/img/chapter6/living_1959_bg.webp) 50% 38% / cover no-repeat,
+        #0b0907;
+}
+
+.radio-lamplight {
+    inset: 0;
+    background: radial-gradient(ellipse 50vw 62vh at 70vw 50vh, rgba(255, 200, 130, 0.22) 0%, rgba(255, 170, 90, 0.06) 55%, rgba(255, 160, 80, 0) 100%);
+    pointer-events: none;
+    opacity: 0;
+}
+
+/* Placement knobs: top, left, width. One left-aligned paragraph block (docs/writing-guide.md, 2.1); the type
+   a little smaller than ENIAC's, as the text is longer. */
+.radio-text {
+    top: 12vh;
+    left: 6vw;
+    width: 30vw;
+    z-index: 10;
+}
+
+.radio-dateline {
+    margin: 0 0 1.6vh;
+    font-family: var(--font-body);
+    font-size: max(0.95vw, 13px);
+    letter-spacing: 0.06em;
+    color: #c9a26a;
+    opacity: 0;
+    transition: opacity 400ms ease-in;
+}
+
+.radio-body {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: max(1.1vw, 15px);
+    line-height: 1.65;
+    color: #efe2c6;
+    text-shadow: 0 0 10px rgba(0, 0, 0, 0.9);
+    opacity: 0;
+    transition: opacity 400ms ease-in;
+}
+
+.radio-hotspot {
+    white-space: nowrap;
+    transition: color 400ms ease;
+}
+
+.scene-radio.is-ready .radio-hotspot {
+    color: #ec8f6e;
+    cursor: pointer;
+    text-decoration: underline dotted rgba(236, 143, 110, 0.7);
+    text-underline-offset: 0.3em;
+}
+
+/* The radio. Placement knobs: right, top, width. The canvas is 1000 x 770. The perspective is for the front's
+   swing: long, so the front swinging out toward you isn't blown up over the text (at 140vw it covered it). */
+.radio-wrap {
+    right: 8vw;
+    top: 17vh;
+    width: min(44vw, 80vh);
+    aspect-ratio: 1000 / 770;
+    perspective: 400vw;
+    opacity: 0;
+    translate: 8vw 0;
+}
+
+/* The inside of the case, behind the front: dark plastic, in % of the case. */
+.radio-inside {
+    position: absolute;
+    left: 3.5%;
+    right: 3.5%;
+    top: 10%;
+    bottom: 8%;
+    border-radius: 7% / 10%;
+    background: radial-gradient(ellipse at 50% 40%, #2a241d, #15110d 80%);
+    box-shadow: inset 0 0 4vh rgba(0, 0, 0, 0.9);
+    overflow: hidden;
+}
+
+/* The board: brown paper-phenolic with copper tracks. Placement knobs: left, top, width, height (of the inside). */
+.radio-board {
+    position: absolute;
+    left: 5%;
+    top: 22%;
+    width: 54%;
+    height: 66%;
+    border-radius: 2px;
+    background: linear-gradient(160deg, #c8b48a, #b39c6f);
+    box-shadow: 0 0.6vh 1.2vh rgba(0, 0, 0, 0.6);
+}
+
+.radio-tracks {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.radio-part {
+    position: absolute;
+    display: block;
+    translate: -50% -50%;
+}
+
+/* A resistor: a tan body with coloured bands. */
+.radio-res {
+    width: 9%;
+    height: 3.2%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #d9c49a 0 18%, #7a3b1d 18% 26%, #d9c49a 26% 38%, #1d1d1d 38% 46%, #d9c49a 46% 58%, #b5452a 58% 66%, #d9c49a 66%);
+    box-shadow: 0 0.3vh 0.4vh rgba(0, 0, 0, 0.45);
+}
+
+/* A capacitor: a small blue can. */
+.radio-cap {
+    width: 5%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #6d8fc0, #2b4c7f 70%);
+    box-shadow: 0 0.3vh 0.5vh rgba(0, 0, 0, 0.5);
+}
+
+/* The ferrite rod aerial along the top, with its coil. */
+.radio-rod {
+    position: absolute;
+    left: 6%;
+    top: 7%;
+    width: 70%;
+    height: 5%;
+    border-radius: 999px;
+    background:
+        repeating-linear-gradient(90deg, #b5733c 0 0.25vw, #8a5428 0.25vw 0.45vw) 30% 50% / 34% 100% no-repeat,
+        linear-gradient(#4a4540, #24211e);
+    box-shadow: 0 0.4vh 0.6vh rgba(0, 0, 0, 0.6);
+}
+
+/* The tuning capacitor: a silver box. */
+.radio-tuner {
+    position: absolute;
+    left: 64%;
+    top: 18%;
+    width: 13%;
+    height: 17%;
+    border-radius: 2px;
+    background: linear-gradient(135deg, #d6d8da, #8c9094);
+    box-shadow: 0 0.5vh 0.8vh rgba(0, 0, 0, 0.6);
+}
+
+/* The PP9 battery. */
+.radio-battery {
+    position: absolute;
+    left: 80%;
+    top: 18%;
+    width: 15%;
+    height: 34%;
+    border-radius: 3px;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(90deg, #1f3a72, #2f569c 50%, #1f3a72);
+    box-shadow: 0 0.6vh 1vh rgba(0, 0, 0, 0.6);
+}
+
+.radio-battery span {
+    font-family: 'Courier Prime', 'Courier New', monospace;
+    font-weight: 700;
+    font-size: max(0.8vw, 10px);
+    color: #e8dcc0;
+    rotate: -90deg;
+}
+
+/* The speaker, behind the front's grille. */
+.radio-speaker {
+    position: absolute;
+    left: 64%;
+    top: 56%;
+    width: 30%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: repeating-radial-gradient(circle, #3a332b 0 0.35vw, #29231d 0.35vw 0.7vw);
+    box-shadow: inset 0 0 1.5vh rgba(0, 0, 0, 0.85), 0 0.4vh 0.8vh rgba(0, 0, 0, 0.5);
+}
+
+/* One transistor (built by js/chapter6.js at RADIO_TRANSISTORS): a black can with its red collector dot, seen from
+   above. Live once the front is open. The flight to the chip is its left/top, scale and opacity. */
+.radio-tr {
+    position: absolute;
+    width: 6%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    translate: -50% -50%;
+    background: radial-gradient(circle at 35% 30%, #5d5d5d, #121212 70%);
+    box-shadow: 0 0.5vh 0.6vh rgba(0, 0, 0, 0.6);
+    transition: scale 200ms ease-out;
+}
+
+.radio-tr::after {
+    content: '';
+    position: absolute;
+    left: 28%;
+    top: 20%;
+    width: 18%;
+    height: 18%;
+    border-radius: 50%;
+    background: #b33a2a;
+}
+
+.scene-radio.is-open .radio-tr {
+    cursor: pointer;
+}
+
+.scene-radio.is-open .radio-tr:hover {
+    scale: 1.18;
+}
+
+.scene-radio.is-gathering .radio-tr {
+    transition: left 1.2s cubic-bezier(0.5, 0, 0.2, 1), top 1.2s cubic-bezier(0.5, 0, 0.2, 1), scale 1.2s ease-in, opacity 300ms ease-in 1s;
+    scale: 0.4;
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* The front: the radio itself, on a hinge at its left edge. The face shows closed; the back (plain cream plastic)
+   once it has swung past side-on. Its shadow is on the face, not the door: a filter on the door would flatten
+   the swing. */
+.radio-door {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+    transform-origin: 2% 50%;
+    transition: transform 1.3s cubic-bezier(0.3, 0.9, 0.3, 1);
+    z-index: 3;
+}
+
+.radio-door-face {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    backface-visibility: hidden;
+    /* Toned toward the chapter's sepia so the cream case sits in the room (the user's pick). */
+    filter: sepia(0.4) saturate(0.75) brightness(0.86) contrast(1.05) drop-shadow(0 2vh 3vh rgba(0, 0, 0, 0.7));
+}
+
+.radio-door-back {
+    position: absolute;
+    left: 2%;
+    right: 2%;
+    top: 8%;
+    bottom: 5%;
+    border-radius: 9% / 12%;
+    transform: rotateY(180deg);
+    backface-visibility: hidden;
+    filter: sepia(0.4) saturate(0.75) brightness(0.86);
+    background:
+        repeating-linear-gradient(90deg, rgba(0, 0, 0, 0) 0 2.2vw, rgba(0, 0, 0, 0.06) 2.2vw 2.4vw),
+        linear-gradient(90deg, #cfc8a6, #e2dcbf 60%, #c4bd99);
+    box-shadow: inset 0 0 2vh rgba(0, 0, 0, 0.35);
+}
+
+.scene-radio.is-ready .radio-door {
+    cursor: pointer;
+}
+
+/* A small give on hover, closed: it opens. */
+.scene-radio.is-ready:not(.is-open) .radio-door:hover {
+    transform: rotateY(-7deg);
+    transition: transform 300ms ease-out;
+}
+
+/* Open: swung out only so far that its edge stays clear of the text. */
+.scene-radio.is-open .radio-door {
+    transform: rotateY(-100deg);
+}
+
+/* The chip the transistors become: js/chapter6.js sets its left/top where they meet, then flies it (transform)
+   into the computer. Size knob: width. */
+.radio-chip {
+    width: 3.6vw;
+    z-index: 15;
+    translate: -50% -50%;
+    scale: 0.2;
+    opacity: 0;
+    pointer-events: none;
+    box-shadow: 0 1vh 2vh rgba(0, 0, 0, 0.8);
+    transition: scale 800ms cubic-bezier(0.34, 1.4, 0.64, 1), opacity 300ms ease-out;
+}
+
+.scene-radio.is-chip .radio-chip {
+    scale: 1;
+    opacity: 1;
+    pointer-events: auto;
+    cursor: pointer;
+}
+
+.radio-chip.is-flying {
+    transition: transform 1s cubic-bezier(0.5, 0, 0.2, 1), opacity 250ms ease-in 0.8s;
+    pointer-events: none;
+}
+
+/* The Apollo Guidance Computer: comes in from the right over the radio (which steps back), takes the chip, then
+   rises out of the frame. Placement knobs: right, top, width (canvas 1000 x 532). */
+.radio-agc {
+    right: 6vw;
+    top: 30vh;
+    width: min(40vw, 74vh);
+    z-index: 12;
+    opacity: 0;
+    translate: 50vw 0;
+    filter: drop-shadow(0 2vh 3vh rgba(0, 0, 0, 0.75));
+    transition: translate 1.2s cubic-bezier(0.2, 0.8, 0.3, 1), opacity 600ms ease-out;
+}
+
+.scene-radio.is-agc .radio-agc {
+    translate: 0 0;
+    opacity: 1;
+}
+
+/* Taking the chip: a small knock. */
+.radio-agc.is-bump {
+    animation: radio-agc-bump 350ms ease-out;
+}
+
+/* Up and away, toward the Moon. */
+.scene-radio.is-rising .radio-agc {
+    translate: 0 -95vh;
+    scale: 0.6;
+    opacity: 0;
+    transition: translate 3.5s cubic-bezier(0.55, 0, 0.7, 0.4), scale 3.5s ease-in, opacity 1s ease-in 2.5s;
+}
+
+@keyframes radio-agc-bump {
+    40% { transform: translateY(0.6vh); }
+}
+
+/* The chip's label (the word, or the chip): a card in the empty space under the text. Placement knobs: left,
+   bottom, width. */
+.radio-ic {
+    left: 6vw;
+    bottom: 7vh;
+    width: 26vw;
+    z-index: 20;
+    box-sizing: border-box;
+    padding: 2.2vh 1.6vw 2.4vh;
+    background: #e8dcc0;
+    color: #2a2118;
+    box-shadow: 0 0.6vh 2vh rgba(0, 0, 0, 0.6);
+    opacity: 0;
+    translate: 0 2vh;
+    pointer-events: none;
+    transition: opacity 200ms ease-in, translate 200ms ease-in;
+}
+
+.radio-card-name {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: max(1.15vw, 15px);
+    font-weight: 700;
+}
+
+.radio-card-years {
+    margin: 0.4vh 0 1vh;
+    font-family: var(--font-body);
+    font-size: max(0.9vw, 12px);
+    color: #6b5a44;
+}
+
+.radio-card-facts {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: max(0.95vw, 13px);
+    line-height: 1.6;
+}
+
+.scene-radio.is-ic-open .radio-ic {
+    opacity: 1;
+    translate: 0 0;
+    pointer-events: auto;
+    transition: opacity 300ms ease-out, translate 300ms ease-out;
+}
+
+/* ===================== The radio - arrival ===================== */
+/* About 2.2 s, the first time the page is reached: the lamp comes up, the radio slides in from the right, the
+   text comes up. Once played it stays. */
+.scene-radio.is-arriving .radio-lamplight {
+    animation: bletchley-fade-in 1.4s ease-out 0.1s both;
+}
+
+.scene-radio.is-arriving .radio-wrap {
+    opacity: 1;
+    translate: 0 0;
+    transition: opacity 900ms ease-out 0.2s, translate 1.2s cubic-bezier(0.2, 0.8, 0.3, 1) 0.2s;
+}
+
+.scene-radio.is-arriving .radio-dateline {
+    opacity: 1;
+    transition: opacity 700ms ease-out 0.8s;
+}
+
+.scene-radio.is-arriving .radio-body {
+    opacity: 1;
+    transition: opacity 900ms ease-out 1s;
+}
+
+.scene-radio.is-ready .radio-wrap {
+    transition: opacity 600ms ease-out, translate 300ms ease-out;
+}
+
+/* With the computer in, the radio steps back; it comes back as the computer rises (after the arrival rules). */
+.scene-radio.is-agc .radio-wrap {
+    opacity: 0.3;
+}
+
+.scene-radio.is-agc.is-rising .radio-wrap {
+    opacity: 1;
+    transition: opacity 1.2s ease-out 1s;
+}
+
+/* ===================== Chapter 6 - The Moon, and back to the present (story 6.5) ===================== */
+
+.scene-moon {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    overflow: clip;
+    /* A real living room at night (living_1966_bg.webp, Seattle, about 1966), cool and dark: only the set's light
+       is on in it. */
+    background:
+        radial-gradient(ellipse 70vw 70vh at 63vw 47vh, rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.9) 75%),
+        linear-gradient(rgba(6, 8, 12, 0.45), rgba(6, 8, 12, 0.45)),
+        url(../assets/img/chapter6/living_1966_bg.webp) 50% 45% / cover no-repeat,
+        #0b0907;
+}
+
+/* The Moon in the dark (moon_lro_nearside.webp), top right, clear of the text and of the timeline at the edge.
+   Up once the set has gone (.is-now); it glows when a message reaches it (.is-pinged). Placement knobs: left,
+   top, width. */
+.moon-sky {
+    left: 86vw;
+    top: 22vh;
+    width: 17vh;
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    z-index: 4;
+    border-radius: 50%;
+    filter: drop-shadow(0 0 3vh rgba(220, 225, 255, 0.25));
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 2s ease-out;
+}
+
+.scene-moon.is-now .moon-sky {
+    opacity: 1;
+}
+
+.moon-sky.is-pinged {
+    animation: moon-ping 700ms ease-out;
+}
+
+@keyframes moon-ping {
+    30% { filter: drop-shadow(0 0 6vh rgba(200, 220, 255, 0.9)) brightness(1.3); }
+}
+
+/* The light on its way (a bright point, moved by js/chapter6.js) and the faint line it leaves. */
+.moon-pulse {
+    left: 0;
+    top: 0;
+    width: 1.2vw;
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    z-index: 30;
+    border-radius: 50%;
+    background: radial-gradient(circle, #fff 0 30%, rgba(170, 200, 255, 0.8) 55%, rgba(170, 200, 255, 0) 75%);
+    box-shadow: 0 0 2.4vw 0.8vw rgba(150, 185, 255, 0.45);
+    pointer-events: none;
+    opacity: 0;
+}
+
+.moon-trail {
+    left: 0;
+    top: 0;
+    height: 1px;
+    z-index: 29;
+    transform-origin: 0 50%;
+    background: linear-gradient(90deg, rgba(150, 185, 255, 0), rgba(150, 185, 255, 0.5));
+    pointer-events: none;
+    opacity: 0;
+}
+
+/* The set's light on the dark room: a cool pool round it, flickering with the picture. */
+.moon-spill {
+    left: 63vw;
+    top: 47vh;
+    width: 120vw;
+    height: 110vh;
+    translate: -50% -50%;
+    z-index: 1;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 500ms ease-out;
+}
+
+/* The flicker is on the light itself, so the pool's own opacity stays free to fade. */
+.moon-spill::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse closest-side, rgba(165, 190, 255, 0.16), rgba(165, 190, 255, 0.05) 50%, rgba(165, 190, 255, 0) 100%);
+    animation: moon-flick 0.16s steps(2) infinite;
+}
+
+/* Placement knobs: top, left, width. Light type on the dark. */
+.moon-text {
+    top: 14vh;
+    left: 6vw;
+    width: 30vw;
+    z-index: 10;
+}
+
+.moon-dateline {
+    margin: 0 0 1.6vh;
+    font-family: var(--font-body);
+    font-size: max(0.95vw, 13px);
+    letter-spacing: 0.06em;
+    color: #c9a26a;
+    opacity: 0;
+    transition: opacity 400ms ease-in;
+}
+
+.moon-body {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: max(1.15vw, 15px);
+    line-height: 1.65;
+    color: #efe2c6;
+    text-shadow: 0 0 10px rgba(0, 0, 0, 0.9);
+    opacity: 0;
+    transition: opacity 400ms ease-in;
+}
+
+.moon-body + .moon-body {
+    margin-top: 1.2vh;
+}
+
+/* The four lines that come after the set: each up when its thing happens. */
+.moon-line {
+    translate: 0 1.2vh;
+    transition: opacity 900ms ease-out, translate 900ms ease-out;
+}
+
+.scene-moon .moon-line.is-shown {
+    opacity: 1;
+    translate: 0 0;
+}
+
+/* The set. Placement knobs: left, width; its bottom at 74vh, on its own shadow (no cabinet: the user's call, as
+   on the radio's page). Canvas 1400 x 859. Dark in the dark room, lit only by its own picture; itself once the
+   light is on. */
+.moon-tv {
+    left: 40vw;
+    top: 74vh;
+    width: min(46vw, 90vh);
+    aspect-ratio: 1400 / 859;
+    translate: 0 -100%;
+    z-index: 2;
+    opacity: 0;
+}
+
+.moon-tv-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    filter: brightness(0.26) saturate(0.4) drop-shadow(0 2vh 3vh rgba(0, 0, 0, 0.7));
+}
+
+.scene-moon.is-ready .moon-tv {
+    cursor: pointer;
+}
+
+/* A little brighter under the pointer while it's on: it can be switched off. */
+.scene-moon.is-ready:not(.is-off) .moon-tv:hover .moon-tv-img {
+    filter: brightness(0.36) saturate(0.4) drop-shadow(0 2vh 3vh rgba(0, 0, 0, 0.7));
+}
+
+/* The picture tube's face, in % of the set (its shape: js/chapter6.js). Transparent once off, so the set's own
+   grey-green glass shows. */
+.moon-glass {
+    position: absolute;
+    left: 26.84%;
+    top: 20.64%;
+    width: 47.5%;
+    height: 57.56%;
+    overflow: hidden;
+    background: #0e1012;
+    transition: background-color 300ms ease;
+}
+
+/* The picture: the frame from the Moon, its scan lines, a slow rolling band and the snow (js/chapter6.js). */
+.moon-picture {
+    position: absolute;
+    inset: 0;
+    animation: moon-flick 0.16s steps(2) infinite;
+}
+
+.moon-picture-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: contrast(1.15) brightness(1.08);
+}
+
+.moon-picture-tint {
+    position: absolute;
+    inset: 0;
+    background: rgba(160, 190, 255, 0.10);
+    mix-blend-mode: screen;
+}
+
+.moon-picture-lines {
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.28) 0 1px, rgba(0, 0, 0, 0) 1px 3px);
+}
+
+.moon-picture-roll {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -25%;
+    height: 22%;
+    background: linear-gradient(rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0));
+    animation: moon-roll 5.5s linear infinite;
+}
+
+.moon-snow {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0.16;
+    mix-blend-mode: screen;
+}
+
+/* Off, the picture is gone; the flicker and the roll stop with it. */
+.scene-moon.is-off .moon-picture {
+    opacity: 0;
+    animation: none;
+}
+
+.scene-moon.is-off .moon-picture-roll {
+    animation: none;
+}
+
+.moon-sheen {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(ellipse 70% 55% at 35% 25%, rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0) 60%);
+}
+
+@keyframes moon-flick {
+    50% { opacity: 0.93; }
+}
+
+@keyframes moon-roll {
+    to { top: 110%; }
+}
+
+/* The dot the picture folds to: placed on the glass's centre by js/chapter6.js. Outside the set, so it stays,
+   pulsing, while the set fades out of the room; then it opens out into the phone. */
+.moon-dot {
+    width: 1.1vw;
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    border-radius: 50%;
+    z-index: 21;
+    opacity: 0;
+    pointer-events: none;
+    background: radial-gradient(circle, #fff 0 30%, rgba(200, 220, 255, 0.7) 55%, rgba(200, 220, 255, 0) 75%);
+    box-shadow: 0 0 2vw 0.6vw rgba(170, 195, 255, 0.35);
+}
+
+.moon-dot.is-on {
+    opacity: 1;
+    animation: moon-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes moon-pulse {
+    50% { scale: 0.8; }
+}
+
+/* The phone (drawn): a black slab standing where the set was, under the set's centre (the set is
+   at left 40vw, width min(46vw, 90vh); its glass's centre is 50.59% across). Placement knob: width. Hidden until
+   the dot opens out into it (js/chapter6.js); clicking it then brings the set back. */
+.moon-phone {
+    left: calc(40vw + min(46vw, 90vh) * 0.5059);
+    top: 74vh;
+    width: 11vw;
+    aspect-ratio: 9 / 19.5;
+    translate: -50% -100%;
+    z-index: 20;
+    box-sizing: border-box;
+    padding: 0.42vw;
+    border-radius: 1.5vw;
+    background: linear-gradient(140deg, #3a3c42, #121316 40%, #0a0b0d);
+    box-shadow: inset 0 0 0 0.12vw #4a4d55, 0 2vh 4vh rgba(0, 0, 0, 0.45);
+    opacity: 0;
+    /* Hidden, it sits over the set and mustn't take the set's click. */
+    pointer-events: none;
+}
+
+.scene-moon.is-phone .moon-phone {
+    opacity: 1;
+    pointer-events: auto;
+    cursor: pointer;
+}
+
+/* The screen's light round the phone. */
+.moon-phone-glow {
+    position: absolute;
+    inset: -40%;
+    z-index: -1;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(170, 195, 255, 0.35), rgba(170, 195, 255, 0));
+    opacity: 0;
+    transition: opacity 600ms ease-out;
+    pointer-events: none;
+}
+
+/* The display, dark until it lights, with the viewer's date and time; the camera's cut-out at its top. */
+.moon-phone-screen {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    border-radius: 1.1vw;
+    background: #050608;
+    transition: background-color 600ms ease-out;
+}
+
+.moon-phone-screen::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 2.4%;
+    width: 30%;
+    height: 3.4%;
+    translate: -50% 0;
+    border-radius: 99px;
+    background: #000;
+    z-index: 2;
+}
+
+.moon-phone-screen::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(165deg, #2a3557 0%, #121a30 60%, #0b0f1c 100%);
+    opacity: 0;
+    transition: opacity 600ms ease-out;
+}
+
+.scene-moon.is-lit-phone .moon-phone-glow,
+.scene-moon.is-lit-phone .moon-phone-screen::after {
+    opacity: 1;
+}
+
+.moon-screen-date,
+.moon-screen-clock {
+    position: absolute;
+    left: 0;
+    right: 0;
+    z-index: 1;
+    text-align: center;
+    color: #fff;
+    font-family: var(--font-body);
+    text-shadow: 0 0 1vh rgba(0, 0, 0, 0.5);
+    opacity: 0;
+    transition: opacity 600ms ease-out;
+}
+
+.scene-moon.is-lit-phone .moon-screen-date,
+.scene-moon.is-lit-phone .moon-screen-clock {
+    opacity: 1;
+}
+
+.moon-screen-date {
+    top: 11%;
+    font-size: 0.8vw;
+    font-weight: 400;
+    color: rgba(255, 255, 255, 0.88);
+}
+
+.moon-screen-clock {
+    top: 15.5%;
+    font-size: 3.4vw;
+    font-weight: 300;
+    line-height: 1;
+    letter-spacing: 0.02em;
+}
+
+/* The message to the Moon on the lock screen: the bubble, the send button, and the light's time. */
+.moon-msg {
+    position: absolute;
+    left: 7%;
+    right: 7%;
+    top: 44%;
+    z-index: 1;
+    display: grid;
+    gap: 0.5vw;
+    opacity: 0;
+    transition: opacity 600ms ease-out;
+}
+
+.scene-moon.is-lit-phone .moon-msg {
+    opacity: 1;
+}
+
+.moon-bubble {
+    justify-self: end;
+    max-width: 90%;
+    margin: 0;
+    padding: 0.5vw 0.7vw;
+    border-radius: 0.9vw 0.9vw 0.2vw 0.9vw;
+    background: #3d6cf0;
+    color: #fff;
+    font: 400 0.85vw/1.4 var(--font-body);
+}
+
+.moon-send {
+    justify-self: center;
+    margin-top: 0.4vw;
+    padding: 0.45vw 1.4vw;
+    border: 0;
+    border-radius: 99px;
+    background: #fff;
+    color: #1b2340;
+    font: 700 0.9vw/1 var(--font-body);
+    cursor: pointer;
+}
+
+.moon-send:hover {
+    background: #dfe6ff;
+}
+
+.moon-send:focus-visible {
+    outline: 2px solid #9fb6ff;
+    outline-offset: 2px;
+}
+
+.moon-send:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+.moon-timer {
+    justify-self: center;
+    min-height: 2.2vw;
+    margin: 0;
+    color: #d8e2ff;
+    font: 400 0.8vw/1.3 var(--font-body);
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+
+/* ===================== The Moon - arrival ===================== */
+/* About 2.2 s, the first time the page is reached: the set's light comes up, then the set, then the text. */
+.scene-moon.is-arriving .moon-spill {
+    opacity: 1;
+    transition: opacity 1.4s ease-out 0.1s;
+}
+
+.scene-moon.is-arriving .moon-tv {
+    opacity: 1;
+    transition: opacity 1.2s ease-out 0.2s;
+}
+
+.scene-moon.is-arriving .moon-dateline,
+.scene-moon.is-arriving .moon-body:not(.moon-line) {
+    opacity: 1;
+    transition: opacity 900ms ease-out 1s;
+}
+
+.scene-moon.is-ready .moon-dateline,
+.scene-moon.is-ready .moon-body:not(.moon-line) {
+    transition: opacity 400ms ease-in;
+}
+
+/* Off: the set's light on the room goes with the picture (after the arrival rules). */
+.scene-moon.is-off .moon-spill {
+    opacity: 0;
+    transition: opacity 500ms ease-out;
+}
+
+/* Tonight the old set fades out of the dark (after the arrival rules), and comes back when the phone is clicked. */
+.scene-moon.is-now .moon-tv {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 1.6s ease-in-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .moon-picture,
+    .moon-spill::before,
+    .moon-picture-roll {
+        animation: none;
+    }
+
+    .scene-blueprint.is-drawing * {
+        transition-duration: 1ms !important;
+        transition-delay: 0ms !important;
+    }
+
+    .scene-bletchley.is-arriving .bletchley-sheet-wrap,
+    .scene-bletchley.is-arriving .bletchley-sheet-under-1,
+    .scene-bletchley.is-arriving .bletchley-sheet-under-2 {
+        animation-duration: 1ms;
+    }
+}

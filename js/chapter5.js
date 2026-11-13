@@ -101,6 +101,7 @@ document.addEventListener('DOMContentLoaded', () => {
         sceneIndex = newIndex;
         resetReadGate();
         trackEl.style.transform = `translateY(-${sceneIndex * 100}vh)`;
+        TimelineNav.setActive(sceneIndex);
         const gesture = [['scene2-reveal', scene2Shown], ['scene3-power', scene3Shown],
             ['fleming-beats', flemingBeat / FLEMING_BEATS], ['scene4-tuning', scene4Shown],
             ['broadcast-beats', broadcastBeat / BROADCAST_BEATS], ['ending-beats', endingBeat / ENDING_BEATS]][sceneIndex];
@@ -114,6 +115,60 @@ document.addEventListener('DOMContentLoaded', () => {
         hiddenArt.forEach((el) => el.querySelectorAll('img').forEach((img) => img.decode().catch(() => {})));
         if (hiddenArt.includes(endingEl)) typedSheet.decode().catch(() => {});
         setTimeout(() => { sceneTransitioning = false; sceneLeaving = -1; }, SCENE_TRANSITION_MS);
+    }
+
+    // The year ribbon (js/timeline-nav.js): dragging it scrolls the track with it (scrubTrack), and letting
+    // go slides from there onto the page it lands on (jumpToScene), which starts from its first state, as if
+    // you had just scrolled into it from the page before.
+    function scrubTrack(f) {
+        trackEl.style.transition = 'none';
+        trackEl.style.transform = `translateY(-${f * (SCENE_COUNT - 1) * 100}vh)`;
+    }
+
+    function jumpToScene(newIndex) {
+        trackEl.style.transition = '';
+        if (newIndex === sceneIndex || !scene1Ready || sceneTransitioning) {
+            trackEl.style.transform = `translateY(-${sceneIndex * 100}vh)`;
+            return newIndex === sceneIndex;
+        }
+        // Left by a jump, the ending goes back to its start: nothing else would stop its typewriter.
+        if (sceneIndex === 5) {
+            endingBeat = 0;
+            applyEndingBeat();
+            stopEndingTypewriter();
+        }
+        goToScene(newIndex);
+        if (newIndex === 0) {
+            scene2Target = 0;
+            scene2Shown = 0;
+            scene2Settling = false;
+            applyScene2Reveal();
+        }
+        if (newIndex === 1) {
+            scene3Target = 0;
+            scene3Shown = 0;
+            scene3Settling = false;
+            applyScene3Power();
+        }
+        if (newIndex === 2) {
+            flemingBeat = 0;
+            applyFlemingBeat();
+        }
+        if (newIndex === 3) {
+            scene4Step = 0;
+            scene4Target = 0;
+            scene4Shown = 0;
+            applyScene4Tuning();
+        }
+        if (newIndex === 4) {
+            broadcastBeat = 0;
+            applyBroadcastBeat();
+        }
+        if (newIndex === 5) {
+            endingBeat = 0;
+            applyEndingBeat();
+            stopEndingTypewriter();
+        }
     }
 
     /* ===================== Scene 1 <-> 2 - the camera pans ===================== */
@@ -1612,4 +1667,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // So the overlay names the live gesture from the first frame.
     updateScrollDebug('scene2-reveal', 0, 1);
+
+    // The ending carries the year of election night before it.
+    TimelineNav.mount({
+        years: ['1879', '1896', '1904', '1914', '1920', '1920'],
+        canJump: () => scene1Ready && !sceneTransitioning,
+        scrub: scrubTrack,
+        jump: jumpToScene,
+    });
 });

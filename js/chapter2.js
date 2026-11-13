@@ -1015,6 +1015,10 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         const SCENE_COUNT = 11;
         const SCENE_TRANSITION_MS = 700; // keep in sync with .chapter2-track's CSS transition-duration
+        // The year ribbon's label per page; a minus sign is before the common era. The title carries the year of the
+        // page after it. Page 3 (the carousel) swaps its year with the slide: Giza, then El Castillo.
+        const SCENE_YEARS = ['-2650', '-2650', '-2580', '-2650', '-2650', '-2650', '-1750', '-1792', '-1750', '-2560', '-2560'];
+        const SCENE3_SLIDE_YEARS = ['-2580', '800'];
         const SUB_ADVANCE_DISTANCE = window.innerHeight; // must scroll ~1 full viewport height to trigger the Scene 3 sub-slide
         const SUB_TRANSITION_MS = 700; // keep in sync with .scene3-track's CSS transition-duration
 
@@ -1034,6 +1038,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             sceneTransitioning = true;
             sceneIndex = newIndex;
             trackEl.style.transform = `translateY(-${sceneIndex * 100}vh)`;
+            TimelineNav.setActive(sceneIndex);
             setTimeout(() => {
                 sceneTransitioning = false;
             }, SCENE_TRANSITION_MS);
@@ -1806,6 +1811,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             playSfx('slideChange'); // the carousel is the one place a scene changes without moving the track
             subTransitioning = true;
             scene3SlideIndex = newIndex;
+            TimelineNav.setYear(2, SCENE3_SLIDE_YEARS[scene3SlideIndex]);
             scene3TrackEl.classList.toggle('scene3-show-2', scene3SlideIndex === 1);
             updateScene3Caption();
 
@@ -2221,5 +2227,92 @@ document.addEventListener('DOMContentLoaded', async () => {
         window.addEventListener('touchstart', handleTouchStart, { passive: true });
         window.addEventListener('touchmove', handleTouchMove, { passive: false });
         window.addEventListener('touchend', handleTouchEnd, { passive: true });
+
+        /* ===================== Year ribbon (js/timeline-nav.js) ===================== */
+        // Dragging the ribbon scrolls the track with it (scrubTrack); letting go slides from there onto the page
+        // it lands on (jumpToScene), which starts from its beginning, as if you had just scrolled into it from
+        // the page before.
+        //
+        // Every lift in this file keeps a progress that is 0 until its page is left and sits at its threshold
+        // once the page is behind you -- the return-drag checks for exactly that value. So parking on a page
+        // means putting each lift on the right side of it (parkLifts), then putting each page's own gesture
+        // back to its start (parkPages).
+        function scrubTrack(f) {
+            trackEl.style.transition = 'none';
+            // Rounded: the sound reads this string back (AUDIO_POS_RE), and a tiny number would print as 1e-7.
+            const vh = Math.round(f * (SCENE_COUNT - 1) * 100 * 1000) / 1000;
+            trackEl.style.transform = `translateY(-${vh}vh)`;
+            kickAudioLoop();
+        }
+
+        function parkLifts(i) {
+            scene1ExitProgress = i > 0 ? SCENE1_EXIT_THRESHOLD : 0;
+            scene2GlyphProgress = i > 1 ? SCENE2_GLYPH_THRESHOLD : 0;
+            scene3ExitProgress = i > 2 ? SCENE3_EXIT_THRESHOLD : 0;
+            scene4ExitProgress = i > 3 ? SCENE4_EXIT_THRESHOLD : 0;
+            scene5ExitProgress = i > 4 ? SCENE5_EXIT_THRESHOLD : 0;
+            scene6ExitProgress = i > 5 ? SCENE6_EXIT_THRESHOLD : 0;
+            scene7ExitProgress = i > 6 ? SCENE7_EXIT_THRESHOLD : 0;
+            scene8ExitProgress = i > 7 ? SCENE8_EXIT_THRESHOLD : 0;
+            scene9ExitProgress = i > 8 ? SCENE9_EXIT_THRESHOLD : 0;
+            // Besides the track, these three also carry something else along with them.
+            applyScene2GlyphTransform();  // the glyph discs
+            applyScene5Exit();            // Scene 6's text fades with it
+            applyScene9Exit();            // Scene 10's discs show during it
+        }
+
+        function parkPages() {
+            subScrollProgress = 0;
+            resetScene1CoinRotation();
+            if (scene3SlideIndex !== 0) {
+                scene3SlideIndex = 0;
+                scene3TrackEl.classList.remove('scene3-show-2');
+                updateScene3Caption();
+                TimelineNav.setYear(2, SCENE3_SLIDE_YEARS[0]);
+            }
+            scene4Unfurling = false; // Scene 4's own gesture is put back by enterScene4Forward / Backward
+            scene5PharaohProgress = 0;
+            applyScene5PharaohSlide(0);
+            scene6PopupSledgeEl.classList.remove('show');
+            applyScene6Transform(0);
+            scene7TextProgress = 0;
+            applyScene7TextReveal();
+            scene7TitleScrollTicks = 0;
+            applyScene7TitleTilt();
+            scene8SphinxProgress = 0;
+            applyScene8SphinxSlide(0);
+            resetScene10DiscMove();
+            resetScene11Text();
+        }
+
+        function jumpToScene(newIndex) {
+            if (sceneTransitioning) {
+                trackEl.style.transition = '';
+                trackEl.style.transform = `translateY(-${sceneIndex * 100}vh)`;
+                return false;
+            }
+            const moved = newIndex !== sceneIndex;
+            parkLifts(newIndex);
+            if (moved) {
+                parkPages();
+                if (newIndex === 3) enterScene4Forward();
+                sceneTransitioning = true;
+                sceneIndex = newIndex;
+                setTimeout(() => { sceneTransitioning = false; }, SCENE_TRANSITION_MS);
+            }
+            // Last, after the apply* calls above (they switch the transition off while a lift is under way).
+            trackEl.style.transition = '';
+            trackEl.style.transform = `translateY(-${sceneIndex * 100}vh)`;
+            TimelineNav.setActive(sceneIndex);
+            kickAudioLoop();
+            return true;
+        }
+
+        TimelineNav.mount({
+            years: SCENE_YEARS,
+            canJump: () => !sceneTransitioning,
+            scrub: scrubTrack,
+            jump: jumpToScene,
+        });
     }
 });

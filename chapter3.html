@@ -1,1 +1,156 @@
-﻿# หน้าเนื้อหา Chapter 3: ยุคกลาง
+﻿<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CHRONOS - Chapter 3: Middle Ages</title>
+
+    <!-- CSS (global.css @imports the fonts) -->
+    <link rel="stylesheet" href="css/global.css">
+    <link rel="stylesheet" href="css/chapter3.css">
+    <link rel="stylesheet" href="css/timeline-nav.css">
+</head>
+
+<body class="chapter3-page">
+    <!-- Navbar. data-era is the 0-based era index the picker uses: chapter 3 = 2. -->
+    <div id="navbar-root" data-era="2"></div>
+    <script src="js/navbar.js"></script>
+    <!-- The year ribbon on the right edge; drag it to scroll through the scenes. -->
+    <script src="js/timeline-nav.js"></script>
+    <!-- Dev scroll readout. Required: goToScene() calls updateScrollDebug() unguarded. -->
+    <script src="js/debug-overlay.js"></script>
+
+    <div class="chapter3-track">
+
+        <!-- ===================== The title: a collage of the Middle Ages ===================== -->
+        <!-- Things, machines and places of the era cut off their ground (the user's pick, mock D, "siege"): the
+             buildings and siege engines spring up from below, then every object is flung in from off-screen on a
+             high arc and lands with a thud (it squashes, dust puffs, the page shakes); the title lands last and
+             hardest. Hover lifts a piece; click flings it in again. No sound (as in chapter 6, sound starts on
+             the next page). js/chapter3.js plays it; every image is credited in assets/img/chapter3/README.txt.
+             The collage lives in a 16:9 box (.collage-stage) that fits inside any screen; each piece is placed in
+             % of that box, back to front. -->
+        <div class="scene-collage" id="scene-collage">
+            <div class="collage-stage" id="collage-stage">
+                <div class="layer collage-piece collage-cathedral" data-arrival="rise">
+                    <div class="collage-land"><div class="collage-lift"><img src="assets/img/chapter3/collage_cathedral.webp" class="collage-img" alt="มหาวิหารชาร์ทร์" draggable="false"></div></div>
+                </div>
+                <div class="layer collage-piece collage-castle" data-arrival="rise">
+                    <div class="collage-land"><div class="collage-lift"><img src="assets/img/chapter3/collage_castle.webp" class="collage-img" alt="หอปราสาทเวซ" draggable="false"></div></div>
+                </div>
+                <div class="layer collage-piece collage-trebuchet" data-arrival="rise">
+                    <div class="collage-land"><div class="collage-lift"><img src="assets/img/chapter3/collage_trebuchet.webp" class="collage-img" alt="เครื่องยิงหินเทรบูเชต์" draggable="false"></div></div>
+                </div>
+                <div class="layer collage-piece collage-mangonel" data-arrival="rise">
+                    <div class="collage-land"><div class="collage-lift"><img src="assets/img/chapter3/collage_mangonel.webp" class="collage-img" alt="เครื่องยิงหินมังกอเนล" draggable="false"></div></div>
+                </div>
+                <div class="layer collage-piece collage-glassnun" data-arrival="fling">
+                    <div class="collage-land"><div class="collage-lift"><img src="assets/img/chapter3/collage_glassnun.webp" class="collage-img" alt="กระจกสีรูปนักบุญกูดูล" draggable="false"></div></div>
+                </div>
+                <div class="layer collage-piece collage-astrolabe" data-arrival="fling">
+                    <div class="collage-land"><div class="collage-lift"><img src="assets/img/chapter3/collage_astrolabe.webp" class="collage-img" alt="แอสโตรเลบ" draggable="false"></div></div>
+                </div>
+                <div class="layer collage-piece collage-chess" data-arrival="fling">
+                    <div class="collage-land"><div class="collage-lift"><img src="assets/img/chapter3/collage_chess.webp" class="collage-img" alt="ตัวหมากรุกบิชอป" draggable="false"></div></div>
+                </div>
+                <div class="layer collage-piece collage-bell" data-arrival="fling">
+                    <div class="collage-land"><div class="collage-lift"><img src="assets/img/chapter3/collage_bell.webp" class="collage-img" alt="ระฆัง" draggable="false"></div></div>
+                </div>
+                <div class="layer collage-piece collage-pyx" data-arrival="fling">
+                    <div class="collage-land"><div class="collage-lift"><img src="assets/img/chapter3/collage_pyx.webp" class="collage-img" alt="ภาชนะใส่ขนมปังศักดิ์สิทธิ์" draggable="false"></div></div>
+                </div>
+                <div class="layer collage-piece collage-censer" data-arrival="fling">
+                    <div class="collage-land"><div class="collage-lift"><img src="assets/img/chapter3/collage_censer.webp" class="collage-img" alt="กระถางกำยาน" draggable="false"></div></div>
+                </div>
+                <div class="layer collage-piece collage-sword" data-arrival="fling">
+                    <div class="collage-land"><div class="collage-lift"><img src="assets/img/chapter3/collage_sword.webp" class="collage-img" alt="ดาบ" draggable="false"></div></div>
+                </div>
+                <div class="layer collage-piece collage-helmet" data-arrival="fling">
+                    <div class="collage-land"><div class="collage-lift"><img src="assets/img/chapter3/collage_helmet.webp" class="collage-img" alt="หมวกเกราะ" draggable="false"></div></div>
+                </div>
+                <div class="layer collage-piece collage-crozier" data-arrival="fling">
+                    <div class="collage-land"><div class="collage-lift"><img src="assets/img/chapter3/collage_crozier.webp" class="collage-img" alt="ไม้เท้าบิชอป" draggable="false"></div></div>
+                </div>
+                <div class="layer collage-piece collage-chalice" data-arrival="fling">
+                    <div class="collage-land"><div class="collage-lift"><img src="assets/img/chapter3/collage_chalice.webp" class="collage-img" alt="ถ้วยกาลิซ" draggable="false"></div></div>
+                </div>
+                <div class="layer collage-piece collage-ewer" data-arrival="fling">
+                    <div class="collage-land"><div class="collage-lift"><img src="assets/img/chapter3/collage_ewer.webp" class="collage-img" alt="เหยือก" draggable="false"></div></div>
+                </div>
+                <div class="layer collage-piece collage-aquamanile" data-arrival="fling">
+                    <div class="collage-land"><div class="collage-lift"><img src="assets/img/chapter3/collage_aquamanile.webp" class="collage-img" alt="ภาชนะใส่น้ำรูปอัศวินขี่ม้า" draggable="false"></div></div>
+                </div>
+                <div class="layer collage-piece collage-crossbow" data-arrival="fling">
+                    <div class="collage-land"><div class="collage-lift"><img src="assets/img/chapter3/collage_crossbow.webp" class="collage-img" alt="หน้าไม้" draggable="false"></div></div>
+                </div>
+                <div class="layer collage-piece collage-key" data-arrival="fling">
+                    <div class="collage-land"><div class="collage-lift"><img src="assets/img/chapter3/collage_key.webp" class="collage-img" alt="กุญแจ" draggable="false"></div></div>
+                </div>
+                <div class="layer collage-title" id="collage-title" data-arrival="fling">
+                    <div class="collage-land"><div class="collage-strip"><h1 class="scene-title-main" data-th="ยุคกลาง"></h1></div></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===================== Story 3.1: the scriptorium ===================== -->
+        <!-- A drop of ink (the user's pick, mock E). The whole page is a sheet of calfskin. The quill from the end of
+             chapter 2 hangs over it; a bead of ink swells at its nib, falls, and lands on the monk's own hand in the
+             picture; it splashes, the ink spreads into the skin, and the spreading ink becomes the picture: Ezra at
+             his book (Codex Amiatinus). Then the text. Click the picture: the ink washes it out and in again from
+             there. Click the bare skin: a drop falls there and leaves a blot that fades. "คัดลอก" opens the Codex
+             Amiatinus label. Sound: the drop's tap and the ink's seep. js/chapter3.js plays it. -->
+        <div class="scene-scriptorium" id="scene-scriptorium" inert>
+            <!-- Ezra's page. Two masks open it: the ink's (runs ahead) and the picture's (follows), each a circle
+                 roughened by the filter, grown by js/chapter3.js. -->
+            <div class="layer scriptorium-leaf" id="scriptorium-leaf">
+                <svg class="scriptorium-svg" viewBox="0 0 1475 2052" preserveAspectRatio="none" role="img" aria-label="เอสรานักบวชกำลังคัดหนังสือ จาก Codex Amiatinus">
+                    <defs>
+                        <filter id="scriptorium-rough" x="-20%" y="-20%" width="140%" height="140%">
+                            <feTurbulence type="fractalNoise" baseFrequency=".011" numOctaves="3" seed="7"/>
+                            <feDisplacementMap in="SourceGraphic" scale="150" xChannelSelector="R" yChannelSelector="G"/>
+                        </filter>
+                        <mask id="scriptorium-ink-mask" maskUnits="userSpaceOnUse" x="-500" y="-500" width="2475" height="3052">
+                            <circle id="scriptorium-ink-circle" r="0" fill="#fff" filter="url(#scriptorium-rough)"/>
+                        </mask>
+                        <mask id="scriptorium-paint-mask" maskUnits="userSpaceOnUse" x="-500" y="-500" width="2475" height="3052">
+                            <circle id="scriptorium-paint-circle" r="0" fill="#fff" filter="url(#scriptorium-rough)"/>
+                        </mask>
+                    </defs>
+                    <rect width="1475" height="2052" fill="#150a05" mask="url(#scriptorium-ink-mask)"/>
+                    <image href="assets/img/chapter3/scriptorium_ezra.jpg" width="1475" height="2052" mask="url(#scriptorium-paint-mask)"/>
+                </svg>
+                <img src="assets/img/chapter3/scriptorium_quill.webp" class="layer scriptorium-quill" id="scriptorium-quill" alt="" draggable="false">
+            </div>
+
+            <div class="scriptorium-copy">
+                <div class="scriptorium-text">
+                    <p class="scriptorium-dateline" data-th="อารามแห่งหนึ่งทางเหนือของอังกฤษ ราวปี ค.ศ. 700"></p>
+                    <p class="scriptorium-body">
+                        <span data-th="ขนนกด้ามนั้นเป็นของนักบวชที่นั่งอยู่ตรงหน้าคุณ เขาเขียนอักษรละตินลงบนแผ่นหนังลูกวัว ทีละตัว ทีละบรรทัด จักรวรรดิโรมันฝั่งตะวันตกล่มสลายไปกว่าสองร้อยปีแล้ว หนังสือในยุคนี้ส่วนใหญ่"></span><button type="button" class="scriptorium-hotspot" id="scriptorium-hotspot" aria-expanded="false" aria-controls="scriptorium-card" data-th="คัดลอก"></button><span data-th="กันในอารามแบบนี้"></span>
+                    </p>
+                </div>
+
+                <!-- The Codex Amiatinus label with the Maiestas page in it. -->
+                <div class="scriptorium-card" id="scriptorium-card">
+                    <img src="assets/img/chapter3/scriptorium_maiestas.jpg" class="scriptorium-card-img" alt="หน้า Maiestas Domini ใน Codex Amiatinus">
+                    <div class="scriptorium-card-words">
+                        <p class="scriptorium-card-name" data-th="โคเด็กซ์ อะมีอาตีนุส (Codex Amiatinus)"></p>
+                        <p class="scriptorium-card-years" data-th="ราวปี ค.ศ. 700 อารามมังก์เวียร์มัธ–จาร์โรว์ อังกฤษ"></p>
+                        <p class="scriptorium-card-facts" data-th="ไบเบิลภาษาละตินครบชุดในเล่มเดียวที่เก่าที่สุดที่ยังเหลืออยู่ มีกว่า 1,000 แผ่น ใช้หนังวัวราว 515 ตัว และหนักกว่า 34 กิโลกรัม"></p>
+                    </div>
+                </div>
+                <p class="scriptorium-hint" data-th="แตะที่ภาพให้หมึกซึมอีกครั้ง หรือแตะที่แผ่นหนังให้หมึกหยดลงตรงนั้น"></p>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Shared mute state (the scriptorium has sound). Must load before the page script. -->
+    <script src="js/audio-settings.js"></script>
+
+    <!-- JS -->
+    <script src="js/chapter3.js"></script>
+</body>
+
+</html>

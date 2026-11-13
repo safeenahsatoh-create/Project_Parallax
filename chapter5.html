@@ -9,12 +9,15 @@
     <!-- CSS (global.css @imports the fonts) -->
     <link rel="stylesheet" href="css/global.css">
     <link rel="stylesheet" href="css/chapter5.css">
+    <link rel="stylesheet" href="css/timeline-nav.css">
 </head>
 
 <body class="chapter5-page">
     <!-- Navbar. data-era is the 0-based era index the picker uses: chapter 5 = 4. -->
     <div id="navbar-root" data-era="4"></div>
     <script src="js/navbar.js"></script>
+    <!-- The year ribbon on the right edge; drag it to scroll through the scenes. -->
+    <script src="js/timeline-nav.js"></script>
     <!-- Dev scroll readout. Required: applyScene2Reveal() calls updateScrollDebug() unguarded. -->
     <script src="js/debug-overlay.js"></script>
 

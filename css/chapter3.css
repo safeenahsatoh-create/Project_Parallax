@@ -1,0 +1,482 @@
+/* ===================== Chapter 3 - Page shell ===================== */
+
+body.chapter3-page {
+    overflow: hidden;
+    height: 100vh;
+}
+
+/* Pages stack as 100vh siblings inside .chapter3-track, as in chapters 4-6: goToScene() in js/chapter3.js
+   slides the track to translateY(-N * 100vh). Page 0 is the title (the collage). */
+.chapter3-track {
+    transition: transform 700ms ease-in-out; /* keep in sync with SCENE_TRANSITION_MS in js/chapter3.js */
+    will-change: transform;
+}
+
+.layer {
+    position: absolute;
+}
+
+/* ===================== Chapter 3 - The title: a collage of the Middle Ages ===================== */
+
+/* The page: parchment, a little lighter in the middle. */
+.scene-collage {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    background:
+        radial-gradient(ellipse 70% 60% at 45% 45%, rgba(255, 245, 220, 0.55), transparent 70%),
+        radial-gradient(ellipse 120% 100% at 50% 50%, #dcc79f 0%, #c3a676 70%, #9c8158 100%);
+}
+
+/* The collage's own 16:9 box, as big as fits the screen and centred; every piece below is placed in % of it
+   (left/top of the box, width of the box's width), so the composition is the same on any screen. Text and
+   spacing inside it are in cqw (1% of the box's width). It is also what shakes when a piece lands. */
+.collage-stage {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: min(100vw, 177.78vh);
+    aspect-ratio: 16 / 9;
+    translate: -50% -50%;
+    container-type: inline-size;
+}
+
+/* A piece: its place and tilt are its own rule below. .collage-land is moved by the arrival (js/chapter3.js),
+   .collage-lift by the hover, the img by the landing squash, each its own job. */
+.collage-piece {
+    cursor: pointer;
+}
+
+.collage-img {
+    display: block;
+    width: 100%;
+    transform-origin: 50% 100%;
+    filter: drop-shadow(0 0.25cqw 0.45cqw rgba(50, 30, 10, 0.4));
+}
+
+.collage-lift {
+    transition: transform 220ms ease-out;
+}
+
+.collage-piece:hover .collage-lift {
+    transform: translateY(-0.5cqw) scale(1.025);
+}
+
+/* Until the arrival starts, nothing shows (the pieces wait off their places). */
+.collage-land {
+    opacity: 0;
+}
+
+.scene-collage.is-playing .collage-land {
+    opacity: 1;
+}
+
+/* The pieces, back to front: the buildings and siege engines, then the objects. */
+.collage-cathedral {
+    left: 1%;
+    top: 2%;
+    width: 17%;
+    transform: rotate(-2deg);
+    z-index: 1;
+}
+
+.collage-castle {
+    left: 74%;
+    top: 3%;
+    width: 20%;
+    transform: rotate(3deg);
+    z-index: 2;
+}
+
+.collage-trebuchet {
+    left: 50%;
+    top: 1%;
+    width: 17%;
+    transform: rotate(2deg);
+    z-index: 3;
+}
+
+.collage-mangonel {
+    left: 17%;
+    top: 40%;
+    width: 24%;
+    transform: rotate(-3deg);
+    z-index: 4;
+}
+
+.collage-glassnun {
+    left: 33%;
+    top: 4%;
+    width: 13%;
+    transform: rotate(-5deg);
+    z-index: 5;
+}
+
+.collage-astrolabe {
+    left: 62%;
+    top: 33%;
+    width: 12%;
+    transform: rotate(6deg);
+    z-index: 6;
+}
+
+.collage-chess {
+    left: 87%;
+    top: 56%;
+    width: 11%;
+    transform: rotate(-4deg);
+    z-index: 7;
+}
+
+.collage-bell {
+    left: 44%;
+    top: 49%;
+    width: 13%;
+    transform: rotate(3deg);
+    z-index: 8;
+}
+
+.collage-pyx {
+    left: 2%;
+    top: 66%;
+    width: 13%;
+    transform: rotate(-5deg);
+    z-index: 9;
+}
+
+.collage-censer {
+    left: 18%;
+    top: 5%;
+    width: 10%;
+    transform: rotate(7deg);
+    z-index: 10;
+}
+
+.collage-sword {
+    left: 27%;
+    top: 12%;
+    width: 4.5%;
+    transform: rotate(-24deg);
+    z-index: 11;
+}
+
+.collage-helmet {
+    left: 45%;
+    top: 21%;
+    width: 9%;
+    transform: rotate(-6deg);
+    z-index: 12;
+}
+
+.collage-crozier {
+    left: 88%;
+    top: 5%;
+    width: 9%;
+    transform: rotate(8deg);
+    z-index: 13;
+}
+
+.collage-chalice {
+    left: 31%;
+    top: 52%;
+    width: 9%;
+    transform: rotate(-3deg);
+    z-index: 14;
+}
+
+.collage-ewer {
+    left: 74%;
+    top: 57%;
+    width: 8%;
+    transform: rotate(5deg);
+    z-index: 15;
+}
+
+.collage-aquamanile {
+    left: 57%;
+    top: 58%;
+    width: 15%;
+    transform: rotate(-2deg);
+    z-index: 16;
+}
+
+.collage-crossbow {
+    left: 33%;
+    top: 82%;
+    width: 22%;
+    transform: rotate(-6deg);
+    z-index: 17;
+}
+
+.collage-key {
+    left: 80%;
+    top: 86%;
+    width: 13%;
+    transform: rotate(12deg);
+    z-index: 18;
+}
+
+/* The era's name on a strip of black paper torn at both ends. */
+.collage-title {
+    left: 5%;
+    top: 39%;
+    transform: rotate(-2.5deg);
+    z-index: 50;
+    filter: drop-shadow(0 0.3cqw 0.5cqw rgba(30, 15, 5, 0.5));
+}
+
+.collage-strip {
+    background: #1d1813;
+    padding: 0.9cqw 3.4cqw 1.3cqw;
+    clip-path: polygon(0.5% 0%, -0.1% 10%, 1.6% 20%, 1.8% 30%, 1.6% 40%, 1.1% 50%, 0% 60%, 1% 70%, 0.3% 80%, 0.2% 90%, 0.8% 100%,
+        97.7% 100%, 97.9% 90%, 97.1% 80%, 97.6% 70%, 99.2% 60%, 98.7% 50%, 98.5% 40%, 98.2% 30%, 96.5% 20%, 95.4% 10%, 96.6% 0%);
+    transform-origin: 50% 100%;
+}
+
+.scene-title-main {
+    font-family: var(--font-heading);
+    font-size: 5.6cqw;
+    line-height: 1.15;
+    color: #f3e6cc;
+    margin: 0;
+    white-space: nowrap;
+}
+
+/* The dust a piece throws up where it lands (made and removed by js/chapter3.js). */
+.collage-dust {
+    position: absolute;
+    width: 10cqw;
+    height: 3cqw;
+    margin: -1.5cqw 0 0 -5cqw;
+    border-radius: 50%;
+    z-index: 60;
+    pointer-events: none;
+    background: radial-gradient(closest-side, rgba(235, 220, 190, 0.85), rgba(220, 200, 165, 0.4) 60%, transparent);
+}
+
+/* ===================== Chapter 3 - The scriptorium ===================== */
+@font-face {
+    font-family: 'Scriptorium Krub';
+    src: url('../Font/Font_Thai/Krub-Regular.ttf') format('truetype');
+    font-weight: 400;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Scriptorium Krub';
+    src: url('../Font/Font_Thai/Krub-Bold.ttf') format('truetype');
+    font-weight: 700;
+    font-display: swap;
+}
+
+.scene-scriptorium {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 5vw;
+    height: 100vh;
+    padding: var(--nav-height) max(8vw, 124px) 2vh 6vw;
+    overflow: hidden;
+    color: #2a1d14;
+    background: radial-gradient(ellipse at 50% 45%, #f5e9ce, #e2cea2 65%, #c2a676);
+}
+
+/* Keep the painting's proportions. The quill's tip hangs over Ezra's hand at 40% / 57.5%. */
+.scriptorium-leaf {
+    position: relative;
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: center;
+    width: min(100%, 60vh, calc((100vh - var(--nav-height) - 4vh) * 1475 / 2052));
+    aspect-ratio: 1475 / 2052;
+}
+
+.scriptorium-svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.scriptorium-quill {
+    left: 40%;
+    top: 32.5%;
+    width: min(72%, 30vh);
+    transform: translateY(-100%);
+    transform-origin: 0 100%;
+    opacity: 0;
+    z-index: 3;
+    pointer-events: none;
+    filter: drop-shadow(0.3rem 0.55rem 0.45rem #4d2e1359);
+}
+
+.scriptorium-copy {
+    grid-column: 1;
+    grid-row: 1;
+    max-width: 37rem;
+    min-width: 0;
+    font-family: 'Scriptorium Krub', 'Tahoma', sans-serif;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 500ms ease;
+}
+
+.scene-scriptorium.is-ready .scriptorium-copy {
+    opacity: 1;
+    visibility: visible;
+}
+
+.scriptorium-copy :where(p, span) {
+    font-weight: 400;
+}
+
+.scriptorium-dateline {
+    margin-bottom: 0.85em;
+    color: #704520;
+    font-size: clamp(0.82rem, 1.05vw, 1.18rem);
+}
+
+.scriptorium-body {
+    font-size: clamp(1rem, 1.22vw, 1.5rem);
+    line-height: 1.6;
+}
+
+.scriptorium-hotspot {
+    display: inline;
+    border: 0;
+    background: none;
+    color: #952f18;
+    font: inherit;
+    line-height: 1;
+    text-decoration: underline dotted;
+    text-underline-offset: 0.22em;
+    cursor: pointer;
+}
+
+.scriptorium-card {
+    display: flex;
+    align-items: flex-start;
+    gap: clamp(0.65rem, 1.2vw, 1.2rem);
+    margin-top: clamp(0.6rem, 2vh, 1.25rem);
+    padding: clamp(0.75rem, 1.4vw, 1.35rem);
+    background: #f6ebd2;
+    box-shadow: 0 0.35rem 1.25rem #4d2e1340;
+    font-size: clamp(0.8rem, 0.94vw, 1.1rem);
+    line-height: 1.45;
+    opacity: 0;
+    visibility: hidden;
+    translate: 0 0.55rem;
+    transition: opacity 240ms ease, translate 240ms ease;
+}
+
+.scene-scriptorium.is-card-open .scriptorium-card {
+    opacity: 1;
+    visibility: visible;
+    translate: none;
+}
+
+.scriptorium-card-img {
+    width: clamp(3.1rem, 22%, 7rem);
+    height: auto;
+    box-shadow: 0 0.15rem 0.4rem #4d2e1340;
+}
+
+.scriptorium-card-name {
+    font-size: 1.15em;
+    font-weight: 700;
+}
+
+.scriptorium-card-years {
+    margin: 0.3em 0 0.5em;
+    color: #704520;
+}
+
+.scriptorium-hint {
+    margin-top: 0.75rem;
+    color: #704520;
+    font-size: clamp(0.74rem, 0.9vw, 0.95rem);
+}
+
+.scene-scriptorium.is-ready { cursor: crosshair; }
+.scene-scriptorium.is-ready .scriptorium-leaf { cursor: pointer; }
+.scriptorium-text, .scriptorium-card { cursor: auto; }
+
+.scriptorium-drop,
+.scriptorium-fleck,
+.scriptorium-blot {
+    position: absolute;
+    translate: -50% -50%;
+    z-index: 2;
+    pointer-events: none;
+}
+
+.scriptorium-drop {
+    width: clamp(7px, 0.9vw, 16px);
+    aspect-ratio: 1;
+    border-radius: 50% 50% 46% 46%;
+    background: radial-gradient(circle at 35% 30%, #60402d, #160a06 62%);
+}
+
+.scriptorium-fleck {
+    border-radius: 50%;
+    background: #160a06;
+}
+
+.scriptorium-blot {
+    width: clamp(1.5rem, 4vw, 4.25rem);
+    aspect-ratio: 1.2;
+    border-radius: 46% 54% 42% 58%;
+    background: radial-gradient(ellipse, #22110b 24%, #392017b3 53%, transparent 72%);
+}
+
+/* On compact screens the label can cover part of the artwork, leaving the story and its trigger readable. */
+@media (max-width: 720px), (max-height: 610px) {
+    .scriptorium-card {
+        position: absolute;
+        z-index: 4;
+        top: var(--nav-height);
+        right: max(8vw, 124px);
+        width: min(36vw, 25rem);
+        margin: 0;
+    }
+}
+
+@media (max-width: 720px) and (orientation: portrait) {
+    .scene-scriptorium {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: minmax(0, 1fr) auto;
+        gap: clamp(0.5rem, 2vh, 1rem);
+        padding: calc(var(--nav-height) + 2px) clamp(1rem, 5vw, 2rem) clamp(0.75rem, 2vh, 1.2rem);
+    }
+
+    .scriptorium-leaf {
+        grid-column: 1;
+        width: auto;
+        height: min(100%, 49vh, 119vw);
+        max-width: 100%;
+    }
+
+    .scriptorium-quill { width: min(74%, 20vh); }
+    .scriptorium-copy { grid-row: 2; }
+    .scriptorium-body { font-size: clamp(0.88rem, 3.9vw, 1.04rem); }
+    .scriptorium-dateline { margin-bottom: 0.4em; }
+    .scriptorium-hint { margin-top: 0.45rem; }
+
+    .scriptorium-card {
+        top: calc(var(--nav-height) + 3.25rem);
+        left: 5vw;
+        right: 5vw;
+        width: auto;
+    }
+}
+
+@media (max-width: 420px) {
+    .chapter3-page .nav-right { gap: clamp(0.65rem, 4vw, 1.25rem); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .scriptorium-copy, .scriptorium-card { transition: none; }
+    .scriptorium-hint { display: none; }
+    .scene-scriptorium.is-ready, .scene-scriptorium.is-ready .scriptorium-leaf { cursor: auto; }
+}

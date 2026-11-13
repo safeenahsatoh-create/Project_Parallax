@@ -247,6 +247,9 @@
             // Start Prologue manual sequence
             initManualPrologue();
 
+            // Year ribbon; kept away until the prologue is over
+            initRibbon();
+
             // Audio mute toggle
             createAudioControls();
 
@@ -389,6 +392,7 @@
             });
             ticking = true;
         }
+        syncRibbon();
 
         // Hide popups when user scrolls
         const popupHabilis = document.getElementById('popup-habilis');
@@ -620,6 +624,86 @@
         });
     }
 
+    /* ===================== Year ribbon (js/timeline-nav.js) ===================== */
+    // Chapter 1 is one long scroll, not pages, so the ribbon does not turn a page, it moves the scrollbar. Each
+    // ribbon scene has a stop: the progress at which that scene has fully arrived (its text all up). Dragging the
+    // ribbon scrubs the scroll between the stops (scrubScroll); letting go eases onto the nearest one (jumpToScene).
+    // Nothing else has to be put back, because every layer is a function of scrollY alone (updateParallax).
+    // Only the scenes whose popups give a date get a ribbon (1.3 first humans, 1.4 the cave fire); in the others
+    // there is no year to show, so it is hidden outside the `show` window. The prologue owns the screen until it is
+    // over, so it is hidden then too. The label stands in for a calendar year.
+    const RIBBON_SCENES = [
+        { stop: 1.8, show: [1.6, 3.5], label: 'ล้านปีก่อน|2.4', paperYear: '-2400000' }, // Homo habilis popup
+        { stop: 5.4, show: [4.6, 5.8], label: 'ล้านปีก่อน|1', paperYear: '-1000000' }    // Wonderwerk fire popup
+    ];
+    const RIBBON_JUMP_MS = 700;
+    let ribbonTween = null;
+    let ribbonScrubbing = false;
+    let ribbonIndex = 0;
+
+    function stopScrollY(p) {
+        return p * 3 * window.innerHeight; // updateParallax: progress = scrollY / (3 * vh)
+    }
+
+    function cancelRibbonTween() {
+        if (ribbonTween !== null) {
+            cancelAnimationFrame(ribbonTween);
+            ribbonTween = null;
+        }
+    }
+
+    function scrubScroll(f) {
+        cancelRibbonTween();
+        ribbonScrubbing = true;
+        const x = f * (RIBBON_SCENES.length - 1);
+        const i = Math.min(RIBBON_SCENES.length - 2, Math.floor(x));
+        const p = RIBBON_SCENES[i].stop + (RIBBON_SCENES[i + 1].stop - RIBBON_SCENES[i].stop) * (x - i);
+        window.scrollTo(0, stopScrollY(p));
+    }
+
+    function jumpToScene(i) {
+        cancelRibbonTween();
+        ribbonScrubbing = false;
+        const from = window.scrollY;
+        const to = stopScrollY(RIBBON_SCENES[i].stop);
+        const t0 = performance.now();
+        const step = (now) => {
+            const t = Math.min(1, (now - t0) / RIBBON_JUMP_MS);
+            const eased = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+            window.scrollTo(0, from + (to - from) * eased);
+            ribbonTween = t < 1 ? requestAnimationFrame(step) : null;
+        };
+        ribbonTween = requestAnimationFrame(step);
+        return true;
+    }
+
+    // The ribbon shows while the scroll is inside one scene's window and hides outside them.
+    function syncRibbon() {
+        if (!prologueFinished) return;
+        // While it is being dragged or eased the ribbon stays put: hiding it under the finger would drop the drag.
+        if (ribbonScrubbing || ribbonTween !== null) return;
+        const progress = window.scrollY / (3 * window.innerHeight);
+        const shown = RIBBON_SCENES.findIndex(s => progress >= s.show[0] && progress <= s.show[1]);
+        TimelineNav.setHidden(shown === -1);
+        if (shown === -1 || shown === ribbonIndex) return;
+        ribbonIndex = shown;
+        TimelineNav.setActive(shown);
+    }
+
+    function initRibbon() {
+        TimelineNav.mount({
+            years: RIBBON_SCENES.map(s => s.paperYear), // only the colour of the paper: as old as it goes
+            labels: RIBBON_SCENES.map(s => s.label),
+            canJump: () => prologueFinished,
+            scrub: scrubScroll,
+            jump: jumpToScene,
+        });
+        TimelineNav.setHidden(true);
+        // A wheel turn or a touch takes the scroll back from an easing jump.
+        window.addEventListener('wheel', cancelRibbonTween, { passive: true });
+        window.addEventListener('touchstart', cancelRibbonTween, { passive: true });
+    }
+
     // Manual Prologue Sequence
     let currentPrologueIndex = -1;
     let isPrologueTransitioning = false;
@@ -714,6 +798,7 @@
 
     function enterPrologueReverse() {
         prologueFinished = false;
+        TimelineNav.setHidden(true);
         isPrologueTransitioning = false; // Fix: Reset transition state
         window.scrollTo(0, 0); // Ensure we are at top
         document.body.style.overflow = 'hidden';
@@ -764,6 +849,7 @@
         } else {
             // Finished
             prologueFinished = true;
+            syncRibbon();
             isPrologueTransitioning = false; // Fix: Ensure state is reset when finishing
             document.body.style.overflow = 'auto';
             document.documentElement.style.overflow = 'auto';
