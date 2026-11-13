@@ -533,6 +533,24 @@ body.chapter4-page.ch4-dark-scene .navbar .nav-links a:hover {
     z-index: 1;
 }
 
+/* Each full-scene group moves three cogs together. Positive X moves right; positive Y moves down. */
+.scene4-cog-group {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+}
+
+/* ✏️ ตำแหน่งเฟืองทั้งกลุ่มซ้ายบน: translate(ซ้าย–ขวา, ขึ้น–ลง) */
+.scene4-cog-group-tl {
+    transform: translate(0vw, 5vh);
+}
+
+/* ✏️ ตำแหน่งเฟืองทั้งกลุ่มขวาล่าง: translate(ซ้าย–ขวา, ขึ้น–ลง) */
+.scene4-cog-group-br {
+    transform: translate(0vw, -2vh);
+}
+
 /* Cogs. Sizing comes from the shared cover-box group above; each cog has its own transform rule so
    one can be hand-tuned without moving the others. Numbers are translate(-50% + offset) scale(s),
    measured so each cog's hub lands on the storyboard's (1920x1080 reference). On X more negative
@@ -603,7 +621,7 @@ body.chapter4-page.ch4-dark-scene .navbar .nav-links a:hover {
 
 /* Spinning Jenny. Storyboard: the sticker spans ~(253,440)-(880,915), 0.84x the asset. */
 .scene4-jenny-wrap {
-    transform: translate(-70.7%, -36.2%) scale(0.84);
+    transform: translate(-75.7%, -36.2%) scale(0.84);
     z-index: 5;
     pointer-events: none;
 }
@@ -637,7 +655,7 @@ body.chapter4-page.ch4-dark-scene .navbar .nav-links a:hover {
 .scene4-title {
     position: absolute;
     top: 9vh;
-    left: 37.5vw;
+    left: 60vw;
     margin: 0;
     font-family: var(--font-heading);
     font-size: 3.8vw;
@@ -652,7 +670,7 @@ body.chapter4-page.ch4-dark-scene .navbar .nav-links a:hover {
     position: absolute;
     top: 20vh;
     /* ✏️ ตำแหน่งแนวตั้งของก้อนข้อความ */
-    left: 37.5vw;
+    left: 60vw;
     /* ✏️ ขอบซ้ายของก้อน */
     width: 34vw;
     /* ✏️ ความกว้างของก้อน */
@@ -668,8 +686,8 @@ body.chapter4-page.ch4-dark-scene .navbar .nav-links a:hover {
    rest is kept in the layout as a hidden ghost: lines stay put while the text types. */
 .scene4-hotspot-text {
     position: absolute;
-    top: 46vh;
-    left: 51vw;
+    top: 48vh;
+    left: 43vw;
     width: 36vw;
     margin: 0;
     font-family: var(--font-body);
