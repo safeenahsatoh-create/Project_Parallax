@@ -9,24 +9,37 @@
         }, 50);
     }
 
-    // Static Image URLs mapping
+    // Local covers; sources and reuse rights for eras 3–6: assets/img/eras/README.md.
     const eraImages = [
         "assets/img/hero/Homo habilis.PNG", // 1
         "assets/img/chapter2/mayan_pyramid.png", // 2
-        "https://images.unsplash.com/photo-1505501861961-d6f78fcd4703?q=80&w=2000&auto=format&fit=crop", // 3
-        "https://images.unsplash.com/photo-1599839619722-39751411ea63?q=80&w=2000&auto=format&fit=crop", // 4
-        "https://images.unsplash.com/photo-1533230488583-36cb926cb17c?q=80&w=2000&auto=format&fit=crop", // 5
-        "https://images.unsplash.com/photo-1515630278258-407f66498911?q=80&w=2000&auto=format&fit=crop"  // 6
+        "assets/img/eras/astrolabe-cutout.png", // 3
+        "assets/img/eras/trevithick-steam-engine-cutout.png", // 4
+        "assets/img/chapter5/edison_lamp_1879.png", // 5
+        "assets/img/chapter6/obj_hp9100.webp"  // 6
     ];
+    const eraImageDescriptions = [
+        null,
+        null,
+        "แอสโทรเลบ ค.ศ. 1462 เครื่องมือคำนวณตำแหน่งดวงดาวและบอกเวลาในยุคกลาง",
+        "แบบจำลองเครื่องจักรไอน้ำเทรวิธิก ตัวเครื่องทองเหลืองและล้อหมุนบนฐานไม้",
+        "หลอดไฟไส้คาร์บอนของเอดิสัน ค.ศ. 1879 บนฐานไม้",
+        "เครื่องคำนวณตั้งโต๊ะแบบโปรแกรมได้ HP 9100A ค.ศ. 1968"
+    ];
+
+    const eraGlowColors = ['#d1a75f', '#d1a75f', '#d1a75f', '#ce9256', '#edc377', '#89bdb0'];
 
     // DOM Elements Cache
     const sliderTrack = document.getElementById('slider-track');
-    const textContainer = document.getElementById('text-container');
     const eraCategory = document.getElementById('era-category');
     const eraTitle = document.getElementById('era-title');
     const eraDescription = document.getElementById('era-description');
     const eraLink = document.getElementById('era-link');
     const sliderContainer = document.getElementById('slider-container');
+    const portalLight = sliderContainer.querySelector('.portal-light');
+    const portalBloom = sliderContainer.querySelector('.portal-bloom');
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const ERA_TRANSITION_MS = 1100;
 
     // State Variables
     let currentIndex = 0;
@@ -81,6 +94,10 @@
     // scrollToMain/scrollToHero, so the swap finishes exactly as the screen clears.
     const BED_CROSSFADE_MS = 1500;
 
+    // Entering the era picker uses a quicker flash (0.6x) than going back to the hero.
+    // Matches the faster .light-transition rules in css/index.css.
+    const ENTER_FLASH_MS = 900;
+
     // Delay before the Enter Chapter link navigates, so its sound is audible first.
     // Same 350ms the navbar's light flash uses in js/navbar.js.
     const ENTER_CHAPTER_DELAY_MS = 350;
@@ -108,15 +125,25 @@
 
     // 2. Initialize Slider Images dynamically
     function initSlider() {
+        const specks = document.querySelector('.portal-specks');
+        for (let i = 0; i < 26; i++) {
+            const dot = document.createElement('i');
+            dot.style.left = ((i * 37 + 13) % 97) + '%';
+            dot.style.top = ((i * 29 + 9) % 94) + '%';
+            specks.appendChild(dot);
+        }
         erasData.forEach((era, index) => {
             const slide = document.createElement('div');
             slide.classList.add('slide');
             if (index === 0) slide.classList.add('active'); // First slide is active initially
+            slide.setAttribute('aria-hidden', String(index !== 0));
 
             const img = document.createElement('img');
             img.src = eraImages[index] || eraImages[0];
-            img.alt = era.th.title;
+            img.alt = eraImageDescriptions[index] || era.th.title;
+            if (index === 0) img.classList.add('era-first-cover');
             if (index === 1) img.classList.add('era-cover-contain');
+            if (index >= 2) img.classList.add('era-technology-cover');
 
             slide.appendChild(img);
             sliderTrack.appendChild(slide);
@@ -137,28 +164,17 @@
         eraCategory.textContent = langData.subtitle;
         eraTitle.textContent = langData.title;
         eraDescription.textContent = langData.description;
-
-        const btnSpan = eraLink.querySelector('span');
-        if (btnSpan) btnSpan.textContent = langData.button;
-
+        eraLink.querySelector('span').textContent = langData.button;
+        document.querySelector('.split-layout').style.setProperty('--portal-glow', eraGlowColors[index]);
         eraLink.href = data.link;
     }
 
-    // 4. Logic to Update Slider Position (Vertical)
+    // 4. All covers share the same position; only the current era is visible.
     function updateSliderPosition() {
-        // Each slide height equals the viewport height
-        const slideHeight = window.innerHeight;
-        // Move track by multiplying index by negative slideHeight (Translate Y)
-        sliderTrack.style.transform = `translateY(-${currentIndex * slideHeight}px)`;
-
-        // Update active class for nested zoom effects
-        const slides = document.querySelectorAll('.slide');
+        const slides = sliderTrack.querySelectorAll('.slide');
         slides.forEach((slide, index) => {
-            if (index === currentIndex) {
-                slide.classList.add('active');
-            } else {
-                slide.classList.remove('active');
-            }
+            slide.classList.toggle('active', index === currentIndex);
+            slide.setAttribute('aria-hidden', String(index !== currentIndex));
         });
     }
 
@@ -197,9 +213,9 @@
         isScrolling = true;
 
         // Audio rides the flash: the whoosh hits as the white starts, and the beds swap
-        // over the same 1.5s so the new track is fully in when the screen clears.
+        // over the same span so the new track is fully in when the screen clears.
         playSfx('viewTransition');
-        crossfadeBedsTo('main', BED_CROSSFADE_MS);
+        crossfadeBedsTo('main', ENTER_FLASH_MS);
 
         // Trigger Light Effect (White out)
         document.getElementById('hero').classList.add('light-transition');
@@ -211,6 +227,7 @@
         // Wait for white flash to fill screen before translating layout
         setTimeout(() => {
             currentView = 'main';
+            document.body.classList.add('era-picker-open');
             const appContainer = document.getElementById('app-container');
 
             // Disable transition for an instant cut
@@ -231,7 +248,7 @@
             }, 50);
 
             setTimeout(() => { isScrolling = false; }, 1200); // Cooldown for translating
-        }, 1500); // Wait for the light flash
+        }, ENTER_FLASH_MS); // Wait for the light flash
     }
 
     function scrollToHero() {
@@ -253,6 +270,7 @@
         // Wait for both to turn solid white
         setTimeout(() => {
             currentView = 'hero';
+            document.body.classList.remove('era-picker-open');
             const appContainer = document.getElementById('app-container');
             
             // Snap to hero section instantly
@@ -347,19 +365,52 @@
         startY = 0;
     }
 
-    function triggerUpdate() {
+    async function triggerUpdate() {
         isScrolling = true;
-
         playSfx('slideChange');
+        sliderContainer.setAttribute('aria-busy', 'true');
+        const animations = [];
+        try {
+            if (!reducedMotion.matches) {
+                animations.push(portalLight.animate([
+                    { transform: 'translate(-50%, -50%) scale(1)', opacity: 0.72 },
+                    { transform: 'translate(-50%, -50%) scale(.92)', opacity: 0.9 },
+                    { transform: 'translate(-50%, -50%) scale(1)', opacity: 0.72 }
+                ], { duration: ERA_TRANSITION_MS, easing: 'ease-in-out' }));
+                // One continuous soft pulse spans both sides of the object swap.
+                animations.push(portalBloom.animate([
+                    { transform: 'translate(-50%, -50%) scale(.85)', opacity: 0, offset: 0 },
+                    { transform: 'translate(-50%, -50%) scale(1)', opacity: 0.55, offset: 0.4 },
+                    { transform: 'translate(-50%, -50%) scale(1.08)', opacity: 0.4, offset: 0.65 },
+                    { transform: 'translate(-50%, -50%) scale(1.15)', opacity: 0, offset: 1 }
+                ], { duration: ERA_TRANSITION_MS, easing: 'ease-in-out' }));
+                const outgoing = sliderTrack.querySelector('.slide.active img');
+                const shrink = outgoing.animate([
+                    { transform: 'scale(1)', opacity: 1, filter: 'drop-shadow(0 12px 20px #0009) blur(0px)' },
+                    { transform: 'scale(.12) rotate(6deg)', opacity: 0, filter: 'drop-shadow(0 12px 20px #0009) blur(8px)' }
+                ], { duration: ERA_TRANSITION_MS * 0.4, easing: 'ease-in', fill: 'forwards' });
+                animations.push(shrink);
+                await shrink.finished;
+            }
 
-        // Sync both visuals and text
-        updateSliderPosition();
-        updateTextContent(currentIndex);
+            // Swap the title and link with the object. Text styling stays unchanged.
+            updateSliderPosition();
+            updateTextContent(currentIndex);
 
-        // Throttle matching the CSS transition duration
-        setTimeout(() => {
+            if (!reducedMotion.matches) {
+                const incoming = sliderTrack.querySelector('.slide.active img');
+                const expand = incoming.animate([
+                    { transform: 'scale(.15) rotate(-4deg)', opacity: 0, filter: 'drop-shadow(0 12px 20px #0009) blur(8px)' },
+                    { transform: 'scale(1)', opacity: 1, filter: 'drop-shadow(0 12px 20px #0009) blur(0px)' }
+                ], { duration: ERA_TRANSITION_MS * 0.6, easing: 'cubic-bezier(.1, .8, .2, 1)' });
+                animations.push(expand);
+                await expand.finished;
+            }
+        } finally {
+            animations.forEach(animation => animation.cancel());
+            sliderContainer.removeAttribute('aria-busy');
             isScrolling = false;
-        }, 1200); // 1.2s cooldown provides a natural pace
+        }
     }
 
     // Removed transition overlays and typewriter functions per user request
@@ -531,6 +582,7 @@
 
                     // Instantly snap to main layout
                     currentView = 'main';
+                    document.body.classList.add('era-picker-open');
                     document.getElementById('app-container').style.transition = 'none';
                     document.getElementById('app-container').style.transform = `translateY(-100vh)`;
                     document.getElementById('nav-eras').classList.add('active');

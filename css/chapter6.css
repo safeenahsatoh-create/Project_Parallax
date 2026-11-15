@@ -126,20 +126,14 @@ body.chapter6-page {
 
 /* ===================== Chapter 6 - Bletchley Park (story 6.1) ===================== */
 
-/* A wooden hut at night (the user's pick: each page shows its place's wall): painted weatherboard, cream above a
-   dark rail at 64vh, the boards' own green below; dark at the edges, where the lamp doesn't reach. The boards are
-   wall_hut_planks.svg. */
+/* A warm map detail (the user's pick), shaded on the left for the text. The crop and shading are baked into
+   bletchley_map_bg.webp; the lamp below still lights the intercept sheets. */
 .scene-bletchley {
     position: relative;
     width: 100vw;
     height: 100vh;
     overflow: hidden;
-    background:
-        radial-gradient(ellipse 75vw 80vh at 55vw 45vh, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.35) 60%, rgba(0, 0, 0, 0.8) 100%),
-        linear-gradient(rgba(0, 0, 0, 0) 0 64vh, #2a2117 64vh 65.5vh, rgba(0, 0, 0, 0) 65.5vh),
-        linear-gradient(#6a604c 0 64vh, rgba(0, 0, 0, 0) 64vh),
-        url(../assets/img/chapter6/wall_hut_planks.svg) 0 0 / 30vw auto,
-        #0b0907;
+    background: #0b0907 url(../assets/img/chapter6/bletchley_map_bg.webp) center / cover no-repeat;
 }
 
 /* A desk lamp's pool on the sheets, from the left. */
@@ -425,17 +419,14 @@ body.chapter6-page {
 
 /* ===================== Chapter 6 - The Bombe (story 6.2) ===================== */
 
-/* The same night as Bletchley, a different room: the Bombes stood in brick huts. Brick (wall_brick.svg), dark at
-   the edges; the lamp from the left, over the machine. */
+/* Smaller photographic gears sit below the text on a lighter warm ground. Their scale and soft edges are
+   baked into the background, keeping the wartime Bombe print distinct in front. */
 .scene-bombe {
     position: relative;
     width: 100vw;
     height: 100vh;
     overflow: hidden;
-    background:
-        radial-gradient(ellipse 75vw 80vh at 55vw 45vh, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.35) 60%, rgba(0, 0, 0, 0.8) 100%),
-        url(../assets/img/chapter6/wall_brick.svg) 0 0 / 9vw auto,
-        #0b0907;
+    background: #0b0907 url(../assets/img/chapter6/bombe_gears_bg.webp) center / cover no-repeat;
 }
 
 .bombe-lamplight {

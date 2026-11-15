@@ -1,8 +1,9 @@
 Chapter 6 images
 ================
 
-Every image here is either CC0 or public domain, so none of them needs permission. Add a new entry whenever
-you add an image. "Story 6.x" is the scene id in assets/data/chapter6.json. Built so far: the title page (the
+Images here are public domain, CC0, or licensed for free use under the stock-photo licences listed below.
+The two stock-photo backgrounds use the Pexels and Unsplash licences, not CC0. Add a new entry whenever you
+add an image. "Story 6.x" is the scene id in assets/data/chapter6.json. Built so far: the title page (the
 blueprint) and stories 6.1 to 6.5: the whole chapter.
 
 The page also uses two images from assets/img/chapter5/ as they are: intercept_sheet_1940s_under1.webp and
@@ -212,4 +213,36 @@ moon_lro_nearside.webp  (story 6.5, the Moon in the dark, which the message is s
 wall_hut_planks.svg, wall_brick.svg  (the pages' walls)
 -------------------------------------------------------
   Drawn for the site (no source picture): the hut's painted boards (story 6.1) and the Bombe hut's brick (6.2).
-  css/chapter6.css tiles them as each page's background.
+  Retained from the earlier wall backgrounds; the pages now use the two photographic backgrounds below.
+
+bletchley_map_bg.webp  (story 6.1, scene 2 including the title page)
+------------------------------------------------------------------
+  Photo     : "Close up of a Map" - a warmly lit vintage map detail showing the Indian Ocean.
+  Author    : Nothing Ahead
+  Licence   : Pexels License - free website and commercial use; modification allowed; attribution optional.
+              https://www.pexels.com/license/
+  Source    : https://www.pexels.com/photo/close-up-of-a-map-9494910/
+  Checked   : 2026-11-15
+  Edits     : downloaded at 3200px wide, cropped to 2560 x 1440 (16:9, centering 0.5 / 0.45); saturation 75%,
+              brightness 94%, Gaussian blur 0.48px. Warm-black shading (#0c0a08) is baked into the image,
+              strongest on the left for the text, with a light vignette and darker bottom edge. Matches the
+              approved 1600 x 900 preview using a higher-resolution source. Encoded as WebP quality 88.
+  Note      : atmospheric map texture, not a map of Bletchley Park, Europe or a specific wartime route.
+
+bombe_gears_bg.webp  (story 6.2, scene 3 including the title page)
+-----------------------------------------------------------------
+  Photo     : "black and gray metal tool" - Scarborough Fair Collection (6 of 15), Scarborough, UK.
+  Author    : Mike Hindle
+  Licence   : Unsplash License - free website and commercial use; modification allowed; attribution optional.
+              https://unsplash.com/license
+  Source    : https://unsplash.com/photos/black-and-gray-metal-tool-_FrBK2KEjts
+  Checked   : 2026-11-15
+  Edits     : downloaded at 3200px wide; the full photo is scaled to 60% of a 2560 x 1440 canvas's width,
+              placed at 30% from the left and 28% from the top. Grayscale is tinted from #292521 to #b7aa94,
+              then blended with soft edges over a lighter vertical gradient (#594e41 to #302a24). This keeps
+              the gears smaller and below the text, with a quiet warm area behind the foreground print.
+              The blend mask is inset 140px horizontally / 100px vertically, filled to 220/255 and blurred
+              by 85px. Only a light edge vignette remains. Encoded as WebP quality 88. Revised 2026-11-15
+              after the full-screen crop was too enlarged and dark.
+  Note      : machinery atmosphere, not a photograph of a Bombe. The interactive foreground is the actual
+              wartime Bombe photograph credited above. Both new backgrounds use real photos, not generated art.

@@ -61,31 +61,33 @@
 
         <!-- Main Split-Screen Layout -->
         <main class="split-layout">
-
-            <!-- Left Side: Dynamic Text Content -->
-            <section class="content-left">
-                <div class="text-container" id="text-container">
-                    <h3 class="era-category" id="era-category"></h3>
-                    <h1 class="era-title" id="era-title"></h1>
-                    <p class="era-description" id="era-description"></p>
-                    <a href="#" class="btn-primary" id="era-link">
-                        <span>เข้าสู่เนื้อหา</span>
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <line x1="5" y1="12" x2="19" y2="12"></line>
-                            <polyline points="12 5 19 12 12 19"></polyline>
-                        </svg>
-                    </a>
-                </div>
-            </section>
-
-            <!-- Right Side: Scrollable Image Slider Container -->
-            <section class="content-right" id="slider-container">
-                <div class="slider-track" id="slider-track">
-                    <!-- Images will be dynamically injected here via JavaScript -->
-                </div>
-            </section>
-
+            <div class="era-scene">
+                <div class="portal-specks" aria-hidden="true"></div>
+                <!-- Left Side: Dynamic Text Content -->
+                <section class="content-left">
+                    <div class="text-container" id="text-container" aria-live="polite" aria-atomic="true">
+                        <h3 class="era-category" id="era-category"></h3>
+                        <h1 class="era-title" id="era-title"></h1>
+                        <p class="era-description" id="era-description"></p>
+                        <a href="#" class="btn-primary" id="era-link">
+                            <span>เข้าสู่เนื้อหา</span>
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="5" y1="12" x2="19" y2="12"></line>
+                                <polyline points="12 5 19 12 12 19"></polyline>
+                            </svg>
+                        </a>
+                    </div>
+                </section>
+                <!-- Right Side: Time Portal object stage -->
+                <section class="content-right" id="slider-container">
+                    <div class="portal-light" aria-hidden="true"></div>
+                    <div class="portal-bloom" aria-hidden="true"></div>
+                    <div class="slider-track" id="slider-track">
+                        <!-- Images will be dynamically injected here via JavaScript -->
+                    </div>
+                </section>
+            </div>
         </main>
     </div>
 

@@ -73,6 +73,8 @@
 .hero-section.light-transition .light-layer {
     transform: translate(50%, -50%) scale(40);
     opacity: 1;
+    /* Growing in is faster than the 2s shrink back (base rule above). */
+    transition: transform 1.2s cubic-bezier(0.4, 0, 0.2, 1), opacity 1.2s ease-in;
 }
 
 /* Return Transition from Chapter (Seamless) */
@@ -119,6 +121,8 @@ html.returning.loaded .light-layer {
 
 .hero-section.light-transition::after {
     opacity: 1;
+    /* Whiting out is faster than the fade back (base rule above). */
+    transition: opacity 0.9s ease-in 0.3s;
 }
 
 .hero-title {
@@ -146,12 +150,24 @@ html.returning.loaded .light-layer {
 
 
 /* Main Split Layout Container */
+@property --portal-glow {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: #d1a75f;
+}
+
 .split-layout {
-    display: flex;
+    --portal-glow: #d1a75f;
+    --portal-ink: #f0e9db;
+    --portal-faint: #a69d8d;
     width: 100vw;
     height: 100vh;
-    overflow-y: hidden;
+    overflow: hidden;
     position: relative;
+    background: #090b0d;
+    color: var(--portal-ink);
+    font-family: 'Andreas', 'TorsilpDeMak', sans-serif;
+    transition: --portal-glow 900ms ease;
 }
 
 /* White flash overlay for split-layout */
@@ -166,7 +182,7 @@ html.returning.loaded .light-layer {
     opacity: 0;
     pointer-events: none;
     z-index: 100;
-    transition: opacity 2s ease-out;
+    transition: opacity 1.2s ease-out;
 }
 
 .split-layout.flash-active::after {
@@ -179,58 +195,113 @@ html.returning.loaded .light-layer {
     transition: opacity 1.5s ease-in;
 }
 
-/* Left Content - Text & Information */
+/* Time Portal exhibit: proportions follow the approved soft-light preview. */
+.era-picker-open .navbar { height: 12.67vh; padding: 0 4.75%; }
+.era-picker-open .logo {
+    font: 400 clamp(18px, 2.5vw, 28px) Georgia, serif;
+    letter-spacing: 4px;
+    color: #f0e9db;
+}
+.era-picker-open .nav-right { gap: 24px; }
+.era-picker-open .audio-toggle { min-width: 32px; padding: 6px; border-color: #80745a66; }
+.era-scene {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    background: radial-gradient(ellipse at 73% 50%, color-mix(in srgb, var(--portal-glow) 9%, transparent), transparent 60%);
+}
 .content-left {
+    position: relative;
     width: 50%;
     height: 100%;
     display: flex;
     align-items: center;
     padding: 0 10%;
-    position: relative;
-    z-index: 10;
+    z-index: 3;
 }
-
-/* Text Container */
-.text-container {
-    width: 100%;
-    max-width: 600px;
-    position: relative;
-}
-
-/* Typography Specifics */
+.text-container { width: 100%; max-width: 600px; }
 .era-category {
-    font-size: 0.9rem;
-    color: var(--accent-color);
-    text-transform: uppercase;
-    letter-spacing: 4px;
-    margin-bottom: 1rem;
-    font-weight: 600;
+    font: 400 clamp(12px, 1.5vw, 17px) 'Andreas', serif;
+    letter-spacing: 2px;
+    color: var(--portal-glow);
+    margin-bottom: 25px;
 }
-
 .era-title {
-    font-family: var(--font-heading);
-    font-size: clamp(2.5rem, 5vw, 4.5rem);
-    /* Responsive font size */
-    line-height: 1.1;
-    margin-bottom: 1.5rem;
-    font-weight: 700;
-    letter-spacing: 1px;
-    text-shadow: 2px 4px 15px rgba(0, 0, 0, 0.6);
-    white-space: nowrap;
+    font: 400 clamp(34px, 4.4vw, 60px)/1.3 'Andreas', 'TorsilpDeMak', sans-serif;
+    letter-spacing: -1px;
+    margin-bottom: 16px;
+    overflow-wrap: anywhere;
+    text-shadow: 0 2px 24px #0008;
 }
-
-.era-description {
-    font-size: 1.1rem;
-    color: var(--text-secondary);
-    margin-bottom: 3.5rem;
-    font-weight: 300;
-    max-width: 90%;
-}
-
 :lang(th) .era-description {
-    font-weight: bold;
+    font: 400 clamp(16px, 1.8vw, 21px)/1.7 'Andreas', 'TorsilpDeMak', sans-serif;
+    color: var(--portal-faint);
+    margin-bottom: 3.5rem;
 }
-
+.content-right {
+    position: absolute;
+    left: 51%;
+    width: 46%;
+    top: 16.85%;
+    height: 66.3%;
+    cursor: grab;
+}
+.content-right:active { cursor: grabbing; }
+.slider-track { position: relative; width: 100%; height: 100%; z-index: 2; }
+.slide {
+    position: absolute;
+    inset: 0;
+    visibility: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.slide.active { visibility: visible; }
+.slide img {
+    width: 90%;
+    height: 90%;
+    object-fit: contain;
+    object-position: center;
+    transform: scale(1);
+    filter: drop-shadow(0 12px 20px #0009);
+    pointer-events: none;
+}
+/* Enlarge the first era by 25%, keeping its portal animation independent. */
+.slide img.era-first-cover {
+    width: 112.5%;
+    height: 112.5%;
+    flex-shrink: 0;
+}
+.portal-light, .portal-bloom {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    z-index: 1;
+}
+.portal-light {
+    width: 108%;
+    height: 110%;
+    background: radial-gradient(ellipse at 48% 48%, color-mix(in srgb, var(--portal-glow) 26%, transparent) 0%, color-mix(in srgb, var(--portal-glow) 12%, transparent) 30%, transparent 68%);
+    filter: blur(36px);
+    opacity: .72;
+}
+.portal-bloom {
+    width: 95%;
+    height: 105%;
+    background: radial-gradient(ellipse, color-mix(in srgb, var(--portal-glow) 48%, transparent), color-mix(in srgb, var(--portal-glow) 16%, transparent) 32%, transparent 68%);
+    filter: blur(40px);
+    opacity: 0;
+}
+.portal-specks { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+.portal-specks i {
+    position: absolute;
+    width: 2px;
+    height: 2px;
+    background: var(--portal-glow);
+    opacity: .3;
+}
 /* Call to Action Button */
 .btn-primary {
     display: inline-flex;
@@ -242,6 +313,7 @@ html.returning.loaded .light-layer {
     text-decoration: none;
     border: 1px solid rgba(255, 255, 255, 0.2);
     border-radius: 2px;
+    font-family: var(--font-body);
     font-size: 0.85rem;
     text-transform: uppercase;
     letter-spacing: 2px;
@@ -280,91 +352,29 @@ html.returning.loaded .light-layer {
 }
 
 
-/* Right Content - Vertical Image Slider */
-.content-right {
-    width: 50%;
-    height: 100%;
-    overflow: hidden;
-    position: relative;
-    cursor: grab;
+.btn-primary:focus-visible { outline: 2px solid var(--portal-glow); outline-offset: 5px; }
+@media (max-width: 600px) {
+    .era-picker-open .navbar { height: 75px; padding: 0 6%; }
+    .era-picker-open .logo { font-size: 18px; letter-spacing: 2px; }
+    .era-picker-open .nav-right { gap: 12px; }
+    .era-picker-open .nav-links { gap: 12px; font-size: 12px; }
+    .era-scene { inset: 75px 0 20px; }
+    .content-left { position: absolute; left: 7%; top: 46%; width: 86%; height: auto; padding: 0; text-align: center; }
+    .era-category { font-size: 12px; margin-bottom: 12px; }
+    .era-title { font-size: clamp(28px, 7.7vw, 34px); margin-bottom: 10px; }
+    :lang(th) .era-description { font-size: 16px; line-height: 1.5; margin-bottom: 20px; }
+    .content-right { left: 10%; width: 80%; top: 0; height: 44%; }
+}
+@media (max-height: 600px) and (min-width: 601px) {
+    .era-category { margin-bottom: 12px; }
+    .era-title { font-size: 34px; margin-bottom: 10px; }
+    :lang(th) .era-description { margin-bottom: 24px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .split-layout { transition: none; }
+    .portal-bloom { display: none; }
 }
 
-.content-right:active {
-    cursor: grabbing;
-}
-
-/* Gradient overlay to blend left and right sections smoothly */
-.content-right::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 25%;
-    height: 100%;
-    /* background: linear-gradient(to right, var(--bg-color), transparent); */
-    /* Removed shadow per user request */
-    z-index: 5;
-    pointer-events: none;
-}
-
-.slider-track {
-    display: flex;
-    flex-direction: column;
-    /* Changed to vertical stack */
-    width: 100%;
-    height: fit-content;
-    will-change: transform;
-    transition: transform 1s cubic-bezier(0.645, 0.045, 0.355, 1);
-}
-
-.slide {
-    width: 100%;
-    /* Take full width of content-right */
-    height: 100vh;
-    /* Each slide takes exactly viewport height */
-    position: relative;
-    overflow: hidden;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.slide img {
-    width: 100%;
-    height: 66%;
-    object-fit: cover;
-    object-position: center;
-    transform: scale(1.15);
-    /* Start slightly zoomed in */
-    transition: transform 1.5s cubic-bezier(0.25, 1, 0.5, 1);
-    filter: brightness(0.6);
-}
-
-/* Parallax zoom-out effect when active */
-.slide.active img {
-    transform: scale(1);
-    filter: brightness(0.9);
-}
-
-/* Chapter 2 cover is a padded illustration, not a full-bleed photo: fit instead of crop */
-.era-cover-contain {
-    object-fit: contain;
-    object-position: center;
-    box-sizing: border-box;
-}
-
-/* Vignette overlay for images */
-.slide::after {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    /* background: radial-gradient(circle at center, transparent 40%, rgba(0, 0, 0, 0.6) 100%); */
-    /* Removed vignette shadow */
-    pointer-events: none;
-}
 /* =========================================
    AUDIO MUTE BUTTON
    Duplicated from chapter1.css rather than shared: the chapters each keep their own copy
