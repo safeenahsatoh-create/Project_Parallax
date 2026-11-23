@@ -5,11 +5,11 @@
 
 body.chapter6-page {
     overflow: hidden;
-    height: 100vh;
+    height: 100dvh;
 }
 
-/* Pages stack as 100vh siblings inside .chapter6-track, as in chapters 4-5: goToScene() in js/chapter6.js
-   slides the track to translateY(-N * 100vh). Page 0 is the title (the blueprint), page 1 Bletchley
+/* Pages stack as 100dvh siblings inside .chapter6-track, as in chapters 4-5: goToScene() in js/chapter6.js
+   slides the track to translateY(-N * 100dvh). Page 0 is the title (the blueprint), page 1 Bletchley
    Park, page 2 the Bombe, page 3 ENIAC, page 4 the radio, page 5 the Moon. The navbar keeps global.css's
    light-on-dark colours: every page is dark, the Moon's to the end. */
 .chapter6-track {
@@ -23,32 +23,32 @@ body.chapter6-page {
 
 /* ===================== Chapter 6 - The title: a blueprint ===================== */
 
-/* Blueprint paper: the blue, a fine grid every 2vh and a heavier one every 10vh. The grid is its own layer,
+/* Blueprint paper: the blue, a fine grid every 2dvh and a heavier one every 10dvh. The grid is its own layer,
    a little larger than the screen, so the pointer's depth can shift it without showing an edge. */
 .scene-blueprint {
     position: relative;
     width: 100vw;
-    height: 100vh;
+    height: 100dvh;
     overflow: hidden;
     background-color: #12355e;
 }
 
 .blueprint-grid {
-    inset: -4vh -4vw;
+    inset: -4dvh -4vw;
     background-image:
         linear-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px),
         linear-gradient(90deg, rgba(255, 255, 255, 0.08) 1px, transparent 1px),
         linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
         linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
         radial-gradient(ellipse 80% 70% at 50% 45%, rgba(40, 90, 150, 0.35) 0%, rgba(8, 26, 50, 0.45) 100%);
-    background-size: 10vh 10vh, 10vh 10vh, 2vh 2vh, 2vh 2vh, 100% 100%;
+    background-size: 10dvh 10dvh, 10dvh 10dvh, 2dvh 2dvh, 2dvh 2dvh, 100% 100%;
     opacity: 0;
     will-change: translate;
 }
 
 .blueprint-title {
     left: 5.5vw;
-    top: 8vh;
+    top: 8dvh;
     z-index: 20;     /* over the objects, whatever their depth */
     opacity: 0;
     will-change: translate;
@@ -91,7 +91,7 @@ body.chapter6-page {
 
 .bp-real {
     opacity: 0;
-    filter: drop-shadow(0 1.2vh 1.6vh rgba(4, 16, 32, 0.55));
+    filter: drop-shadow(0 1.2dvh 1.6dvh rgba(4, 16, 32, 0.55));
 }
 
 .bp-lines {
@@ -131,7 +131,7 @@ body.chapter6-page {
 .scene-bletchley {
     position: relative;
     width: 100vw;
-    height: 100vh;
+    height: 100dvh;
     overflow: hidden;
     background: #0b0907 url(../assets/img/chapter6/bletchley_map_bg.webp) center / cover no-repeat;
 }
@@ -139,7 +139,7 @@ body.chapter6-page {
 /* A desk lamp's pool on the sheets, from the left. */
 .bletchley-lamplight {
     inset: 0;
-    background: radial-gradient(ellipse 46vw 62vh at 66vw 60vh, rgba(255, 200, 130, 0.22) 0%, rgba(255, 170, 90, 0.06) 55%, rgba(255, 160, 80, 0) 100%);
+    background: radial-gradient(ellipse 46vw 62dvh at 66vw 60dvh, rgba(255, 200, 130, 0.22) 0%, rgba(255, 170, 90, 0.06) 55%, rgba(255, 160, 80, 0) 100%);
     pointer-events: none;
     opacity: 0;
 }
@@ -149,11 +149,11 @@ body.chapter6-page {
    pointer into the sheet, so the turn lives only here. */
 .bletchley-sheet-wrap {
     right: 9vw;
-    top: 12vh;
-    height: 100vh;
+    top: 12dvh;
+    height: 100dvh;
     aspect-ratio: 1428 / 1920;
     rotate: -2deg;
-    translate: 50vw 30vh;
+    translate: 50vw 30dvh;
 }
 
 .bletchley-sheet {
@@ -186,7 +186,7 @@ body.chapter6-page {
    way, magnified by LENS_ZOOM, so what shows through is the decrypt at the very spot under the glass.
    Size knob: --lens-d. It hovers a little over the paper (the shadow). */
 .bletchley-lens {
-    --lens-d: 30vh;
+    --lens-d: 30dvh;
     position: absolute;
     left: 0;
     top: 0;
@@ -195,7 +195,7 @@ body.chapter6-page {
     border-radius: 50%;
     pointer-events: none;
     opacity: 0;
-    box-shadow: 0.8vh 1.4vh 1.6vh rgba(0, 0, 0, 0.5);   /* not a filter: it moves every frame */
+    box-shadow: 0.8dvh 1.4dvh 1.6dvh rgba(0, 0, 0, 0.5);   /* not a filter: it moves every frame */
     will-change: transform;
 }
 
@@ -220,11 +220,11 @@ body.chapter6-page {
     position: absolute;
     inset: 0;
     border-radius: 50%;
-    border: 0.9vh solid #1c1712;
+    border: 0.9dvh solid #1c1712;
     box-shadow:
-        inset 0 0 0 0.25vh rgba(214, 180, 120, 0.45),
-        inset 0 0 3vh rgba(0, 0, 0, 0.35),
-        0 0 0 0.2vh rgba(0, 0, 0, 0.6);
+        inset 0 0 0 0.25dvh rgba(214, 180, 120, 0.45),
+        inset 0 0 3dvh rgba(0, 0, 0, 0.35),
+        0 0 0 0.2dvh rgba(0, 0, 0, 0.6);
     background:
         radial-gradient(circle at 30% 26%, rgba(255, 244, 220, 0.22) 0%, rgba(255, 244, 220, 0) 34%),
         radial-gradient(circle at 74% 78%, rgba(255, 230, 190, 0.08) 0%, rgba(255, 230, 190, 0) 30%);
@@ -232,14 +232,14 @@ body.chapter6-page {
 
 /* Placement knobs: top, left, width. One left-aligned paragraph block (docs/writing-guide.md, 2.1). */
 .bletchley-text {
-    top: 18vh;
+    top: 18dvh;
     left: 6vw;
     width: 30vw;
     z-index: 10;
 }
 
 .bletchley-dateline {
-    margin: 0 0 1.6vh;
+    margin: 0 0 1.6dvh;
     font-family: var(--font-body);
     font-size: max(0.95vw, 13px);
     letter-spacing: 0.06em;
@@ -275,11 +275,11 @@ body.chapter6-page {
 /* Placement knobs: left, top, width. The canvas is 1079 x 770 (a deckled print). Under the text. */
 .bletchley-team {
     left: 6vw;
-    top: 56vh;
+    top: 56dvh;
     width: 27vw;
     rotate: -1.5deg;
     opacity: 0;
-    translate: 0 3vh;
+    translate: 0 3dvh;
     transition: opacity 400ms ease-in, translate 400ms ease-in;
 }
 
@@ -295,26 +295,26 @@ body.chapter6-page {
 .bletchley-enigma-img {
     position: absolute;
     left: 34vw;
-    bottom: -14vh;
-    height: 74vh;
-    translate: 0 80vh;
+    bottom: -14dvh;
+    height: 74dvh;
+    translate: 0 80dvh;
     rotate: 3deg;
-    filter: drop-shadow(0 2vh 3vh rgba(0, 0, 0, 0.7));
+    filter: drop-shadow(0 2dvh 3dvh rgba(0, 0, 0, 0.7));
     transition: translate 350ms ease-in;
 }
 
 .bletchley-enigma-card {
     position: absolute;
     left: 6vw;
-    top: 56vh;
+    top: 56dvh;
     width: 26vw;
     box-sizing: border-box;
-    padding: 2.2vh 1.6vw 2.4vh;
+    padding: 2.2dvh 1.6vw 2.4dvh;
     background: #e8dcc0;
     color: #2a2118;
-    box-shadow: 0 0.6vh 2vh rgba(0, 0, 0, 0.6);
+    box-shadow: 0 0.6dvh 2dvh rgba(0, 0, 0, 0.6);
     opacity: 0;
-    translate: 0 2vh;
+    translate: 0 2dvh;
     transition: opacity 200ms ease-in, translate 200ms ease-in;
 }
 
@@ -326,7 +326,7 @@ body.chapter6-page {
 }
 
 .bletchley-card-years {
-    margin: 0.4vh 0 1vh;
+    margin: 0.4dvh 0 1dvh;
     font-family: var(--font-body);
     font-size: max(0.9vw, 12px);
     color: #6b5a44;
@@ -408,12 +408,12 @@ body.chapter6-page {
 }
 
 @keyframes bletchley-sheet-in {
-    from { translate: 50vw 30vh; }
+    from { translate: 50vw 30dvh; }
     to { translate: 0 0; }
 }
 
 @keyframes bletchley-under-in {
-    from { transform: translate(14vw, 10vh); }
+    from { transform: translate(14vw, 10dvh); }
     to { transform: none; }
 }
 
@@ -424,14 +424,14 @@ body.chapter6-page {
 .scene-bombe {
     position: relative;
     width: 100vw;
-    height: 100vh;
+    height: 100dvh;
     overflow: hidden;
     background: #0b0907 url(../assets/img/chapter6/bombe_gears_bg.webp) center / cover no-repeat;
 }
 
 .bombe-lamplight {
     inset: 0;
-    background: radial-gradient(ellipse 46vw 62vh at 22vw 36vh, rgba(255, 200, 130, 0.22) 0%, rgba(255, 170, 90, 0.06) 55%, rgba(255, 160, 80, 0) 100%);
+    background: radial-gradient(ellipse 46vw 62dvh at 22vw 36dvh, rgba(255, 200, 130, 0.22) 0%, rgba(255, 170, 90, 0.06) 55%, rgba(255, 160, 80, 0) 100%);
     pointer-events: none;
     opacity: 0;
 }
@@ -441,8 +441,8 @@ body.chapter6-page {
    here would be redrawn every frame the drums turn. */
 .bombe-print-wrap {
     left: 5vw;
-    top: 8vh;
-    height: 52vh;
+    top: 8dvh;
+    height: 52dvh;
     aspect-ratio: 1430 / 1282;
     rotate: -1deg;
     opacity: 0;
@@ -454,7 +454,7 @@ body.chapter6-page {
     content: '';
     position: absolute;
     inset: 4% 3% 3%;
-    box-shadow: 0 2vh 4vh rgba(0, 0, 0, 0.7);
+    box-shadow: 0 2dvh 4dvh rgba(0, 0, 0, 0.7);
 }
 
 .bombe-print {
@@ -486,9 +486,9 @@ body.chapter6-page {
     translate: -50% -50%;
     font-family: 'Courier Prime', 'Courier New', monospace;
     font-weight: 700;
-    font-size: 1.6vh;
+    font-size: 1.6dvh;
     color: #ffd9a0;
-    text-shadow: 0 0 0.8vh rgba(255, 180, 90, 0.9);
+    text-shadow: 0 0 0.8dvh rgba(255, 180, 90, 0.9);
     opacity: 0;
     transition: opacity 300ms ease-out;
 }
@@ -499,7 +499,7 @@ body.chapter6-page {
 
 /* Placement knobs: top, right, width. One left-aligned paragraph block (docs/writing-guide.md, 2.1), on the right of the page (the user's call), the Bombe on the left. */
 .bombe-text {
-    top: 17vh;
+    top: 17dvh;
     right: 6vw;
     width: 32vw;
     z-index: 10;
@@ -535,7 +535,7 @@ body.chapter6-page {
 .bombe-crib {
     --cell: 2.7vw;
     left: 6vw;
-    bottom: 8vh;
+    bottom: 8dvh;
     z-index: 12;
     user-select: none;
     -webkit-user-select: none;
@@ -544,7 +544,7 @@ body.chapter6-page {
 }
 
 .bombe-crib-label {
-    margin: 0 0 0.8vh;
+    margin: 0 0 0.8dvh;
     font-family: var(--font-body);
     font-size: max(0.95vw, 13px);
     letter-spacing: 0.06em;
@@ -555,7 +555,7 @@ body.chapter6-page {
     display: flex;
     width: max-content;
     background: #e8dcc0;
-    box-shadow: 0 0.6vh 2vh rgba(0, 0, 0, 0.6);
+    box-shadow: 0 0.6dvh 2dvh rgba(0, 0, 0, 0.6);
 }
 
 .bombe-guess-track {
@@ -566,11 +566,11 @@ body.chapter6-page {
 .bombe-guess {
     position: absolute;
     left: 0;
-    top: 0.6vh;
+    top: 0.6dvh;
     display: flex;
     background: #1d1813;
     border: 1px solid #6b5a44;
-    box-shadow: 0 0.6vh 2vh rgba(0, 0, 0, 0.6);
+    box-shadow: 0 0.6dvh 2dvh rgba(0, 0, 0, 0.6);
     touch-action: none;
     will-change: transform;
     transition: border-color 300ms ease;
@@ -675,7 +675,7 @@ body.chapter6-page {
     left: calc(50% - 1px);
     bottom: 100%;
     width: 2px;
-    height: calc(0.6vh + 2px);
+    height: calc(0.6dvh + 2px);
     background: #ec8f6e;
 }
 
@@ -695,7 +695,7 @@ body.chapter6-page {
     left: calc(var(--cell) * 28 + 1.5vw);
     bottom: 0;
     margin: 0;
-    padding: 0.7vh 1.2vw;
+    padding: 0.7dvh 1.2vw;
     border: 1px solid #6b5a44;
     background: #2a2118;
     color: #efe2c6;
@@ -725,14 +725,14 @@ body.chapter6-page {
 
 /* The rule, fixed, over the line that changes. */
 .bombe-rule {
-    margin: 0.3vh 0 0;
+    margin: 0.3dvh 0 0;
     font-family: var(--font-body);
     font-size: max(1vw, 14px);
     color: #efe2c6;
 }
 
 .bombe-verdict {
-    margin: 0.2vh 0 0;
+    margin: 0.2dvh 0 0;
     min-height: 1.6em;
     font-family: var(--font-body);
     font-size: max(1vw, 14px);
@@ -753,15 +753,15 @@ body.chapter6-page {
     left: 62%;
     top: 58%;
     z-index: 14;
-    padding: 1vh 1vw;
+    padding: 1dvh 1vw;
     white-space: nowrap;
     background: #e8dcc0;
     color: #2a2118;
-    box-shadow: 0 0.6vh 2vh rgba(0, 0, 0, 0.6);
+    box-shadow: 0 0.6dvh 2dvh rgba(0, 0, 0, 0.6);
     rotate: -3deg;
     pointer-events: none;
     opacity: 0;
-    translate: 0 2vh;
+    translate: 0 2dvh;
     transition: opacity 200ms ease-in, translate 200ms ease-in;
 }
 
@@ -801,13 +801,13 @@ body.chapter6-page {
 .bombe-turing-img {
     position: absolute;
     left: 50%;
-    top: 7vh;
-    height: 22vh;
+    top: 7dvh;
+    height: 22dvh;
     z-index: 2;                 /* in front of the card: it starts over it */
     opacity: 0;
     translate: -50% 0;
     rotate: -3deg;
-    filter: drop-shadow(0 1.5vh 2.5vh rgba(0, 0, 0, 0.7));
+    filter: drop-shadow(0 1.5dvh 2.5dvh rgba(0, 0, 0, 0.7));
     transition: opacity 200ms ease-in;
 }
 
@@ -815,13 +815,13 @@ body.chapter6-page {
     position: absolute;
     z-index: 1;
     left: 50%;
-    top: 30vh;
+    top: 30dvh;
     width: 23vw;
     background: #e8dcc0;
     color: #2a2118;
-    box-shadow: 0 0.6vh 2vh rgba(0, 0, 0, 0.6);
+    box-shadow: 0 0.6dvh 2dvh rgba(0, 0, 0, 0.6);
     opacity: 0;
-    translate: -50% 2vh;
+    translate: -50% 2dvh;
     transition: opacity 200ms ease-in, translate 200ms ease-in;
 }
 
@@ -875,7 +875,7 @@ body.chapter6-page {
 }
 
 .bombe-turing-text {
-    padding: 2vh 1.6vw 2.4vh;
+    padding: 2dvh 1.6vw 2.4dvh;
 }
 
 .bombe-card-name {
@@ -886,7 +886,7 @@ body.chapter6-page {
 }
 
 .bombe-card-years {
-    margin: 0.4vh 0 1vh;
+    margin: 0.4dvh 0 1dvh;
     font-family: var(--font-body);
     font-size: max(0.9vw, 12px);
     color: #6b5a44;
@@ -956,11 +956,11 @@ body.chapter6-page {
 .scene-eniac {
     position: relative;
     width: 100vw;
-    height: 100vh;
+    height: 100dvh;
     overflow: hidden;
     overflow: clip;
     background:
-        radial-gradient(ellipse 75vw 80vh at 55vw 45vh, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.35) 60%, rgba(0, 0, 0, 0.8) 100%),
+        radial-gradient(ellipse 75vw 80dvh at 55vw 45dvh, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.35) 60%, rgba(0, 0, 0, 0.8) 100%),
         linear-gradient(rgba(11, 9, 7, 0.5), rgba(11, 9, 7, 0.5)),
         url(../assets/img/chapter6/eniac_room_bg.webp) 30% 50% / cover no-repeat,
         #0b0907;
@@ -968,21 +968,21 @@ body.chapter6-page {
 
 .eniac-lamplight {
     inset: 0;
-    background: radial-gradient(ellipse 54vw 66vh at 66vw 48vh, rgba(255, 190, 120, 0.10) 0%, rgba(255, 170, 90, 0.035) 50%, rgba(255, 160, 80, 0) 100%);
+    background: radial-gradient(ellipse 54vw 66dvh at 66vw 48dvh, rgba(255, 190, 120, 0.10) 0%, rgba(255, 170, 90, 0.035) 50%, rgba(255, 160, 80, 0) 100%);
     pointer-events: none;
     opacity: 0;
 }
 
 /* Placement knobs: top, left, width. One left-aligned paragraph block (docs/writing-guide.md, 2.1). */
 .eniac-text {
-    top: 14vh;
+    top: 14dvh;
     left: 6vw;
     width: 30vw;
     z-index: 10;
 }
 
 .eniac-dateline {
-    margin: 0 0 1.6vh;
+    margin: 0 0 1.6dvh;
     font-family: var(--font-body);
     font-size: max(0.95vw, 13px);
     letter-spacing: 0.06em;
@@ -1020,8 +1020,8 @@ body.chapter6-page {
    to the height too, so on a narrow window the print doesn't grow down over the tube in your hand. */
 .eniac-print-wrap {
     right: 4vw;
-    top: 9vh;
-    width: min(54vw, 94vh);
+    top: 9dvh;
+    width: min(54vw, 94dvh);
     aspect-ratio: 1723 / 1350;
     rotate: -1deg;
     opacity: 0;
@@ -1032,7 +1032,7 @@ body.chapter6-page {
     content: '';
     position: absolute;
     inset: 4% 3% 3%;
-    box-shadow: 0 2vh 4vh rgba(0, 0, 0, 0.7);
+    box-shadow: 0 2dvh 4dvh rgba(0, 0, 0, 0.7);
 }
 
 /* Dimmed, so the tubes' own glow reads. */
@@ -1075,13 +1075,13 @@ body.chapter6-page {
    for it (.is-up, js/chapter6.js). The canvas is 628 x 1600. */
 .eniac-hand {
     right: 7vw;
-    bottom: -6vh;
-    height: 36vh;
+    bottom: -6dvh;
+    height: 36dvh;
     z-index: 25;
     transform: rotate(14deg);
     transform-origin: 50% 0;
-    translate: 0 44vh;
-    filter: drop-shadow(0 0 1.6vh rgba(255, 170, 80, 0.55)) drop-shadow(0 2vh 3vh rgba(0, 0, 0, 0.7));
+    translate: 0 44dvh;
+    filter: drop-shadow(0 0 1.6dvh rgba(255, 170, 80, 0.55)) drop-shadow(0 2dvh 3dvh rgba(0, 0, 0, 0.7));
     transition: translate 1s cubic-bezier(0.2, 0.8, 0.3, 1);
     pointer-events: none;
 }
@@ -1093,7 +1093,7 @@ body.chapter6-page {
 }
 
 .eniac-hand.is-up:hover {
-    translate: 0 -1.2vh;
+    translate: 0 -1.2dvh;
     transition: translate 250ms ease-out;
 }
 
@@ -1120,26 +1120,26 @@ body.chapter6-page {
 .eniac-colossus-img {
     position: absolute;
     left: 31vw;
-    bottom: 8vh;
+    bottom: 8dvh;
     width: 23vw;
     rotate: 2deg;
-    translate: 0 70vh;
-    filter: drop-shadow(0 1.5vh 2.5vh rgba(0, 0, 0, 0.7));
+    translate: 0 70dvh;
+    filter: drop-shadow(0 1.5dvh 2.5dvh rgba(0, 0, 0, 0.7));
     transition: translate 350ms ease-in;
 }
 
 .eniac-colossus-card {
     position: absolute;
     left: 6vw;
-    bottom: 7vh;
+    bottom: 7dvh;
     width: 24vw;
     box-sizing: border-box;
-    padding: 2.2vh 1.6vw 2.4vh;
+    padding: 2.2dvh 1.6vw 2.4dvh;
     background: #e8dcc0;
     color: #2a2118;
-    box-shadow: 0 0.6vh 2vh rgba(0, 0, 0, 0.6);
+    box-shadow: 0 0.6dvh 2dvh rgba(0, 0, 0, 0.6);
     opacity: 0;
-    translate: 0 2vh;
+    translate: 0 2dvh;
     transition: opacity 200ms ease-in, translate 200ms ease-in;
 }
 
@@ -1151,7 +1151,7 @@ body.chapter6-page {
 }
 
 .eniac-card-years {
-    margin: 0.4vh 0 1vh;
+    margin: 0.4dvh 0 1dvh;
     font-family: var(--font-body);
     font-size: max(0.9vw, 12px);
     color: #6b5a44;
@@ -1210,7 +1210,7 @@ body.chapter6-page {
 }
 
 .scene-eniac.is-colossus-open .eniac-hand {
-    translate: 0 44vh;
+    translate: 0 44dvh;
     pointer-events: none;
 }
 
@@ -1222,11 +1222,11 @@ body.chapter6-page {
 .scene-radio {
     position: relative;
     width: 100vw;
-    height: 100vh;
+    height: 100dvh;
     overflow: hidden;
     overflow: clip;
     background:
-        radial-gradient(ellipse 75vw 80vh at 55vw 45vh, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.35) 60%, rgba(0, 0, 0, 0.8) 100%),
+        radial-gradient(ellipse 75vw 80dvh at 55vw 45dvh, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.35) 60%, rgba(0, 0, 0, 0.8) 100%),
         linear-gradient(rgba(11, 9, 7, 0.45), rgba(11, 9, 7, 0.45)),
         url(../assets/img/chapter6/living_1959_bg.webp) 50% 38% / cover no-repeat,
         #0b0907;
@@ -1234,7 +1234,7 @@ body.chapter6-page {
 
 .radio-lamplight {
     inset: 0;
-    background: radial-gradient(ellipse 50vw 62vh at 70vw 50vh, rgba(255, 200, 130, 0.22) 0%, rgba(255, 170, 90, 0.06) 55%, rgba(255, 160, 80, 0) 100%);
+    background: radial-gradient(ellipse 50vw 62dvh at 70vw 50dvh, rgba(255, 200, 130, 0.22) 0%, rgba(255, 170, 90, 0.06) 55%, rgba(255, 160, 80, 0) 100%);
     pointer-events: none;
     opacity: 0;
 }
@@ -1242,14 +1242,14 @@ body.chapter6-page {
 /* Placement knobs: top, left, width. One left-aligned paragraph block (docs/writing-guide.md, 2.1); the type
    a little smaller than ENIAC's, as the text is longer. */
 .radio-text {
-    top: 12vh;
+    top: 12dvh;
     left: 6vw;
     width: 30vw;
     z-index: 10;
 }
 
 .radio-dateline {
-    margin: 0 0 1.6vh;
+    margin: 0 0 1.6dvh;
     font-family: var(--font-body);
     font-size: max(0.95vw, 13px);
     letter-spacing: 0.06em;
@@ -1285,8 +1285,8 @@ body.chapter6-page {
    swing: long, so the front swinging out toward you isn't blown up over the text (at 140vw it covered it). */
 .radio-wrap {
     right: 8vw;
-    top: 17vh;
-    width: min(44vw, 80vh);
+    top: 17dvh;
+    width: min(44vw, 80dvh);
     aspect-ratio: 1000 / 770;
     perspective: 400vw;
     opacity: 0;
@@ -1302,7 +1302,7 @@ body.chapter6-page {
     bottom: 8%;
     border-radius: 7% / 10%;
     background: radial-gradient(ellipse at 50% 40%, #2a241d, #15110d 80%);
-    box-shadow: inset 0 0 4vh rgba(0, 0, 0, 0.9);
+    box-shadow: inset 0 0 4dvh rgba(0, 0, 0, 0.9);
     overflow: hidden;
 }
 
@@ -1315,7 +1315,7 @@ body.chapter6-page {
     height: 66%;
     border-radius: 2px;
     background: linear-gradient(160deg, #c8b48a, #b39c6f);
-    box-shadow: 0 0.6vh 1.2vh rgba(0, 0, 0, 0.6);
+    box-shadow: 0 0.6dvh 1.2dvh rgba(0, 0, 0, 0.6);
 }
 
 .radio-tracks {
@@ -1337,7 +1337,7 @@ body.chapter6-page {
     height: 3.2%;
     border-radius: 999px;
     background: linear-gradient(90deg, #d9c49a 0 18%, #7a3b1d 18% 26%, #d9c49a 26% 38%, #1d1d1d 38% 46%, #d9c49a 46% 58%, #b5452a 58% 66%, #d9c49a 66%);
-    box-shadow: 0 0.3vh 0.4vh rgba(0, 0, 0, 0.45);
+    box-shadow: 0 0.3dvh 0.4dvh rgba(0, 0, 0, 0.45);
 }
 
 /* A capacitor: a small blue can. */
@@ -1346,7 +1346,7 @@ body.chapter6-page {
     aspect-ratio: 1;
     border-radius: 50%;
     background: radial-gradient(circle at 35% 30%, #6d8fc0, #2b4c7f 70%);
-    box-shadow: 0 0.3vh 0.5vh rgba(0, 0, 0, 0.5);
+    box-shadow: 0 0.3dvh 0.5dvh rgba(0, 0, 0, 0.5);
 }
 
 /* The ferrite rod aerial along the top, with its coil. */
@@ -1360,7 +1360,7 @@ body.chapter6-page {
     background:
         repeating-linear-gradient(90deg, #b5733c 0 0.25vw, #8a5428 0.25vw 0.45vw) 30% 50% / 34% 100% no-repeat,
         linear-gradient(#4a4540, #24211e);
-    box-shadow: 0 0.4vh 0.6vh rgba(0, 0, 0, 0.6);
+    box-shadow: 0 0.4dvh 0.6dvh rgba(0, 0, 0, 0.6);
 }
 
 /* The tuning capacitor: a silver box. */
@@ -1372,7 +1372,7 @@ body.chapter6-page {
     height: 17%;
     border-radius: 2px;
     background: linear-gradient(135deg, #d6d8da, #8c9094);
-    box-shadow: 0 0.5vh 0.8vh rgba(0, 0, 0, 0.6);
+    box-shadow: 0 0.5dvh 0.8dvh rgba(0, 0, 0, 0.6);
 }
 
 /* The PP9 battery. */
@@ -1386,7 +1386,7 @@ body.chapter6-page {
     display: grid;
     place-items: center;
     background: linear-gradient(90deg, #1f3a72, #2f569c 50%, #1f3a72);
-    box-shadow: 0 0.6vh 1vh rgba(0, 0, 0, 0.6);
+    box-shadow: 0 0.6dvh 1dvh rgba(0, 0, 0, 0.6);
 }
 
 .radio-battery span {
@@ -1406,7 +1406,7 @@ body.chapter6-page {
     aspect-ratio: 1;
     border-radius: 50%;
     background: repeating-radial-gradient(circle, #3a332b 0 0.35vw, #29231d 0.35vw 0.7vw);
-    box-shadow: inset 0 0 1.5vh rgba(0, 0, 0, 0.85), 0 0.4vh 0.8vh rgba(0, 0, 0, 0.5);
+    box-shadow: inset 0 0 1.5dvh rgba(0, 0, 0, 0.85), 0 0.4dvh 0.8dvh rgba(0, 0, 0, 0.5);
 }
 
 /* One transistor (built by js/chapter6.js at RADIO_TRANSISTORS): a black can with its red collector dot, seen from
@@ -1418,7 +1418,7 @@ body.chapter6-page {
     border-radius: 50%;
     translate: -50% -50%;
     background: radial-gradient(circle at 35% 30%, #5d5d5d, #121212 70%);
-    box-shadow: 0 0.5vh 0.6vh rgba(0, 0, 0, 0.6);
+    box-shadow: 0 0.5dvh 0.6dvh rgba(0, 0, 0, 0.6);
     transition: scale 200ms ease-out;
 }
 
@@ -1467,7 +1467,7 @@ body.chapter6-page {
     height: 100%;
     backface-visibility: hidden;
     /* Toned toward the chapter's sepia so the cream case sits in the room (the user's pick). */
-    filter: sepia(0.4) saturate(0.75) brightness(0.86) contrast(1.05) drop-shadow(0 2vh 3vh rgba(0, 0, 0, 0.7));
+    filter: sepia(0.4) saturate(0.75) brightness(0.86) contrast(1.05) drop-shadow(0 2dvh 3dvh rgba(0, 0, 0, 0.7));
 }
 
 .radio-door-back {
@@ -1483,7 +1483,7 @@ body.chapter6-page {
     background:
         repeating-linear-gradient(90deg, rgba(0, 0, 0, 0) 0 2.2vw, rgba(0, 0, 0, 0.06) 2.2vw 2.4vw),
         linear-gradient(90deg, #cfc8a6, #e2dcbf 60%, #c4bd99);
-    box-shadow: inset 0 0 2vh rgba(0, 0, 0, 0.35);
+    box-shadow: inset 0 0 2dvh rgba(0, 0, 0, 0.35);
 }
 
 .scene-radio.is-ready .radio-door {
@@ -1510,7 +1510,7 @@ body.chapter6-page {
     scale: 0.2;
     opacity: 0;
     pointer-events: none;
-    box-shadow: 0 1vh 2vh rgba(0, 0, 0, 0.8);
+    box-shadow: 0 1dvh 2dvh rgba(0, 0, 0, 0.8);
     transition: scale 800ms cubic-bezier(0.34, 1.4, 0.64, 1), opacity 300ms ease-out;
 }
 
@@ -1530,12 +1530,12 @@ body.chapter6-page {
    rises out of the frame. Placement knobs: right, top, width (canvas 1000 x 532). */
 .radio-agc {
     right: 6vw;
-    top: 30vh;
-    width: min(40vw, 74vh);
+    top: 30dvh;
+    width: min(40vw, 74dvh);
     z-index: 12;
     opacity: 0;
     translate: 50vw 0;
-    filter: drop-shadow(0 2vh 3vh rgba(0, 0, 0, 0.75));
+    filter: drop-shadow(0 2dvh 3dvh rgba(0, 0, 0, 0.75));
     transition: translate 1.2s cubic-bezier(0.2, 0.8, 0.3, 1), opacity 600ms ease-out;
 }
 
@@ -1551,30 +1551,30 @@ body.chapter6-page {
 
 /* Up and away, toward the Moon. */
 .scene-radio.is-rising .radio-agc {
-    translate: 0 -95vh;
+    translate: 0 -95dvh;
     scale: 0.6;
     opacity: 0;
     transition: translate 3.5s cubic-bezier(0.55, 0, 0.7, 0.4), scale 3.5s ease-in, opacity 1s ease-in 2.5s;
 }
 
 @keyframes radio-agc-bump {
-    40% { transform: translateY(0.6vh); }
+    40% { transform: translateY(0.6dvh); }
 }
 
 /* The chip's label (the word, or the chip): a card in the empty space under the text. Placement knobs: left,
    bottom, width. */
 .radio-ic {
     left: 6vw;
-    bottom: 7vh;
+    bottom: 7dvh;
     width: 26vw;
     z-index: 20;
     box-sizing: border-box;
-    padding: 2.2vh 1.6vw 2.4vh;
+    padding: 2.2dvh 1.6vw 2.4dvh;
     background: #e8dcc0;
     color: #2a2118;
-    box-shadow: 0 0.6vh 2vh rgba(0, 0, 0, 0.6);
+    box-shadow: 0 0.6dvh 2dvh rgba(0, 0, 0, 0.6);
     opacity: 0;
-    translate: 0 2vh;
+    translate: 0 2dvh;
     pointer-events: none;
     transition: opacity 200ms ease-in, translate 200ms ease-in;
 }
@@ -1587,7 +1587,7 @@ body.chapter6-page {
 }
 
 .radio-card-years {
-    margin: 0.4vh 0 1vh;
+    margin: 0.4dvh 0 1dvh;
     font-family: var(--font-body);
     font-size: max(0.9vw, 12px);
     color: #6b5a44;
@@ -1649,13 +1649,13 @@ body.chapter6-page {
 .scene-moon {
     position: relative;
     width: 100vw;
-    height: 100vh;
+    height: 100dvh;
     overflow: hidden;
     overflow: clip;
     /* A real living room at night (living_1966_bg.webp, Seattle, about 1966), cool and dark: only the set's light
        is on in it. */
     background:
-        radial-gradient(ellipse 70vw 70vh at 63vw 47vh, rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.9) 75%),
+        radial-gradient(ellipse 70vw 70dvh at 63vw 47dvh, rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.9) 75%),
         linear-gradient(rgba(6, 8, 12, 0.45), rgba(6, 8, 12, 0.45)),
         url(../assets/img/chapter6/living_1966_bg.webp) 50% 45% / cover no-repeat,
         #0b0907;
@@ -1666,13 +1666,13 @@ body.chapter6-page {
    top, width. */
 .moon-sky {
     left: 86vw;
-    top: 22vh;
-    width: 17vh;
+    top: 22dvh;
+    width: 17dvh;
     aspect-ratio: 1;
     translate: -50% -50%;
     z-index: 4;
     border-radius: 50%;
-    filter: drop-shadow(0 0 3vh rgba(220, 225, 255, 0.25));
+    filter: drop-shadow(0 0 3dvh rgba(220, 225, 255, 0.25));
     pointer-events: none;
     opacity: 0;
     transition: opacity 2s ease-out;
@@ -1687,7 +1687,7 @@ body.chapter6-page {
 }
 
 @keyframes moon-ping {
-    30% { filter: drop-shadow(0 0 6vh rgba(200, 220, 255, 0.9)) brightness(1.3); }
+    30% { filter: drop-shadow(0 0 6dvh rgba(200, 220, 255, 0.9)) brightness(1.3); }
 }
 
 /* The light on its way (a bright point, moved by js/chapter6.js) and the faint line it leaves. */
@@ -1719,9 +1719,9 @@ body.chapter6-page {
 /* The set's light on the dark room: a cool pool round it, flickering with the picture. */
 .moon-spill {
     left: 63vw;
-    top: 47vh;
+    top: 47dvh;
     width: 120vw;
-    height: 110vh;
+    height: 110dvh;
     translate: -50% -50%;
     z-index: 1;
     pointer-events: none;
@@ -1740,14 +1740,14 @@ body.chapter6-page {
 
 /* Placement knobs: top, left, width. Light type on the dark. */
 .moon-text {
-    top: 14vh;
+    top: 14dvh;
     left: 6vw;
     width: 30vw;
     z-index: 10;
 }
 
 .moon-dateline {
-    margin: 0 0 1.6vh;
+    margin: 0 0 1.6dvh;
     font-family: var(--font-body);
     font-size: max(0.95vw, 13px);
     letter-spacing: 0.06em;
@@ -1768,12 +1768,12 @@ body.chapter6-page {
 }
 
 .moon-body + .moon-body {
-    margin-top: 1.2vh;
+    margin-top: 1.2dvh;
 }
 
 /* The four lines that come after the set: each up when its thing happens. */
 .moon-line {
-    translate: 0 1.2vh;
+    translate: 0 1.2dvh;
     transition: opacity 900ms ease-out, translate 900ms ease-out;
 }
 
@@ -1782,13 +1782,13 @@ body.chapter6-page {
     translate: 0 0;
 }
 
-/* The set. Placement knobs: left, width; its bottom at 74vh, on its own shadow (no cabinet: the user's call, as
+/* The set. Placement knobs: left, width; its bottom at 74dvh, on its own shadow (no cabinet: the user's call, as
    on the radio's page). Canvas 1400 x 859. Dark in the dark room, lit only by its own picture; itself once the
    light is on. */
 .moon-tv {
     left: 40vw;
-    top: 74vh;
-    width: min(46vw, 90vh);
+    top: 74dvh;
+    width: min(46vw, 90dvh);
     aspect-ratio: 1400 / 859;
     translate: 0 -100%;
     z-index: 2;
@@ -1801,7 +1801,7 @@ body.chapter6-page {
     width: 100%;
     height: 100%;
     display: block;
-    filter: brightness(0.26) saturate(0.4) drop-shadow(0 2vh 3vh rgba(0, 0, 0, 0.7));
+    filter: brightness(0.26) saturate(0.4) drop-shadow(0 2dvh 3dvh rgba(0, 0, 0, 0.7));
 }
 
 .scene-moon.is-ready .moon-tv {
@@ -1810,7 +1810,7 @@ body.chapter6-page {
 
 /* A little brighter under the pointer while it's on: it can be switched off. */
 .scene-moon.is-ready:not(.is-off) .moon-tv:hover .moon-tv-img {
-    filter: brightness(0.36) saturate(0.4) drop-shadow(0 2vh 3vh rgba(0, 0, 0, 0.7));
+    filter: brightness(0.36) saturate(0.4) drop-shadow(0 2dvh 3dvh rgba(0, 0, 0, 0.7));
 }
 
 /* The picture tube's face, in % of the set (its shape: js/chapter6.js). Transparent once off, so the set's own
@@ -1923,11 +1923,11 @@ body.chapter6-page {
 }
 
 /* The phone (drawn): a black slab standing where the set was, under the set's centre (the set is
-   at left 40vw, width min(46vw, 90vh); its glass's centre is 50.59% across). Placement knob: width. Hidden until
+   at left 40vw, width min(46vw, 90dvh); its glass's centre is 50.59% across). Placement knob: width. Hidden until
    the dot opens out into it (js/chapter6.js); clicking it then brings the set back. */
 .moon-phone {
-    left: calc(40vw + min(46vw, 90vh) * 0.5059);
-    top: 74vh;
+    left: calc(40vw + min(46vw, 90dvh) * 0.5059);
+    top: 74dvh;
     width: 11vw;
     aspect-ratio: 9 / 19.5;
     translate: -50% -100%;
@@ -1936,7 +1936,7 @@ body.chapter6-page {
     padding: 0.42vw;
     border-radius: 1.5vw;
     background: linear-gradient(140deg, #3a3c42, #121316 40%, #0a0b0d);
-    box-shadow: inset 0 0 0 0.12vw #4a4d55, 0 2vh 4vh rgba(0, 0, 0, 0.45);
+    box-shadow: inset 0 0 0 0.12vw #4a4d55, 0 2dvh 4dvh rgba(0, 0, 0, 0.45);
     opacity: 0;
     /* Hidden, it sits over the set and mustn't take the set's click. */
     pointer-events: none;
@@ -2007,7 +2007,7 @@ body.chapter6-page {
     text-align: center;
     color: #fff;
     font-family: var(--font-body);
-    text-shadow: 0 0 1vh rgba(0, 0, 0, 0.5);
+    text-shadow: 0 0 1dvh rgba(0, 0, 0, 0.5);
     opacity: 0;
     transition: opacity 600ms ease-out;
 }

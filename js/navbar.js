@@ -21,7 +21,7 @@
     // Same flash-of-light effect as the Chapter 1 prototype, shared by every navbar control.
     function flash(onFlashed) {
         const lightImg = document.createElement('img');
-        lightImg.src = 'assets/img/hero/Light.png';
+        lightImg.src = 'assets/img/hero/Light.webp';
         lightImg.style.position = 'fixed';
         lightImg.style.top = '25%';
         lightImg.style.right = '27%';

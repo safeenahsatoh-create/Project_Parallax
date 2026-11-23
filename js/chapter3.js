@@ -110,9 +110,9 @@ document.addEventListener('DOMContentLoaded', () => {
         const land = el.querySelector('.collage-land');
         if (land.arrival) land.arrival.cancel();
         land.arrival = land.animate([
-            { transform: 'translateY(60vh) scaleY(0.7)', opacity: 0 },
+            { transform: 'translateY(60dvh) scaleY(0.7)', opacity: 0 },
             { offset: 0.2, opacity: 1 },
-            { offset: 0.75, transform: 'translateY(-2vh) scaleY(1.04)' },
+            { offset: 0.75, transform: 'translateY(-2dvh) scaleY(1.04)' },
             { transform: 'none', opacity: 1 },
         ], { duration: COLLAGE_RISE_MS, delay, easing: 'cubic-bezier(.25,.8,.35,1)', fill: 'both' });
     }
@@ -374,7 +374,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (newIndex === 1) unlockInkAudio();
         sceneIndex = newIndex;
         resetHold();
-        trackEl.style.transform = `translateY(-${sceneIndex * 100}vh)`;
+        trackEl.style.transform = `translateY(-${sceneIndex * 100}dvh)`;
         updateScrollDebug(SCENE_NAMES[sceneIndex], 1, 1);
         document.getElementById('scroll-debug-overlay').hidden = sceneIndex === 1;
         TimelineNav.setActive(sceneIndex);
@@ -389,13 +389,13 @@ document.addEventListener('DOMContentLoaded', () => {
     // go slides from there onto the page it lands on (jumpToScene).
     function scrubTrack(f) {
         trackEl.style.transition = 'none';
-        trackEl.style.transform = `translateY(-${f * (SCENE_COUNT - 1) * 100}vh)`;
+        trackEl.style.transform = `translateY(-${f * (SCENE_COUNT - 1) * 100}dvh)`;
     }
 
     function jumpToScene(newIndex) {
         trackEl.style.transition = '';
         if (newIndex === sceneIndex || sceneTransitioning || !collageReady) {
-            trackEl.style.transform = `translateY(-${sceneIndex * 100}vh)`;
+            trackEl.style.transform = `translateY(-${sceneIndex * 100}dvh)`;
             return newIndex === sceneIndex;
         }
         goToScene(newIndex);
@@ -462,6 +462,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Touch devices never fire 'wheel' events, so a swipe is routed through the same logic.
     const TOUCH_THRESHOLD = 40;
+    const TOUCH_BLOCK_PX = 10;  // past this it's a swipe, not a tap: keep the browser's own gestures out
     let touchStartY = null;
     let touchHandled = false;
 
@@ -472,8 +473,8 @@ document.addEventListener('DOMContentLoaded', () => {
     window.addEventListener('touchmove', (e) => {
         if (touchStartY === null) return;
         const diffY = touchStartY - e.touches[0].clientY;
+        if ((touchHandled || Math.abs(diffY) > TOUCH_BLOCK_PX) && e.cancelable) e.preventDefault();
         if (!touchHandled && Math.abs(diffY) <= TOUCH_THRESHOLD) return;
-        e.preventDefault();
         if (touchHandled) return;
         touchHandled = true;
         scrollScene(Math.sign(diffY), true);

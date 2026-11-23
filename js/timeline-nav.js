@@ -1,8 +1,9 @@
 // The year ribbon on the right edge of a chapter page. It shows the current scene's year; a short bar beside
 // it and the ribbon ride the full height of the screen in opposite directions (bar at the top on the first
-// scene, the bottom on the last; the ribbon mirrors it). Dragging either one scrolls the page with it, so
-// every scene on the way goes past; letting go settles on the nearest scene, and both stay where that scene
-// puts them. ArrowUp/Down while the ribbon has focus goes one scene at a time. The ribbon is old paper that
+// scene, the bottom on the last; the ribbon mirrors it). Only the bar can be dragged (the ribbon just shows
+// the year): dragging it scrolls the page with it, so every scene on the way goes past; letting go settles on
+// the nearest scene, and both stay where that scene puts them. ArrowUp/Down while the ribbon has focus goes
+// one scene at a time. The ribbon is old paper that
 // is yellower the older the year (css/timeline-nav.css).
 //
 // A year before the common era is a string with a minus sign ('-2650'); the ribbon then reads "ก่อน ค.ศ." and
@@ -27,7 +28,6 @@ window.TimelineNav = (function () {
     let prepare = () => {};
     let current = 0;
     let dragging = false;
-    let dragSign = 1;      // +1 holding the bar (follows the pointer), -1 holding the ribbon (mirrored)
     let dragNearest = 0;
     let rail, bar, handle, yearEl, eraEl;
 
@@ -55,43 +55,36 @@ window.TimelineNav = (function () {
         yearEl = rail.querySelector('.year-rail-year');
         eraEl = rail.querySelector('.year-rail-era');
 
-        // Whatever you hold follows the pointer; the other one goes the other way.
-        const dragFraction = (e) => {
-            const f = pointerFraction(e.clientY);
-            return dragSign > 0 ? f : 1 - f;
-        };
-        [[bar, 1], [handle, -1]].forEach(([el, sign]) => {
-            el.addEventListener('pointerdown', (e) => {
-                if (!canJump()) return;
-                e.preventDefault();
-                dragging = true;
-                dragSign = sign;
-                dragNearest = current;
-                el.setPointerCapture(e.pointerId);
-                rail.classList.add('is-dragging');
-            });
-            el.addEventListener('pointermove', (e) => {
-                if (!dragging) return;
-                const f = dragFraction(e);
-                setPositions(f);
-                setPaper(f * (years.length - 1));
-                scrub(f);
-                const i = nearest(f);
-                if (i !== dragNearest) {
-                    dragNearest = i;
-                    prepare(i);
-                }
-                showYear(i);
-            });
-            const endDrag = (e) => {
-                if (!dragging) return;
-                dragging = false;
-                rail.classList.remove('is-dragging');
-                go(nearest(dragFraction(e)));
-            };
-            el.addEventListener('pointerup', endDrag);
-            el.addEventListener('pointercancel', endDrag);
+        // The bar follows the pointer; the ribbon goes the other way.
+        bar.addEventListener('pointerdown', (e) => {
+            if (!canJump()) return;
+            e.preventDefault();
+            dragging = true;
+            dragNearest = current;
+            bar.setPointerCapture(e.pointerId);
+            rail.classList.add('is-dragging');
         });
+        bar.addEventListener('pointermove', (e) => {
+            if (!dragging) return;
+            const f = pointerFraction(e.clientY);
+            setPositions(f);
+            setPaper(f * (years.length - 1));
+            scrub(f);
+            const i = nearest(f);
+            if (i !== dragNearest) {
+                dragNearest = i;
+                prepare(i);
+            }
+            showYear(i);
+        });
+        const endDrag = (e) => {
+            if (!dragging) return;
+            dragging = false;
+            rail.classList.remove('is-dragging');
+            go(nearest(pointerFraction(e.clientY)));
+        };
+        bar.addEventListener('pointerup', endDrag);
+        bar.addEventListener('pointercancel', endDrag);
         handle.addEventListener('keydown', (e) => {
             if (e.key === 'ArrowDown' && current < years.length - 1) { e.preventDefault(); go(current + 1); }
             if (e.key === 'ArrowUp' && current > 0) { e.preventDefault(); go(current - 1); }

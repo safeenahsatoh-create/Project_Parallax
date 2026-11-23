@@ -158,6 +158,7 @@ grep -nE 'ไม่ใช่|เวทมนตร์|สายพันธุ�
 - ทรายเปียกช่วยลดแรงลากลงครึ่งหนึ่ง (2014) และภาพวาดในสุสานเจฮูติโฮเทปเป็นภาพคนเทน้ำหน้าเลื่อน — [UvA](https://iop.uva.nl/content/news/2014/00/prl-egyptian-pyramids.html)
 - ฮัมมูราบี: ครองราชย์ราว 1,792–1,750 ปีก่อน ค.ศ. ศิลาบะซอลต์สูง 2.25 เมตร มีคำตัดสิน 282 ข้อ — [Code of Hammurabi](https://en.wikipedia.org/wiki/Code_of_Hammurabi), [Louvre](https://www.louvre.fr/en/the-code-of-hammurabi)
 - ม้วนปาปิรุสที่เก่าที่สุด: บันทึกของเมเรอร์ อายุราว 4,500 ปี เป็นบันทึกการขนหินปูนจากตูราไปกีซา — [Diary of Merer](https://en.wikipedia.org/wiki/Diary_of_Merer), [Smithsonian Magazine](https://www.smithsonianmag.com/history/ancient-egypt-shipping-mining-farming-economy-pyramids-180956619/)
+- ป้ายใต้กระดาษ 2 แผ่นในหน้าปาปิรุส: จดหมายของเฮกานัคต์ราว 1,961–1,917 ปีก่อน ค.ศ. และแผ่นหนึ่งจากคัมภีร์มรณะของอเมนโฮเทปราว 1,479–1,425 ปีก่อน ค.ศ. (ทั้งสองแผ่นอยู่ที่ Met) ไม่มีรูปบันทึกของเมเรอร์ที่ใช้ได้ฟรี ป้ายจึงบอกไว้ว่าคำพูดด้านล่างไม่ได้มาจากกระดาษในรูป — [Heqanakht Letter I](https://commons.wikimedia.org/wiki/File:Heqanakht_Letter_I_MET_DP351757.jpg), [Papyrus of Amenhotep](https://commons.wikimedia.org/wiki/File:Sheet_from_the_Papyrus_of_Amenhotep_MET_DP292922.jpg)
 - El Castillo: ชาวมายาสร้าง ราวคริสต์ศตวรรษที่ 8–12 (แต่ละแหล่งให้ปีต่างกัน) — [El Castillo](https://en.wikipedia.org/wiki/El_Castillo,_Chichen_Itza), [Britannica](https://www.britannica.com/place/El-Castillo)
 
 ### บท 3

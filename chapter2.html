@@ -23,247 +23,292 @@
     <div class="chapter2-track">
     <!-- Scene 1 -->
     <div class="scene-1">
-        <img src="assets/img/chapter2/background.png" class="layer layer-background" alt="Egyptian Background">
+        <!-- Every page's background: a faint public-domain engraving on the dark ground (css/chapter2.css,
+             "Dark engraved theme"); its torch follows the pointer. -->
+        <div class="layer-engraving" aria-hidden="true"></div>
 
         <div class="scene-title">
             <h1 class="scene-title-main">ยุคอารยธรรมโบราณ</h1>
         </div>
 
-        <img src="assets/img/chapter2/cloud_1.png" class="layer layer-cloud-1" alt="Cloud">
-        <img src="assets/img/chapter2/cloud_2.png" class="layer layer-cloud-2" alt="Cloud">
+        <!-- The chapter's first year, large: Djoser's step pyramid, Scene 2 -->
+        <div class="scene1-year">
+            <p class="scene1-year-era">ก่อนคริสตกาล · พีระมิดองค์แรกของอียิปต์</p>
+            <p class="scene1-year-num">2650</p>
+        </div>
 
-        <img src="assets/img/chapter2/greek_statue.png" class="layer layer-greek-statue" alt="Greek Statue">
+        <img src="assets/img/chapter2/greek_statue.webp" class="layer layer-greek-statue" alt="Greek Statue">
 
-        <img src="assets/img/chapter2/taped_paper_note.png" class="layer layer-storyboard layer-storyboard-1" alt="Paper Note">
-        <img src="assets/img/chapter2/mayan_coin.png" class="layer layer-mayan-coin layer-mayan-coin-1" alt="Mayan Coin">
+        <img src="assets/img/chapter2/mayan_coin.webp" class="layer layer-mayan-coin layer-mayan-coin-1" alt="Mayan Coin">
 
-        <img src="assets/img/chapter2/taped_paper_note.png" class="layer layer-storyboard layer-storyboard-2" alt="Paper Note">
-        <img src="assets/img/chapter2/mayan_coin.png" class="layer layer-mayan-coin layer-mayan-coin-2" alt="Mayan Coin">
+        <img src="assets/img/chapter2/mayan_coin.webp" class="layer layer-mayan-coin layer-mayan-coin-2" alt="Mayan Coin">
 
-        <img src="assets/img/chapter2/mayan_statue.png" class="layer layer-mayan-statue" alt="Mayan Statue">
+        <img src="assets/img/chapter2/mayan_statue.webp" class="layer layer-mayan-statue" alt="Mayan Statue">
     </div>
 
     <!-- Scene 2 -->
     <div class="scene-2">
-        <img src="assets/img/chapter2/sky_watercolor.png" class="layer layer-sky" alt="Watercolor Sky">
+        <div class="layer-engraving" aria-hidden="true"></div>
 
-        <img src="assets/img/chapter2/cloud_mist_1.png" class="layer layer-mist layer-mist-1" alt="">
-        <img src="assets/img/chapter2/cloud_mist_3.png" class="layer layer-mist layer-mist-2" alt="">
-        <img src="assets/img/chapter2/cloud_mist_2.png" class="layer layer-mist layer-mist-3" alt="">
+        <img src="assets/img/chapter2/cloud_mist_1.webp" class="layer layer-mist layer-mist-1" alt="" data-arrive="fade" style="--d:0ms">
+        <img src="assets/img/chapter2/cloud_mist_3.webp" class="layer layer-mist layer-mist-2" alt="" data-arrive="fade" style="--d:150ms">
+        <img src="assets/img/chapter2/cloud_mist_2.webp" class="layer layer-mist layer-mist-3" alt="" data-arrive="fade" style="--d:300ms">
 
         <div class="scene2-text">
-            <h1 class="scene2-title"></h1>
-            <p class="scene2-subtitle"></p>
-            <p class="scene2-body"></p>
+            <h1 class="scene2-title" data-arrive="rise" style="--d:300ms"></h1>
+            <p class="scene2-subtitle" data-arrive="rise" style="--d:550ms"></p>
+            <p class="scene2-body" data-arrive="rise" style="--d:800ms"></p>
         </div>
 
-        <img src="assets/img/chapter2/mayan_glyph_disc.png" class="layer layer-glyph layer-glyph-1" alt="Mayan Glyph Disc">
-        <img src="assets/img/chapter2/mayan_glyph_disc.png" class="layer layer-glyph layer-glyph-2" alt="Mayan Glyph Disc">
-        <img src="assets/img/chapter2/mayan_glyph_disc.png" class="layer layer-glyph layer-glyph-3" alt="Mayan Glyph Disc">
-        <img src="assets/img/chapter2/mayan_glyph_disc.png" class="layer layer-glyph layer-glyph-4" alt="Mayan Glyph Disc">
+        <!-- Builds tier by tier with the scroll (a scrub in js/chapter2.js, which draws the SVG) -->
+        <div class="scene2-pyramid" aria-hidden="true" data-arrive="fade" style="--d:1100ms">
+            <svg viewBox="0 0 600 330"></svg>
+            <div class="scene2-pyramid-meta">
+                <span class="scene2-pyramid-tiers">ชั้นที่ <b class="scene2-pyramid-n">0</b> / 6</span>
+                <span class="scene2-pyramid-hint">เลื่อนลงเพื่อก่อพีระมิด</span>
+                <span class="scene2-pyramid-height">สูง <b class="scene2-pyramid-h">0</b> เมตร</span>
+            </div>
+        </div>
+
+        <img src="assets/img/chapter2/mayan_glyph_disc.webp" class="layer layer-glyph layer-glyph-1" alt="Mayan Glyph Disc">
+        <img src="assets/img/chapter2/mayan_glyph_disc.webp" class="layer layer-glyph layer-glyph-2" alt="Mayan Glyph Disc">
+        <img src="assets/img/chapter2/mayan_glyph_disc.webp" class="layer layer-glyph layer-glyph-3" alt="Mayan Glyph Disc">
+        <img src="assets/img/chapter2/mayan_glyph_disc.webp" class="layer layer-glyph layer-glyph-4" alt="Mayan Glyph Disc">
     </div>
 
     <!-- Scene 3 -->
     <div class="scene-3">
-        <img src="assets/img/chapter2/blank_paper_texture.png" class="layer layer-paper-bg" alt="">
+        <div class="layer-engraving" aria-hidden="true"></div>
 
-        <div class="scene3-frame-wrap">
-            <div class="scene3-carousel">
-                <div class="scene3-track">
-                    <div class="scene3-slide scene3-slide-1">
-                        <img src="assets/img/chapter2/giza_pyramids.png" class="scene3-photo" alt="Giza Pyramid Complex">
-                    </div>
-                    <div class="scene3-slide scene3-slide-2">
-                        <img src="assets/img/chapter2/mayan_pyramid_photo.png" class="scene3-photo" alt="El Castillo">
-                    </div>
-                </div>
-                <div class="scene3-caption">
-                    <img src="assets/img/chapter2/torn_paper.png" class="scene3-caption-bg" alt="">
-                    <div class="scene3-caption-text">
-                        <h2 class="scene3-caption-title"></h2>
-                        <p class="scene3-caption-body"></p>
-                    </div>
-                </div>
-            </div>
-            <img src="assets/img/chapter2/gold_frame_empty.png" class="scene3-frame" alt="">
+        <!-- Each pyramid in a frame shaped from its own world; the page's beat slides El Castillo in over Giza.
+             Captions: scenes 2.6 and 2.7 in chapter2.json. -->
+        <div class="scene3-figures">
+            <figure class="scene3-fig scene3-fig-giza" data-arrive="grow" style="--d:100ms">
+                <div class="scene3-shape"><img src="assets/img/chapter2/giza_pyramids_flat.webp" alt="พีระมิดแห่งกีซา"></div>
+                <figcaption><b class="scene3-fig-title"></b><span class="scene3-fig-body"></span></figcaption>
+            </figure>
+            <figure class="scene3-fig scene3-fig-castillo">
+                <div class="scene3-shape"><img src="assets/img/chapter2/mayan_pyramid_photo_flat.webp" alt="เอลกัสติโย"></div>
+                <figcaption><b class="scene3-fig-title"></b><span class="scene3-fig-body"></span></figcaption>
+            </figure>
         </div>
     </div>
 
     <!-- Scene 4 -->
     <div class="scene-4">
-        <img src="assets/img/chapter2/blank_paper_texture.png" class="layer layer-paper-bg" alt="">
+        <div class="layer-engraving" aria-hidden="true"></div>
 
-        <h2 class="scene4-title"></h2>
-        <p class="scene4-subtitle"></p>
-        <p class="scene4-body"></p>
+        <h2 class="scene4-title" data-arrive="rise" style="--d:200ms"></h2>
+        <p class="scene4-subtitle" data-arrive="rise" style="--d:400ms"></p>
+        <p class="scene4-body" data-arrive="fade" style="--d:600ms"></p>
 
-        <img src="assets/img/chapter2/red_feather.png" class="layer-feather" alt="">
+        <img src="assets/img/chapter2/red_feather.webp" class="layer-feather" alt="" data-arrive="fade" style="--d:900ms">
 
-        <div class="scene4-portrait-wrap">
-            <img src="assets/img/chapter2/egyptian_portrait_framed.png" class="scene4-portrait" alt="Imhotep Portrait">
+        <div class="scene4-portrait-wrap" data-arrive="right" style="--d:300ms">
+            <img src="assets/img/chapter2/egyptian_portrait_framed.webp" class="scene4-portrait" alt="Imhotep Portrait">
             <div class="scene4-scroll">
-                <img src="assets/img/chapter2/parchment_scroll.png" class="scene4-scroll-bg" alt="">
+                <img src="assets/img/chapter2/parchment_scroll.webp" class="scene4-scroll-bg" alt="">
                 <span class="scene4-scroll-text"></span>
             </div>
         </div>
 
-        <img src="assets/img/chapter2/egyptian_sphinx.png" class="layer-sphinx" alt="Sphinx">
+        <img src="assets/img/chapter2/egyptian_sphinx.webp" class="layer-sphinx" alt="Sphinx">
+
+        <!-- Real quotes: the text and its source come from "quotes" in chapter2.json, by page number -->
+        <figure class="scene-quote" data-arrive="fade" style="--d:1400ms">
+            <span class="scene-quote-mark" aria-hidden="true">“</span>
+            <blockquote class="scene-quote-text"></blockquote>
+            <figcaption class="scene-quote-by"></figcaption>
+        </figure>
     </div>
 
     <!-- Scene 5 -->
     <div class="scene-5">
-        <img src="assets/img/chapter2/blank_paper_texture.png" class="layer layer-paper-bg" alt="">
+        <div class="layer-engraving" aria-hidden="true"></div>
 
-        <div class="layer-pendant layer-pendant-1"><img src="assets/img/chapter2/coin_pendant_1.png" alt=""></div>
-        <div class="layer-pendant layer-pendant-2"><img src="assets/img/chapter2/coin_pendant_2.png" alt=""></div>
+        <div class="layer-pendant layer-pendant-1" data-arrive="drop" style="--d:200ms"><img src="assets/img/chapter2/coin_pendant_1.webp" alt=""></div>
+        <div class="layer-pendant layer-pendant-2" data-arrive="drop" style="--d:380ms"><img src="assets/img/chapter2/coin_pendant_2.webp" alt=""></div>
 
-        <h2 class="scene5-title">หินสองตันครึ่ง</h2>
-        <p class="scene5-subtitle"></p>
+        <h2 class="scene5-title" data-arrive="rise" style="--d:300ms">หินสองตันครึ่ง</h2>
+        <p class="scene5-subtitle" data-arrive="rise" style="--d:550ms"></p>
 
-        <div class="layer-pharaoh layer-pharaoh-left-1"><img src="assets/img/chapter2/pharaoh_khepresh.png" alt="Pharaoh"></div>
-        <div class="layer-pharaoh layer-pharaoh-left-2"><img src="assets/img/chapter2/pharaoh_nemes.png" alt="Pharaoh"></div>
+        <div class="layer-pharaoh layer-pharaoh-left-1" data-arrive="left" style="--d:500ms"><img src="assets/img/chapter2/pharaoh_khepresh.webp" alt="Pharaoh"></div>
+        <div class="layer-pharaoh layer-pharaoh-left-2"><img src="assets/img/chapter2/pharaoh_nemes.webp" alt="Pharaoh"></div>
 
-        <div class="layer-rock-pile"><img src="assets/img/chapter2/rock_pile.png" alt="Rock Pile"></div>
+        <div class="layer-rock-pile" data-arrive="rise" style="--d:400ms"><img src="assets/img/chapter2/rock_pile.webp" alt="Rock Pile"></div>
 
-        <div class="layer-pharaoh layer-pharaoh-right-1"><img src="assets/img/chapter2/pharaoh_khepresh.png" alt="Pharaoh"></div>
-        <div class="layer-pharaoh layer-pharaoh-right-2"><img src="assets/img/chapter2/pharaoh_nemes.png" alt="Pharaoh"></div>
+        <div class="layer-pharaoh layer-pharaoh-right-1" data-arrive="right" style="--d:500ms"><img src="assets/img/chapter2/pharaoh_khepresh.webp" alt="Pharaoh"></div>
+        <div class="layer-pharaoh layer-pharaoh-right-2"><img src="assets/img/chapter2/pharaoh_nemes.webp" alt="Pharaoh"></div>
     </div>
 
     <!-- Scene 6 -->
     <div class="scene-6">
-        <img src="assets/img/chapter2/blank_paper_texture.png" class="layer layer-paper-bg" alt="">
+        <div class="layer-engraving" aria-hidden="true"></div>
 
-        <p class="scene6-text"></p>
+        <p class="scene6-text" data-arrive="rise" style="--d:300ms"></p>
 
-        <img src="assets/img/chapter2/giza_sphinx_photo.png" class="layer-sphinx-photo" alt="Giza Sphinx">
-        <img src="assets/img/chapter2/etruscan_orator_statue.png" class="layer-orator-statue" alt="Etruscan Orator">
-        <img src="assets/img/chapter2/etruscan_orator_statue_arm.png" class="layer-orator-arm" alt="">
+        <img src="assets/img/chapter2/etruscan_orator_statue.webp" class="layer-orator-statue" alt="Etruscan Orator" data-arrive="rise" style="--d:450ms">
+        <img src="assets/img/chapter2/etruscan_orator_statue_arm.png" class="layer-orator-arm" alt="" data-arrive="rise" style="--d:450ms">
 
         <div class="hitbox-prop" id="hitbox-sledge"></div>
-        <img src="assets/img/chapter2/wooden_sledge.png" class="layer-sledge" alt="Wooden Sledge">
+        <img src="assets/img/chapter2/wooden_sledge.webp" class="layer-sledge" alt="Wooden Sledge" data-arrive="left" style="--d:650ms">
         <div class="scene6-popup" id="popup-sledge"><p id="text-popup-sledge"></p></div>
 
-        <img src="assets/img/chapter2/mayan_painted_vase.png" class="layer-vase" alt="Mayan Painted Vase">
-        <img src="assets/img/chapter2/etruscan_liver_piacenza.png" class="layer-liver layer-liver-1" alt="Liver of Piacenza">
-        <img src="assets/img/chapter2/etruscan_liver_piacenza.png" class="layer-liver layer-liver-2" alt="Liver of Piacenza">
+        <img src="assets/img/chapter2/mayan_painted_vase.webp" class="layer-vase" alt="Mayan Painted Vase" data-arrive="rise" style="--d:850ms">
+        <img src="assets/img/chapter2/etruscan_liver_piacenza.webp" class="layer-liver layer-liver-1" alt="Liver of Piacenza" data-arrive="rise" style="--d:1000ms">
+        <img src="assets/img/chapter2/etruscan_liver_piacenza.webp" class="layer-liver layer-liver-2" alt="Liver of Piacenza" data-arrive="rise" style="--d:1000ms">
     </div>
 
     <!-- Scene 7 -->
     <div class="scene-7">
-        <img src="assets/img/chapter2/blank_paper_texture.png" class="layer layer-paper-bg" alt="">
+        <div class="layer-engraving" aria-hidden="true"></div>
 
-        <h2 class="scene7-title">
+        <h2 class="scene7-title" data-arrive="rise" style="--d:100ms">
             <span class="scene7-title-line1">เมืองใหญ่และ</span>
             <span class="scene7-title-word2">ความวุ่นวาย</span>
         </h2>
 
-        <img src="assets/img/chapter2/giza_pyramid_sphinx_wide.png" class="layer-giza-wide" alt="Giza Pyramid and Sphinx">
-
-        <div class="layer-king-scribe-wrap">
-            <img src="assets/img/chapter2/mesopotamian_king_scribe_portrait.png" class="layer-king-scribe-portrait" alt="Hammurabi and Scribe">
-            <img src="assets/img/chapter2/gold_oval_frame.png" class="layer-king-scribe-frame" alt="">
+        <div class="layer-king-scribe-wrap" data-arrive="right" style="--d:500ms">
+            <img src="assets/img/chapter2/mesopotamian_king_scribe_portrait.webp" class="layer-king-scribe-portrait" alt="Hammurabi and Scribe">
+            <img src="assets/img/chapter2/gold_oval_frame.webp" class="layer-king-scribe-frame" alt="">
         </div>
 
-        <div class="layer-worshippers-wrap">
-            <img src="assets/img/chapter2/mesopotamian_worshipper_statues.png" class="layer-worshippers" alt="Sumerian Worshipper Statues">
+        <div class="layer-worshippers-wrap" data-arrive="left" style="--d:700ms">
+            <img src="assets/img/chapter2/mesopotamian_worshipper_statues.webp" class="layer-worshippers" alt="Sumerian Worshipper Statues">
         </div>
-        <p class="scene7-statue-caption">รูปปั้นผู้สวดอ้อนวอนแห่งซูเมอร์</p>
+        <p class="scene7-statue-caption" data-arrive="fade" style="--d:1100ms">รูปปั้นผู้สวดอ้อนวอนแห่งซูเมอร์</p>
 
         <p class="scene7-text"></p>
     </div>
 
     <!-- Scene 8 -->
     <div class="scene-8">
-        <img src="assets/img/chapter2/blank_paper_texture.png" class="layer layer-paper-bg" alt="">
+        <div class="layer-engraving" aria-hidden="true"></div>
 
-        <h2 class="scene8-title"></h2>
-        <p class="scene8-text"></p>
+        <h2 class="scene8-title" data-arrive="rise" style="--d:100ms"></h2>
+        <p class="scene8-text" data-arrive="rise" style="--d:300ms"></p>
 
-        <div class="scene8-tablet-wrap-2">
-            <img src="assets/img/chapter2/cuneiform_tablet.png" class="scene8-tablet" alt="Cuneiform Tablet 2">
+        <div class="scene8-tablet-wrap-2" data-arrive="left" style="--d:750ms">
+            <img src="assets/img/chapter2/cuneiform_tablet_nostroke.webp" class="scene8-tablet" alt="Cuneiform Tablet 2">
         </div>
-        <div class="scene8-tablet-wrap">
-            <img src="assets/img/chapter2/cuneiform_tablet.png" class="scene8-tablet" alt="Cuneiform Tablet">
-        </div>
-        <div class="scene8-scroll-tablet">
-            <img src="assets/img/chapter2/scene8_scroll.png" class="scene8-scroll-tablet-bg" alt="">
-            <span class="scene8-scroll-tablet-text"></span>
+        <div class="scene8-tablet-wrap" data-arrive="left" style="--d:600ms">
+            <img src="assets/img/chapter2/cuneiform_tablet_nostroke.webp" class="scene8-tablet" alt="Cuneiform Tablet">
         </div>
 
-        <div class="scene8-portrait-wrap">
-            <img src="assets/img/chapter2/hammurabi_stele_relief_framed.png" class="scene8-portrait" alt="Hammurabi before Shamash, relief on the Code of Hammurabi stele">
+        <div class="scene8-portrait-wrap" data-arrive="grow" style="--d:400ms">
+            <div class="scene8-stele"><img src="assets/img/chapter2/hammurabi_stele_relief_crop.webp" alt="Hammurabi before Shamash, relief on the Code of Hammurabi stele"></div>
         </div>
-        <p class="scene8-portrait-caption">ภาพสลักบนศิลาจารึก: ฮัมมูราบี (ซ้าย) ยืนต่อ&#x2060;หน้าชามัช เทพแห่งความ&#x2060;ยุติธรรม</p>
+        <p class="scene8-portrait-caption" data-arrive="fade" style="--d:1000ms">ภาพสลักบนศิลาจารึก: ฮัมมูราบี (ซ้าย) ยืนต่อ&#x2060;หน้าชา&#x2060;มัช เทพแห่งความ&#x2060;ยุติธรรม</p>
 
-        <div class="scene8-bronze-wrap">
-            <img src="assets/img/chapter2/akkadian_bronze_head.png" class="scene8-bronze" alt="Bronze Head of the King of Akkad">
-        </div>
-        <div class="scene8-scroll-bronze">
-            <img src="assets/img/chapter2/scene8_scroll.png" class="scene8-scroll-bronze-bg" alt="">
-            <span class="scene8-scroll-bronze-text"></span>
+        <div class="scene8-bronze-wrap" data-arrive="right" style="--d:700ms">
+            <img src="assets/img/chapter2/akkadian_bronze_head_nostroke.webp" class="scene8-bronze" alt="Bronze Head of the King of Akkad">
         </div>
 
-        <div class="layer-sphinx-left">
-            <img src="assets/img/chapter2/sphinx_statue_render.png" alt="The Great Sphinx of Giza">
-            <p class="scene8-sphinx-caption scene8-sphinx-caption-left"></p>
-        </div>
-        <div class="layer-sphinx-right"><img src="assets/img/chapter2/sphinx_statue_render.png" alt="The Great Sphinx of Giza"></div>
+        <figure class="scene-quote" data-arrive="fade" style="--d:1500ms">
+            <span class="scene-quote-mark" aria-hidden="true">“</span>
+            <blockquote class="scene-quote-text"></blockquote>
+            <figcaption class="scene-quote-by"></figcaption>
+            <!-- ✏️ The cylinder seal that rolls along the clay (2026-11-22, F in output/ch2-redesign/s8-props-mock.html).
+                 Real seal, Met 323995 (CC0); js/chapter2.js rolls it once the quote is in, and a click rolls it again. -->
+            <div class="scene8-seal-roll">
+                <div class="scene8-seal-strip" title="คลิกเพื่อเล่นใหม่">
+                    <div class="scene8-seal-band"></div>
+                    <div class="scene8-seal">
+                        <img src="assets/img/chapter2/cylinder_seal_side_1.webp" alt="">
+                        <img src="assets/img/chapter2/cylinder_seal_side_2.webp" alt="">
+                        <img src="assets/img/chapter2/cylinder_seal_side_3.webp" alt="">
+                        <img src="assets/img/chapter2/cylinder_seal_side_4.webp" alt="">
+                    </div>
+                </div>
+                <p class="scene8-seal-caption"><span class="scene8-seal-caption-head">ตราประทับทรงกระบอก · ราว 2,000–1,750 ปีก่อนคริสตกาล</span>หินเฮมาไทต์ยาว 2.3 ซม. กลิ้งบนดินเหนียวแทนการลงชื่อ</p>
+            </div>
+        </figure>
     </div>
 
     <!-- Scene 9 -->
     <div class="scene-9 scene">
-        <img src="assets/img/chapter2/blank_paper_texture.png" class="scene9-bg" alt="">
-        
+        <div class="layer-engraving" aria-hidden="true"></div>
+
         <div class="scene9-content">
-            <h2 class="scene9-title"></h2>
-            <p class="scene9-text"></p>
+            <h2 class="scene9-title" data-arrive="rise" style="--d:100ms"></h2>
+            <p class="scene9-text" data-arrive="rise" style="--d:300ms"></p>
         </div>
         
         <div class="scene9-gallery">
-            <img src="assets/img/chapter2/egyptian_hieroglyph_relief_framed.png" class="scene9-frame frame-1" alt="">
-            <img src="assets/img/chapter2/egyptian_hieroglyph_wall_framed.png" class="scene9-frame frame-2" alt="">
-            <img src="assets/img/chapter2/egyptian_temple_relief_framed.png" class="scene9-frame frame-3" alt="">
-            <img src="assets/img/chapter2/babylonian_world_map_framed.png" class="scene9-frame frame-4" alt="">
+            <img src="assets/img/chapter2/egyptian_hieroglyph_relief_framed.webp" class="scene9-frame frame-1" alt="" data-arrive="hang" style="--d:500ms">
+            <img src="assets/img/chapter2/egyptian_hieroglyph_wall_framed.webp" class="scene9-frame frame-2" alt="" data-arrive="hang" style="--d:680ms">
+            <img src="assets/img/chapter2/egyptian_temple_relief_framed.webp" class="scene9-frame frame-3" alt="" data-arrive="hang" style="--d:860ms">
+            <img src="assets/img/chapter2/babylonian_world_map_framed.webp" class="scene9-frame frame-4" alt="" data-arrive="hang" style="--d:1040ms">
         </div>
 
-        <div class="scene9-scroll-wrap">
+        <div class="scene9-scroll-wrap" data-arrive="fade" style="--d:1500ms">
             <span class="scene9-scroll-text"></span>
         </div>
+
+        <!-- ✏️ Scene 9's effects (2026-11-22, js/chapter2.js): a dark wash that comes up under the quote as you walk
+             up to the stones, the walk's hint, and what a frame says when you try to lift it -->
+        <div class="scene9-veil" aria-hidden="true"></div>
+        <p class="scene9-walk-hint">เลื่อนลงเพื่อเดินเข้าไปอ่าน</p>
+        <p class="scene9-heavy-note" aria-hidden="true">หนักเกินกว่าจะยกไปไหน</p>
+
+        <figure class="scene-quote" data-arrive="fade" style="--d:1700ms">
+            <span class="scene-quote-mark" aria-hidden="true">“</span>
+            <blockquote class="scene-quote-text"></blockquote>
+            <figcaption class="scene-quote-by"></figcaption>
+        </figure>
     </div>
 
     <!-- Scene 10 -->
     <div class="scene-10">
-        <img src="assets/img/chapter2/blank_paper_texture.png" class="layer layer-paper-bg" alt="">
+        <div class="layer-engraving" aria-hidden="true"></div>
 
-        <h2 class="scene10-title">กระดาษปาปิรุส</h2>
-        <p class="scene10-text"></p>
+        <h2 class="scene10-title" data-arrive="rise" style="--d:100ms">กระดาษปาปิรุส</h2>
+        <p class="scene10-text" data-arrive="rise" style="--d:300ms"></p>
 
-        <div class="scene10-scroll-wrap">
-            <img src="assets/img/chapter2/papyrus_hieratic_scroll.png" class="scene10-scroll" alt="Papyrus Scroll">
+        <!-- ✏️ 2026-11-22: layout D (open book) and real papyri, the user's picks from
+             output/ch2-redesign/s10-layout-mock.html. The seven Mayan calendar discs were taken off this page. -->
+        <div class="scene10-scroll-wrap" data-arrive="unfurl" style="--d:500ms">
+            <img src="assets/img/chapter2/papyrus_heqanakht_letter.webp" class="scene10-scroll" alt="Heqanakht Letter I, a papyrus letter (Metropolitan Museum of Art)">
         </div>
-        <div class="scene10-scroll-wrap-2">
-            <img src="assets/img/chapter2/papyrus_hieratic_scroll.png" class="scene10-scroll" alt="Papyrus Scroll">
+        <div class="scene10-scroll-wrap-2" data-arrive="unfurl" style="--d:700ms">
+            <img src="assets/img/chapter2/papyrus_amenhotep_sheet.webp" class="scene10-scroll" alt="Sheet from the Book of the Dead of Amenhotep (Metropolitan Museum of Art)">
+        </div>
+        <!-- names the two sheets, so Merer's words under them don't read as their caption -->
+        <p class="scene10-caption" data-arrive="fade" style="--d:1100ms"><span>ซ้าย: จดหมายของเฮ&#x2060;กา&#x2060;นัคต์ · ราว 1,961–1,917 ปีก่อนคริสตกาล</span><span>ขวา: แผ่นหนึ่งจากคัมภีร์มรณะของอเมน&#x2060;โฮ&#x2060;เทป · ราว 1,479–1,425 ปีก่อนคริสตกาล</span></p>
+
+        <div class="scene10-plant-wrap" data-arrive="right" style="--d:600ms">
+            <img src="assets/img/chapter2/papyrus_stem_balugani.webp" class="scene10-plant" alt="Papyrus sedge stem, watercolour by Luigi Balugani, about 1770">
+        </div>
+        <div class="scene10-plant-wrap-2" data-arrive="right" style="--d:800ms">
+            <img src="assets/img/chapter2/papyrus_umbel_bruce.webp" class="scene10-plant" alt="Papyrus sedge flower head, watercolour by James Bruce, about 1770">
         </div>
 
-        <div class="scene10-stack-closeup-wrap">
-            <img src="assets/img/chapter2/paper_stack_closeup_framed.png" class="scene10-stack-closeup" alt="Stack of Papyrus Paper">
-        </div>
-        <div class="scene10-stack-profile-wrap">
-            <img src="assets/img/chapter2/paper_stack_profile_framed.png" class="scene10-stack-profile" alt="Stack of Papyrus Paper, Side View">
-        </div>
-
-        <div class="scene10-disc-wrap disc-1"><img src="assets/img/chapter2/mayan_calendar_disc_stone.png" class="scene10-disc-1" alt=""></div>
-        <div class="scene10-disc-wrap disc-2"><img src="assets/img/chapter2/mayan_calendar_disc_stone.png" class="scene10-disc-2" alt=""></div>
-        <div class="scene10-disc-wrap disc-3"><img src="assets/img/chapter2/mayan_calendar_disc_stone.png" class="scene10-disc-3" alt=""></div>
-        <div class="scene10-disc-wrap disc-4"><img src="assets/img/chapter2/mayan_calendar_disc_stone.png" class="scene10-disc-4" alt=""></div>
-        <div class="scene10-disc-wrap disc-5"><img src="assets/img/chapter2/mayan_calendar_disc_stone.png" class="scene10-disc-5" alt=""></div>
-        <div class="scene10-disc-wrap disc-6"><img src="assets/img/chapter2/mayan_calendar_disc_stone.png" class="scene10-disc-6" alt=""></div>
-        <div class="scene10-disc-wrap disc-7"><img src="assets/img/chapter2/mayan_calendar_disc_stone.png" class="scene10-disc-7" alt=""></div>
+        <figure class="scene-quote" data-arrive="fade" style="--d:1300ms">
+            <span class="scene-quote-mark" aria-hidden="true">“</span>
+            <blockquote class="scene-quote-text"></blockquote>
+            <figcaption class="scene-quote-by"></figcaption>
+        </figure>
     </div>
 
     <!-- Scene 11 -->
     <div class="scene-11">
-        <img src="assets/img/chapter2/blank_paper_texture.png" class="layer layer-paper-bg" alt="">
+        <div class="layer-engraving" aria-hidden="true"></div>
+
+        <figure class="scene-quote" data-arrive="fade" style="--d:600ms">
+            <span class="scene-quote-mark" aria-hidden="true">“</span>
+            <blockquote class="scene-quote-text"></blockquote>
+            <figcaption class="scene-quote-by"></figcaption>
+        </figure>
+
+        <!-- The papyrus crumbles to dust with the scroll (a scrub in js/chapter2.js draws it on the canvas),
+             leaving the candle and the feather of the closing lines -->
+        <div class="scene11-dust" aria-hidden="true" data-arrive="fade" style="--d:900ms">
+            <canvas></canvas>
+            <div class="scene11-candle"></div>
+            <img class="scene11-feather" src="assets/img/chapter2/red_feather_crop.webp" alt="">
+            <p class="scene11-dust-hint">เลื่อนลงต่อ</p>
+        </div>
+
         <p class="scene11-text"></p>
     </div>
 

@@ -1,6 +1,10 @@
 // Chapter 2 - populates every scene's copy from chapter2.json. Fixed labels that never
 // vary (Scene 1's title, Scene 7's, Scene 10's) are plain text in chapter2.html instead.
 document.addEventListener('DOMContentLoaded', async () => {
+    // Before anything else (and before the first await), while nothing has been painted: moving an element
+    // into its wrapper would restart its CSS entrance animation. See initChapter2Depth below.
+    const depthLayers = wrapDepthLayers();
+
     const coin1El = document.querySelector('.layer-mayan-coin-1');
     const coin2El = document.querySelector('.layer-mayan-coin-2');
     const COIN1_REST_DEG = 26;
@@ -42,9 +46,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     const subtitleEl = document.querySelector('.scene2-subtitle');
     const bodyEl = document.querySelector('.scene2-body');
 
-    const scene3TrackEl = document.querySelector('.scene3-track');
-    const scene3CaptionTitleEl = document.querySelector('.scene3-caption-title');
-    const scene3CaptionBodyEl = document.querySelector('.scene3-caption-body');
+    // ✏️ Scene 3's two shaped frames (2026-11-19; before it, a gold-framed carousel). The beat puts
+    // .scene3-show-2 on this box.
+    const scene3FiguresEl = document.querySelector('.scene3-figures');
 
     const scene4TitleEl = document.querySelector('.scene4-title');
     const scene4SubtitleEl = document.querySelector('.scene4-subtitle');
@@ -61,9 +65,6 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     const scene8TitleEl = document.querySelector('.scene8-title');
     const scene8TextEl = document.querySelector('.scene8-text');
-    const scene8ScrollTabletTextEl = document.querySelector('.scene8-scroll-tablet-text');
-    const scene8ScrollBronzeTextEl = document.querySelector('.scene8-scroll-bronze-text');
-    const scene8SphinxCaptionEl = document.querySelector('.scene8-sphinx-caption-left');
 
     const scene9TitleEl = document.querySelector('.scene9-title');
     const scene9TextEl = document.querySelector('.scene9-text');
@@ -95,12 +96,27 @@ document.addEventListener('DOMContentLoaded', async () => {
         bodyEl.innerHTML = body.replace(/"([^"]+)"/g, '<span class="highlight">$1</span>');
     }
 
-    function updateScene3Caption() {
-        const sceneId = scene3SlideIndex === 0 ? '2.6' : '2.7';
-        const captionScene = data.scenes.find(s => s.scene_id === sceneId);
-        if (!captionScene) return;
-        scene3CaptionTitleEl.textContent = captionScene.title.th;
-        scene3CaptionBodyEl.textContent = captionScene.main_text.th;
+    // Each frame carries its own caption (2.6 Giza, 2.7 El Castillo): the Thai name, then the romanised
+    // name and the date.
+    function renderScene3Captions() {
+        [['.scene3-fig-giza', '2.6'], ['.scene3-fig-castillo', '2.7']].forEach(([sel, id]) => {
+            const fig = document.querySelector(sel);
+            const s = data.scenes.find(x => x.scene_id === id);
+            if (!fig || !s) return;
+            fig.querySelector('.scene3-fig-title').textContent = s.title.th;
+            fig.querySelector('.scene3-fig-body').textContent = [s.title.latin, s.main_text.th].filter(Boolean).join(' · ');
+        });
+    }
+
+    // Real quotes from the period ("quotes" in chapter2.json), each on its page's .scene-quote. Line breaks
+    // in the JSON stay line breaks (white-space: pre-line in css/chapter2.css).
+    function renderQuotes() {
+        (data.quotes || []).forEach((q) => {
+            const fig = document.querySelector(`.scene-${q.page} .scene-quote`);
+            if (!fig) return;
+            fig.querySelector('.scene-quote-text').textContent = q.text.th;
+            fig.querySelector('.scene-quote-by').textContent = q.source.th;
+        });
     }
 
     function renderScene4() {
@@ -109,9 +125,10 @@ document.addEventListener('DOMContentLoaded', async () => {
         scene4TitleEl.textContent = info.title.th;
         // Not a translation -- the scene deliberately stacks the romanised spelling under
         // the Thai one, so this survives the site being Thai-only. See title.latin in
-        // chapter2.json, scene 2.1.
+        // chapter2.json, scene 2.1. The tag on the portrait frame reads the romanised name too
+        // (the user's call).
         scene4SubtitleEl.textContent = info.title.latin;
-        scene4ScrollTextEl.textContent = info.title.th;
+        scene4ScrollTextEl.textContent = info.title.latin;
 
         const fullText = info.text.th;
         const colonIdx = fullText.indexOf(': ');
@@ -176,16 +193,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     function renderScene8() {
         if (!scene28) return;
         scene8TitleEl.textContent = scene28.title.th;
-
-        const tabletInfo = scene28.additional_info.find(i => i.trigger === 'scroll-tablet');
-        if (tabletInfo) scene8ScrollTabletTextEl.textContent = tabletInfo.text.th;
-
-        const bronzeInfo = scene28.additional_info.find(i => i.trigger === 'scroll-bronze');
-        if (bronzeInfo) scene8ScrollBronzeTextEl.textContent = bronzeInfo.text.th;
-
-        const sphinxInfo = scene28.additional_info.find(i => i.trigger === 'sphinx-caption');
-        if (sphinxInfo && scene8SphinxCaptionEl) scene8SphinxCaptionEl.textContent = sphinxInfo.text.th;
-
         scene8TextEl.innerHTML = scene28.main_text.th.replace(/"([^"]+)"/g, '<span class="highlight">$1</span>');
     }
 
@@ -199,7 +206,20 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
 
         const scrollInfo = scene29.additional_info.find(i => i.trigger === 'stone_inscription');
-        if (scrollInfo && scene9ScrollTextEl) scene9ScrollTextEl.textContent = scrollInfo.text.th;
+        if (scrollInfo && scene9ScrollTextEl) {
+            // ✏️ Scene 9's chisel (2026-11-22) cuts the label one letter at a time, so each letter gets its own
+            // box -- by grapheme, which keeps a Thai vowel or tone mark with its consonant.
+            const text = scrollInfo.text.th;
+            const letters = window.Intl && Intl.Segmenter
+                ? Array.from(new Intl.Segmenter('th', { granularity: 'grapheme' }).segment(text), (s) => s.segment)
+                : Array.from(text);
+            scene9ScrollTextEl.replaceChildren(...letters.map((letter) => {
+                const span = document.createElement('span');
+                span.className = 'scene9-glyph';
+                span.textContent = letter;
+                return span;
+            }));
+        }
     }
 
     function renderScene10() {
@@ -215,7 +235,8 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     // Scene 1's title needs nothing here -- it is plain text in chapter2.html.
     renderScene2();
-    updateScene3Caption();
+    renderScene3Captions();
+    renderQuotes();
     renderScene4();
     renderScene5();
     renderScene6();
@@ -290,9 +311,9 @@ document.addEventListener('DOMContentLoaded', async () => {
         slideChange: 'dragon-studio-simple-whoosh-382724.mp3',
         // Motion sounds. Short seamless loops (3-15s is plenty -- they only ever play in
         // 1-3 second bursts, so loop repetition is never heard). These four files cover
-        // eight set-pieces between them; see AUDIO_CONFIG.motion below for the sharing.
+        // six set-pieces between them; see AUDIO_CONFIG.motion below for the sharing.
         coinSpin: 'universfield-spinning-coin-on-table-352448.mp3',
-        glyphRoll: '',    // stone discs rolling -- Scene 2's glyph drag, Scene 10's discs
+        glyphRoll: '',    // stone discs rolling -- Scene 2's glyph drag
         sphinxGrind: '',  // heavy stone sliding -- the sphinx and pharaoh figures
         featherWrite: '', // quill on parchment -- Scene 4's trace, Scene 7's text reveal
     };
@@ -446,7 +467,8 @@ document.addEventListener('DOMContentLoaded', async () => {
             // An earlier window of 0.22s + 4s straddled takes 1 and 2, so Scene 4 played
             // two paper sounds back to back. The window now sits wholly inside take 3, the
             // loudest, since unfurling the scroll is the bigger moment. Take 2 fed Scene
-            // 10's cue until that was removed (see below); takes 1 and 2 are now unused.
+            // 10's cue until that was removed (see below) and is now unused. ✏️ Take 1 is
+            // Scene 9's papyrus floating in (sfx.paperFloat, 2026-11-22).
             { id: 'scrollUnfurl', src: audioSrc('scrollUnfurl'), volume: 0.40, at: 3.00, startAt: 5.00, maxDuration: 1.0 },
             { id: 'stoneDrag', src: audioSrc('stoneDrag'), volume: 0.42, at: 5.00, maxDuration: 6 },
             { id: 'chisel', src: audioSrc('chisel'), volume: 0.40, at: 7.00, maxDuration: 5 },
@@ -478,7 +500,10 @@ document.addEventListener('DOMContentLoaded', async () => {
             // Measured off this file's MP3 side-info gain envelope: silence through
             // 24ms, low-level room tone to ~96ms, transient at 120ms. Starting at 100ms
             // puts the click on the same frame as the press without clipping its attack.
-            uiClick: { src: UI_CLICK_SRC, volume: 0.35, startAt: 0.10 }
+            uiClick: { src: UI_CLICK_SRC, volume: 0.35, startAt: 0.10 },
+            // ✏️ Scene 9's papyrus floating in as the page leaves (2026-11-22): take 1 of the
+            // paper foley pack (0.00-0.46s, see the cues above), so it stops before take 2.
+            paperFloat: { src: audioSrc('scrollUnfurl'), volume: 0.55, maxDuration: 0.7 }
         },
         // Loops for the big scroll-driven set-pieces. These cannot be layers: during all
         // three the track does not move at all (applyScene2GlyphTransform holds translateY
@@ -490,24 +515,23 @@ document.addEventListener('DOMContentLoaded', async () => {
         // gain constant works for all three despite thresholds from 1000 to 4500.
         // `warmAt` is the scene position to start downloading at, fed to the same
         // AUDIO_PRELOAD_LEAD logic the beds use.
-        // Eight set-pieces, four files. Entries sharing a file still get their own id and
-        // their own element -- sphinxGrind serves three of them: they fire on different
-        // gestures with different spans and levels, so they cannot share playback state. Scene 10's calendar discs are literally the same Mayan stone
-        // discs as Scene 2's glyphs, and the pharaoh and sphinx figures are all heavy
-        // stone statues sliding, which is why so few files cover so much.
+        // Six set-pieces, four files. Entries sharing a file still get their own id and
+        // their own element -- sphinxGrind serves two of them: they fire on different
+        // gestures with different spans and levels, so they cannot share playback state. The
+        // pharaoh and sphinx figures are all heavy stone statues sliding, which is why so few
+        // files cover so much. (Scene 8's sphinxes, the third user of sphinxGrind, and Scene 10's
+        // calendar discs, which shared glyphRoll's file as discFlow, were taken off the page on
+        // 2026-11-22.)
         motion: {
-            coinSpin: { src: audioSrc('coinSpin'), volume: 0.28, span: 450, warmAt: 0.0 },
+            // coinSpin / featherWrite spans equal their scrubs' spans in initChapter2Paging (halved 2026-11-23)
+            coinSpin: { src: audioSrc('coinSpin'), volume: 0.28, span: 225, warmAt: 0.0 },
             glyphRoll: { src: audioSrc('glyphRoll'), volume: 0.34, span: 4500, warmAt: 1.0 },
-            featherWrite: { src: audioSrc('featherWrite'), volume: 0.22, span: 2400, warmAt: 3.0 },
+            featherWrite: { src: audioSrc('featherWrite'), volume: 0.22, span: 1200, warmAt: 3.0 },
             sphinxEnter: { src: audioSrc('sphinxGrind'), volume: 0.26, span: 900, warmAt: 3.0 },
             pharaohEnter: { src: audioSrc('sphinxGrind'), volume: 0.24, span: 900, warmAt: 4.0 },
             // Quietest thing in the chapter on purpose: text arriving should be felt more
             // than heard, and it plays under mChaos at 0.40.
-            textReveal: { src: audioSrc('featherWrite'), volume: 0.14, span: 2400, warmAt: 6.0 },
-            sphinxGrind: { src: audioSrc('sphinxGrind'), volume: 0.30, span: 1000, warmAt: 7.0 },
-            // 0.24 rather than glyphRoll's 0.34: Scene 10 is the quiet papyrus scene, where
-            // even its ambience sits at 0.18.
-            discFlow: { src: audioSrc('glyphRoll'), volume: 0.24, span: 1600, warmAt: 9.0 }
+            textReveal: { src: audioSrc('featherWrite'), volume: 0.14, span: 2400, warmAt: 6.0 }
         }
     };
 
@@ -533,8 +557,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     // then takes about a second to decay back to inaudible -- long after the thing on
     // screen stopped moving. Capped, silence lands ~450ms after the last tick.
     const MOTION_MAX_ENERGY = MOTION_FULL_PX;
-    // Two guards against programmatic resets -- applyScene5PharaohSlide(0) and
-    // applyScene8SphinxSlide(0) when leaving a scene -- being mistaken for real dragging
+    // Two guards against programmatic resets -- applyScene5PharaohSlide(0) when leaving
+    // a scene -- being mistaken for real dragging
     // and firing a blip when nothing on screen moved. Clamping such a jump instead of
     // dropping it was tried first and was not enough; it still made a sound.
     //
@@ -654,7 +678,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     // style rather than getComputedStyle is deliberate: it costs no style recalc, and
     // the one boundary that really jumps (Scene 10 -> 11) is absorbed by the volume
     // rate limiter instead. An empty string (page load) parses to 0, which is Scene 1.
-    const AUDIO_POS_RE = /translateY\(-?([\d.]+)vh\)/;
+    const AUDIO_POS_RE = /translateY\(-?([\d.]+)d?vh\)/;
 
     function readScenePos() {
         if (!audioTrackEl) return 0;
@@ -968,6 +992,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         window.addEventListener('wheel', onAudioGesture, { passive: true });
         window.addEventListener('touchstart', onAudioGesture, { passive: true });
         window.addEventListener('touchmove', onAudioGesture, { passive: true });
+        // Phones only let sound start from a touchend (or a click), not touchstart/touchmove.
+        window.addEventListener('touchend', onAudioGesture, { passive: true });
         window.addEventListener('click', onAudioGesture);
     }
 
@@ -976,549 +1002,457 @@ document.addEventListener('DOMContentLoaded', async () => {
     // ===== CHAPTER 2 AUDIO -- END =====
 
     initChapter2Paging();
+    initChapter2Torch();
+    initChapter2Depth(depthLayers);
 
+    // ✏️ The torch (2026-11-19): every page's engraving shows brighter and warm in a circle round the pointer
+    // (.layer-engraving::after in css/chapter2.css reads --torch-x / --torch-y). On a touch screen there is no
+    // pointer to follow between touches, so it sweeps slowly by itself when nobody has touched for a while.
+    function initChapter2Torch() {
+        const rootStyle = document.documentElement.style;
+        const SWEEP_AFTER_MS = 2500;
+        const coarse = window.matchMedia('(pointer: coarse)').matches;
+        const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        let x = window.innerWidth * 0.5;
+        let y = window.innerHeight * 0.45;
+        let lastTouch = 0;
+        let rafId = null;
+
+        function put(tx, ty) {
+            rootStyle.setProperty('--torch-x', `${tx.toFixed(1)}px`);
+            rootStyle.setProperty('--torch-y', `${ty.toFixed(1)}px`);
+        }
+
+        function frame(now) {
+            rafId = null;
+            if (coarse && !still && now - lastTouch > SWEEP_AFTER_MS) {
+                const t = now / 1000;
+                put(window.innerWidth * (0.5 + 0.32 * Math.sin(t * 0.45)), window.innerHeight * (0.45 + 0.2 * Math.sin(t * 0.7 + 1)));
+                if (!document.hidden) rafId = requestAnimationFrame(frame);
+                return;
+            }
+            put(x, y);
+            if (coarse && !still) rafId = requestAnimationFrame(frame); // keep watching for the idle sweep
+        }
+
+        function kick() {
+            if (rafId === null) rafId = requestAnimationFrame(frame);
+        }
+
+        window.addEventListener('pointermove', (e) => {
+            x = e.clientX;
+            y = e.clientY;
+            if (e.pointerType !== 'mouse') lastTouch = performance.now();
+            kick();
+        }, { passive: true });
+        window.addEventListener('touchstart', (e) => {
+            x = e.touches[0].clientX;
+            y = e.touches[0].clientY;
+            lastTouch = performance.now();
+            kick();
+        }, { passive: true });
+        document.addEventListener('visibilitychange', kick);
+        kick();
+    }
+
+    // ✏️ Depth (2026-11-19): on a mouse, a page's objects drift with the pointer, nearer ones further, and
+    // the engraving drifts the other way. Since 2026-11-20 only pages 2, 6 and 10 do (DEPTH_PAGES below). Each object goes inside a .depth-layer (wrapDepthLayers, which runs
+    // first thing) and that box is what moves, so the object's own transform stays free for its arrival,
+    // beats and scrubs. Touch screens and reduced motion get none of it.
+    function initChapter2Depth(layers) {
+        if (!layers) return;
+        const MAX_X_PX = 18;
+        const MAX_Y_PX = 12;
+        const BG_X_PX = 8;
+        const BG_Y_PX = 6;
+        const engravingEls = Array.from({ length: 11 }, (_, i) => document.querySelector(`.scene-${i + 1} > .layer-engraving`));
+        let px = 0;
+        let py = 0;
+        let wantX = 0;
+        let wantY = 0;
+        let shownPage = 0;
+        let last = 0;
+        let rafId = null;
+
+        function place(page, reset) {
+            if (!layers[page]) return; // ✏️ a page without drift keeps its engraving still too
+            layers[page].forEach(({ box, depth }) => {
+                box.style.transform = reset ? '' : `translate3d(${(px * MAX_X_PX * depth).toFixed(2)}px, ${(py * MAX_Y_PX * depth).toFixed(2)}px, 0)`;
+            });
+            const bg = engravingEls[page];
+            if (bg) bg.style.transform = reset ? '' : `translate3d(${(-px * BG_X_PX).toFixed(2)}px, ${(-py * BG_Y_PX).toFixed(2)}px, 0)`;
+        }
+
+        // Eases toward the pointer, and stops once it has caught up.
+        function frame(now) {
+            const dt = Math.min(0.05, (now - last) / 1000);
+            last = now;
+            const page = Math.round(readScenePos());
+            if (page !== shownPage) {
+                place(shownPage, true);
+                shownPage = page;
+            }
+            const k = Math.min(1, dt * 5);
+            px += (wantX - px) * k;
+            py += (wantY - py) * k;
+            place(page, false);
+            rafId = Math.abs(wantX - px) + Math.abs(wantY - py) > 0.002 ? requestAnimationFrame(frame) : null;
+        }
+
+        window.addEventListener('pointermove', (e) => {
+            if (e.pointerType !== 'mouse') return;
+            wantX = (e.clientX / window.innerWidth - 0.5) * 2;
+            wantY = (e.clientY / window.innerHeight - 0.5) * 2;
+            if (rafId === null) {
+                last = performance.now();
+                rafId = requestAnimationFrame(frame);
+            }
+        }, { passive: true });
+    }
+
+    // Puts each listed object inside its own .depth-layer, with how strongly it drifts (1 = MAX_X_PX / MAX_Y_PX
+    // in initChapter2Depth). The box copies the object's z-index, so the page still stacks the same; the object
+    // keeps its own pointer-events, the box takes none. Returns page index -> [{ box, depth }], or null when the
+    // effect is off (touch screens, reduced motion).
+    function wrapDepthLayers() {
+        if (window.matchMedia('(pointer: coarse), (prefers-reduced-motion: reduce)').matches) return null;
+        const DEPTHS = [
+            [1, '.scene1-year', 0.25],
+            [1, '.layer-greek-statue', 0.9], [1, '.layer-mayan-statue', 0.9],
+            [1, '.layer-mayan-coin-1', 0.5], [1, '.layer-mayan-coin-2', 0.5],
+            [2, '.layer-mist-1', 0.15], [2, '.layer-mist-2', 0.25], [2, '.layer-mist-3', 0.35], [2, '.scene2-pyramid', 0.35],
+            [2, '.layer-glyph-1', 0.6], [2, '.layer-glyph-2', 0.8], [2, '.layer-glyph-3', 0.7], [2, '.layer-glyph-4', 0.9],
+            [3, '.scene3-fig-giza', 0.4], [3, '.scene3-fig-castillo', 0.8],
+            [4, '.scene4-portrait-wrap', 0.55], [4, '.layer-sphinx', 1],
+            [5, '.layer-pendant-1', 0.35], [5, '.layer-pendant-2', 0.45], [5, '.layer-pharaoh-left-1', 0.75], [5, '.layer-pharaoh-left-2', 0.75],
+            [5, '.layer-rock-pile', 1], [5, '.layer-pharaoh-right-1', 0.75], [5, '.layer-pharaoh-right-2', 0.75],
+            [6, '.layer-orator-statue', 0.8], [6, '.layer-orator-arm', 0.8], [6, '.layer-sledge', 0.6],
+            [6, '.layer-vase', 1], [6, '.layer-liver-1', 1], [6, '.layer-liver-2', 1],
+            [7, '.layer-king-scribe-wrap', 0.55], [7, '.layer-worshippers-wrap', 0.9],
+            [8, '.scene8-tablet-wrap', 0.7], [8, '.scene8-tablet-wrap-2', 0.7], [8, '.scene8-portrait-wrap', 0.35],
+            [8, '.scene8-bronze-wrap', 0.8],
+            [9, '.frame-1', 0.6], [9, '.frame-2', 0.8], [9, '.frame-3', 0.5], [9, '.frame-4', 0.9], [9, '.scene9-scroll-wrap', 0.6],
+            [10, '.scene10-scroll-wrap', 0.6], [10, '.scene10-scroll-wrap-2', 0.6], [10, '.scene10-plant-wrap', 0.8], [10, '.scene10-plant-wrap-2', 0.8],
+            [11, '.scene11-dust', 0.4],
+        ];
+        // ✏️ Only these pages drift (2026-11-20, the user's pick): the ones whose things already look afloat. Add a
+        // page number here to give it back its drift; its rows above are kept for that.
+        const DEPTH_PAGES = new Set([2, 6, 10]);
+        const layers = {};
+        for (const [page, sel, depth] of DEPTHS) {
+            if (!DEPTH_PAGES.has(page)) continue;
+            const el = document.querySelector(`.scene-${page} ${sel}`);
+            if (!el) continue;
+            const cs = getComputedStyle(el);
+            const box = document.createElement('div');
+            box.className = 'depth-layer';
+            if (cs.zIndex !== 'auto') box.style.zIndex = cs.zIndex;
+            el.style.pointerEvents = cs.pointerEvents;
+            el.parentNode.insertBefore(box, el);
+            box.appendChild(el);
+            (layers[page - 1] = layers[page - 1] || []).push({ box, depth });
+        }
+        return layers;
+    }
+
+    // Pages work as in chapters 3, 5 and 6 now: each page is a 100vh sibling in one track, and a page change
+    // is a timed slide, not a drag that follows the wheel. Inside a page:
+    //   - its things arrive by themselves a moment into the slide (.is-arriving, CSS in the
+    //     "Page arrivals" block at the end of css/chapter2.css, data-arrive in chapter2.html);
+    //   - a few pages have a beat: one scroll plays the next step through on its own (Scene 3's
+    //     second photo, Scene 5's nemes figures, Scene 7's falling word), and scrolling up
+    //     plays it back;
+    //   - five things follow the wheel itself (scrubs): Scene 1's coins, whose two full turns
+    //     open Scene 2, Scene 2's pyramid building, Scene 4's feather writing the caption,
+    //     Scene 9's walk up to the stones, and Scene 11's papyrus crumbling;
+    //   - a few page changes carry a flourish that plays as the page leaves (Scene 2's discs roll
+    //     off, Scene 9's stones fall and a papyrus floats on).
+    // A page with nothing to play takes two separate scrolls to go on, and two to go back. Since 2026-11-23
+    // (the user: chapter 2 was too slow) a beat or a scrub that has just played to its end counts as the first
+    // of the two, nothing waits for a page's arrival, and a scroll during a beat is kept: the page turns
+    // the moment the beat ends.
     function initChapter2Paging() {
         const trackEl = document.querySelector('.chapter2-track');
-        if (!trackEl || !scene3TrackEl) return;
+        if (!trackEl || !scene3FiguresEl) return;
 
-        const scene4El = document.querySelector('.scene-4');
-        const scene4ScrollEl = document.querySelector('.scene4-scroll');
+        const SCENE_COUNT = 11;
+        const sceneEls = Array.from({ length: SCENE_COUNT }, (_, i) => document.querySelector(`.scene-${i + 1}`));
+        const scene4El = sceneEls[3];
         const scene4FeatherEl = document.querySelector('.layer-feather');
-        const scene4SphinxEl = document.querySelector('.layer-sphinx');
         const nemesLeftEl = document.querySelector('.layer-pharaoh-left-2');
         const nemesRightEl = document.querySelector('.layer-pharaoh-right-2');
         const scene6ArmEl = document.querySelector('.layer-orator-arm');
         const scene6HitboxSledgeEl = document.getElementById('hitbox-sledge');
         const scene6PopupSledgeEl = document.getElementById('popup-sledge');
-        const scene8SphinxLeftEl = document.querySelector('.layer-sphinx-left');
-        const scene8SphinxRightEl = document.querySelector('.layer-sphinx-right');
 
-        // dir: +1 = translateY positive (down), -1 = translateY negative (up)
-        // restVh: rest top-edge Y coordinate in vh, treating .scene-10 as a 100vh-tall
-        // coordinate space (matches the wrap's own CSS top/bottom % — see
-        // .scene10-disc-wrap.disc-N rules in chapter2.css); used by applyScene10DiscMove's
-        // loop-wrap math below.
-        // idleAmplitudeVh/idlePeriodMs: per-disc idle-sway config used when scrolling
-        // pauses mid-gesture (see startScene10DiscIdleSway below) — bumped stronger/slower
-        // per user request; the resume-scroll snap grows a bit bigger as a result (see
-        // that same tradeoff note near applyScene10DiscMove), accepted like every other
-        // snap-over-seamless tradeoff already made in this feature.
-        const scene10DiscEls = [
-            { el: document.querySelector('.scene10-disc-wrap.disc-1'), dir: 1, restVh: -2, idleAmplitudeVh: 3.8, idlePeriodMs: 5400 },  // down
-            { el: document.querySelector('.scene10-disc-wrap.disc-2'), dir: -1, restVh: -1, idleAmplitudeVh: 4.6, idlePeriodMs: 4600 }, // up
-            { el: document.querySelector('.scene10-disc-wrap.disc-3'), dir: 1, restVh: 55, idleAmplitudeVh: 4.0, idlePeriodMs: 6000 },  // down
-            { el: document.querySelector('.scene10-disc-wrap.disc-4'), dir: -1, restVh: 30, idleAmplitudeVh: 5.0, idlePeriodMs: 4400 }, // up
-            { el: document.querySelector('.scene10-disc-wrap.disc-5'), dir: 1, restVh: 87, idleAmplitudeVh: 3.6, idlePeriodMs: 5600 },  // down
-            { el: document.querySelector('.scene10-disc-wrap.disc-6'), dir: -1, restVh: 88, idleAmplitudeVh: 4.4, idlePeriodMs: 5000 }, // up
-            { el: document.querySelector('.scene10-disc-wrap.disc-7'), dir: -1, restVh: 30, idleAmplitudeVh: 3.8, idlePeriodMs: 4800 }, // up
-        ];
-
-        const SCENE_COUNT = 11;
-        const SCENE_TRANSITION_MS = 700; // keep in sync with .chapter2-track's CSS transition-duration
+        const SCENE_TRANSITION_MS = 700; // keep in sync with .chapter2-track's CSS transition-duration (and AUDIO_FADE_MS)
+        const SUB_TRANSITION_MS = 900;   // keep in sync with .scene3-track's CSS transition-duration
+        const ARRIVE_AFTER_MS = 300;     // a page's things start arriving this long into the slide
+        // How long each page's arrival runs (Scene 7 works its own out from its line count); then the page
+        // gets .is-ready. Since 2026-11-23 only Scene 1 waits for it before the wheel may move anything:
+        // its load entrance in css/chapter2.css, which the coins' scrub would cut short.
+        const ARRIVAL_MS = [2100, 2400, 2000, 2800, 2200, 2400, 0, 2700, 2700, 2500, 2600];
         // The year ribbon's label per page; a minus sign is before the common era. The title carries the year of the
         // page after it. Page 3 (the carousel) swaps its year with the slide: Giza, then El Castillo.
         const SCENE_YEARS = ['-2650', '-2650', '-2580', '-2650', '-2650', '-2650', '-1750', '-1792', '-1750', '-2560', '-2560'];
         const SCENE3_SLIDE_YEARS = ['-2580', '800'];
-        const SUB_ADVANCE_DISTANCE = window.innerHeight; // must scroll ~1 full viewport height to trigger the Scene 3 sub-slide
-        const SUB_TRANSITION_MS = 700; // keep in sync with .scene3-track's CSS transition-duration
 
         let sceneIndex = 0;
         let sceneTransitioning = false;
-        let subScrollProgress = 0; // accumulated px of wheel distance toward the next/previous Scene 3 sub-slide
-        let subTransitioning = false;
+        let settledAt = 0; // when the last slide ended (performance.now)
+        const arrived = new Array(SCENE_COUNT).fill(false); // its arrival has played (it plays once)
+        const ready = new Array(SCENE_COUNT).fill(false);   // ...and finished, so its beat may start
+        arrived[0] = true;
+        setTimeout(() => { ready[0] = true; }, ARRIVAL_MS[0]);
 
-        function goToScene(newIndex) {
-            if (sceneTransitioning || newIndex < 0 || newIndex >= SCENE_COUNT || newIndex === sceneIndex) return;
-            trackEl.style.transition = ''; // restore the CSS-driven snap in case the
-                                            // Scene 2/3 boundary left it manually disabled
-            if (newIndex === 3 && sceneIndex === 2) enterScene4Forward();
-            if (newIndex === 3 && sceneIndex === 4) enterScene4Backward();
-            if (newIndex === 10 && sceneIndex === 9) resetScene11Text();
-            if (newIndex === 9 && sceneIndex === 10) resetScene11Text();
-            sceneTransitioning = true;
-            sceneIndex = newIndex;
-            trackEl.style.transform = `translateY(-${sceneIndex * 100}vh)`;
-            TimelineNav.setActive(sceneIndex);
-            setTimeout(() => {
-                sceneTransitioning = false;
-            }, SCENE_TRANSITION_MS);
+        // js/debug-overlay.js is a dev aid; the page must still run with its script tag removed.
+        function debug(label, current, max) {
+            if (typeof window.updateScrollDebug === 'function') window.updateScrollDebug(label, current, max);
         }
 
-        // Scene 1 <-> Scene 2 boundary: scrolling accumulates instead of jumping
-        // instantly, and drives the mayan coins spinning live in real time (coin-1
-        // clockwise, coin-2 counter-clockwise) until ~2 full rotations' worth of
-        // wheel distance crosses the threshold, at which point the real scene
-        // transition fires. Reversing direction before the threshold unwinds the
-        // coins back toward rest instead of committing to the transition.
-        let scene1CoinProgress = 0;
-        const SCENE1_COIN_THRESHOLD = 450; // px of wheel delta for ~2 full coin rotations
+        /* ===================== Tweens ===================== */
+        const ease = {
+            inOutCubic: (k) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2),
+            outCubic: (k) => 1 - Math.pow(1 - k, 3),
+            inCubic: (k) => k * k * k,
+            inOutSine: (k) => -(Math.cos(Math.PI * k) - 1) / 2,
+        };
+
+        // A value that eases toward a target on its own and hands every frame to apply(). go() can be
+        // called mid-run (a scroll back while a beat is still playing) and turns round from wherever the
+        // value has got to. msPerUnit is how long a whole 0 -> 1 run takes; a shorter run takes less.
+        function makeTween(apply) {
+            let value = 0;
+            let from = 0;
+            let to = 0;
+            let start = 0;
+            let duration = 0;
+            let easing = ease.inOutCubic;
+            let rafId = null;
+            let onDone = null;
+
+            function frame(now) {
+                const k = duration > 0 ? Math.min(1, (now - start) / duration) : 1;
+                value = from + (to - from) * easing(k);
+                apply(value);
+                if (k < 1) {
+                    rafId = requestAnimationFrame(frame);
+                    return;
+                }
+                rafId = null;
+                const done = onDone;
+                onDone = null;
+                if (done) done();
+            }
+
+            return {
+                get value() { return value; },
+                get target() { return to; },
+                get busy() { return rafId !== null; },
+                go(target, msPerUnit, easingFn, done) {
+                    if (rafId !== null) cancelAnimationFrame(rafId);
+                    from = value;
+                    to = target;
+                    duration = Math.abs(to - from) * msPerUnit;
+                    easing = easingFn || ease.inOutCubic;
+                    onDone = done || null;
+                    start = performance.now();
+                    rafId = requestAnimationFrame(frame);
+                },
+                set(v) {
+                    if (rafId !== null) cancelAnimationFrame(rafId);
+                    rafId = null;
+                    onDone = null;
+                    value = from = to = v;
+                    apply(v);
+                },
+            };
+        }
+
+        /* ===================== Scene 1: the coins spin with the wheel (a scrub, below) ===================== */
         const SCENE1_COIN_TURNS = 2;
 
-        function applyScene1CoinRotation() {
-            updateScrollDebug('scene1-coin', scene1CoinProgress, SCENE1_COIN_THRESHOLD);
-            const t = scene1CoinProgress / SCENE1_COIN_THRESHOLD;
+        function applyScene1Coins(t) {
             coin1El.style.transform = `rotate(${COIN1_REST_DEG + t * 360 * SCENE1_COIN_TURNS}deg)`;
             coin2El.style.transform = `rotate(${COIN2_REST_DEG - t * 360 * SCENE1_COIN_TURNS}deg)`;
             setMotion('coinSpin', t);
         }
+        const coinTween = makeTween(applyScene1Coins);
 
-        function resetScene1CoinRotation() {
-            scene1CoinProgress = 0;
-            coin1El.style.transform = `rotate(${COIN1_REST_DEG}deg)`;
-            coin2El.style.transform = `rotate(${COIN2_REST_DEG}deg)`;
-        }
+        /* ===================== Scene 2: the glyph discs roll in, and roll off as it leaves ===================== */
+        // g = -1: parked off-screen left (the CSS default), 0: at rest along the bottom, 1: off-screen right.
+        // The discs are 36vw across, so 110vw of travel is about one turn.
+        const GLYPH_OFF_VW = 110;
+        const GLYPH_ROLL_DEG = 360;
 
-        // Once the coin spin-up has fully played out, further forward scroll
-        // continuously lifts the track into Scene 2 — same idea as Scene 3<->4's
-        // applyScene3Exit / Scene 4<->5's applyScene4Exit further below — instead
-        // of the instant goToScene(1) snap this used to be.
-        let scene1ExitProgress = 0;
-        const SCENE1_EXIT_THRESHOLD = 1200; // px of wheel delta for the full continuous lift into Scene 2
-
-        function applyScene1Exit() {
-            updateScrollDebug('scene1-exit', scene1ExitProgress, SCENE1_EXIT_THRESHOLD);
-            const liftT = scene1ExitProgress / SCENE1_EXIT_THRESHOLD;
-            trackEl.style.transition = liftT > 0 ? 'none' : '';
-            trackEl.style.transform = `translateY(-${liftT * 100}vh)`; // 0vh = Scene 1's own resting position (sceneIndex 0 * 100vh)
-        }
-
-        // Scene 2 <-> Scene 3 boundary: same accumulate-then-transition idea as
-        // the Scene 1 coins, but glyph motion (translate off-screen) isn't cyclic
-        // like rotation, so progress must NOT reset on threshold-cross — it stays
-        // clamped at 0 (at rest on Scene 2) or SCENE2_GLYPH_THRESHOLD (fully
-        // exited, Scene 3 side), so arriving at Scene 3 leaves the discs correctly
-        // parked off-screen until a return gesture pulls progress back down.
-        let scene2GlyphProgress = 0;
-        const SCENE2_GLYPH_THRESHOLD = 4500; // px of wheel delta for the full off-screen-left
-                                             // to off-screen-right journey; also the point at
-                                             // which the scene switch commits (t=1, fully exited)
-        const GLYPH_START_X = -110; // vw — off-screen left at rest (t=0); clears
-                                     // all 4 discs regardless of their own `left` (3-51%)
-        const GLYPH_END_X = 110;    // vw — off-screen right at full exit (t=1)
-        const GLYPH_LIFT_Y = -20;   // vh raised, only during the final stretch
-        const GLYPH_LIFT_START_T = 0.7; // lift-off (and the Scene 3 reveal below) doesn't
-                                         // start until 70% progress
-        const GLYPH_SPIN_DEG = 1080; // 3 turns, clockwise (rolling right)
-
-        function applyScene2GlyphTransform() {
-            updateScrollDebug('scene2-glyph', scene2GlyphProgress, SCENE2_GLYPH_THRESHOLD);
-            const t = scene2GlyphProgress / SCENE2_GLYPH_THRESHOLD;
-            const x = GLYPH_START_X + t * (GLYPH_END_X - GLYPH_START_X);
-            const liftT = t < GLYPH_LIFT_START_T ? 0 : (t - GLYPH_LIFT_START_T) / (1 - GLYPH_LIFT_START_T);
-            const y = liftT * GLYPH_LIFT_Y;
-            const transform = `translate(${x}vw, ${y}vh) rotate(${t * GLYPH_SPIN_DEG}deg)`;
+        function applyScene2Glyphs(g) {
+            const transform = `translate(${g * GLYPH_OFF_VW}vw, 0) rotate(${g * GLYPH_ROLL_DEG}deg)`;
             glyphEls.forEach((el) => { el.style.transform = transform; });
-
-            // Scene 3 rises into view during the discs' final lift-off stretch, driven
-            // 1:1 by scroll instead of snapping up on its own once the boundary is crossed.
-            trackEl.style.transition = t > 0 ? 'none' : '';
-            trackEl.style.transform = `translateY(-${100 + liftT * 100}vh)`;
-            setMotion('glyphRoll', t); // track is parked for the first 70% here, so the
-                                       // audio position alone cannot see this gesture
+            setMotion('glyphRoll', (g + 1) / 2);
         }
+        const glyphTween = makeTween(applyScene2Glyphs);
+        glyphTween.set(-1);
 
-        // Scene 3 <-> Scene 4 boundary: same continuous track-drag idea as
-        // Scene 2<->3's applyScene2GlyphTransform above, but Scene 3's carousel has
-        // no decorative element to animate during the lift — it's just the track.
-        // "At rest" is 0 when viewed from Scene 3's own side, but
-        // SCENE3_EXIT_THRESHOLD when viewed from Scene 4's side (mirrors
-        // scene2GlyphProgress's asymmetric "at rest" convention).
-        let scene3ExitProgress = 0;
-        const SCENE3_EXIT_THRESHOLD = 1200; // px of wheel delta for the full continuous lift into Scene 4
-
-        function applyScene3Exit() {
-            updateScrollDebug('scene3-exit', scene3ExitProgress, SCENE3_EXIT_THRESHOLD);
-            const liftT = scene3ExitProgress / SCENE3_EXIT_THRESHOLD;
-            trackEl.style.transition = liftT > 0 ? 'none' : '';
-            trackEl.style.transform = `translateY(-${200 + liftT * 100}vh)`; // 200vh = Scene 3's own resting position (sceneIndex 2 * 100vh)
-        }
-
-        // Scene 4 (papyrus card): the scroll banner unfurls once on arrival, then
-        // scrolling drives a feather from word to word through the caption
-        // (.scene4-word spans built in renderScene4), gating the Scene 5 transition
-        // until the last word is reached — same accumulate-then-commit shape as the
-        // Scene 1 coins / Scene 2 glyphs above.
-        let scene4FeatherProgress = 0;
-        const SCENE4_FEATHER_THRESHOLD = 2400; // px of wheel delta for the full first-to-last-word trace
-        let scene4Unfurling = false;
-
-        // Once the trace completes, further forward scroll drags the sphinx in from
-        // off-screen left 1:1 with wheel delta (no timers, no CSS transition — the
-        // scroll itself is the animation, same idea as the coins/glyphs elsewhere).
-        let scene4SphinxProgress = 0;
-        const SCENE4_SPHINX_THRESHOLD = 900; // px of wheel delta for the sphinx's full slide-in
-        const SCENE4_SPHINX_HIDDEN_VW = 60; // matches the -60vw baked into .layer-sphinx's default (hidden) transform
-
-        function applyScene4SphinxTransform() {
-            updateScrollDebug('scene4-sphinx', scene4SphinxProgress, SCENE4_SPHINX_THRESHOLD);
-            const t = scene4SphinxProgress / SCENE4_SPHINX_THRESHOLD;
-            const offsetVw = (1 - t) * SCENE4_SPHINX_HIDDEN_VW;
-            scene4SphinxEl.style.transform = `translate(calc(-50% - ${offsetVw}vw), -50%) scale(2.87)`;
-            setMotion('sphinxEnter', t);
-        }
-
-        // Once the sphinx is fully in, further forward scroll continuously lifts the
-        // track into Scene 5 — same idea as Scene 2<->3's applyScene2GlyphTransform —
-        // instead of a canned CSS-transition snap.
-        let scene4ExitProgress = 0;
-        const SCENE4_EXIT_THRESHOLD = 1200; // px of wheel delta for the full continuous lift into Scene 5
-
-        function applyScene4Exit() {
-            updateScrollDebug('scene4-exit', scene4ExitProgress, SCENE4_EXIT_THRESHOLD);
-            const liftT = scene4ExitProgress / SCENE4_EXIT_THRESHOLD;
-            trackEl.style.transition = liftT > 0 ? 'none' : '';
-            trackEl.style.transform = `translateY(-${300 + liftT * 100}vh)`; // 300vh = Scene 4's own resting position (sceneIndex 3 * 100vh)
-        }
-
-        // The two pharaoh_nemes.png instances (.layer-pharaoh-left-2 and
-        // .layer-pharaoh-right-2) slide in from off-screen 1:1 with wheel delta — same
-        // idea as the sphinx above (the scroll itself is the animation, no canned
-        // CSS-timed keyframe) — but only once the user is already resting fully on
-        // Scene 5. This is deliberately a *separate* progress from scene4ExitProgress:
-        // the exit-lift drag that arrives at Scene 5 leaves these figures untouched, so
-        // the user sees the scene at rest first, and the very next forward scroll is
-        // what starts sliding them in. The pharaoh_khepresh.png instances
-        // (.layer-pharaoh-left-1 / -right-1) are untouched by JS and stay fully static.
-        let scene5PharaohProgress = 0;
-        const SCENE5_PHARAOH_THRESHOLD = 900;
-        const NEMES_SLIDE_VW = 30; // off-screen starting offset at progress = 0 — large enough to
-                                    // fully clear the viewport from the nemes instances' rest
-                                    // positions (left: 5%, right: 10%)
-
-        function applyScene5PharaohSlide(t) {
-            updateScrollDebug('scene5-pharaoh', scene5PharaohProgress, SCENE5_PHARAOH_THRESHOLD);
-            const offsetVw = (1 - t) * NEMES_SLIDE_VW;
-            nemesLeftEl.style.transform = `translateX(-${offsetVw}vw)`;
-            nemesRightEl.style.transform = `scaleX(-1) translateX(-${offsetVw}vw)`; // mirror is static in CSS; reproduced here since inline transform replaces it
-            setMotion('pharaohEnter', t); // called with 0 to reset on leaving -- see MOTION_RESET_T
-        }
-
-        // Once the pharaoh slide-in is fully played out, further forward scroll
-        // continuously lifts the track into Scene 6 — same idea as Scene 3<->4's
-        // applyScene3Exit / Scene 4<->5's applyScene4Exit above — instead of the
-        // instant goToScene(5) snap this used to be.
-        let scene5ExitProgress = 0;
-        const SCENE5_EXIT_THRESHOLD = 1200; // px of wheel delta for the full continuous lift into Scene 6
-
-        function applyScene5Exit() {
-            updateScrollDebug('scene5-exit', scene5ExitProgress, SCENE5_EXIT_THRESHOLD);
-            const liftT = scene5ExitProgress / SCENE5_EXIT_THRESHOLD;
-            trackEl.style.transition = liftT > 0 ? 'none' : '';
-            trackEl.style.transform = `translateY(-${400 + liftT * 100}vh)`; // 400vh = Scene 5's own resting position (sceneIndex 4 * 100vh)
-            scene6TextEl.style.opacity = liftT; // fades in/out 1:1 with the drag itself, same "scroll is the animation" idea as the position above
-        }
-
-        // Scene 6 (last scene, no forward transition of its own): the orator
-        // statue's arm waves (sine oscillation) off the same progress as the
-        // Scene 6->7 lift below, instead of requiring a separate arm-wave
-        // stage to fully play out before the lift can even start. The Liver
-        // of Piacenza's own back-and-forth sway is a self-running CSS
-        // animation (see .layer-liver-2 / scene6-liver-sway) and isn't tied
-        // to scroll at all.
-        const ARM_WAVE_FREQ = 3; // full wave cycles across the whole lift
-        const ARM_WAVE_AMPLITUDE_DEG = 18;
-
-        function applyScene6Transform(t) {
-            scene6ArmEl.style.transform = `rotate(${Math.sin(t * ARM_WAVE_FREQ * Math.PI * 2) * ARM_WAVE_AMPLITUDE_DEG}deg)`;
-        }
-
-        // Further forward scroll continuously lifts the track into Scene 7 —
-        // same idea as Scene 4<->5's applyScene4Exit / Scene 5<->6's
-        // applyScene5Exit above — instead of an instant goToScene(6) snap.
-        let scene6ExitProgress = 0;
-        const SCENE6_EXIT_THRESHOLD = 1200; // px of wheel delta for the full continuous lift into Scene 7
-
-        function applyScene6Exit() {
-            updateScrollDebug('scene6-exit', scene6ExitProgress, SCENE6_EXIT_THRESHOLD);
-            const liftT = scene6ExitProgress / SCENE6_EXIT_THRESHOLD;
-            trackEl.style.transition = liftT > 0 ? 'none' : '';
-            trackEl.style.transform = `translateY(-${500 + liftT * 100}vh)`; // 500vh = Scene 6's own resting position (sceneIndex 5 * 100vh)
-        }
-
-        // "ความวุ่นวาย" stays inline, flat, and completely still on the same line as
-        // line 1 through the whole Scene 6->7 entrance and the first few scroll
-        // ticks once resting on Scene 7 — no creeping. Only once forward scroll
-        // ticks (not px distance) reach SCENE7_TITLE_TICK_THRESHOLD does it drop
-        // into its tilted pose in one go (CSS transition on the element does the
-        // actual "falling" motion, not a scroll-proportional drag). Scrolling back
-        // counts ticks back down and un-tilts once below threshold again, same
-        // idea as scene5PharaohProgress taking priority over the exit-lift return.
-        let scene7TitleScrollTicks = 0;
-        const SCENE7_TITLE_TICK_THRESHOLD = 4; // 3 ticks do nothing, the 4th triggers the drop
-        const SCENE7_WORD2_TILT_DEG = 15;
-
-        function applyScene7TitleTilt() {
-            updateScrollDebug('scene7-title-tick', scene7TitleScrollTicks, SCENE7_TITLE_TICK_THRESHOLD);
-            const tilted = scene7TitleScrollTicks >= SCENE7_TITLE_TICK_THRESHOLD;
-            scene7TitleWord2El.style.transform = tilted ? `rotate(${SCENE7_WORD2_TILT_DEG}deg)` : 'rotate(0deg)';
-        }
-
-        // Once the title has fully dropped (ticks maxed), further forward scroll
-        // continuously lifts the track into Scene 8 — same idea as Scene 5<->6's
-        // applyScene5Exit / Scene 6<->7's applyScene6Exit above — instead of the
-        // tick counter incrementing forever with no further effect.
-        let scene7ExitProgress = 0;
-        const SCENE7_EXIT_THRESHOLD = 1200; // px of wheel delta for the full continuous lift into Scene 8
-
-        function applyScene7Exit() {
-            updateScrollDebug('scene7-exit', scene7ExitProgress, SCENE7_EXIT_THRESHOLD);
-            const liftT = scene7ExitProgress / SCENE7_EXIT_THRESHOLD;
-            trackEl.style.transition = liftT > 0 ? 'none' : '';
-            trackEl.style.transform = `translateY(-${600 + liftT * 100}vh)`; // 600vh = Scene 7's own resting position (sceneIndex 6 * 100vh)
-        }
-
-        // scene7-text fades in as the user scrolls, same 1:1 opacity-tracks-delta
-        // convention as scene6-text (applyScene5Exit). This has to fully reveal
-        // (progress reach SCENE7_TEXT_THRESHOLD) before forward ticks are allowed to
-        // start counting toward the title-word2 tilt above — see the priority chain
-        // in handleWheel.
-        let scene7TextProgress = 0;
-        const SCENE7_TEXT_THRESHOLD = 2400; // px of wheel delta for the full fade-in (~2 scroll ticks per line)
-
-        // Same Range.getClientRects() line-grouping idea as
-        // getScene4LineFragmentsFrom below (a .scene7-word chunk can itself wrap
-        // across two visual lines for Thai text with no inter-word spaces), except
-        // here it's only used to bucket each word into a line index, not to place a
-        // moving waypoint. A wrapped word is grouped by where it *starts*.
-        const SCENE7_LINE_Y_TOLERANCE = 8; // px; words within this band count as the same line
-
-        function getScene7WordLines() {
-            const wordEls = Array.from(scene7TextEl.querySelectorAll('.scene7-word'));
-            let lineY = null;
-            let lineIndex = -1;
-            return wordEls.map((el) => {
-                const range = document.createRange();
-                range.selectNodeContents(el);
-                const rect = range.getClientRects()[0] || el.getBoundingClientRect();
-                if (lineY === null || Math.abs(rect.top - lineY) > SCENE7_LINE_Y_TOLERANCE) {
-                    lineY = rect.top;
-                    lineIndex++;
-                }
-                return { el, lineIndex };
-            });
-        }
-
-        function applyScene7TextReveal() {
-            updateScrollDebug('scene7-text', scene7TextProgress, SCENE7_TEXT_THRESHOLD);
-            const wordLines = getScene7WordLines();
-            if (!wordLines.length) return;
-            const numLines = wordLines[wordLines.length - 1].lineIndex + 1;
-            const t = Math.max(0, Math.min(1, scene7TextProgress / SCENE7_TEXT_THRESHOLD));
-            const linesRevealed = t * numLines;
-            wordLines.forEach(({ el, lineIndex }) => {
-                el.style.opacity = Math.max(0, Math.min(1, linesRevealed - lineIndex));
-            });
-            setMotion('textReveal', t);
-        }
-
-        // value, gating the Scene 9 transition until they are fully apart.
-        let scene8SphinxProgress = 0;
-        const SCENE8_SPHINX_THRESHOLD = 1000; // px of wheel delta for the full slide-apart
-        const SPHINX_EXIT_VW = 45; // vw each sphinx travels outward
-
-        function applyScene8SphinxSlide(t) {
-            updateScrollDebug('scene8-sphinx', scene8SphinxProgress, SCENE8_SPHINX_THRESHOLD);
-            const offsetVw = t * SPHINX_EXIT_VW;
-            scene8SphinxLeftEl.style.transform = `translateX(-${offsetVw}vw)`;
-            scene8SphinxRightEl.style.transform = `scaleX(-1) translateX(-${offsetVw}vw)`; // mirror is static in CSS; reproduced here since inline transform replaces it
-            setMotion('sphinxGrind', t);
-        }
-
-        // Once the sphinxes slide apart, further forward scroll continuously lifts the track
-        // into Scene 9.
-        let scene8ExitProgress = 0;
-        const SCENE8_EXIT_THRESHOLD = 1200; // px of wheel delta for the full continuous lift into Scene 9
-
-        function applyScene8Exit() {
-            updateScrollDebug('scene8-exit', scene8ExitProgress, SCENE8_EXIT_THRESHOLD);
-            const liftT = scene8ExitProgress / SCENE8_EXIT_THRESHOLD;
-            trackEl.style.transition = liftT > 0 ? 'none' : '';
-            trackEl.style.transform = `translateY(-${700 + liftT * 100}vh)`; // 700vh = Scene 8's own resting position (sceneIndex 7 * 100vh)
-        }
-
-        // Once resting on Scene 9, further forward scroll continuously lifts the track
-        // into Scene 10. No gated sub-stage first (unlike Scene 7/8's title-tilt/sphinx-slide)
-        // since Scene 10 has no scroll-driven content of its own.
-        let scene9ExitProgress = 0;
-        const SCENE9_EXIT_THRESHOLD = 1200; // px of wheel delta for the full continuous lift into Scene 10
-
-        function applyScene9Exit() {
-            updateScrollDebug('scene9-exit', scene9ExitProgress, SCENE9_EXIT_THRESHOLD);
-            const liftT = scene9ExitProgress / SCENE9_EXIT_THRESHOLD;
-            trackEl.style.transition = liftT > 0 ? 'none' : '';
-            trackEl.style.transform = `translateY(-${800 + liftT * 100}vh)`; // 800vh = Scene 9's own resting position (sceneIndex 8 * 100vh)
-            // The 7 disc coins are visible for the whole Scene9->10 lift (as soon as it
-            // starts, not gated behind reaching full arrival) and hide instantly again
-            // only once fully back at rest on Scene 9 (liftT back down to exactly 0).
-            // Runs every tick of this drag in both directions, so it needs no separate
-            // goToScene() hook.
-            scene10DiscEls.forEach(({ el }) => { el.style.opacity = liftT > 0 ? '1' : '0'; });
-        }
-
-        // Once resting on Scene 10, further forward scroll drives the 7 disc coins
-        // moving up/down together (each along its own direction, all sharing one
-        // progress value) — same "the scroll itself is the animation" idea as Scene
-        // 8's sphinxes (applyScene8SphinxSlide) — but only once handed off from the
-        // idle CSS bob loop (see .scene10-disc-wrap / scene10-disc-bob in
-        // chapter2.css): an active CSS animation on `transform` silently wins over an
-        // inline style.transform for the same property, same issue already solved for
-        // Scene 1's coins above. Reversing before this reaches the threshold unwinds
-        // it and hands control back to the CSS bob (see resetScene10DiscMove) instead
-        // of committing.
-        // Each disc travels a straight line from its CSS rest position until it fully
-        // exits the frame, then reappears at the OPPOSITE edge and keeps flowing the
-        // same direction — a true conveyor-belt loop. Clamped to exactly ONE loop (see
-        // SCENE10_DISC_LOOP_THRESHOLD below), not an infinite repeat. Reversing un-loops
-        // symmetrically back through that one crossing to exactly progress===0.
-        let scene10DiscProgress = 0;
-
-        // Disc's own rendered height in vh. width:8vw, aspect-ratio:578/577 => height ≈
-        // 7.986vw; vw-to-vh depends on live viewport aspect ratio (not measured live —
-        // no getBoundingClientRect() precedent for this in the file for this kind of
-        // value; Scene 7's getScene7WordLines() measures wrapped *text* geometry, which
-        // can't be derived any other way, a different problem). 15 comfortably covers
-        // the common 16:9/16:10 desktop range with margin; tune live if needed on very
-        // wide ultrawide monitors.
-        const DISC_H_VH = 15;
-        // Full cross-frame traversal length: 100vh of frame plus a full DISC_H_VH
-        // margin on both the exit side and the reappear side, so a disc is always
-        // comfortably (not just barely) invisible at the loop seam.
-        const CYCLE_VH = 100 + 2 * DISC_H_VH;
-        // px of wheel delta for one full CYCLE_VH loop of continuous disc travel
-        // (~12.3px per vh) — paced similarly to SCENE9_EXIT_THRESHOLD's ~12px/vh
-        // gearing for the Scene9->10 lift. This is also the hard cap on
-        // scene10DiscProgress (see the sceneIndex===9 wheel branch below) — the user
-        // wants exactly ONE loop, not an infinite repeat. Capping rawVh at exactly
-        // CYCLE_VH is not arbitrary: since Y is periodic with period CYCLE_VH once past
-        // exit0, and segment 0 (pre-exit) is just the same periodic function's first
-        // slice, traveling exactly one full CYCLE_VH from rest always lands back at
-        // y=restVh for every disc regardless of its own restVh/direction (re-derived
-        // algebraically, not guessed) — so "one loop" naturally means "exit, reappear
-        // from the opposite edge, and coast back to exactly its own rest position."
-        const SCENE10_DISC_LOOP_THRESHOLD = 1600;
-
-        // Gap of no wheel/touch ticks before a paused-mid-gesture disc starts idle-swaying
-        // in place instead of sitting frozen — see startScene10DiscIdleSway below.
-        const SCENE10_DISC_IDLE_DELAY_MS = 250;
-
-        // Pure geometry, shared by applyScene10DiscMove (every tick) and
-        // startScene10DiscIdleSway (once, to find the sway's center) — deliberately
-        // extracted rather than duplicated, since this modulo/wrap math was re-derived
-        // algebraically (not guessed) and a second, slightly-off copy would be very hard
-        // to notice visually.
-        function scene10DiscOffsetVh(rawVh, dir, restVh) {
-            let y;
-            if (dir > 0) {
-                // moving down: exit0 = rawVh needed until the top edge clears
-                // (100 + DISC_H_VH), i.e. the whole disc is comfortably below the frame
-                const exit0 = (100 + DISC_H_VH) - restVh;
-                if (rawVh <= exit0) {
-                    y = restVh + rawVh;
-                } else {
-                    // looped past the bottom — reappear just above the top edge
-                    // (opposite edge from where it exited) and keep flowing down
-                    const cyclePos = (rawVh - exit0) % CYCLE_VH;
-                    y = -DISC_H_VH + cyclePos;
-                }
-            } else {
-                // moving up: exit0 = rawVh needed until the top edge clears -DISC_H_VH,
-                // i.e. the whole disc is comfortably above the frame
-                const exit0 = restVh + DISC_H_VH;
-                if (rawVh <= exit0) {
-                    y = restVh - rawVh;
-                } else {
-                    // looped past the top — reappear just below the bottom edge
-                    // and keep flowing up
-                    const cyclePos = (rawVh - exit0) % CYCLE_VH;
-                    y = (100 + DISC_H_VH) - cyclePos;
-                }
+        /* ===================== Scene 2: the step pyramid builds itself with the wheel (a scrub, below) ===================== */
+        // ✏️ 2026-11-19, from the ideas mock. Six tiers drawn into .scene2-pyramid's SVG (viewBox 600x330): each
+        // tier's outline draws itself, then its fill and coursing come in, while the tier count and the height
+        // climb (Djoser's pyramid stood about 62 m).
+        const PYRAMID_TIERS = 6;
+        const PYRAMID_HEIGHT_M = 62;
+        const SVG_NS = 'http://www.w3.org/2000/svg';
+        const scene2PyramidEl = document.querySelector('.scene2-pyramid');
+        const pyramidSvgEl = scene2PyramidEl.querySelector('svg');
+        const pyramidCountEl = scene2PyramidEl.querySelector('.scene2-pyramid-n');
+        const pyramidHeightEl = scene2PyramidEl.querySelector('.scene2-pyramid-h');
+        const pyramidHintEl = scene2PyramidEl.querySelector('.scene2-pyramid-hint');
+        const svgEl = (tag, attrs) => {
+            const n = document.createElementNS(SVG_NS, tag);
+            Object.entries(attrs).forEach(([k, v]) => n.setAttribute(k, v));
+            return n;
+        };
+        pyramidSvgEl.appendChild(svgEl('line', { class: 'ground', x1: 0, y1: 314, x2: 600, y2: 314 }));
+        const pyramidTiers = [];
+        for (let i = 0; i < PYRAMID_TIERS; i++) {
+            // yb: the tier's base line; hb / ht: half-widths at its base and top
+            const cx = 300, yb = 312 - i * 48, yt = yb - 46, hb = 282 - i * 38, ht = hb - 10;
+            const points = `${cx - hb},${yb} ${cx - ht},${yt} ${cx + ht},${yt} ${cx + hb},${yb}`;
+            const g = svgEl('g', {});
+            const fill = svgEl('polygon', { class: 'tier-fill', points });
+            const hatch = svgEl('g', { class: 'tier-hatch' });
+            for (const f of [0.25, 0.5, 0.75]) { // coursing lines across the tier
+                const y = yb - 46 * f, h = hb - (hb - ht) * f;
+                hatch.appendChild(svgEl('line', { x1: cx - h, y1: y, x2: cx + h, y2: y }));
             }
-            // The wrap's own CSS top/bottom already positions it at restVh; the caller
-            // adds this as the additional transform offset on top of that rest position.
-            return y - restVh;
-        }
-
-        function applyScene10DiscMove() {
-            updateScrollDebug('scene10-disc', scene10DiscProgress, SCENE10_DISC_LOOP_THRESHOLD);
-            const discT = scene10DiscProgress / SCENE10_DISC_LOOP_THRESHOLD;
-            const rawVh = discT * CYCLE_VH;
-            scene10DiscEls.forEach(({ el, dir, restVh }) => {
-                el.style.animation = 'none'; // release from the idle CSS bob loop
-                el.style.transform = `translateY(${scene10DiscOffsetVh(rawVh, dir, restVh)}vh)`;
-            });
-            armScene10DiscIdleSway();
-            setMotion('discFlow', discT);
-        }
-
-        // Hands control back to the CSS idle-bob loop once the drag fully unwinds back
-        // to 0 — mirrors resetScene1CoinRotation's rest-state handoff above. No geometry
-        // changes needed here: at progress===0, every disc's y-restVh is 0 regardless of
-        // how many loop cycles it has been through, so clearing the inline style and
-        // letting CSS's own top/bottom rest position take back over is exactly correct.
-        function resetScene10DiscMove() {
-            stopScene10DiscIdleSway();
-            scene10DiscProgress = 0;
-            scene10DiscEls.forEach(({ el }) => {
-                el.style.animation = '';
-                el.style.transform = '';
-            });
-        }
-
-        // Once the discs stop receiving fresh wheel/touch ticks for
-        // SCENE10_DISC_IDLE_DELAY_MS, they resume a small continuous sway centered on
-        // wherever scene10DiscProgress last left them (NOT restVh) instead of sitting
-        // frozen — armed on every applyScene10DiscMove() tick, canceled the instant a
-        // new tick arrives or the drag fully unwinds back to the CSS bob. This is the
-        // first requestAnimationFrame/idle-timer use in this file — everything else here
-        // is purely event-driven off wheel ticks — because it's the only way to animate
-        // continuously starting from an arbitrary scroll-driven position without a jump.
-        let scene10DiscIdleTimer = null;
-        let scene10DiscIdleRafId = null;
-
-        function stopScene10DiscIdleSway() {
-            if (scene10DiscIdleTimer !== null) { clearTimeout(scene10DiscIdleTimer); scene10DiscIdleTimer = null; }
-            if (scene10DiscIdleRafId !== null) { cancelAnimationFrame(scene10DiscIdleRafId); scene10DiscIdleRafId = null; }
-        }
-
-        function armScene10DiscIdleSway() {
-            stopScene10DiscIdleSway();
-            scene10DiscIdleTimer = setTimeout(startScene10DiscIdleSway, SCENE10_DISC_IDLE_DELAY_MS);
-        }
-
-        function startScene10DiscIdleSway() {
-            scene10DiscIdleTimer = null;
-            const rawVh = (scene10DiscProgress / SCENE10_DISC_LOOP_THRESHOLD) * CYCLE_VH;
-            const baseOffsets = scene10DiscEls.map(({ dir, restVh }) => scene10DiscOffsetVh(rawVh, dir, restVh));
-            const startTime = performance.now();
-            function frame(now) {
-                const elapsed = now - startTime;
-                scene10DiscEls.forEach(({ el, idleAmplitudeVh, idlePeriodMs }, i) => {
-                    const wobble = Math.sin((elapsed / idlePeriodMs) * Math.PI * 2) * idleAmplitudeVh;
-                    el.style.transform = `translateY(${baseOffsets[i] + wobble}vh)`;
-                });
-                scene10DiscIdleRafId = requestAnimationFrame(frame);
+            for (let r = 0; r < 4; r++) { // staggered block joints between the courses
+                const y1 = yb - 46 * (r / 4), y2 = yb - 46 * ((r + 1) / 4), h = hb - (hb - ht) * ((r + 0.5) / 4);
+                for (let x = cx - h + (r % 2 ? 17 : 34); x < cx + h - 8; x += 34) hatch.appendChild(svgEl('line', { x1: x, y1, x2: x, y2 }));
             }
-            scene10DiscIdleRafId = requestAnimationFrame(frame);
+            const out = svgEl('polygon', { class: 'tier-out', points });
+            g.append(fill, hatch, out);
+            pyramidSvgEl.appendChild(g);
+            pyramidTiers.push({ g, fill, hatch, out, len: 0 });
         }
 
-        scene6HitboxSledgeEl.addEventListener('click', () => {
-            playSfx('sledgeClick');
-            scene6PopupSledgeEl.classList.toggle('show');
-        });
+        // p: 0 = bare ground, 1 = all six tiers. Each tier takes a sixth: outline first, then fill.
+        function applyScene2Pyramid(p) {
+            pyramidTiers.forEach((t, k) => {
+                if (!t.len) {
+                    t.len = t.out.getTotalLength() || 1500;
+                    t.out.style.strokeDasharray = t.len;
+                }
+                const s = Math.max(0, Math.min(1, p * PYRAMID_TIERS - k));
+                const draw = Math.min(1, s / 0.65);
+                const fillIn = Math.max(0, Math.min(1, (s - 0.45) / 0.55));
+                t.out.style.strokeDashoffset = t.len * (1 - draw);
+                t.out.style.opacity = s > 0 ? 1 : 0;
+                t.fill.style.opacity = fillIn;
+                t.hatch.style.opacity = 0.55 * fillIn;
+                t.g.style.transform = `translateY(${(1 - s) ** 3 * 14}px)`; // each tier settles as it lands
+            });
+            pyramidCountEl.textContent = Math.min(PYRAMID_TIERS, Math.floor(p * PYRAMID_TIERS + 0.02));
+            pyramidHeightEl.textContent = Math.round(PYRAMID_HEIGHT_M * p);
+            pyramidHintEl.style.opacity = p > 0.02 ? 0 : '';
+        }
+        // ✏️ Scene 2's scrub has two parts (2026-11-19, the user: once the pyramid stands, the wheel drives the
+        // discs below). v runs 0 -> 1: up to SCENE2_SPLIT it builds the pyramid; past it the discs roll off to the
+        // right with the wheel, and when they are gone the next page comes (the leave in scrubs[1]).
+        // ✏️ Both halved on 2026-11-23 (the user: chapter 2 took far too many scrolls). 1100 was set because 600
+        // rolled too fast; if 550 feels too fast now, raise SCENE2_ROLL_SPAN alone.
+        const SCENE2_PYRAMID_SPAN = 450; // ✏️ px of wheel for the six tiers, about four or five notches
+        const SCENE2_ROLL_SPAN = 550;    // ✏️ px of wheel for the discs to roll off, about five or six notches
+        // ✏️ How long the discs take to glide one whole roll; a notch takes its share (about 200ms). The scrubs'
+        // usual SCRUB_FOLLOW_MS made each notch a dart. The pyramid keeps the usual. Halved with the spans.
+        const SCENE2_ROLL_FOLLOW_MS = 2000;
+        const SCENE2_SPLIT = SCENE2_PYRAMID_SPAN / (SCENE2_PYRAMID_SPAN + SCENE2_ROLL_SPAN);
+        // How much of the discs' full roll (GLYPH_OFF_VW) the wheel takes them: 0.8 is 88vw, just past the right
+        // edge for the leftmost disc (its stone shows from about 17vw), so the page turns as it leaves the screen
+        // rather than a notch later. The exit flourish rolls them the rest of the way, off screen.
+        const SCENE2_ROLL_TO = 0.8;
+        let scene2LastV = 0;
+        let scene2SkipGlyphs = false;
 
-        // Whole-span getBoundingClientRect() breaks down for Thai: its .scene4-word
-        // chunks are long (space-delimited phrase clusters, not single words) and
-        // routinely wrap across several visual lines inside one span. The bounding
-        // box of a wrapped span is the *union* of all those lines. Range.getClientRects()
-        // instead returns one rect per visual line fragment, so a wrapped Thai chunk
-        // yields one correctly-placed piece per line it actually spans.
-        //
-        // Each fragment comes back as a stretch of baseline: x0..x1 at height y, where y
-        // sits just under the letters (SCENE4_NIB_LINE_RATIO of the fragment's box) --
-        // where the quill tip should ride. .layer-feather is anchored by its tip in CSS,
-        // so setting left/top to this point puts the tip on the line.
+        function applyScene2Scrub(v) {
+            applyScene2Pyramid(Math.min(1, v / SCENE2_SPLIT));
+            const g = Math.max(0, (v - SCENE2_SPLIT) / (1 - SCENE2_SPLIT)) * SCENE2_ROLL_TO;
+            // The discs are the scrub's only past the split (or just on the way back from it); short of it they
+            // belong to their arrival roll, so the scrub leaves them alone. glyphTween.set keeps its value true.
+            if (!scene2SkipGlyphs && (g > 0 || scene2LastV > SCENE2_SPLIT)) glyphTween.set(g);
+            scene2LastV = v;
+        }
+        const scene2Tween = makeTween(applyScene2Scrub);
+        scene2Tween.set(0);
+
+        // Puts the scrub at v without touching the discs (they stay where the leave or a flourish put them).
+        function setScene2Quietly(v) {
+            scene2SkipGlyphs = true;
+            scene2Tween.set(v);
+            scene2SkipGlyphs = false;
+        }
+
+        // Size the pyramid to the band between the text block and the row of glyph discs: about 290px tall at
+        // 1440x900 but about 140px at 1280x720, so a fixed size hits one or the other. offsetTop/offsetHeight
+        // ignore transforms, so the discs' roll and the text's arrival don't throw it off.
+        const GLYPH_TOP_PAD = 0.2685; // mayan_glyph_disc.webp: the transparent rows above the disc, as a share of its height
+        const scene2TextEl = document.querySelector('.scene2-text');
+        const scene2PyramidMetaEl = scene2PyramidEl.querySelector('.scene2-pyramid-meta');
+
+        function fitScene2Pyramid() {
+            const glyph = glyphEls[1];
+            if (!glyph.offsetHeight) return; // its image hasn't loaded yet; its load calls this again
+            const narrow = window.innerWidth <= 700;
+            const textBottom = scene2TextEl.offsetTop + scene2TextEl.offsetHeight;
+            const discTop = glyph.offsetTop + glyph.offsetHeight * GLYPH_TOP_PAD;
+            const gap = Math.max(10, window.innerHeight * 0.025);
+            const metaH = narrow ? scene2PyramidMetaEl.offsetHeight + 6 : 0; // phones keep the counter under the base
+            // the tiers fill y 24..314 of the 600x330 viewBox
+            const fitW = (discTop - textBottom - 2 * gap - metaH) / (290 / 600);
+            const w = Math.max(90, Math.min(window.innerWidth * (narrow ? 0.62 : 0.4), fitW));
+            scene2PyramidEl.style.width = `${w.toFixed(1)}px`;
+            scene2PyramidEl.style.top = `${(textBottom + gap - w * 24 / 600).toFixed(1)}px`;
+        }
+        window.addEventListener('resize', fitScene2Pyramid);
+        if (document.fonts) document.fonts.ready.then(fitScene2Pyramid);
+        glyphEls[1].addEventListener('load', fitScene2Pyramid);
+        fitScene2Pyramid();
+
+        /* ===================== Scene 3: one beat brings the second pyramid ===================== */
+        let subTransitioning = false;
+        const scene3FigEls = Array.from(scene3FiguresEl.querySelectorAll('.scene3-fig'));
+
+        function goToSubSlide(newIndex) {
+            if (subTransitioning || newIndex === scene3SlideIndex) return;
+            playSfx('slideChange'); // the one place a scene changes without moving the track
+            subTransitioning = true;
+            scene3SlideIndex = newIndex;
+            TimelineNav.setYear(2, SCENE3_SLIDE_YEARS[scene3SlideIndex]);
+            // ✏️ El Castillo slides in over Giza (css/chapter2.css, .scene3-figures.scene3-show-2)
+            scene3FiguresEl.classList.toggle('scene3-show-2', scene3SlideIndex === 1);
+            debug('scene3-beat', scene3SlideIndex, 1);
+            setTimeout(() => { subTransitioning = false; }, SUB_TRANSITION_MS);
+        }
+
+        // Back to Giza alone at once, without the slide (the ribbon starting the page over).
+        function resetSubSlide() {
+            if (scene3SlideIndex === 0) return;
+            scene3SlideIndex = 0;
+            scene3FigEls.forEach((el) => { el.style.transition = 'none'; });
+            scene3FiguresEl.classList.remove('scene3-show-2');
+            void scene3FiguresEl.offsetWidth;
+            scene3FigEls.forEach((el) => { el.style.transition = ''; });
+            TimelineNav.setYear(2, SCENE3_SLIDE_YEARS[0]);
+        }
+
+        /* ===================== Scene 4: the feather writes the caption with the wheel (a scrub, below) ===================== */
+        // Whole-span getBoundingClientRect() breaks down for Thai: a .scene4-word can wrap across lines, and
+        // its bounding box is then the union of all of them. Range.getClientRects() returns one rect per visual
+        // line fragment instead. Each fragment becomes a stretch of baseline x0..x1 at height y (just under the
+        // letters, SCENE4_NIB_LINE_RATIO of the box), where the quill tip rides: .layer-feather is anchored by
+        // its tip in CSS, so left/top at that point puts the tip on the line.
         const SCENE4_NIB_LINE_RATIO = 0.78;
         const SCENE4_LINE_Y_TOLERANCE = 8; // px; fragments within this band count as the same line
+        // Dropping to the next line is charged this much path instead of its real diagonal length, so the
+        // move back to the left edge is quick, like a hand returning.
+        const SCENE4_LINE_RETURN_COST = 60;
 
         function getScene4LineFragmentsFrom(wordEls) {
             const sceneRect = scene4El.getBoundingClientRect();
@@ -1526,9 +1460,8 @@ document.addEventListener('DOMContentLoaded', async () => {
             wordEls.forEach((el, wordIndex) => {
                 const range = document.createRange();
                 range.selectNodeContents(el);
-                // A chunk holding the highlighted name has a nested span, and the range then
-                // reports that span's box AND its text box -- the same stretch twice. Merge
-                // every rect on the same visual line into one, so the tip never doubles back.
+                // A chunk holding the highlighted name reports the nested span's box AND its text box -- the
+                // same stretch twice. Merge every rect on one visual line, so the tip never doubles back.
                 const merged = [];
                 Array.from(range.getClientRects()).forEach((r) => {
                     if (r.width === 0) return;
@@ -1552,13 +1485,8 @@ document.addEventListener('DOMContentLoaded', async () => {
             return fragments;
         }
 
-        // The tip's path writes every fragment left to right (its start point, then its
-        // end point). Distance along the path is what the scroll drives, so a long line
-        // takes longer to write than a short one. Dropping to the next line is charged a
-        // small fixed cost instead of its real (long, diagonal) length, so the move back
-        // to the left edge is quick, like a hand returning, and doesn't eat the gesture.
-        const SCENE4_LINE_RETURN_COST = 60; // px of path charged for each drop to the next line
-
+        // The tip writes every fragment left to right; distance along that path is what the beat drives,
+        // so a long line takes longer to write than a short one.
         function buildScene4FeatherPath(fragments) {
             const points = []; // { x, y, dist }
             const wordStartDist = []; // path distance at which each word's first fragment starts
@@ -1578,12 +1506,22 @@ document.addEventListener('DOMContentLoaded', async () => {
             return { points, wordStartDist, total: dist };
         }
 
-        function applyScene4FeatherTransform() {
-            updateScrollDebug('scene4-feather', scene4FeatherProgress, SCENE4_FEATHER_THRESHOLD);
+        // Measured when the beat starts (the page is at rest by then) and kept for the run.
+        let scene4FeatherPath = null;
+
+        function applyScene4Feather(t) {
+            debug('scene4-feather', t, 1);
             const wordEls = Array.from(scene4BodyEl.querySelectorAll('.scene4-word'));
-            const { points, wordStartDist, total } = buildScene4FeatherPath(getScene4LineFragmentsFrom(wordEls));
+            if (t <= 0) {
+                scene4FeatherEl.style.left = ''; // back to its decorative CSS rest spot by the title
+                scene4FeatherEl.style.top = '';
+                wordEls.forEach((el) => el.classList.remove('is-revealed'));
+                setMotion('featherWrite', 0);
+                return;
+            }
+            if (!scene4FeatherPath) scene4FeatherPath = buildScene4FeatherPath(getScene4LineFragmentsFrom(wordEls));
+            const { points, wordStartDist, total } = scene4FeatherPath;
             if (!points.length) return;
-            const t = scene4FeatherProgress / SCENE4_FEATHER_THRESHOLD;
             const s = t * total;
             // Last point at or before s, interpolated toward the next one.
             let i = 0;
@@ -1594,719 +1532,1170 @@ document.addEventListener('DOMContentLoaded', async () => {
             const localT = span > 0 ? Math.min(1, (s - a.dist) / span) : 0;
             scene4FeatherEl.style.left = `${a.x + (b.x - a.x) * localT}px`;
             scene4FeatherEl.style.top = `${a.y + (b.y - a.y) * localT}px`;
-
-            // Reveal each word once the tip reaches its start, fading words back out
-            // again on a reverse (retrace) gesture.
+            // Each word shows once the tip reaches its start, and goes again when the feather writes back.
             wordEls.forEach((el, wi) => {
-                el.classList.toggle('is-revealed', t > 0 && wordStartDist[wi] !== undefined && s >= wordStartDist[wi]);
+                el.classList.toggle('is-revealed', wordStartDist[wi] !== undefined && s >= wordStartDist[wi]);
             });
             setMotion('featherWrite', t);
         }
+        const featherTween = makeTween(applyScene4Feather);
 
-        function enterScene4Forward() {
-            scene4FeatherProgress = 0;
-            scene4SphinxProgress = 0;
-            scene4ExitProgress = 0;
-            scene5PharaohProgress = 0;
-            // Arrived at Scene 4 — the Scene 3<->4 lift is fully behind us, parked at
-            // its "arrived here" rest value so a return gesture has something to pull
-            // down from (mirrors scene2GlyphProgress's convention on Scene 3 arrival).
-            scene3ExitProgress = SCENE3_EXIT_THRESHOLD;
-            scene4FeatherEl.style.left = ''; // back to its decorative CSS rest spot near the title
-            scene4FeatherEl.style.top = '';
-            scene4BodyEl.querySelectorAll('.scene4-word.is-revealed').forEach((el) => {
-                el.classList.remove('is-revealed'); // words persist across visits; hide them again
-            });
-            scene4SphinxEl.style.transform = ''; // back to its default (hidden-left) CSS position
-            applyScene5PharaohSlide(0); // nemes figures parked off-screen, ready for the post-arrival slide-in gesture
-            scene4ScrollEl.classList.remove('is-unfurling');
-            void scene4ScrollEl.offsetWidth; // force reflow so the animation restarts if replayed
-            scene4ScrollEl.classList.add('is-unfurling');
-            scene4Unfurling = true;
+        /* ===================== Scene 5: one beat slides the nemes figures in ===================== */
+        // Only the two pharaoh_nemes.webp figures move; the khepresh pair arrives with the page.
+        const NEMES_SLIDE_VW = 30; // clears the viewport from their rest positions (left 5%, right 10%)
+
+        function applyScene5PharaohSlide(t) {
+            debug('scene5-beat', t, 1);
+            const offsetVw = (1 - t) * NEMES_SLIDE_VW;
+            nemesLeftEl.style.transform = `translateX(-${offsetVw}vw)`;
+            nemesRightEl.style.transform = `scaleX(-1) translateX(-${offsetVw}vw)`; // the CSS mirror, which an inline transform replaces
+            setMotion('pharaohEnter', t);
         }
+        const nemesTween = makeTween(applyScene5PharaohSlide);
+        nemesTween.set(0);
 
-        function enterScene4Backward() {
-            scene4Unfurling = false;
-            // Still on the Scene-4 side of the Scene 3<->4 lift, same as forward entry.
-            scene3ExitProgress = SCENE3_EXIT_THRESHOLD;
-            // Resuming an already-fully-read Scene 4 — feather and sphinx park at
-            // their "fully forward" state immediately (mirrors Scene 2/3's glyphs
-            // staying parked at their fully-exited rest value), so a return gesture
-            // pulls the sphinx back out first, then retraces the feather.
-            scene4FeatherProgress = SCENE4_FEATHER_THRESHOLD;
-            applyScene4FeatherTransform();
-            scene4SphinxProgress = SCENE4_SPHINX_THRESHOLD;
-            applyScene4SphinxTransform();
-            // Exit-lift is different: unlike feather/sphinx (self-contained elements),
-            // it drives the *shared* track, and Scene 4's own rest position (-300vh,
-            // just snapped to by goToScene) already **is** its "0" state — parking it
-            // at max here would fight the snap that just happened and immediately
-            // yank the track back toward Scene 5 on the very next tick.
-            scene4ExitProgress = 0;
-            scene5PharaohProgress = 0;
-            applyScene5PharaohSlide(0); // nemes figures parked off-screen, ready for the post-arrival slide-in gesture
+        /* ===================== Scene 6: the orator waves as the page arrives ===================== */
+        const ARM_WAVE_FREQ = 3; // full waves over the run
+        const ARM_WAVE_AMPLITUDE_DEG = 18;
+
+        function applyScene6Arm(t) {
+            scene6ArmEl.style.transform = `rotate(${Math.sin(t * ARM_WAVE_FREQ * Math.PI * 2) * ARM_WAVE_AMPLITUDE_DEG}deg)`;
         }
+        const armTween = makeTween(applyScene6Arm);
 
-        // Scene 11's closing sentence rises into place under the scroll itself instead of
-        // fading in on a timer — the same "the scroll IS the animation" idea as every other
-        // gesture in this chapter, and started as a direct mirror of Chapter 1's ending (see
-        // "Scene 1.5 Ending Text floats up" in js/chapter1.js, which drives a 50 -> -100px
-        // travel off its scroll progress). The end point was pulled down to -50px on request
-        // — Chapter 1's -100px sat too high here — so the two chapters no longer share the
-        // exact travel, only the mechanism.
-        let scene11TextProgress = 0;
-        const SCENE11_TEXT_THRESHOLD = 1200; // px of wheel delta for the full rise -- matches the SCENE7/8/9 exit thresholds
-
-        function applyScene11Text() {
-            updateScrollDebug('scene11-text', scene11TextProgress, SCENE11_TEXT_THRESHOLD);
-            const t = scene11TextProgress / SCENE11_TEXT_THRESHOLD;
-            // Fade completes at 80% of the travel, so the last stretch is pure movement
-            // and the sentence is fully readable before it stops.
-            scene11TextEl.style.opacity = mapRange(t, 0, 0.8, 0, 1);
-            const y = mapRange(t, 0, 1, 50, -50);
-            // The CSS resting transform is translate(-50%, -50%) and an inline transform
-            // REPLACES it outright, so the centring has to be reproduced here rather than
-            // just the offset -- same trap as Scene 8's mirrored sphinx.
-            scene11TextEl.style.transform = `translate(-50%, calc(-50% + ${y}px))`;
-        }
-
-        // Both arrival directions do the same thing: park the sentence hidden and low,
-        // ready for the gesture to run again. Arriving forward is not special any more --
-        // it used to replay a CSS fade-in and needed a forced reflow to do so.
-        function resetScene11Text() {
-            scene11TextProgress = 0;
-            applyScene11Text();
-        }
-
-        scene4ScrollEl.addEventListener('animationend', (e) => {
-            if (e.animationName !== 'scene4-scroll-unfurl') return;
-            scene4Unfurling = false;
+        scene6HitboxSledgeEl.addEventListener('click', () => {
+            playSfx('sledgeClick');
+            scene6PopupSledgeEl.classList.toggle('show');
         });
 
-        function handleScene4Boundary(e) {
-            if (scene4Unfurling) return;
+        /* ===================== Scene 7: the text arrives line by line; one beat tips the title ===================== */
+        const SCENE7_LINE_Y_TOLERANCE = 8;  // px; words within this band count as the same line
+        const SCENE7_TEXT_START_MS = 700;   // the first line starts after the title and pictures
+        const SCENE7_LINE_STAGGER_MS = 380;
+        const SCENE7_WORD2_TILT_DEG = 15;
+        const SCENE7_TILT_MS = 900;         // keep in sync with .scene7-title-word2's CSS transition
 
-            // A return-to-Scene-3 gesture is mid-flight whenever scene3ExitProgress
-            // isn't sitting at its "arrived at Scene 4" rest value; it takes top
-            // priority over everything below, same idea as the Scene 2/3 boundary.
-            if (scene3ExitProgress !== SCENE3_EXIT_THRESHOLD) {
-                scene3ExitProgress = Math.max(0, Math.min(SCENE3_EXIT_THRESHOLD, scene3ExitProgress + e.deltaY));
-                applyScene3Exit();
-                if (scene3ExitProgress <= 0) goToScene(2);
-                return;
-            }
-
-            // Whichever phase already has live progress keeps priority, so reversing
-            // mid-gesture unwinds it instead of fighting an earlier phase (same idea
-            // as handleScene2Boundary above). Order: exit-lift, then sphinx, then the
-            // feather trace — mirroring the forward order they're completed in.
-            if (scene4ExitProgress > 0) {
-                scene4ExitProgress = Math.max(0, Math.min(SCENE4_EXIT_THRESHOLD, scene4ExitProgress + e.deltaY));
-                applyScene4Exit();
-                if (scene4ExitProgress >= SCENE4_EXIT_THRESHOLD) goToScene(4);
-                return;
-            }
-
-            if (scene4SphinxProgress > 0) {
-                scene4SphinxProgress = Math.max(0, Math.min(SCENE4_SPHINX_THRESHOLD, scene4SphinxProgress + e.deltaY));
-                applyScene4SphinxTransform();
-                if (scene4SphinxProgress >= SCENE4_SPHINX_THRESHOLD && e.deltaY > 0) {
-                    scene4ExitProgress = Math.min(SCENE4_EXIT_THRESHOLD, e.deltaY);
-                    applyScene4Exit();
-                    if (scene4ExitProgress >= SCENE4_EXIT_THRESHOLD) goToScene(4);
+        // A .scene7-word can wrap across two lines in Thai, so each word is bucketed by where it starts.
+        function getScene7WordLines() {
+            const wordEls = Array.from(scene7TextEl.querySelectorAll('.scene7-word'));
+            let lineY = null;
+            let lineIndex = -1;
+            return wordEls.map((el) => {
+                const range = document.createRange();
+                range.selectNodeContents(el);
+                const rect = range.getClientRects()[0] || el.getBoundingClientRect();
+                if (lineY === null || Math.abs(rect.top - lineY) > SCENE7_LINE_Y_TOLERANCE) {
+                    lineY = rect.top;
+                    lineIndex++;
                 }
+                return { el, lineIndex };
+            });
+        }
+
+        // Returns when the last line has finished, which is when the page counts as arrived.
+        function revealScene7Text() {
+            const wordLines = getScene7WordLines();
+            let last = 0;
+            wordLines.forEach(({ el, lineIndex }) => {
+                const delay = SCENE7_TEXT_START_MS + lineIndex * SCENE7_LINE_STAGGER_MS;
+                last = Math.max(last, delay);
+                el.style.transition = `opacity 900ms ease-out ${delay}ms`;
+                el.style.opacity = '1';
+            });
+            return last + 900;
+        }
+
+        let scene7Tilted = false;
+        let scene7TiltBusyUntil = 0;
+
+        function setScene7Tilt(on) {
+            scene7Tilted = on;
+            scene7TitleWord2El.style.transform = on ? `rotate(${SCENE7_WORD2_TILT_DEG}deg)` : 'rotate(0deg)';
+            scene7TiltBusyUntil = performance.now() + SCENE7_TILT_MS;
+            debug('scene7-beat', on ? 1 : 0, 1);
+        }
+
+        /* ===================== Scene 8: a cylinder seal rolls along the clay under the quote ===================== */
+        // ✏️ 2026-11-22, the user's pick F from output/ch2-redesign/s8-props-mock.html (strip height 9.5dvh, in
+        // css/chapter2.css). A real seal (Met 323995) rolls across a strip of clay once the quote is in, and its
+        // impression appears behind it. The seal shows the side whose carving it is pressing at that moment: its
+        // four photographed sides are crossfaded by how far it has turned. It rolls once with the page's arrival;
+        // a click on the strip rolls it again. Reduced motion shows it already rolled. No sound yet.
+        // (The two sphinxes that parted like a door as this page left were taken off the same day.)
+        const scene8StripEl = sceneEls[7].querySelector('.scene8-seal-strip');
+        const scene8BandEl = sceneEls[7].querySelector('.scene8-seal-band');
+        const scene8SealEl = sceneEls[7].querySelector('.scene8-seal');
+        const scene8SealSideEls = Array.from(scene8SealEl.querySelectorAll('img'));
+        const scene8SealCaptionEl = sceneEls[7].querySelector('.scene8-seal-caption');
+        const SCENE8_SEAL_AFTER_MS = 2500; // the quote's own arrival (1500ms delay + 900ms fade) before it rolls
+        // Where each photographed side's carving sits in one turn of the impression (0..1, left to right): the
+        // inscription, the goddess with raised hands, the worshipper, the seated figure under the crescent.
+        const SCENE8_SEAL_SIDE_PHASE = [0.18, 0.39, 0.58, 0.83];
+        const SCENE8_SEAL_TURN_OF_BAND = 859 / 560; // one turn of the impression is this many strip heights long
+        const scene8SealStill = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        let scene8SealTurns = 1; // how many turns the whole strip takes, measured when a roll starts
+        let scene8SealTimer = null;
+
+        // Shows the two sides nearest the phase, the nearer one on the bottom at full strength.
+        function turnScene8Seal(phase) {
+            phase = ((phase % 1) + 1) % 1;
+            const w = SCENE8_SEAL_SIDE_PHASE.map((c) => {
+                let d = Math.abs(phase - c);
+                d = Math.min(d, 1 - d);
+                return Math.max(0, 1 - d / 0.2);
+            });
+            const [a, b] = [0, 1, 2, 3].sort((i, j) => w[j] - w[i]);
+            scene8SealSideEls.forEach((img, i) => {
+                img.style.zIndex = i === a ? 1 : i === b ? 2 : 0;
+                img.style.opacity = i === a ? 1 : i === b ? (w[b] / (w[a] + w[b] || 1)).toFixed(3) : 0;
+            });
+        }
+
+        // p 0..1: how far along the strip the seal has rolled. In % so a resized window keeps it in place.
+        function applyScene8SealRoll(p) {
+            scene8SealEl.style.left = `${p * 100}%`;
+            turnScene8Seal(p * scene8SealTurns);
+            scene8BandEl.style.clipPath = `inset(0 ${(1 - p) * 100}% 0 0)`;
+        }
+        const scene8SealTween = makeTween(applyScene8SealRoll);
+
+        function rollScene8Seal() {
+            clearTimeout(scene8SealTimer);
+            scene8SealEl.getAnimations().forEach((a) => a.cancel());
+            scene8SealCaptionEl.classList.remove('is-shown');
+            const stripW = scene8StripEl.clientWidth;
+            if (!stripW) return; // hidden with the quote (phones)
+            scene8SealTurns = stripW / (scene8StripEl.clientHeight * SCENE8_SEAL_TURN_OF_BAND);
+            scene8SealEl.style.opacity = '1';
+            const lift = () => scene8SealEl.animate([{ transform: 'none' }, { transform: 'translate(6%, -14%) rotate(4deg)' }],
+                { duration: scene8SealStill ? 0 : 500, easing: 'ease-out', fill: 'forwards' });
+            if (scene8SealStill) {
+                scene8SealTween.set(1);
+                lift();
+                scene8SealCaptionEl.classList.add('is-shown');
                 return;
             }
+            scene8SealTween.set(0);
+            // set down on the clay, then rolled
+            scene8SealEl.animate([{ transform: 'translateY(-40%)', opacity: 0 }, { transform: 'none', opacity: 1 }],
+                { duration: 420, easing: 'cubic-bezier(0.3, 1.3, 0.6, 1)' });
+            scene8SealTimer = setTimeout(() => {
+                scene8SealTween.go(1, Math.min(3600, Math.max(2000, stripW * 6)), ease.inOutSine, () => {
+                    lift();
+                    scene8SealCaptionEl.classList.add('is-shown');
+                });
+            }, 450);
+        }
+        scene8StripEl.addEventListener('click', rollScene8Seal);
 
-            scene4FeatherProgress = Math.max(0, Math.min(SCENE4_FEATHER_THRESHOLD, scene4FeatherProgress + e.deltaY));
-            applyScene4FeatherTransform();
-            if (scene4FeatherProgress >= SCENE4_FEATHER_THRESHOLD && e.deltaY > 0) {
-                scene4SphinxProgress = Math.min(SCENE4_SPHINX_THRESHOLD, e.deltaY);
-                applyScene4SphinxTransform();
-            } else if (scene4FeatherProgress <= 0 && e.deltaY < 0) {
-                // Fresh return-gesture start into Scene 3 (was an instant goToScene(2)).
-                scene3ExitProgress = Math.max(0, SCENE3_EXIT_THRESHOLD + e.deltaY);
-                applyScene3Exit();
-                if (scene3ExitProgress <= 0) goToScene(2);
+        /* ===================== Scene 9: the stones you walk up to, and the paper that leaves with you ===================== */
+        // ✏️ 2026-11-22, the user's pick from output/ch2-redesign/s9-fx-mock.html (A, C, D and E there, at the
+        // mock's default numbers). The page says stone can't be moved -- whoever wants to read it walks up to it --
+        // and the next page is the papyrus you can carry, so:
+        //   - the walk (a scrub, below): scrolling down walks you up to the frames. The gallery grows round the
+        //     middle of the group, and Hammurabi's words, blurred from afar, come sharp once you are close;
+        //   - the chisel: once the page is in, "ศิลาจารึก" is cut one letter at a time, chips flying (arrive);
+        //   - too heavy to lift: click a frame and it strains, trembles and drops back with a thud and dust;
+        //   - the exit: as the page leaves for Scene 10 the frames fall, the page shakes, and a papyrus floats
+        //     down onto Scene 10's scroll (playExitFlourish); coming back lifts them into place again.
+        // The chisel's tink and the thud are made with Web Audio (no files for them yet), silent when muted.
+        // Reduced motion keeps only the walk. The frames must stay direct children of the gallery (Scene 9 is out
+        // of DEPTH_PAGES): the frame maths below reads their offsets inside it.
+        const scene9El = sceneEls[8];
+        const scene9GalleryEl = scene9El.querySelector('.scene9-gallery');
+        const scene9FrameEls = Array.from(scene9GalleryEl.querySelectorAll('.scene9-frame'));
+        const scene9GlyphEls = Array.from(scene9El.querySelectorAll('.scene9-glyph'));
+        const scene9NoteEl = scene9El.querySelector('.scene9-heavy-note');
+        const scene9Still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const SCENE9_ZOOM = 1.6;             // ✏️ how close the walk gets: the gallery's scale at the end
+        const SCENE9_WALK_SPAN = 600;        // ✏️ px of wheel for the whole walk (1200 until 2026-11-23)
+        const SCENE9_CHISEL_MS = 260;        // ✏️ per letter
+        const SCENE9_CHISEL_AFTER_MS = 1400; // into the arrival, as the label fades in
+        const SCENE9_FALL_MS = 650;          // ✏️ how long the frames take to fall
+        const SCENE9_SHAKE_PX = 4;           // ✏️ how hard the page shakes as they land
+        const SCENE9_LIFT_MS = 1150;
+        const SCENE9_DROP_DELAYS = [60, 0, 120, 30]; // ms per frame, so they don't fall as one
+        const SCENE9_DROP_TILTS = [-7, 5, -3, 8];    // deg each frame tips as it falls
+        // Each frame's painted part inside its 1920x1080 padded canvas (the alpha bounding box), as fractions.
+        const SCENE9_BOXES = [[658, 310, 1263, 769], [709, 221, 1211, 858], [667, 158, 1253, 923], [713, 226, 1207, 854]]
+            .map(([x0, y0, x1, y1]) => ({ x: x0 / 1920, y: y0 / 1080, w: (x1 - x0) / 1920, h: (y1 - y0) / 1080 }));
+
+        const scene9FxEl = document.createElement('div');
+        scene9FxEl.className = 'scene9-fx-layer';
+        scene9FxEl.setAttribute('aria-hidden', 'true');
+        document.body.appendChild(scene9FxEl);
+
+        let scene9Scale = 1; // the gallery's scale right now (the walk)
+
+        // A frame's angle on screen: its CSS rotate() plus whatever the rotate property adds (arrival, lift, fall).
+        function scene9AngleOf(f) {
+            const cs = getComputedStyle(f);
+            const m = new DOMMatrixReadOnly(cs.transform === 'none' ? undefined : cs.transform);
+            let a = Math.atan2(m.b, m.a);
+            if (cs.rotate && cs.rotate !== 'none') a += parseFloat(cs.rotate) * Math.PI / 180;
+            return a;
+        }
+
+        // viewport point -> the frame's own untransformed box (px from its top-left)
+        function scene9ToLocal(f, px, py) {
+            const r = f.getBoundingClientRect();
+            const th = -scene9AngleOf(f);
+            const dx = (px - (r.left + r.width / 2)) / scene9Scale;
+            const dy = (py - (r.top + r.height / 2)) / scene9Scale;
+            return {
+                x: dx * Math.cos(th) - dy * Math.sin(th) + f.offsetWidth / 2,
+                y: dx * Math.sin(th) + dy * Math.cos(th) + f.offsetHeight / 2,
+            };
+        }
+
+        // the frame's own box -> viewport point
+        function scene9ToViewport(f, lx, ly) {
+            const r = f.getBoundingClientRect();
+            const th = scene9AngleOf(f);
+            const dx = (lx - f.offsetWidth / 2) * scene9Scale;
+            const dy = (ly - f.offsetHeight / 2) * scene9Scale;
+            return {
+                x: r.left + r.width / 2 + dx * Math.cos(th) - dy * Math.sin(th),
+                y: r.top + r.height / 2 + dx * Math.sin(th) + dy * Math.cos(th),
+            };
+        }
+
+        // The topmost frame whose painted part (not its transparent padding) is under a viewport point, or -1.
+        function scene9FrameAt(px, py) {
+            const order = scene9FrameEls.map((f, i) => i)
+                .sort((a, b) => (+getComputedStyle(scene9FrameEls[b]).zIndex || 0) - (+getComputedStyle(scene9FrameEls[a]).zIndex || 0));
+            for (const i of order) {
+                const f = scene9FrameEls[i];
+                const p = scene9ToLocal(f, px, py);
+                const b = SCENE9_BOXES[i];
+                const W = f.offsetWidth;
+                const H = f.offsetHeight;
+                if (p.x >= b.x * W && p.x <= (b.x + b.w) * W && p.y >= b.y * H && p.y <= (b.y + b.h) * H) return i;
+            }
+            return -1;
+        }
+
+        // ---- sound: made here, no files; silent when muted ----
+        let scene9Ac = null;
+        function scene9Audio() {
+            if (isMuted()) return null;
+            try {
+                scene9Ac = scene9Ac || new (window.AudioContext || window.webkitAudioContext)();
+                if (scene9Ac.state === 'suspended') scene9Ac.resume();
+                return scene9Ac;
+            } catch (err) {
+                return null;
+            }
+        }
+        // A wheel turn doesn't count as a gesture that may start sound; a click, a key or a tap does.
+        ['pointerdown', 'keydown', 'touchend'].forEach((t) => window.addEventListener(t, () => scene9Audio(), { passive: true }));
+
+        function scene9Noise(c, secs) {
+            const b = c.createBuffer(1, Math.ceil(c.sampleRate * secs), c.sampleRate);
+            const d = b.getChannelData(0);
+            for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+            return b;
+        }
+
+        // the chisel striking: a short metallic ring over a hiss
+        function scene9Tink() {
+            const c = scene9Audio();
+            if (!c) return;
+            const t = c.currentTime;
+            const g = c.createGain();
+            g.gain.setValueAtTime(0.0001, t);
+            g.gain.exponentialRampToValueAtTime(0.22, t + 0.004);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+            g.connect(c.destination);
+            [2650, 3990, 5300].forEach((hz, k) => {
+                const o = c.createOscillator();
+                o.frequency.value = hz * (0.97 + Math.random() * 0.06);
+                const og = c.createGain();
+                og.gain.value = [1, 0.5, 0.25][k];
+                o.connect(og).connect(g);
+                o.start(t);
+                o.stop(t + 0.18);
+            });
+            const n = c.createBufferSource();
+            n.buffer = scene9Noise(c, 0.05);
+            const hp = c.createBiquadFilter();
+            hp.type = 'highpass';
+            hp.frequency.value = 3000;
+            const ng = c.createGain();
+            ng.gain.setValueAtTime(0.25, t);
+            ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
+            n.connect(hp).connect(ng).connect(c.destination);
+            n.start(t);
+        }
+
+        // stone landing: a falling low tone under a muffled crunch
+        function scene9Thud(power) {
+            const c = scene9Audio();
+            if (!c) return;
+            const t = c.currentTime;
+            const o = c.createOscillator();
+            o.type = 'sine';
+            o.frequency.setValueAtTime(95, t);
+            o.frequency.exponentialRampToValueAtTime(38, t + 0.35);
+            const g = c.createGain();
+            g.gain.setValueAtTime(0.0001, t);
+            g.gain.exponentialRampToValueAtTime(0.7 * power, t + 0.01);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + 0.5);
+            o.connect(g).connect(c.destination);
+            o.start(t);
+            o.stop(t + 0.55);
+            const n = c.createBufferSource();
+            n.buffer = scene9Noise(c, 0.4);
+            const lp = c.createBiquadFilter();
+            lp.type = 'lowpass';
+            lp.frequency.value = 500;
+            const ng = c.createGain();
+            ng.gain.setValueAtTime(0.5 * power, t);
+            ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.4);
+            n.connect(lp).connect(ng).connect(c.destination);
+            n.start(t);
+        }
+
+        // dust puffs rising round a viewport point
+        function scene9Dust(x, y, count, spread) {
+            for (let k = 0; k < count; k++) {
+                const d = document.createElement('div');
+                d.className = 'scene9-dust';
+                const size = 24 + Math.random() * 46;
+                d.style.width = `${size}px`;
+                d.style.height = `${size}px`;
+                scene9FxEl.appendChild(d);
+                const sx = x + (Math.random() - 0.5) * spread;
+                const ex = sx + (sx < x ? -1 : 1) * (30 + Math.random() * 90);
+                const ey = y - 20 - Math.random() * 50;
+                d.animate([
+                    { transform: `translate(${sx - size / 2}px, ${y - size / 2}px) scale(0.4)`, opacity: 0 },
+                    { opacity: 1, offset: 0.15 },
+                    { transform: `translate(${ex - size / 2}px, ${ey - size / 2}px) scale(1.6)`, opacity: 0 },
+                ], { duration: 900 + Math.random() * 600, easing: 'cubic-bezier(0.2, 0.8, 0.3, 1)' }).onfinish = () => d.remove();
             }
         }
 
-        function handleScene1Boundary(e) {
-            const wantsForward = e.deltaY > 0;
+        function shakeScene9(px) {
+            scene9El.animate([
+                { translate: '0 0' }, { translate: `${px}px ${-px * 0.7}px` }, { translate: `${-px * 0.8}px ${px * 0.5}px` },
+                { translate: `${px * 0.4}px ${-px * 0.3}px` }, { translate: '0 0' },
+            ], { duration: 360, easing: 'ease-out' });
+        }
 
-            // A Scene-1-to-2 lift gesture is mid-flight whenever scene1ExitProgress
-            // isn't sitting at rest (0); it takes top priority over everything below,
-            // same idea as the Scene 3/4, Scene 4/5, and Scene 5/6 boundaries above.
-            if (sceneIndex === 0 && scene1ExitProgress > 0) {
-                scene1ExitProgress = Math.max(0, Math.min(SCENE1_EXIT_THRESHOLD, scene1ExitProgress + e.deltaY));
-                applyScene1Exit();
-                if (scene1ExitProgress >= SCENE1_EXIT_THRESHOLD) goToScene(1);
+        // ---- the walk: w = 0 where you stand, 1 up close ----
+        // T is the middle of the group of frames (their painted parts) in the gallery's own px; S is where it ends
+        // up, the middle of the screen a little low.
+        function scene9WalkGeometry() {
+            const pts = scene9FrameEls.map((f, i) => ({
+                cx: f.offsetLeft + f.offsetWidth / 2,
+                cy: f.offsetTop + f.offsetHeight / 2,
+                hw: SCENE9_BOXES[i].w * f.offsetWidth / 2,
+                hh: SCENE9_BOXES[i].h * f.offsetHeight / 2,
+            }));
+            const x0 = Math.min(...pts.map((p) => p.cx - p.hw));
+            const x1 = Math.max(...pts.map((p) => p.cx + p.hw));
+            const y0 = Math.min(...pts.map((p) => p.cy - p.hh));
+            const y1 = Math.max(...pts.map((p) => p.cy + p.hh));
+            return {
+                T: { x: (x0 + x1) / 2, y: (y0 + y1) / 2 },
+                S: { x: scene9El.clientWidth * 0.5 - scene9GalleryEl.offsetLeft, y: scene9El.clientHeight * 0.56 - scene9GalleryEl.offsetTop },
+            };
+        }
+
+        function applyScene9Walk(w) {
+            debug('scene9-walk', w, 1);
+            scene9El.style.setProperty('--scene9-walk', w.toFixed(4));
+            scene9El.classList.toggle('is-walked', w > 0.04);
+            scene9Scale = 1 + (SCENE9_ZOOM - 1) * w;
+            if (w <= 0) {
+                scene9GalleryEl.style.transform = '';
+                scene9GalleryEl.style.transformOrigin = '';
                 return;
             }
+            const { T, S } = scene9WalkGeometry();
+            scene9GalleryEl.style.transformOrigin = `${T.x.toFixed(1)}px ${T.y.toFixed(1)}px`;
+            scene9GalleryEl.style.transform = `translate(${((S.x - T.x) * w).toFixed(1)}px, ${((S.y - T.y) * w).toFixed(1)}px) scale(${scene9Scale.toFixed(4)})`;
+        }
+        const scene9WalkTween = makeTween(applyScene9Walk);
+        // The walk's end point comes from the layout, so a resize mid-walk works it out again.
+        window.addEventListener('resize', () => {
+            if (scene9WalkTween.value > 0) applyScene9Walk(scene9WalkTween.value);
+        });
 
-            if (sceneIndex === 0 && wantsForward) {
-                scene1CoinProgress = Math.min(SCENE1_COIN_THRESHOLD, scene1CoinProgress + e.deltaY);
-                applyScene1CoinRotation();
-                if (scene1CoinProgress >= SCENE1_COIN_THRESHOLD) {
-                    // Coin spin-up has fully played out — hand off any leftover wheel
-                    // delta into a fresh continuous lift into Scene 2 (was an instant
-                    // goToScene(1) snap), same handoff idea as the sphinx->exit /
-                    // pharaoh->exit transitions elsewhere in this file.
-                    resetScene1CoinRotation();
-                    scene1ExitProgress = Math.min(SCENE1_EXIT_THRESHOLD, e.deltaY);
-                    applyScene1Exit();
-                    if (scene1ExitProgress >= SCENE1_EXIT_THRESHOLD) goToScene(1);
+        // ---- the chisel ----
+        let scene9ChiselTimers = [];
+        let scene9Chiseled = false; // cut, or being cut: it plays once (the ribbon starts it over)
+
+        // a spark at the chisel's edge and a few stone chips falling away
+        function scene9Chips(x, y) {
+            const spark = document.createElement('div');
+            spark.className = 'scene9-spark';
+            spark.style.transform = `translate(${x}px, ${y}px)`;
+            scene9FxEl.appendChild(spark);
+            spark.animate([{ opacity: 1, scale: 0.4 }, { opacity: 0, scale: 1.4 }], { duration: 260, easing: 'ease-out' }).onfinish = () => spark.remove();
+            for (let k = 0; k < 7; k++) {
+                const chip = document.createElement('div');
+                chip.className = 'scene9-chip';
+                const s = 2 + Math.random() * 3;
+                chip.style.width = `${s}px`;
+                chip.style.height = `${s * (0.6 + Math.random() * 0.8)}px`;
+                if (Math.random() < 0.35) chip.style.background = '#d9b46a';
+                scene9FxEl.appendChild(chip);
+                const vx = (Math.random() - 0.3) * 120;
+                const vy = -60 - Math.random() * 90;
+                const steps = [];
+                for (let n = 0; n <= 6; n++) {
+                    const t = n / 6;
+                    steps.push({
+                        transform: `translate(${x + vx * t}px, ${y + vy * t + 260 * t * t}px) rotate(${t * 540 * (vx > 0 ? 1 : -1)}deg)`,
+                        opacity: t < 0.7 ? 1 : 1 - (t - 0.7) / 0.3,
+                    });
                 }
-                return;
-            }
-
-            if (sceneIndex === 1) {
-                handleScene2Boundary(e);
-                return;
-            }
-
-            // sceneIndex === 0, scrolling up: nothing before Scene 1, true no-op.
-            resetScene1CoinRotation();
-        }
-
-        // Resting on Scene 2: scrolling up continues/starts the lift-down
-        // return-to-Scene-1 gesture; scrolling down continues/starts the glyph
-        // roll-away-to-Scene-3 gesture. Whichever already has live progress keeps
-        // priority, so reversing mid-gesture unwinds it instead of fighting the
-        // other boundary.
-        function handleScene2Boundary(e) {
-            // A return-to-Scene-1 lift-down gesture is mid-flight whenever
-            // scene1ExitProgress isn't sitting at its "fully arrived here" rest
-            // value (SCENE1_EXIT_THRESHOLD); same idea as the Scene 3/4, Scene 4/5,
-            // and Scene 5/6 boundaries above — drag continuously instead of
-            // snapping instantly on the first up-tick.
-            if (scene1ExitProgress !== SCENE1_EXIT_THRESHOLD) {
-                scene1ExitProgress = Math.max(0, Math.min(SCENE1_EXIT_THRESHOLD, scene1ExitProgress + e.deltaY));
-                applyScene1Exit();
-                if (scene1ExitProgress <= 0) goToScene(0);
-                return;
-            }
-
-            if (scene2GlyphProgress > 0) {
-                scene2GlyphProgress = Math.max(0, Math.min(SCENE2_GLYPH_THRESHOLD, scene2GlyphProgress + e.deltaY));
-                applyScene2GlyphTransform();
-                if (scene2GlyphProgress >= SCENE2_GLYPH_THRESHOLD) goToScene(2);
-                return;
-            }
-
-            if (e.deltaY < 0) {
-                // Fresh return-gesture start into Scene 1 (was an instant goToScene(0)).
-                scene1ExitProgress = Math.max(0, SCENE1_EXIT_THRESHOLD + e.deltaY);
-                applyScene1Exit();
-                if (scene1ExitProgress <= 0) goToScene(0);
-            } else if (e.deltaY > 0) {
-                scene2GlyphProgress = Math.min(SCENE2_GLYPH_THRESHOLD, e.deltaY);
-                applyScene2GlyphTransform();
-                if (scene2GlyphProgress >= SCENE2_GLYPH_THRESHOLD) goToScene(2);
+                chip.animate(steps, { duration: 520 + Math.random() * 260, easing: 'linear' }).onfinish = () => chip.remove();
             }
         }
 
-        function goToSubSlide(newIndex) {
-            if (subTransitioning || newIndex === scene3SlideIndex) return;
-            playSfx('slideChange'); // the carousel is the one place a scene changes without moving the track
-            subTransitioning = true;
-            scene3SlideIndex = newIndex;
-            TimelineNav.setYear(2, SCENE3_SLIDE_YEARS[scene3SlideIndex]);
-            scene3TrackEl.classList.toggle('scene3-show-2', scene3SlideIndex === 1);
-            updateScene3Caption();
+        function resetScene9Chisel() {
+            scene9ChiselTimers.forEach(clearTimeout);
+            scene9ChiselTimers = [];
+            scene9GlyphEls.forEach((g) => g.classList.remove('is-cut'));
+            scene9Chiseled = false;
+        }
 
+        function playScene9Chisel(afterMs) {
+            if (scene9Still) return; // the label simply shows (css)
+            resetScene9Chisel();
+            scene9Chiseled = true;
+            scene9GlyphEls.forEach((g, k) => {
+                scene9ChiselTimers.push(setTimeout(() => {
+                    g.classList.add('is-cut');
+                    const r = g.getBoundingClientRect();
+                    scene9Chips(r.right - r.width * 0.2, r.top + r.height * 0.35);
+                    scene9Tink();
+                }, afterMs + k * SCENE9_CHISEL_MS));
+            });
+        }
+
+        // ---- too heavy to lift ----
+        let scene9Hover = -1;
+        const scene9Lifting = new Set();
+        let scene9FramesDown = false; // fallen with the exit and not lifted back yet
+        let scene9NoteAnim = null;
+
+        function scene9CanLift() {
+            return !scene9Still && sceneIndex === 8 && !sceneTransitioning && ready[8] && !scene9FramesDown;
+        }
+
+        function setScene9Hover(i) {
+            if (i === scene9Hover) return;
+            if (scene9Hover >= 0) scene9FrameEls[scene9Hover].classList.remove('is-lift-hover');
+            scene9Hover = i;
+            if (i >= 0) scene9FrameEls[i].classList.add('is-lift-hover');
+            scene9GalleryEl.style.cursor = i >= 0 ? 'pointer' : '';
+        }
+
+        // Only a frame's painted part counts (the images are mostly transparent padding), so it is worked out
+        // from the frame boxes rather than from the event's target.
+        window.addEventListener('pointermove', (e) => {
+            if (sceneIndex !== 8 && scene9Hover < 0) return;
+            const overGallery = e.target instanceof Element && scene9GalleryEl.contains(e.target);
+            setScene9Hover(e.pointerType === 'mouse' && overGallery && scene9CanLift() ? scene9FrameAt(e.clientX, e.clientY) : -1);
+        }, { passive: true });
+
+        scene9GalleryEl.addEventListener('click', (e) => {
+            if (!scene9CanLift()) return;
+            const i = scene9FrameAt(e.clientX, e.clientY);
+            if (i >= 0 && !scene9Lifting.has(i)) liftScene9Frame(i, e.clientX, e.clientY);
+        });
+
+        // The frame strains up, trembles, and drops back with a thud; the note rises from the click.
+        function liftScene9Frame(i, cx, cy) {
+            const f = scene9FrameEls[i];
+            scene9Lifting.add(i);
+            f.animate([
+                { translate: '0 0', rotate: '0deg' },
+                { translate: '0 -9px', rotate: '0deg', offset: 0.14 },
+                { translate: '2px -12px', rotate: '0.5deg', offset: 0.22 },
+                { translate: '-2px -11px', rotate: '-0.5deg', offset: 0.3 },
+                { translate: '2px -12px', rotate: '0.4deg', offset: 0.38 },
+                { translate: '-1px -10px', rotate: '-0.3deg', offset: 0.46 },
+                { translate: '1px -11px', rotate: '0.2deg', offset: 0.54 },
+                { translate: '0 3px', rotate: '0deg', offset: 0.66, easing: 'ease-out' },
+                { translate: '0 -3px', rotate: '0deg', offset: 0.76 },
+                { translate: '0 1px', rotate: '0deg', offset: 0.86 },
+                { translate: '0 0', rotate: '0deg' },
+            ], { duration: SCENE9_LIFT_MS, easing: 'linear', composite: 'add' }).onfinish = () => scene9Lifting.delete(i);
             setTimeout(() => {
-                subTransitioning = false;
-            }, SUB_TRANSITION_MS);
+                scene9Thud(0.8);
+                shakeScene9(3);
+                const b = SCENE9_BOXES[i];
+                const W = f.offsetWidth;
+                const H = f.offsetHeight;
+                const p = scene9ToViewport(f, (b.x + b.w / 2) * W, (b.y + b.h) * H);
+                scene9Dust(p.x, p.y, 12, b.w * W * scene9Scale * 0.8);
+            }, SCENE9_LIFT_MS * 0.66);
+            const r = scene9El.getBoundingClientRect();
+            const x = cx - r.left;
+            const y = cy - r.top;
+            if (scene9NoteAnim) scene9NoteAnim.cancel();
+            scene9NoteAnim = scene9NoteEl.animate([
+                { transform: `translate(${x}px, ${y - 10}px) translate(-50%, -100%)`, opacity: 0 },
+                { opacity: 1, offset: 0.15 },
+                { opacity: 1, offset: 0.7 },
+                { transform: `translate(${x}px, ${y - 44}px) translate(-50%, -100%)`, opacity: 0 },
+            ], { duration: 1700, easing: 'ease-out' });
         }
 
-        // Native scroll is fully disabled (overflow: hidden), so every wheel/touch
-        // tick is handled here — one tick is one page-step attempt, no accumulation
-        // at the outer scene level (Scene 3's sub-slide keeps its own accumulator).
+        // ---- the exit: the stones fall, the paper floats on ----
+        let scene9DropAnims = [];
+        let scene9PaperEl = null;
+
+        function dropScene9Frames() {
+            scene9DropAnims.forEach((a) => a.cancel());
+            scene9DropAnims = scene9FrameEls.map((f, i) => f.animate([
+                { translate: '0 0', rotate: '0deg' },
+                { translate: '0 80dvh', rotate: `${SCENE9_DROP_TILTS[i]}deg` },
+            ], { duration: SCENE9_FALL_MS, delay: SCENE9_DROP_DELAYS[i], easing: 'cubic-bezier(0.55, 0, 1, 0.45)', fill: 'forwards' }));
+            scene9FramesDown = true;
+        }
+
+        function raiseScene9Frames(delay) {
+            const anims = scene9DropAnims;
+            scene9DropAnims = [];
+            scene9FramesDown = false;
+            scene9FrameEls.forEach((f, i) => {
+                if (anims[i]) anims[i].cancel();
+                f.animate([
+                    { translate: '0 80dvh', rotate: `${SCENE9_DROP_TILTS[i]}deg` },
+                    { translate: '0 0', rotate: '0deg' },
+                ], { duration: 1100, delay: delay + SCENE9_DROP_DELAYS[i] * 2, easing: 'cubic-bezier(0.34, 1.25, 0.64, 1)', fill: 'backwards' });
+            });
+        }
+
+        function removeScene9Paper() {
+            if (scene9PaperEl) scene9PaperEl.remove();
+            scene9PaperEl = null;
+        }
+
+        // A papyrus sways down from the top right and lands where Scene 10's scroll will be once the page has slid
+        // up (Scene 10 sits one page below), then fades as that scroll unfurls.
+        function floatScene9Paper(leadMs) {
+            const real = sceneEls[9].querySelector('.scene10-scroll-wrap');
+            if (!real) return;
+            removeScene9Paper();
+            const r = real.getBoundingClientRect();
+            const w = real.offsetWidth;
+            const h = real.offsetHeight;
+            const ex = r.left + r.width / 2 - w / 2;
+            const ey = r.top + r.height / 2 - window.innerHeight - h / 2;
+            const paper = document.createElement('img');
+            paper.className = 'scene9-paper';
+            // the very picture it lands on (a tight cut-out, so it fills the same w x h box)
+            paper.src = real.querySelector('img').src;
+            paper.alt = '';
+            paper.style.width = `${w}px`;
+            paper.style.height = `${h}px`;
+            scene9FxEl.appendChild(paper);
+            scene9PaperEl = paper;
+            const sx = window.innerWidth * 0.78 - w / 2;
+            const sy = -h * 1.3;
+            const start = SCENE9_FALL_MS * 0.35;
+            const dur = Math.max(900, leadMs + 900 - start);
+            const lerp = (a, b, t) => a + (b - a) * t;
+            const steps = [];
+            for (let n = 0; n <= 14; n++) {
+                const t = n / 14;
+                const e = 1 - Math.pow(1 - t, 2.2);
+                const sway = Math.sin(t * Math.PI * 2.6) * (1 - t);
+                steps.push({
+                    transform: `translate(${lerp(sx, ex, t) + sway * window.innerWidth * 0.06}px, ${lerp(sy, ey, e)}px) rotate(${lerp(16, -4, t) + sway * 14}deg) scale(${lerp(0.7, 1, t)})`,
+                    opacity: n === 0 ? 0 : 1,
+                });
+            }
+            setTimeout(() => playSfx('paperFloat'), start);
+            paper.animate(steps, { duration: dur, delay: start, easing: 'linear', fill: 'both' }).onfinish = () => {
+                paper.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 700, easing: 'ease', fill: 'forwards' }).onfinish = () => {
+                    if (scene9PaperEl === paper) removeScene9Paper();
+                };
+            };
+        }
+
+        // Returns how long the slide waits: the frames hit the ground just before the page moves.
+        function playScene9Exit() {
+            if (scene9Still) return 0;
+            setScene9Hover(-1);
+            dropScene9Frames();
+            setTimeout(() => {
+                scene9Thud(1);
+                shakeScene9(SCENE9_SHAKE_PX);
+                for (let k = 0; k < 5; k++) scene9Dust(window.innerWidth * (0.25 + k * 0.12), window.innerHeight + 10, 6, 120);
+            }, SCENE9_FALL_MS * 0.92 + 60);
+            const lead = SCENE9_FALL_MS + 140;
+            floatScene9Paper(lead);
+            return lead;
+        }
+
+        // ✏️ Scene 10 has no beat since 2026-11-22: its seven Mayan calendar discs, which ran round once on a
+        // scroll, were taken off the page (the user: too busy). On 2026-11-23 the user turned down the replacement
+        // beats too (output/ch2-redesign/s10-beat-mock.html: a boat, papyrus-making, scribe's tools), so the page
+        // just holds for the usual two scrolls.
+
+        /* ===================== Scene 11: the closing sentence rises as the page arrives ===================== */
+        // Started as a mirror of Chapter 1's ending (a 50 -> -100px rise); the end point sits at -50px here.
+        const SCENE11_TEXT_FROM_PX = 50;
+        const SCENE11_TEXT_TO_PX = -50; // the dust's layout (below) works out where this leaves the text
+
+        function applyScene11Text(t) {
+            debug('scene11-text', t, 1);
+            // The fade completes at 80% of the rise, so the sentence is readable before it stops.
+            scene11TextEl.style.opacity = mapRange(t, 0, 0.8, 0, 1);
+            const y = mapRange(t, 0, 1, SCENE11_TEXT_FROM_PX, SCENE11_TEXT_TO_PX);
+            // An inline transform replaces the CSS translate(-50%, -50%), so the centring is restated here.
+            scene11TextEl.style.transform = `translate(-50%, calc(-50% + ${y}px))`;
+        }
+        const scene11Tween = makeTween(applyScene11Text);
+        scene11Tween.set(0);
+
+        /* ===================== Scene 11: the papyrus crumbles to dust with the wheel (a scrub, below) ===================== */
+        // ✏️ 2026-11-19, from the ideas mock. The scroll is sampled on a grid; every opaque cell becomes a speck
+        // with its own release point (edges first, the middle last). A released cell is cut out of the scroll and
+        // flies up as dust. When it has all gone, the candle and the feather of the closing lines appear.
+        const scene11El = sceneEls[10];
+        const dustEl = scene11El.querySelector('.scene11-dust');
+        const dustCanvas = dustEl.querySelector('canvas');
+        const dustCtx = dustCanvas.getContext('2d');
+        const dustCandleEl = dustEl.querySelector('.scene11-candle');
+        const dustFeatherEl = dustEl.querySelector('.scene11-feather');
+        const dustHintEl = dustEl.querySelector('.scene11-dust-hint');
+        const scene11QuoteEl = scene11El.querySelector('.scene-quote');
+        const FEATHER_ASPECT = 454 / 540; // red_feather_crop.webp
+        const DUST_CELL_PX = 4;
+        const DUST_MAX_SPECKS = 2600;
+        const dustPapyrus = new Image();
+        dustPapyrus.src = 'assets/img/chapter2/papyrus_hieratic_scroll_crop.webp';
+        let dustCells = [];
+        let dustSpecks = [];
+        let dustRect = null;
+        let dustDpr = 1;
+        let dustShown = 0;
+        let dustRafId = null;
+        let dustLastFrame = 0;
+
+        // Everything sits in the band between the quote and the closing lines: about 260px at 1440x900 but
+        // about 150px at 1280x720 or on a phone, so it is measured. offsetTop ignores the text's rise, so the
+        // text's top is worked out for where applyScene11Text leaves it.
+        function layoutScene11Dust() {
+            const w = dustCanvas.clientWidth || window.innerWidth;
+            const h = dustCanvas.clientHeight || window.innerHeight;
+            dustDpr = Math.min(1.5, window.devicePixelRatio || 1);
+            dustCanvas.width = Math.round(w * dustDpr);
+            dustCanvas.height = Math.round(h * dustDpr);
+            if (!dustPapyrus.naturalWidth) return;
+            const narrow = w < 700;
+            const bandTopRaw = scene11QuoteEl ? scene11QuoteEl.offsetTop + scene11QuoteEl.offsetHeight : h * 0.12;
+            const bandBotRaw = scene11TextEl.offsetTop - scene11TextEl.offsetHeight / 2 + SCENE11_TEXT_TO_PX;
+            const gap = Math.max(8, h * 0.02);
+            const bandTop = bandTopRaw + gap;
+            const bandBot = bandBotRaw - gap;
+            const bandH = Math.max(60, bandBot - bandTop);
+            const ph = Math.min(h * (narrow ? 0.15 : 0.3), bandH);
+            const pw = ph * dustPapyrus.naturalWidth / dustPapyrus.naturalHeight;
+            dustRect = { x: (w - pw) / 2, y: bandTop + (bandH - ph) / 2, w: pw, h: ph };
+
+            // the candle and the feather stand on the band's floor (their flame and glow rise into it)
+            const ch = Math.min(h * (narrow ? 0.07 : 0.1), bandH * 0.62);
+            Object.assign(dustCandleEl.style, { top: `${(bandBot - ch).toFixed(1)}px`, height: `${ch.toFixed(1)}px`, width: `${(ch * 0.22).toFixed(1)}px` });
+            const fw = ch * 1.3;
+            // the feather's -14deg tilt reaches a little lower than its box
+            Object.assign(dustFeatherEl.style, { width: `${fw.toFixed(1)}px`, top: `${(bandBot - fw * FEATHER_ASPECT - fw * 0.13).toFixed(1)}px`, left: `calc(50% + ${(ch * 0.3).toFixed(1)}px)` });
+            // the hint sits beside the scroll: under it there is no room on short windows
+            Object.assign(dustHintEl.style, { left: `${(dustRect.x + dustRect.w + 14).toFixed(1)}px`, top: `${(dustRect.y + dustRect.h / 2).toFixed(1)}px`, transform: 'translateY(-50%)' });
+
+            const off = document.createElement('canvas');
+            off.width = Math.round(pw);
+            off.height = Math.round(ph);
+            const o = off.getContext('2d');
+            o.drawImage(dustPapyrus, 0, 0, off.width, off.height);
+            const px = o.getImageData(0, 0, off.width, off.height).data;
+            const G = DUST_CELL_PX;
+            dustCells = [];
+            for (let y = 0; y < off.height; y += G) {
+                for (let x = 0; x < off.width; x += G) {
+                    const i = ((Math.min(off.height - 1, y + (G >> 1))) * off.width + Math.min(off.width - 1, x + (G >> 1))) * 4;
+                    if (px[i + 3] < 60) continue;
+                    const dx = (x / off.width - 0.5) * 2;
+                    const dy = (y / off.height - 0.5) * 2;
+                    const d = Math.min(1, Math.hypot(dx * 1.1, dy));
+                    dustCells.push({
+                        x: dustRect.x + x, y: dustRect.y + y,
+                        c: `rgb(${px[i]},${px[i + 1]},${px[i + 2]})`,
+                        t0: (1 - d) * 0.78 + Math.random() * 0.2 + 0.01, // the edges go first, the middle last, a little ragged
+                    });
+                }
+            }
+            kickScene11Dust();
+        }
+        dustPapyrus.addEventListener('load', layoutScene11Dust);
+        window.addEventListener('resize', layoutScene11Dust);
+        if (document.fonts) document.fonts.ready.then(layoutScene11Dust);
+
+        function drawScene11Dust(dt) {
+            const w = dustCanvas.width / dustDpr;
+            const h = dustCanvas.height / dustDpr;
+            dustCtx.setTransform(dustDpr, 0, 0, dustDpr, 0, 0);
+            dustCtx.clearRect(0, 0, w, h);
+            if (!dustRect) return;
+            if (dustShown < 0.999) {
+                dustCtx.drawImage(dustPapyrus, dustRect.x, dustRect.y, dustRect.w, dustRect.h);
+                dustCtx.globalCompositeOperation = 'destination-out';
+                for (const c of dustCells) {
+                    if (c.t0 < dustShown) dustCtx.fillRect(c.x - 0.3, c.y - 0.3, DUST_CELL_PX + 0.6, DUST_CELL_PX + 0.6);
+                }
+                dustCtx.globalCompositeOperation = 'source-over';
+            }
+            for (let i = dustSpecks.length - 1; i >= 0; i--) {
+                const f = dustSpecks[i];
+                f.age += dt;
+                if (f.age > f.life) {
+                    dustSpecks.splice(i, 1);
+                    continue;
+                }
+                f.vy -= 8 * dt;
+                f.x += (f.vx + Math.sin(f.age * 3 + f.ph) * 18) * dt;
+                f.y += f.vy * dt;
+                dustCtx.globalAlpha = (1 - f.age / f.life) * 0.9;
+                dustCtx.fillStyle = f.c;
+                dustCtx.fillRect(f.x, f.y, f.s, f.s);
+            }
+            dustCtx.globalAlpha = 1;
+        }
+
+        // Draws a frame, and keeps drawing while specks are still in the air.
+        function dustFrame(now) {
+            const dt = Math.min(0.05, (now - dustLastFrame) / 1000);
+            dustLastFrame = now;
+            drawScene11Dust(dt);
+            dustRafId = dustSpecks.length ? requestAnimationFrame(dustFrame) : null;
+        }
+
+        function kickScene11Dust() {
+            if (dustRafId !== null) return;
+            dustLastFrame = performance.now();
+            dustRafId = requestAnimationFrame(dustFrame);
+        }
+
+        // p: 0 = the whole scroll, 1 = all dust. Moving forward releases the cells whose turn has come.
+        function applyScene11Dust(p) {
+            const prev = dustShown;
+            dustShown = p;
+            if (p > prev) {
+                for (const c of dustCells) {
+                    if (c.t0 < prev || c.t0 >= p || dustSpecks.length >= DUST_MAX_SPECKS) continue;
+                    dustSpecks.push({
+                        x: c.x, y: c.y, c: c.c, age: 0,
+                        vx: 10 + Math.random() * 45, vy: -(20 + Math.random() * 60),
+                        life: 1.3 + Math.random() * 1.4, s: 1.2 + Math.random() * 2.2, ph: Math.random() * 6.28,
+                    });
+                }
+            }
+            dustEl.classList.toggle('is-started', p > 0.02);
+            dustEl.classList.toggle('is-gone', p > 0.97);
+            kickScene11Dust();
+        }
+        const dustTween = makeTween(applyScene11Dust);
+
+        /* ===================== Beats ===================== */
+        // Pages with steps to play before the page can be left, keyed by page index. get() is the step the
+        // page is at (or heading to), run(b) plays toward step b, busy() is true while a step is playing,
+        // reset() puts the page back at its start at once (the ribbon starts a page over).
+        const beats = {
+            2: {
+                count: 1,
+                get: () => scene3SlideIndex,
+                run: (b) => goToSubSlide(b),
+                busy: () => subTransitioning,
+                reset: resetSubSlide,
+            },
+            4: {
+                count: 1,
+                get: () => nemesTween.target,
+                run: (b) => nemesTween.go(b, 1600, ease.outCubic),
+                busy: () => nemesTween.busy,
+                reset: () => nemesTween.set(0),
+            },
+            6: {
+                count: 1,
+                get: () => (scene7Tilted ? 1 : 0),
+                run: (b) => setScene7Tilt(b === 1),
+                busy: () => performance.now() < scene7TiltBusyUntil,
+                reset: () => setScene7Tilt(false),
+            },
+        };
+
+        /* ===================== Scrubs ===================== */
+        // Two things still follow the wheel itself, as they did before the rewrite (the user's call, 2026-11-15):
+        // Scene 1's coins and Scene 4's feather; Scene 2's pyramid-then-discs and Scene 11's papyrus joined them
+        // on 2026-11-19, Scene 9's walk on 2026-11-22. Every wheel event moves them by deltaY / span -- span is
+        // the px of wheel for the whole run -- and scrolling back runs them backwards. A short tween carries the picture to each new point,
+        // so it glides instead of jumping a notch at a time. Scene 1's coins open the next page the moment they
+        // finish their two turns, and Scene 2's discs the moment they have rolled off; the others, once full,
+        // hand over to the two-scroll hold like any page.
+        const SCRUB_FOLLOW_MS = 600; // tween length for a whole 0 -> 1 jump; one notch is a fraction of it
+        const scrubs = {
+            // ✏️ Spans halved on 2026-11-23 (the user: too many scrolls). The coins' and the feather's are also
+            // the `span` of their sounds in AUDIO_CONFIG.motion; change both together.
+            0: {
+                span: 225,
+                target: 0,
+                tween: coinTween,
+                leaveWhenFull: true,
+                // Once the coins' pop-in is over JS owns their transform anyway; this makes sure.
+                start: () => {
+                    coin1El.style.animation = 'none';
+                    coin2El.style.animation = 'none';
+                },
+            },
+            // ✏️ 2026-11-19: Scene 2 builds the pyramid, then rolls the discs off with the wheel and goes on
+            // (applyScene2Scrub). Scrolling back rolls the discs back, then takes the pyramid down.
+            1: {
+                span: SCENE2_PYRAMID_SPAN + SCENE2_ROLL_SPAN,
+                target: 0,
+                tween: scene2Tween,
+                leaveWhenFull: true,
+                start: () => {},
+                // the discs glide slower than the pyramid builds
+                followMs: (from, to) => (Math.max(from, to) > SCENE2_SPLIT ? SCENE2_ROLL_FOLLOW_MS : SCRUB_FOLLOW_MS),
+                // Unlike the coins (two turns end where they began), the discs and the pyramid can't drop back to
+                // 0 as the page goes: let the discs finish rolling off, then turn the page, and leave the scrub at
+                // the split -- pyramid up, discs off to the right -- for arrive(1) to roll them back in.
+                leave: (i) => {
+                    const s = scrubs[i];
+                    s.leaving = true;
+                    s.target = 1;
+                    s.tween.go(1, SCENE2_ROLL_FOLLOW_MS, ease.outCubic, () => {
+                        s.leaving = false;
+                        goToScene(i + 1);
+                        setScene2Quietly(SCENE2_SPLIT);
+                        s.target = SCENE2_SPLIT;
+                    });
+                },
+            },
+            // Scene 11's papyrus, like the feather, hands over to the two-scroll hold once full; scrolling back
+            // puts the scroll back together.
+            3: {
+                span: 1200,
+                target: 0,
+                tween: featherTween,
+                leaveWhenFull: false,
+                start: () => { scene4FeatherPath = null; }, // measure the words afresh
+            },
+            // ✏️ Scene 9's walk up to the stones (2026-11-22): once you are there it hands over to the two-scroll
+            // hold, and scrolling back walks you away again.
+            8: {
+                span: SCENE9_WALK_SPAN,
+                target: 0,
+                tween: scene9WalkTween,
+                leaveWhenFull: false,
+                start: () => {},
+            },
+            10: {
+                span: 700,
+                target: 0,
+                tween: dustTween,
+                leaveWhenFull: false,
+                start: () => {},
+            },
+        };
+
+        function resetScrub(i) {
+            scrubs[i].leaving = false;
+            scrubs[i].target = 0;
+            scrubs[i].tween.set(0);
+        }
+
+        // Moves page i's scrub by one wheel event. Returns false when it is already at the end the wheel is
+        // pushing toward, so the event falls through to the page rules (the hold, or going back).
+        function moveScrub(i, deltaY) {
+            const s = scrubs[i];
+            if (s.leaving) return true; // Scene 2's discs are finishing their roll before the page turns
+            let next = Math.max(0, Math.min(1, s.target + deltaY / s.span));
+            // Snap the float drift of many small steps, or six notches down and six back up would stop
+            // a hair above 0 -- one word still showing and the feather off its rest spot.
+            if (next < 1e-6) next = 0;
+            else if (next > 1 - 1e-6) next = 1;
+            // Scene 2's discs still rolling in as the page arrives: the pyramid may build, but the discs' part
+            // waits at the split, or glyphTween.set would cut their roll short and they would jump.
+            if (i === 1 && glyphTween.busy && next > SCENE2_SPLIT) {
+                next = Math.max(s.target, SCENE2_SPLIT);
+                if (next === s.target) return true; // swallowed: the discs aren't at rest yet
+            }
+            if (next === s.target) return false;
+            // Only Scene 1 waits for its arrival (the coins' pop-in, which start() would cut). Every other page's
+            // scrub moves at once and its arrival plays on underneath (2026-11-23).
+            if (i === 0 && !ready[0]) return true;
+            if (s.target === 0 && s.tween.value === 0) s.start();
+            s.target = next;
+            if (next >= 1 && s.leaveWhenFull && s.leave) {
+                s.leave(i);
+            } else if (next >= 1 && s.leaveWhenFull) {
+                // Two whole turns end where they started, so the coins drop back to 0 with no jump.
+                s.tween.go(1, SCRUB_FOLLOW_MS, ease.outCubic, () => s.tween.set(0));
+                s.target = 0;
+                goToScene(i + 1);
+            } else {
+                s.tween.go(next, s.followMs ? s.followMs(s.tween.value, next) : SCRUB_FOLLOW_MS, ease.outCubic);
+            }
+            return true;
+        }
+
+        /* ===================== Page changes ===================== */
+        // The flourish a page change plays on the way out. Returns how long to wait before the slide
+        // starts, so a door can open before the page moves.
+        function playExitFlourish(from, to) {
+            if (from === 1 && to === 2) {
+                glyphTween.go(1, 1400, ease.inCubic);
+                return 150;
+            }
+            if (from === 8 && to === 9) return playScene9Exit();
+            return 0;
+        }
+
+        // What a page does as it comes into view: its arrival the first time, plus putting back anything a
+        // flourish moved (Scene 2's discs roll back in, Scene 9's frames rise).
+        function arrive(i) {
+            debug(`scene${i + 1}`, 1, 1);
+            if (i === 1) fitScene2Pyramid();
+            if (i === 1 && glyphTween.value !== 0) glyphTween.go(0, 1900, ease.outCubic);
+            if (i === 8) {
+                removeScene9Paper(); // back before the papyrus had landed
+                if (scene9FramesDown) raiseScene9Frames(50);
+                if (!scene9Chiseled) playScene9Chisel(SCENE9_CHISEL_AFTER_MS);
+            }
+            if (arrived[i]) return;
+            arrived[i] = true;
+            sceneEls[i].classList.add('is-arriving');
+            let readyMs = ARRIVAL_MS[i];
+            if (i === 5) setTimeout(() => armTween.go(1, 2600, ease.inOutSine, () => armTween.set(0)), 900);
+            if (i === 6) readyMs = revealScene7Text();
+            if (i === 7) scene8SealTimer = setTimeout(rollScene8Seal, SCENE8_SEAL_AFTER_MS);
+            if (i === 10) scene11Tween.go(1, 2400, ease.outCubic);
+            setTimeout(() => {
+                ready[i] = true;
+                sceneEls[i].classList.add('is-ready');
+            }, readyMs);
+        }
+
+        // ✏️ Every page is dark since 2026-11-19, so the navbar is light throughout (css/chapter2.css); the
+        // .is-dark-scene toggle for the two dark-wall pages is gone.
+        function slideTo(i) {
+            trackEl.style.transition = '';
+            trackEl.style.transform = `translateY(-${i * 100}dvh)`;
+            TimelineNav.setActive(i);
+            kickAudioLoop();
+            setTimeout(() => arrive(i), ARRIVE_AFTER_MS);
+            setTimeout(() => {
+                sceneTransitioning = false;
+                settledAt = performance.now();
+            }, SCENE_TRANSITION_MS);
+        }
+
+        function goToScene(newIndex) {
+            if (sceneTransitioning || newIndex < 0 || newIndex >= SCENE_COUNT || newIndex === sceneIndex) return;
+            const from = sceneIndex;
+            sceneTransitioning = true;
+            sceneIndex = newIndex;
+            resetHold();
+            scene6PopupSledgeEl.classList.remove('show');
+            const leadMs = playExitFlourish(from, newIndex);
+            if (leadMs > 0) setTimeout(() => slideTo(newIndex), leadMs);
+            else slideTo(newIndex);
+        }
+
+        /* ===================== Holding a page ===================== */
+        // As in chapters 3, 5 and 6 (the user's call): a page takes LEAVE_ROUNDS scroll-downs to go on, and
+        // LEAVE_ROUNDS scroll-ups to go back -- the first does nothing, the second goes. Each has to be its own
+        // round of the wheel, so one long trackpad swipe counts once. Changing page starts the count again.
+        // ✏️ 2026-11-23 (the user: chapter 2 was too slow): a beat or a scrub that has just played to its end
+        // counts as the first of the two (countEffectAsFirst), so a page with something to play takes the
+        // effect plus one scroll. Pages with nothing to play, or revisited with it already played, keep two.
+        const LEAVE_ROUNDS = 2;
+        const LEAVE_ROUND_GAP_MS = 250;
+        let leaveRounds = 0;
+        let backRounds = 0;
+        let leaveToken = 0; // bumping it cancels a page change waiting in leaveWhenFree
+
+        function resetHold() {
+            leaveRounds = 0;
+            backRounds = 0;
+            leaveToken++;
+        }
+
+        // k = 1: the page's beat or scrub has just played to its end going on; -1: it has just been played
+        // back to its start; 0: it is somewhere in between.
+        function countEffectAsFirst(k) {
+            resetHold();
+            if (k > 0) leaveRounds = 1;
+            else if (k < 0) backRounds = 1;
+        }
+
+        function holdOpen(dir) {
+            if (dir > 0) return ++leaveRounds >= LEAVE_ROUNDS;
+            return ++backRounds >= LEAVE_ROUNDS;
+        }
+
+        // Changes page as soon as page i's beat or scrub has stopped moving (at once when it already has), so
+        // a scroll made while the nemes are still sliding or the feather is finishing its last stroke is kept,
+        // not thrown away. Scrolling the other way, or the ribbon moving the page, calls it off.
+        function leaveWhenFree(i, dir) {
+            const token = ++leaveToken;
+            const tryLeave = () => {
+                if (token !== leaveToken || sceneIndex !== i || sceneTransitioning) return;
+                const busy = (beats[i] && beats[i].busy()) || (scrubs[i] && scrubs[i].tween.busy);
+                if (busy) {
+                    requestAnimationFrame(tryLeave);
+                    return;
+                }
+                goToScene(i + dir);
+            };
+            tryLeave();
+        }
+
+        // One wheel event (or one step of a swipe): dir 1 = on, -1 = back. A scrub takes every event; the
+        // beats and the hold only act on the first event of a round.
+        let roundStartAt = -Infinity; // when the current round of the wheel (or the current touch) began
+        function scrollScene(dir, newRound, deltaY) {
+            if (sceneTransitioning) return;
+            const i = sceneIndex;
+            if (scrubs[i]) {
+                // A gesture that began before this page settled -- a trackpad still gliding from the last page --
+                // doesn't drive its scrub; the next one does.
+                if (roundStartAt < settledAt) return;
+                if (moveScrub(i, deltaY)) {
+                    // Scene 1's coins and Scene 2's discs may already have turned the page inside moveScrub.
+                    if (sceneIndex === i) {
+                        const t = scrubs[i].target;
+                        countEffectAsFirst(t >= 1 ? 1 : (t <= 0 ? -1 : 0));
+                    }
+                    return;
+                }
+            }
+            if (!newRound) return;
+            const beat = beats[i];
+            if (dir > 0) {
+                if (beat && beat.get() < beat.count) {
+                    beat.run(beat.get() + 1); // at once, even while the page is still arriving
+                    countEffectAsFirst(beat.get() >= beat.count ? 1 : 0);
+                    return;
+                }
+                if (i === SCENE_COUNT - 1) return;
+                if (holdOpen(1)) leaveWhenFree(i, 1);
+            } else {
+                if (beat && beat.get() > 0) {
+                    beat.run(beat.get() - 1); // turns round even mid-step
+                    countEffectAsFirst(beat.get() <= 0 ? -1 : 0);
+                    return;
+                }
+                if (i === 0) return;
+                if (holdOpen(-1)) leaveWhenFree(i, -1);
+            }
+        }
+
+        /* ===================== Input ===================== */
+        const WHEEL_DEADZONE = 10; // px; swallows trackpad micro-deltas
+        let lastWheelAt = -Infinity;
+
         function handleWheel(e) {
             e.preventDefault();
-            if (sceneTransitioning) return;
-
-            if (sceneIndex === 2) {
-                if (subTransitioning) return;
-
-                // A return-to-Scene-2 gesture is mid-flight whenever glyph
-                // progress isn't sitting at its "fully exited" rest value; it
-                // takes priority over normal carousel scrolling until resolved.
-                if (scene2GlyphProgress !== SCENE2_GLYPH_THRESHOLD) {
-                    scene2GlyphProgress = Math.max(0, Math.min(SCENE2_GLYPH_THRESHOLD, scene2GlyphProgress + e.deltaY));
-                    applyScene2GlyphTransform();
-                    if (scene2GlyphProgress <= 0) {
-                        subScrollProgress = 0;
-                        goToScene(1);
-                    }
-                    return;
-                }
-
-                // A Scene-3-to-4 lift gesture is mid-flight whenever scene3ExitProgress
-                // isn't sitting at rest (0); it takes priority over normal carousel
-                // scrolling until resolved, same idea as the check above.
-                if (scene3ExitProgress > 0) {
-                    scene3ExitProgress = Math.max(0, Math.min(SCENE3_EXIT_THRESHOLD, scene3ExitProgress + e.deltaY));
-                    applyScene3Exit();
-                    if (scene3ExitProgress >= SCENE3_EXIT_THRESHOLD) {
-                        subScrollProgress = 0;
-                        goToScene(3);
-                    }
-                    return;
-                }
-
-                if (e.deltaY > 0) {
-                    if (scene3SlideIndex === 0) {
-                        subScrollProgress += e.deltaY;
-                        updateScrollDebug('scene3-sub', subScrollProgress, SUB_ADVANCE_DISTANCE);
-                        if (subScrollProgress >= SUB_ADVANCE_DISTANCE) {
-                            subScrollProgress = 0;
-                            goToSubSlide(1);
-                        }
-                    } else {
-                        // Fresh forward-lift start into Scene 4 (was an instant goToScene(3)).
-                        scene3ExitProgress = Math.min(SCENE3_EXIT_THRESHOLD, e.deltaY);
-                        applyScene3Exit();
-                        if (scene3ExitProgress >= SCENE3_EXIT_THRESHOLD) {
-                            subScrollProgress = 0;
-                            goToScene(3);
-                        }
-                    }
-                } else if (e.deltaY < 0) {
-                    if (scene3SlideIndex === 1) {
-                        subScrollProgress += -e.deltaY;
-                        updateScrollDebug('scene3-sub', subScrollProgress, SUB_ADVANCE_DISTANCE);
-                        if (subScrollProgress >= SUB_ADVANCE_DISTANCE) {
-                            subScrollProgress = 0;
-                            goToSubSlide(0);
-                        }
-                    } else {
-                        // Fresh return-gesture start (was an instant goToScene(1)).
-                        scene2GlyphProgress = Math.max(0, SCENE2_GLYPH_THRESHOLD + e.deltaY);
-                        applyScene2GlyphTransform();
-                        if (scene2GlyphProgress <= 0) {
-                            subScrollProgress = 0;
-                            goToScene(1);
-                        }
-                    }
-                }
-                return;
-            }
-
-            if (sceneIndex === 0 || sceneIndex === 1) {
-                handleScene1Boundary(e);
-                return;
-            }
-
-            if (sceneIndex === 3) {
-                handleScene4Boundary(e);
-                return;
-            }
-
-            if (sceneIndex === 4) {
-                // A Scene-5-to-6 lift gesture is mid-flight whenever scene5ExitProgress
-                // isn't sitting at rest (0); it takes top priority over everything below,
-                // same idea as the Scene 3/4 and Scene 4/5 boundaries above.
-                if (scene5ExitProgress > 0) {
-                    scene5ExitProgress = Math.max(0, Math.min(SCENE5_EXIT_THRESHOLD, scene5ExitProgress + e.deltaY));
-                    applyScene5Exit();
-                    if (scene5ExitProgress >= SCENE5_EXIT_THRESHOLD) goToScene(5);
-                    return;
-                }
-
-                // A pharaoh-slide-in gesture takes priority whenever it has live
-                // progress — reversing mid-gesture unwinds it first instead of
-                // fighting the exit-lift return below, same priority idea as the
-                // Scene 2/3 and Scene 3/4 boundaries above. Once it fully plays out,
-                // the very next forward tick starts the continuous lift into Scene 6
-                // (was an instant goToScene(5) snap), same idea as the sphinx-to-exit
-                // handoff in handleScene4Boundary above.
-                if (scene5PharaohProgress > 0) {
-                    scene5PharaohProgress = Math.max(0, Math.min(SCENE5_PHARAOH_THRESHOLD, scene5PharaohProgress + e.deltaY));
-                    applyScene5PharaohSlide(scene5PharaohProgress / SCENE5_PHARAOH_THRESHOLD);
-                    if (scene5PharaohProgress >= SCENE5_PHARAOH_THRESHOLD && e.deltaY > 0) {
-                        scene5ExitProgress = Math.min(SCENE5_EXIT_THRESHOLD, e.deltaY);
-                        applyScene5Exit();
-                        if (scene5ExitProgress >= SCENE5_EXIT_THRESHOLD) goToScene(5);
-                    }
-                    return;
-                }
-
-                // A return-to-Scene-4 gesture is mid-flight whenever exit-lift progress
-                // isn't sitting at its "fully arrived here" rest value; same idea as the
-                // Scene 2/3 and Scene 3/4 boundaries above — drag continuously instead
-                // of snapping instantly on the first up-tick.
-                if (scene4ExitProgress !== SCENE4_EXIT_THRESHOLD) {
-                    scene4ExitProgress = Math.max(0, Math.min(SCENE4_EXIT_THRESHOLD, scene4ExitProgress + e.deltaY));
-                    applyScene4Exit();
-                    if (scene4ExitProgress <= 0) goToScene(3);
-                    return;
-                }
-
-                if (e.deltaY < 0) {
-                    // Fresh return-gesture start (was an instant goToScene(3)).
-                    scene4ExitProgress = Math.max(0, SCENE4_EXIT_THRESHOLD + e.deltaY);
-                    applyScene4Exit();
-                    if (scene4ExitProgress <= 0) goToScene(3);
-                } else if (e.deltaY > 0) {
-                    // Fresh forward pharaoh-slide-in start — the *next* scroll after
-                    // already resting fully on Scene 5, distinct from the exit-lift
-                    // drag that arrived here (was previously coupled to that drag).
-                    scene5PharaohProgress = Math.min(SCENE5_PHARAOH_THRESHOLD, e.deltaY);
-                    applyScene5PharaohSlide(scene5PharaohProgress / SCENE5_PHARAOH_THRESHOLD);
-                }
-                return;
-            }
-
-            if (sceneIndex === 5) {
-                // Forward scroll immediately starts the continuous lift into
-                // Scene 7 (was an instant goToScene(6) snap) — no separate
-                // arm-wave warm-up stage required first anymore. A return
-                // gesture from full rest continuously drags the track back
-                // down into Scene 5 (was an instant goToScene(4) snap), same
-                // idea as the Scene 4/5 return-drag above.
-                scene6PopupSledgeEl.classList.remove('show');
-
-                if (scene5ExitProgress !== SCENE5_EXIT_THRESHOLD) {
-                    scene5ExitProgress = Math.max(0, Math.min(SCENE5_EXIT_THRESHOLD, scene5ExitProgress + e.deltaY));
-                    applyScene5Exit();
-                    if (scene5ExitProgress <= 0) goToScene(4);
-                    return;
-                }
-
-                if (scene6ExitProgress > 0 || e.deltaY > 0) {
-                    scene6ExitProgress = Math.max(0, Math.min(SCENE6_EXIT_THRESHOLD, scene6ExitProgress + e.deltaY));
-                    applyScene6Exit();
-                    applyScene6Transform(scene6ExitProgress / SCENE6_EXIT_THRESHOLD);
-                    if (scene6ExitProgress >= SCENE6_EXIT_THRESHOLD) goToScene(6);
-                    return;
-                }
-
-                // Fresh return-gesture start into Scene 5 (was an instant goToScene(4)).
-                scene5ExitProgress = Math.max(0, SCENE5_EXIT_THRESHOLD + e.deltaY);
-                applyScene5Exit();
-                if (scene5ExitProgress <= 0) goToScene(4);
-                return;
-            }
-
-            if (sceneIndex === 6) {
-                // A return gesture continuously drags the track back down into Scene 6
-                // (was an instant goToScene(5) snap), same idea as the Scene 5/6
-                // return-drag above.
-                if (scene6ExitProgress !== SCENE6_EXIT_THRESHOLD) {
-                    scene6ExitProgress = Math.max(0, Math.min(SCENE6_EXIT_THRESHOLD, scene6ExitProgress + e.deltaY));
-                    applyScene6Exit();
-                    if (scene6ExitProgress <= 0) goToScene(5);
-                    return;
-                }
-
-                // A Scene-7-to-8 lift gesture is mid-flight whenever scene7ExitProgress
-                // isn't sitting at rest (0) — takes priority over the title-tilt/
-                // text-reveal phases below; reversing mid-gesture unwinds it first,
-                // same priority idea as the Scene 4/5 and Scene 5/6 boundaries above.
-                if (scene7ExitProgress > 0) {
-                    scene7ExitProgress = Math.max(0, Math.min(SCENE7_EXIT_THRESHOLD, scene7ExitProgress + e.deltaY));
-                    applyScene7Exit();
-                    if (scene7ExitProgress >= SCENE7_EXIT_THRESHOLD) goToScene(7);
-                    return;
-                }
-
-                // Forward scroll only starts counting title-drop ticks once scene7-text has
-                // fully faded in; reversing un-tilts the title first (if any ticks are
-                // live), then un-reveals the text, then resumes the Scene 7->6 return-drag —
-                // same priority idea as the Scene 4/5 boundary above.
-                if (scene7TitleScrollTicks > 0 || (e.deltaY > 0 && scene7TextProgress >= SCENE7_TEXT_THRESHOLD)) {
-                    if (scene7TitleScrollTicks >= SCENE7_TITLE_TICK_THRESHOLD && e.deltaY > 0) {
-                        // Title has fully dropped — hand off further forward scroll into
-                        // the continuous lift toward Scene 8 (was an uncapped, do-nothing
-                        // tick counter past this point).
-                        scene7ExitProgress = Math.min(SCENE7_EXIT_THRESHOLD, e.deltaY);
-                        applyScene7Exit();
-                        if (scene7ExitProgress >= SCENE7_EXIT_THRESHOLD) goToScene(7);
-                        return;
-                    }
-                    scene7TitleScrollTicks = Math.max(0, scene7TitleScrollTicks + (e.deltaY > 0 ? 1 : -1));
-                    applyScene7TitleTilt();
-                    return;
-                }
-
-                if (scene7TextProgress > 0 || e.deltaY > 0) {
-                    scene7TextProgress = Math.max(0, Math.min(SCENE7_TEXT_THRESHOLD, scene7TextProgress + e.deltaY));
-                    applyScene7TextReveal();
-                    return;
-                }
-
-                if (e.deltaY < 0) {
-                    scene6ExitProgress = Math.max(0, SCENE6_EXIT_THRESHOLD + e.deltaY);
-                    applyScene6Exit();
-                    if (scene6ExitProgress <= 0) goToScene(5);
-                }
-                return;
-            }
-
-            if (sceneIndex === 7) {
-                // A Scene-7-to-8 lift gesture is mid-flight whenever scene7ExitProgress
-                // isn't sitting at its "fully arrived here" rest value — drag
-                // continuously instead of snapping instantly, same idea as the Scene
-                // 5/6 and Scene 6/7 boundaries above.
-                if (scene7ExitProgress !== SCENE7_EXIT_THRESHOLD) {
-                    scene7ExitProgress = Math.max(0, Math.min(SCENE7_EXIT_THRESHOLD, scene7ExitProgress + e.deltaY));
-                    applyScene7Exit();
-                    if (scene7ExitProgress <= 0) goToScene(6);
-                    return;
-                }
-
-                // A Scene-8-to-9 lift gesture is mid-flight whenever scene8ExitProgress
-                // isn't sitting at rest (0) — takes priority over the sphinx slide.
-                if (scene8ExitProgress > 0) {
-                    scene8ExitProgress = Math.max(0, Math.min(SCENE8_EXIT_THRESHOLD, scene8ExitProgress + e.deltaY));
-                    applyScene8Exit();
-                    if (scene8ExitProgress >= SCENE8_EXIT_THRESHOLD) goToScene(8);
-                    return;
-                }
-
-                // Forward scroll slides the two sphinx statues apart, and once fully
-                // apart, hands off to the continuous lift toward Scene 9.
-                if (scene8SphinxProgress > 0 || e.deltaY > 0) {
-                    scene8SphinxProgress = Math.max(0, Math.min(SCENE8_SPHINX_THRESHOLD, scene8SphinxProgress + e.deltaY));
-                    applyScene8SphinxSlide(scene8SphinxProgress / SCENE8_SPHINX_THRESHOLD);
-                    if (scene8SphinxProgress >= SCENE8_SPHINX_THRESHOLD && e.deltaY > 0) {
-                        scene8ExitProgress = Math.min(SCENE8_EXIT_THRESHOLD, e.deltaY);
-                        applyScene8Exit();
-                        if (scene8ExitProgress >= SCENE8_EXIT_THRESHOLD) goToScene(8);
-                    }
-                    return;
-                }
-                
-                if (e.deltaY < 0) {
-                    scene7ExitProgress = Math.max(0, SCENE7_EXIT_THRESHOLD + e.deltaY);
-                    applyScene7Exit();
-                    if (scene7ExitProgress <= 0) goToScene(6);
-                }
-                return;
-            }
-
-
-            if (sceneIndex === 8) {
-                // A return gesture continuously drags the track back down into Scene 8.
-                if (scene8ExitProgress !== SCENE8_EXIT_THRESHOLD) {
-                    scene8ExitProgress = Math.max(0, Math.min(SCENE8_EXIT_THRESHOLD, scene8ExitProgress + e.deltaY));
-                    applyScene8Exit();
-                    if (scene8ExitProgress <= 0) goToScene(7);
-                    return;
-                }
-
-                // A Scene-9-to-10 lift gesture is mid-flight whenever scene9ExitProgress
-                // isn't sitting at rest (0) — takes priority over a fresh gesture below,
-                // same idea as the Scene 7/8 and Scene 8/9 boundaries above.
-                if (scene9ExitProgress > 0) {
-                    scene9ExitProgress = Math.max(0, Math.min(SCENE9_EXIT_THRESHOLD, scene9ExitProgress + e.deltaY));
-                    applyScene9Exit();
-                    if (scene9ExitProgress >= SCENE9_EXIT_THRESHOLD) goToScene(9);
-                    return;
-                }
-
-                if (e.deltaY < 0) {
-                    scene8ExitProgress = Math.max(0, SCENE8_EXIT_THRESHOLD + e.deltaY);
-                    applyScene8Exit();
-                    if (scene8ExitProgress <= 0) goToScene(7);
-                } else if (e.deltaY > 0) {
-                    // Fresh forward-lift start into Scene 10 — was a true dead end before this
-                    // change. No gated sub-stage first (unlike Scene 7/8's title-tilt/sphinx-slide)
-                    // since Scene 10 has no scroll-driven content of its own.
-                    scene9ExitProgress = Math.min(SCENE9_EXIT_THRESHOLD, e.deltaY);
-                    applyScene9Exit();
-                    if (scene9ExitProgress >= SCENE9_EXIT_THRESHOLD) goToScene(9);
-                }
-                return;
-            }
-
-            if (sceneIndex === 9) {
-                // The 7 disc coins have their own scroll-driven move gesture once fully
-                // arrived here — see applyScene10DiscMove. Exactly one loop (clamped at
-                // SCENE10_DISC_LOOP_THRESHOLD, which lands the disc back at its own rest
-                // position — see the comment on that constant), not an infinite repeat. A
-                // live disc-move gesture takes top priority, same idea as
-                // scene5PharaohProgress in the sceneIndex===4 branch above: reversing
-                // mid-gesture unwinds the discs (through the one loop, if it got that far)
-                // first instead of fighting the return-to-Scene-9 drag below.
-                if (scene10DiscProgress > 0) {
-                    // The loop already finished and is sitting at rest — the next forward
-                    // scroll advances into Scene 11 instead of re-applying the same rest
-                    // position forever (was a true dead end before this change).
-                    if (scene10DiscProgress >= SCENE10_DISC_LOOP_THRESHOLD && e.deltaY > 0) {
-                        goToScene(10);
-                        return;
-                    }
-                    scene10DiscProgress = Math.max(0, Math.min(SCENE10_DISC_LOOP_THRESHOLD, scene10DiscProgress + e.deltaY));
-                    if (scene10DiscProgress <= 0) {
-                        resetScene10DiscMove();
-                    } else {
-                        applyScene10DiscMove();
-                    }
-                    return;
-                }
-
-                // A return gesture continuously drags the track back down into Scene 9.
-                if (scene9ExitProgress !== SCENE9_EXIT_THRESHOLD) {
-                    scene9ExitProgress = Math.max(0, Math.min(SCENE9_EXIT_THRESHOLD, scene9ExitProgress + e.deltaY));
-                    applyScene9Exit();
-                    if (scene9ExitProgress <= 0) goToScene(8);
-                    return;
-                }
-
-                if (e.deltaY < 0) {
-                    scene9ExitProgress = Math.max(0, SCENE9_EXIT_THRESHOLD + e.deltaY);
-                    applyScene9Exit();
-                    if (scene9ExitProgress <= 0) goToScene(8);
-                } else if (e.deltaY > 0) {
-                    // Fresh forward disc-move start — the *next* scroll after already
-                    // resting fully on Scene 10 (was a true dead end before this change).
-                    scene10DiscProgress = Math.min(SCENE10_DISC_LOOP_THRESHOLD, e.deltaY);
-                    applyScene10DiscMove();
-                }
-                return;
-            }
-
-            if (sceneIndex === 10) {
-                // The closing sentence rises under the scroll -- see applyScene11Text. A live
-                // gesture takes top priority and unwinds on reversal before the return to
-                // Scene 10 is allowed, exactly as scene10DiscProgress guards the
-                // sceneIndex===9 branch above.
-                if (scene11TextProgress > 0) {
-                    // Clamped at both ends. Forward at the cap deliberately does nothing more:
-                    // this is the last scene of the chapter, so the sentence rises, stops, and
-                    // stays there. It is the one gesture in the file that is not a handoff.
-                    scene11TextProgress = Math.max(0, Math.min(SCENE11_TEXT_THRESHOLD, scene11TextProgress + e.deltaY));
-                    applyScene11Text();
-                    return;
-                }
-
-                if (e.deltaY > 0) {
-                    scene11TextProgress = Math.min(SCENE11_TEXT_THRESHOLD, e.deltaY);
-                    applyScene11Text();
-                } else if (e.deltaY < 0) {
-                    goToScene(9);
-                }
-                return;
-            }
-
-            subScrollProgress = 0;
-            if (e.deltaY > 0) {
-                goToScene(sceneIndex + 1);
-            } else if (e.deltaY < 0) {
-                goToScene(sceneIndex - 1);
+            const now = performance.now();
+            const newRound = now - lastWheelAt > LEAVE_ROUND_GAP_MS;
+            lastWheelAt = now;
+            if (newRound) roundStartAt = now;
+            // A scrub takes even the small trackpad deltas, or a slow trackpad stroke would barely move it.
+            if (Math.abs(e.deltaY) >= WHEEL_DEADZONE || (scrubs[sceneIndex] && e.deltaY !== 0)) {
+                scrollScene(Math.sign(e.deltaY), newRound, e.deltaY);
             }
         }
 
         window.addEventListener('wheel', handleWheel, { passive: false });
 
-        // Touch devices never fire 'wheel' events, and overflow: hidden disables
-        // native touch-scroll too, so swipe has to be routed through the same logic.
+        // The pages move by transform; the document itself never scrolls. If something scrolls it by script,
+        // put it straight back.
+        window.addEventListener('scroll', () => {
+            if (window.scrollX || window.scrollY) window.scrollTo(0, 0);
+        }, { passive: true });
+
+        // Touch devices never fire 'wheel' events, so a swipe is routed through the same logic: once per swipe,
+        // except on a scrub page, where the finger drives the coins / feather the whole way (the first step of
+        // the swipe counts as its round).
         const TOUCH_THRESHOLD = 40;
+        const TOUCH_BLOCK_PX = 10;
+        const TOUCH_SCRUB_GAIN = 3; // a swipe is far shorter than the wheel travel a scrub expects
         let touchStartY = null;
+        let touchLastY = null;
+        let touchHandled = false;
 
-        function handleTouchStart(e) {
-            touchStartY = e.touches[0].clientY;
-        }
-
-        function handleTouchMove(e) {
+        window.addEventListener('touchstart', (e) => {
+            touchStartY = e.touches.length === 1 ? e.touches[0].clientY : null;
+            touchLastY = touchStartY;
+            touchHandled = false;
+            roundStartAt = performance.now(); // a touch is its own round
+        }, { passive: true });
+        window.addEventListener('touchmove', (e) => {
             if (touchStartY === null) return;
-            const diffY = touchStartY - e.touches[0].clientY;
-            if (Math.abs(diffY) > TOUCH_THRESHOLD) {
-                touchStartY = e.touches[0].clientY;
-                handleWheel({ deltaY: diffY, preventDefault: () => e.preventDefault() });
+            const y = e.touches[0].clientY;
+            const diffY = touchStartY - y;
+            // Past TOUCH_BLOCK_PX it's a swipe, not a tap: keep the browser's own gestures out from there.
+            if ((touchHandled || Math.abs(diffY) > TOUCH_BLOCK_PX) && e.cancelable) e.preventDefault();
+            if (!touchHandled && Math.abs(diffY) <= TOUCH_THRESHOLD) return;
+            if (scrubs[sceneIndex]) {
+                const dy = (touchLastY - y) * TOUCH_SCRUB_GAIN;
+                touchLastY = y;
+                if (dy !== 0) scrollScene(Math.sign(dy), !touchHandled, dy);
+                touchHandled = true;
+                return;
             }
-        }
-
-        function handleTouchEnd() {
-            touchStartY = null;
-        }
-
-        window.addEventListener('touchstart', handleTouchStart, { passive: true });
-        window.addEventListener('touchmove', handleTouchMove, { passive: false });
-        window.addEventListener('touchend', handleTouchEnd, { passive: true });
+            if (touchHandled) return;
+            touchHandled = true;
+            scrollScene(Math.sign(diffY), true, diffY);
+        }, { passive: false });
+        window.addEventListener('touchend', () => { touchStartY = null; }, { passive: true });
+        window.addEventListener('touchcancel', () => { touchStartY = null; }, { passive: true });
 
         /* ===================== Year ribbon (js/timeline-nav.js) ===================== */
-        // Dragging the ribbon scrolls the track with it (scrubTrack); letting go slides from there onto the page
-        // it lands on (jumpToScene), which starts from its beginning, as if you had just scrolled into it from
-        // the page before.
-        //
-        // Every lift in this file keeps a progress that is 0 until its page is left and sits at its threshold
-        // once the page is behind you -- the return-drag checks for exactly that value. So parking on a page
-        // means putting each lift on the right side of it (parkLifts), then putting each page's own gesture
-        // back to its start (parkPages).
+        // Dragging the ribbon scrolls the track with it (scrubTrack); letting go slides from there onto the
+        // page it lands on (jumpToScene), which starts its beats over. Its arrival still plays only once.
         function scrubTrack(f) {
             trackEl.style.transition = 'none';
             // Rounded: the sound reads this string back (AUDIO_POS_RE), and a tiny number would print as 1e-7.
             const vh = Math.round(f * (SCENE_COUNT - 1) * 100 * 1000) / 1000;
-            trackEl.style.transform = `translateY(-${vh}vh)`;
+            trackEl.style.transform = `translateY(-${vh}dvh)`;
             kickAudioLoop();
-        }
-
-        function parkLifts(i) {
-            scene1ExitProgress = i > 0 ? SCENE1_EXIT_THRESHOLD : 0;
-            scene2GlyphProgress = i > 1 ? SCENE2_GLYPH_THRESHOLD : 0;
-            scene3ExitProgress = i > 2 ? SCENE3_EXIT_THRESHOLD : 0;
-            scene4ExitProgress = i > 3 ? SCENE4_EXIT_THRESHOLD : 0;
-            scene5ExitProgress = i > 4 ? SCENE5_EXIT_THRESHOLD : 0;
-            scene6ExitProgress = i > 5 ? SCENE6_EXIT_THRESHOLD : 0;
-            scene7ExitProgress = i > 6 ? SCENE7_EXIT_THRESHOLD : 0;
-            scene8ExitProgress = i > 7 ? SCENE8_EXIT_THRESHOLD : 0;
-            scene9ExitProgress = i > 8 ? SCENE9_EXIT_THRESHOLD : 0;
-            // Besides the track, these three also carry something else along with them.
-            applyScene2GlyphTransform();  // the glyph discs
-            applyScene5Exit();            // Scene 6's text fades with it
-            applyScene9Exit();            // Scene 10's discs show during it
-        }
-
-        function parkPages() {
-            subScrollProgress = 0;
-            resetScene1CoinRotation();
-            if (scene3SlideIndex !== 0) {
-                scene3SlideIndex = 0;
-                scene3TrackEl.classList.remove('scene3-show-2');
-                updateScene3Caption();
-                TimelineNav.setYear(2, SCENE3_SLIDE_YEARS[0]);
-            }
-            scene4Unfurling = false; // Scene 4's own gesture is put back by enterScene4Forward / Backward
-            scene5PharaohProgress = 0;
-            applyScene5PharaohSlide(0);
-            scene6PopupSledgeEl.classList.remove('show');
-            applyScene6Transform(0);
-            scene7TextProgress = 0;
-            applyScene7TextReveal();
-            scene7TitleScrollTicks = 0;
-            applyScene7TitleTilt();
-            scene8SphinxProgress = 0;
-            applyScene8SphinxSlide(0);
-            resetScene10DiscMove();
-            resetScene11Text();
         }
 
         function jumpToScene(newIndex) {
             if (sceneTransitioning) {
                 trackEl.style.transition = '';
-                trackEl.style.transform = `translateY(-${sceneIndex * 100}vh)`;
+                trackEl.style.transform = `translateY(-${sceneIndex * 100}dvh)`;
                 return false;
             }
-            const moved = newIndex !== sceneIndex;
-            parkLifts(newIndex);
-            if (moved) {
-                parkPages();
-                if (newIndex === 3) enterScene4Forward();
-                sceneTransitioning = true;
-                sceneIndex = newIndex;
-                setTimeout(() => { sceneTransitioning = false; }, SCENE_TRANSITION_MS);
+            if (newIndex === sceneIndex) {
+                trackEl.style.transition = '';
+                trackEl.style.transform = `translateY(-${sceneIndex * 100}dvh)`;
+                return true;
             }
-            // Last, after the apply* calls above (they switch the transition off while a lift is under way).
-            trackEl.style.transition = '';
-            trackEl.style.transform = `translateY(-${sceneIndex * 100}vh)`;
-            TimelineNav.setActive(sceneIndex);
-            kickAudioLoop();
+            if (beats[newIndex]) beats[newIndex].reset();
+            if (scrubs[newIndex]) resetScrub(newIndex);
+            if (newIndex === 8) resetScene9Chisel(); // arrive(8) cuts the label again
+            sceneTransitioning = true;
+            sceneIndex = newIndex;
+            resetHold();
+            scene6PopupSledgeEl.classList.remove('show');
+            slideTo(newIndex);
             return true;
         }
+
+        debug('scene1', 1, 1);
 
         TimelineNav.mount({
             years: SCENE_YEARS,

@@ -1,7 +1,7 @@
 ﻿/* App Container for Global Translate */
 .app-container {
     width: 100vw;
-    height: 100vh;
+    height: 100dvh;
     will-change: transform;
     transition: transform 1s cubic-bezier(0.645, 0.045, 0.355, 1);
 }
@@ -9,17 +9,24 @@
 /* Hero Section */
 .hero-section {
     width: 100vw;
-    height: 100vh;
+    height: 100dvh;
     position: relative;
     display: flex;
     justify-content: flex-start;
     align-items: flex-end;
     padding-left: 8%;
-    padding-bottom: 23vh;
-    background-image: url('../assets/img/hero/earth1.png');
+    padding-bottom: 23dvh;
+    background-image: url('../assets/img/hero/earth1.webp');
     background-size: cover;
     background-position: center right;
     background-attachment: fixed;
+}
+
+/* iOS draws a fixed background wrongly (blurry, zoomed to the whole page); the hero fills the screen anyway. */
+@media (hover: none) {
+    .hero-section {
+        background-attachment: scroll;
+    }
 }
 
 .hero-overlay {
@@ -81,7 +88,7 @@
 html.returning body::after {
     content: '';
     position: fixed;
-    top: 0; left: 0; width: 100vw; height: 100vh;
+    top: 0; left: 0; width: 100vw; height: 100dvh;
     background: #ffffff;
     z-index: 10000;
     transition: opacity 1.5s ease-in 0.5s; /* Same timing as hero flash */
@@ -161,12 +168,12 @@ html.returning.loaded .light-layer {
     --portal-ink: #f0e9db;
     --portal-faint: #a69d8d;
     width: 100vw;
-    height: 100vh;
+    height: 100dvh;
     overflow: hidden;
     position: relative;
     background: #090b0d;
     color: var(--portal-ink);
-    font-family: 'Andreas', 'TorsilpDeMak', sans-serif;
+    font-family: var(--font-body);
     transition: --portal-glow 900ms ease;
 }
 
@@ -195,15 +202,8 @@ html.returning.loaded .light-layer {
     transition: opacity 1.5s ease-in;
 }
 
-/* Time Portal exhibit: proportions follow the approved soft-light preview. */
-.era-picker-open .navbar { height: 12.67vh; padding: 0 4.75%; }
-.era-picker-open .logo {
-    font: 400 clamp(18px, 2.5vw, 28px) Georgia, serif;
-    letter-spacing: 4px;
-    color: #f0e9db;
-}
-.era-picker-open .nav-right { gap: 24px; }
-.era-picker-open .audio-toggle { min-width: 32px; padding: 6px; border-color: #80745a66; }
+/* Time Portal exhibit: proportions follow the approved soft-light preview.
+   The navbar keeps the hero page's own style (global.css) - no overrides here. */
 .era-scene {
     position: absolute;
     inset: 0;
@@ -227,14 +227,14 @@ html.returning.loaded .light-layer {
     margin-bottom: 25px;
 }
 .era-title {
-    font: 400 clamp(34px, 4.4vw, 60px)/1.3 'Andreas', 'TorsilpDeMak', sans-serif;
+    font: 400 clamp(34px, 4.4vw, 60px)/1.3 var(--font-heading);
     letter-spacing: -1px;
     margin-bottom: 16px;
     overflow-wrap: anywhere;
     text-shadow: 0 2px 24px #0008;
 }
 :lang(th) .era-description {
-    font: 400 clamp(16px, 1.8vw, 21px)/1.7 'Andreas', 'TorsilpDeMak', sans-serif;
+    font: 400 clamp(16px, 1.8vw, 21px)/1.7 var(--font-body);
     color: var(--portal-faint);
     margin-bottom: 3.5rem;
 }
@@ -354,10 +354,6 @@ html.returning.loaded .light-layer {
 
 .btn-primary:focus-visible { outline: 2px solid var(--portal-glow); outline-offset: 5px; }
 @media (max-width: 600px) {
-    .era-picker-open .navbar { height: 75px; padding: 0 6%; }
-    .era-picker-open .logo { font-size: 18px; letter-spacing: 2px; }
-    .era-picker-open .nav-right { gap: 12px; }
-    .era-picker-open .nav-links { gap: 12px; font-size: 12px; }
     .era-scene { inset: 75px 0 20px; }
     .content-left { position: absolute; left: 7%; top: 46%; width: 86%; height: auto; padding: 0; text-align: center; }
     .era-category { font-size: 12px; margin-bottom: 12px; }

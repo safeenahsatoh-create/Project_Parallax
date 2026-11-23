@@ -11,11 +11,11 @@
 
     // Local covers; sources and reuse rights for eras 3–6: assets/img/eras/README.md.
     const eraImages = [
-        "assets/img/hero/Homo habilis.PNG", // 1
-        "assets/img/chapter2/mayan_pyramid.png", // 2
-        "assets/img/eras/astrolabe-cutout.png", // 3
-        "assets/img/eras/trevithick-steam-engine-cutout.png", // 4
-        "assets/img/chapter5/edison_lamp_1879.png", // 5
+        "assets/img/hero/Homo habilis.webp", // 1
+        "assets/img/chapter2/mayan_pyramid.webp", // 2
+        "assets/img/eras/astrolabe-cutout.webp", // 3
+        "assets/img/eras/trevithick-steam-engine-cutout.webp", // 4
+        "assets/img/chapter5/edison_lamp_1879.webp", // 5
         "assets/img/chapter6/obj_hp9100.webp"  // 6
     ];
     const eraImageDescriptions = [
@@ -232,7 +232,7 @@
 
             // Disable transition for an instant cut
             appContainer.style.transition = 'none';
-            appContainer.style.transform = `translateY(-100vh)`;
+            appContainer.style.transform = `translateY(-100dvh)`;
 
             // Force reflow
             void appContainer.offsetHeight;
@@ -338,31 +338,35 @@
         setTimeout(() => { window.location.href = href; }, ENTER_CHAPTER_DELAY_MS);
     });
 
-    // Tablet/iPad: Touch Swipe
+    // Phones/tablets: Touch Swipe. One step per swipe; a second finger (a pinch) is not a swipe.
     let startY = 0;
     const touchSensitivity = 40; // Minimum distance to register as a swipe
+    const touchBlockPx = 10;     // past this it's a swipe, not a tap: keep the browser's own gestures out
 
     function handleTouchStart(e) {
-        unlockAudio(); // touch equivalent of the wheel gesture above
-        startY = e.touches[0].clientY;
+        startY = e.touches.length === 1 ? e.touches[0].clientY : 0;
     }
 
     function handleTouchMove(e) {
-        if (isScrolling || !startY) return;
+        if (!startY) return;
+        if (e.touches.length > 1) { startY = 0; return; }
 
         const currentY = e.touches[0].clientY;
         const diffY = startY - currentY; // Positive = Swipe Up (Scroll Down)
+        if (Math.abs(diffY) > touchBlockPx && e.cancelable) e.preventDefault();
+        if (isScrolling) return;
 
         if (Math.abs(diffY) > touchSensitivity) {
-            e.preventDefault(); // Prevent native scroll
             const delta = Math.sign(diffY);
             processScroll(delta);
             startY = 0; // Reset after trigger
         }
     }
 
+    // Phones only let sound start from a touchend (or a click), not a touchstart.
     function handleTouchEnd() {
         startY = 0;
+        unlockAudio();
     }
 
     async function triggerUpdate() {
@@ -420,6 +424,7 @@
     window.addEventListener('touchstart', handleTouchStart, { passive: true });
     window.addEventListener('touchmove', handleTouchMove, { passive: false });
     window.addEventListener('touchend', handleTouchEnd, { passive: true });
+    window.addEventListener('touchcancel', () => { startY = 0; }, { passive: true });
 
     // 6. Audio System
     // Starts the bed that matches the view we're actually on — landing on ?era=N opens
@@ -455,15 +460,17 @@
     // Ramps one bed toward `target` over `ms`. `target` is an ELEMENT volume, already
     // through AudioSettings.gain() — the ramp reads `from` off el.volume, so both ends
     // are on the same scale.
-    // A bed that reaches 0 keeps playing silently
-    // instead of pausing, so sliding back to the other view resumes mid-loop rather than
-    // restarting the track. The timer lives on the element so a new fade cancels the old
+    // A bed that reaches 0 is paused, not left playing silently: iOS ignores el.volume, so a
+    // silent bed there would still play at full over the other one (and mute would do nothing).
+    // play() resumes a paused bed mid-loop, so sliding back still doesn't restart the track.
+    // The timer lives on the element so a new fade cancels the old
     // one — otherwise a fast hero/eras flip leaves two fades fighting over the volume.
     function fadeBed(el, target, ms) {
         clearInterval(el.indexFadeTimer);
 
         if (isMuted() || !audioUnlocked) {
             el.volume = 0;
+            if (!el.paused) el.pause();
             return;
         }
         if (target > 0 && el.paused) el.play().catch(() => {});
@@ -475,7 +482,10 @@
         el.indexFadeTimer = setInterval(() => {
             step++;
             el.volume = Math.max(0, Math.min(1, from + (target - from) * (step / steps)));
-            if (step >= steps) clearInterval(el.indexFadeTimer);
+            if (step >= steps) {
+                clearInterval(el.indexFadeTimer);
+                if (target <= 0) el.pause();
+            }
         }, stepMs);
     }
 
@@ -584,7 +594,7 @@
                     currentView = 'main';
                     document.body.classList.add('era-picker-open');
                     document.getElementById('app-container').style.transition = 'none';
-                    document.getElementById('app-container').style.transform = `translateY(-100vh)`;
+                    document.getElementById('app-container').style.transform = `translateY(-100dvh)`;
                     document.getElementById('nav-eras').classList.add('active');
 
                     // Re-enable transition after a short delay

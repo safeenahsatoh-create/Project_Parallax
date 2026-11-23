@@ -2,11 +2,11 @@
 
 body.chapter5-page {
     overflow: hidden;
-    height: 100vh;
+    height: 100dvh;
 }
 
-/* Scenes stack as 100vh siblings inside .chapter5-track, same as chapter 4: goToScene() in
-   js/chapter5.js slides the track to translateY(-N * 100vh). Scene 2 is the same room as Scene 1 (it
+/* Scenes stack as 100dvh siblings inside .chapter5-track, same as chapter 4: goToScene() in
+   js/chapter5.js slides the track to translateY(-N * 100dvh). Scene 2 is the same room as Scene 1 (it
    lives inside .scene-1), so the track's pages are .scene-1 (Scenes 1-2), .scene-3, .scene-fleming,
    .scene-4, .scene-broadcast and .scene-ending.
    The navbar keeps global.css's light-on-dark colours: every scene so far is dark. */
@@ -20,7 +20,7 @@ body.chapter5-page {
 .scene-1 {
     position: relative;
     width: 100vw;
-    height: 100vh;
+    height: 100dvh;
     overflow: hidden;
     background-color: #0b0907;
 }
@@ -56,8 +56,8 @@ body.chapter5-page {
    table in the photo stands just left of the glass, watching it, instead of showing through it. */
 .scene1-bulb-wrap {
     left: 54%;
-    bottom: -6vh;
-    height: 78vh;
+    bottom: -6dvh;
+    height: 78dvh;
     aspect-ratio: 637 / 1600;
     transform: translateX(-50%);
     z-index: 3;
@@ -119,8 +119,8 @@ body.chapter5-page {
    battlements rather than a bottle. */
 .scene1-glass-woulfe {
     left: -7vw;
-    bottom: -18vh;
-    height: 52vh;
+    bottom: -18dvh;
+    height: 52dvh;
     opacity: 0;
     z-index: 4;
     pointer-events: none;
@@ -130,8 +130,8 @@ body.chapter5-page {
 /* In front of the Woulfe bottle, overlapping its right side. */
 .scene1-glass-round {
     left: 10vw;
-    bottom: -12vh;
-    height: 32vh;
+    bottom: -12dvh;
+    height: 32dvh;
     opacity: 0;
     z-index: 5;
     pointer-events: none;
@@ -140,8 +140,8 @@ body.chapter5-page {
 
 .scene1-glass-jar {
     right: -3vw;
-    bottom: -20vh;
-    height: 72vh;
+    bottom: -20dvh;
+    height: 72dvh;
     opacity: 0;
     z-index: 4;
     pointer-events: none;
@@ -150,7 +150,7 @@ body.chapter5-page {
 
 .scene-title {
     position: absolute;
-    top: 14vh;
+    top: 14dvh;
     left: 5.5vw;
     z-index: 10;
     opacity: 0;
@@ -281,7 +281,7 @@ body.chapter5-page {
 
 /* Placement knobs: top, left, width. The dark at the left of the room after the pan. */
 .scene2-text {
-    top: 22vh;
+    top: 22dvh;
     left: 10vw;
     width: 29vw;
     z-index: 10;
@@ -290,7 +290,7 @@ body.chapter5-page {
 
 /* The place and date, on its own line above the paragraph. */
 .scene2-dateline {
-    margin: 0 0 1.6vh;
+    margin: 0 0 1.6dvh;
     font-family: var(--font-body);
     font-size: max(0.95vw, 13px);
     letter-spacing: 0.06em;
@@ -315,8 +315,8 @@ body.chapter5-page {
    setEdisonCard). Down and a little left: to the left is the lamp, to the right the edge of the screen. */
 .scene2-edison-wrap {
     right: 10vw;
-    top: 15vh;
-    height: 40vh;
+    top: 15dvh;
+    height: 40dvh;
     aspect-ratio: 1013 / 1484;
     opacity: 0;
     z-index: 7;
@@ -347,7 +347,7 @@ body.chapter5-page {
 }
 
 .scene-1.is-scene2-ready .scene2-edison-img:hover {
-    translate: 0 -0.8vh;
+    translate: 0 -0.8dvh;
     scale: 1.02;
 }
 
@@ -363,10 +363,10 @@ body.chapter5-page {
     right: 3%;
     width: max(94%, 20vw, 260px);
     box-sizing: border-box;
-    padding: 1.6vh 1.2vw 1.8vh;
+    padding: 1.6dvh 1.2vw 1.8dvh;
     background-color: #ece0c4;
     color: #2a2118;
-    box-shadow: 0 0.8vh 2vh rgba(0, 0, 0, 0.45);
+    box-shadow: 0 0.8dvh 2dvh rgba(0, 0, 0, 0.45);
     opacity: 0;
     transition: opacity 200ms ease-in;
 }
@@ -385,7 +385,7 @@ body.chapter5-page {
 }
 
 .scene2-edison-card-years {
-    margin: 0 0 0.9vh;
+    margin: 0 0 0.9dvh;
     font-family: var(--font-body);
     font-size: max(0.85vw, 12px);
     line-height: 1.4;
@@ -406,11 +406,11 @@ body.chapter5-page {
    from the generator to Buffalo, lighting the wire behind it, and Buffalo's night photo fades off its lit
    one while the arc lamp sputters on.
    The sky is the blue hour after sunset (the user's pick): lighter toward a warm glow left on the horizon at
-   about 76vh, the ground dark below it. */
+   about 76dvh, the ground dark below it. */
 .scene-3 {
     position: relative;
     width: 100vw;
-    height: 100vh;
+    height: 100dvh;
     overflow: hidden;
     background: linear-gradient(to bottom, #141b31 0%, #1f2b48 40%, #3a4260 64%, #6a5b5e 76%, #2a2628 84%, #0e0d10 100%);
 }
@@ -480,30 +480,30 @@ body.chapter5-page {
    (Tried on its own in the top middle to fill that sky; the user preferred it here.) */
 .scene3-falls {
     left: 3vw;
-    top: 49vh;
-    height: 25vh;
+    top: 49dvh;
+    height: 25dvh;
     aspect-ratio: 1400 / 1118;
     transform: rotate(-2.5deg);
     z-index: 3;
     /* A faint edge: the film strip is as dark as the night behind it. */
-    box-shadow: 0 0 0 1px rgba(170, 185, 210, 0.16), 0 1.2vh 3vh rgba(0, 0, 0, 0.55);
+    box-shadow: 0 0 0 1px rgba(170, 185, 210, 0.16), 0 1.2dvh 3dvh rgba(0, 0, 0, 0.55);
 }
 
 /* Placement knobs: left, top, height. The wire comes out of its right edge (layoutScene3Wire). */
 .scene3-generator {
     left: 13vw;
-    top: 61vh;
-    height: 31vh;
+    top: 61dvh;
+    height: 31dvh;
     aspect-ratio: 1400 / 1353;
     z-index: 4;
-    box-shadow: 0 0 0 1px rgba(170, 185, 210, 0.16), 0 1.2vh 3vh rgba(0, 0, 0, 0.55);
+    box-shadow: 0 0 0 1px rgba(170, 185, 210, 0.16), 0 1.2dvh 3dvh rgba(0, 0, 0, 0.55);
 }
 
 /* Placement knobs: right, top, height. The wire runs into its left edge. The canvas is 1400 x 1191. */
 .scene3-buffalo-wrap {
     right: 4vw;
-    top: 49vh;
-    height: 41vh;
+    top: 49dvh;
+    height: 41dvh;
     aspect-ratio: 1400 / 1191;
     z-index: 3;
 }
@@ -514,7 +514,7 @@ body.chapter5-page {
     left: 0;
     width: 100%;
     height: 100%;
-    box-shadow: 0 0 0 1px rgba(170, 185, 210, 0.16), 0 1.2vh 3vh rgba(0, 0, 0, 0.55);
+    box-shadow: 0 0 0 1px rgba(170, 185, 210, 0.16), 0 1.2dvh 3dvh rgba(0, 0, 0, 0.55);
 }
 
 /* Over the framed photo's picture area (top 10.915%, height 78.17%), between the two film strips. It
@@ -620,7 +620,7 @@ body.chapter5-page {
 
 /* Placement knobs: top, left, width. Same type as Scene 2's text. */
 .scene3-text {
-    top: 12vh;
+    top: 12dvh;
     left: 6vw;
     width: 36vw;
     z-index: 10;
@@ -628,7 +628,7 @@ body.chapter5-page {
 }
 
 .scene3-dateline {
-    margin: 0 0 1.6vh;
+    margin: 0 0 1.6dvh;
     font-family: var(--font-body);
     font-size: max(0.95vw, 13px);
     letter-spacing: 0.06em;
@@ -649,8 +649,8 @@ body.chapter5-page {
    setTeslaCard). Left, into the open night sky. */
 .scene3-tesla-wrap {
     right: 7vw;
-    top: 8vh;
-    height: 34vh;
+    top: 8dvh;
+    height: 34dvh;
     aspect-ratio: 1024 / 1344;
     z-index: 7;
     pointer-events: none;
@@ -680,7 +680,7 @@ body.chapter5-page {
 }
 
 .scene-3.is-scene3-ready .scene3-tesla-img:hover {
-    translate: 0 -0.8vh;
+    translate: 0 -0.8dvh;
     scale: 1.02;
 }
 
@@ -692,10 +692,10 @@ body.chapter5-page {
     right: 3%;
     width: max(94%, 20vw, 260px);
     box-sizing: border-box;
-    padding: 1.6vh 1.2vw 1.8vh;
+    padding: 1.6dvh 1.2vw 1.8dvh;
     background-color: #ece0c4;
     color: #2a2118;
-    box-shadow: 0 0.8vh 2vh rgba(0, 0, 0, 0.45);
+    box-shadow: 0 0.8dvh 2dvh rgba(0, 0, 0, 0.45);
     opacity: 0;
     transition: opacity 200ms ease-in;
 }
@@ -714,7 +714,7 @@ body.chapter5-page {
 }
 
 .scene3-tesla-card-years {
-    margin: 0 0 0.9vh;
+    margin: 0 0 0.9dvh;
     font-family: var(--font-body);
     font-size: max(0.85vw, 12px);
     line-height: 1.4;
@@ -738,13 +738,13 @@ body.chapter5-page {
 .scene-fleming {
     position: relative;
     width: 100vw;
-    height: 100vh;
+    height: 100dvh;
     overflow: hidden;
     background-color: #0b0907;
 }
 
 /* Placement knobs: left, top, height. Sized in vh: the canvas is 656 x 1464 (the top 280px is paper added
-   above the print, for the pool to fade out in), so it is 66.5vh wide at this height. left puts the bulb's
+   above the print, for the pool to fade out in), so it is 66.5dvh wide at this height. left puts the bulb's
    centre (50.6% across the canvas) at 62vw; top puts the bulb near the top of the screen. The legs run off
    the bottom.
    The mask keeps the print's pale paper to a small round pool about the bulb (the user's pick, 2026-10-20: the
@@ -752,9 +752,9 @@ body.chapter5-page {
    Knobs: the ellipse's size (in % of the canvas) and centre (the bulb, 50.6% / 41%). The base and legs fade
    into the dark below it. Everything in the wrapper fades with it. */
 .fleming-valve-wrap {
-    left: calc(62vw - 33.65vh);
-    top: -25.4vh;
-    height: 148.4vh;
+    left: calc(62vw - 33.65dvh);
+    top: -25.4dvh;
+    height: 148.4dvh;
     aspect-ratio: 656 / 1464;
     -webkit-mask-image: radial-gradient(ellipse 46% 25% at 50.6% 41%, #000 30%, transparent 100%);
     mask-image: radial-gradient(ellipse 46% 25% at 50.6% 41%, #000 30%, transparent 100%);
@@ -901,14 +901,14 @@ body.chapter5-page {
 
 /* Placement knobs: top, left, width. Same type as Scene 2's text. */
 .fleming-text {
-    top: 12vh;
+    top: 12dvh;
     left: 6vw;
     width: 38vw;
     z-index: 10;
 }
 
 .fleming-dateline {
-    margin: 0 0 1.6vh;
+    margin: 0 0 1.6dvh;
     font-family: var(--font-body);
     font-size: max(0.95vw, 13px);
     letter-spacing: 0.06em;
@@ -979,17 +979,17 @@ body.chapter5-page {
    (it used to wait for the grid to be half drawn; the user found that too slow). */
 .fleming-audion-card {
     left: 6vw;
-    top: 44vh;
+    top: 44dvh;
     width: 36vw;
     box-sizing: border-box;
-    padding: 1.6vh 1.2vw 1.8vh;
+    padding: 1.6dvh 1.2vw 1.8dvh;
     background-color: #ece0c4;
     color: #2a2118;
-    box-shadow: 0 0.8vh 2vh rgba(0, 0, 0, 0.45);
+    box-shadow: 0 0.8dvh 2dvh rgba(0, 0, 0, 0.45);
     z-index: 11;
     pointer-events: none;
     opacity: 0;
-    translate: 0 1.5vh;
+    translate: 0 1.5dvh;
     transition: opacity 250ms ease-in, translate 250ms ease-in;
 }
 
@@ -1008,7 +1008,7 @@ body.chapter5-page {
 }
 
 .fleming-audion-card-years {
-    margin: 0 0 0.9vh;
+    margin: 0 0 0.9dvh;
     font-family: var(--font-body);
     font-size: max(0.85vw, 12px);
     line-height: 1.4;
@@ -1032,7 +1032,7 @@ body.chapter5-page {
 .scene-4 {
     position: relative;
     width: 100vw;
-    height: 100vh;
+    height: 100dvh;
     overflow: hidden;
     background:
         url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='260' height='260'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.04 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>"),
@@ -1046,7 +1046,7 @@ body.chapter5-page {
    and opacity for how faint it is. */
 .scene4-map {
     left: 24vw;
-    top: 7vh;
+    top: 7dvh;
     width: 62vw;
     aspect-ratio: 1800 / 1168;
     opacity: 0.4;
@@ -1060,9 +1060,9 @@ body.chapter5-page {
     left: 0;
     top: 0;
     width: 100vw;
-    height: 100vh;
+    height: 100dvh;
     background:
-        radial-gradient(ellipse 60vw 62vh at 33% 54%, rgba(255, 206, 140, 0.17) 0%, rgba(255, 196, 130, 0.07) 45%, rgba(255, 190, 120, 0) 78%),
+        radial-gradient(ellipse 60vw 62dvh at 33% 54%, rgba(255, 206, 140, 0.17) 0%, rgba(255, 196, 130, 0.07) 45%, rgba(255, 190, 120, 0) 78%),
         radial-gradient(ellipse at 50% 50%, rgba(0, 0, 0, 0) 65%, rgba(0, 0, 0, 0.18) 100%);
     pointer-events: none;
     z-index: 1;
@@ -1073,18 +1073,18 @@ body.chapter5-page {
    front panel is placed in % of the panel and sized in vh with it. */
 .scene4-radio {
     left: 4vw;
-    top: 21vh;
-    width: 66vh;
-    height: 40vh;
-    border-radius: 0.6vh;
+    top: 21dvh;
+    width: 66dvh;
+    height: 40dvh;
+    border-radius: 0.6dvh;
     background:
         url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 360' preserveAspectRatio='none'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='0.004 0.07' numOctaves='3' seed='9' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.1  0 0 0 0 0.04  0 0 0 0 0.02  1.2 0 0 0 -0.5'/></filter><rect width='100%25' height='100%25' filter='url(%23g)'/></svg>"),
         linear-gradient(to bottom, #5e3220 0%, #45230f 60%, #331a0c 100%);
     background-size: 100% 100%, auto; /* the grain stretched over the whole cabinet, never tiled */
     box-shadow:
-        inset 0 0.3vh 0 rgba(255, 214, 165, 0.2),
-        inset 0 -0.4vh 0 rgba(0, 0, 0, 0.45),
-        0 2.4vh 4vh rgba(0, 0, 0, 0.6);
+        inset 0 0.3dvh 0 rgba(255, 214, 165, 0.2),
+        inset 0 -0.4dvh 0 rgba(0, 0, 0, 0.45),
+        0 2.4dvh 4dvh rgba(0, 0, 0, 0.6);
     z-index: 2;
 }
 
@@ -1093,12 +1093,12 @@ body.chapter5-page {
 .scene4-aerial-post {
     position: absolute;
     left: 7%;
-    top: -1.8vh;
-    width: 1.1vh;
-    height: 1.8vh;
-    border-radius: 0.3vh 0.3vh 0 0;
+    top: -1.8dvh;
+    width: 1.1dvh;
+    height: 1.8dvh;
+    border-radius: 0.3dvh 0.3dvh 0 0;
     background: linear-gradient(to right, #6d5020 0%, #f3d68f 40%, #b08a3e 70%, #5e4417 100%);
-    box-shadow: 0 -0.3vh 0 0.1vh #8a6a2c;
+    box-shadow: 0 -0.3dvh 0 0.1dvh #8a6a2c;
 }
 
 /* The aerial wire, drawn by layoutScene4Aerial() from the post through .scene4-insulator-1 and -2 and out at
@@ -1117,16 +1117,16 @@ body.chapter5-page {
 .scene4-aerial-shadow {
     fill: none;
     stroke: rgba(0, 0, 0, 0.45);
-    stroke-width: 0.5vh;
+    stroke-width: 0.5dvh;
     stroke-linecap: round;
     stroke-linejoin: round;
-    transform: translate(0.5vh, 0.9vh);
+    transform: translate(0.5dvh, 0.9dvh);
 }
 
 .scene4-aerial-wire {
     fill: none;
     stroke: #9a6a45;
-    stroke-width: 0.3vh;
+    stroke-width: 0.3dvh;
     stroke-linecap: round;
     stroke-linejoin: round;
 }
@@ -1134,42 +1134,42 @@ body.chapter5-page {
 /* The porcelain insulators the wire runs through, on the wall: one above the post where the wire turns, one
    near the left edge where it leaves the room. Placement knobs: left, top (their centres). */
 .scene4-insulator-1 {
-    left: calc(4vw + 5vh);
-    top: 12vh;
-    width: 1.5vh;
-    height: 2.3vh;
+    left: calc(4vw + 5dvh);
+    top: 12dvh;
+    width: 1.5dvh;
+    height: 2.3dvh;
     translate: -50% -50%;
     border-radius: 50%;
     background: radial-gradient(circle at 35% 30%, #fffaf0 0%, #ddd4c4 50%, #8f8576 100%);
-    box-shadow: 0.4vh 0.7vh 0.8vh rgba(0, 0, 0, 0.55);
+    box-shadow: 0.4dvh 0.7dvh 0.8dvh rgba(0, 0, 0, 0.55);
     z-index: 3;
 }
 
 .scene4-insulator-2 {
     left: 1.6vw;
-    top: 13vh;
-    width: 1.5vh;
-    height: 2.3vh;
+    top: 13dvh;
+    width: 1.5dvh;
+    height: 2.3dvh;
     translate: -50% -50%;
     border-radius: 50%;
     background: radial-gradient(circle at 35% 30%, #fffaf0 0%, #ddd4c4 50%, #8f8576 100%);
-    box-shadow: 0.4vh 0.7vh 0.8vh rgba(0, 0, 0, 0.55);
+    box-shadow: 0.4dvh 0.7dvh 0.8dvh rgba(0, 0, 0, 0.55);
     z-index: 3;
 }
 
 /* Its front panel: black ebonite with a faint grain and the lamp's sheen, set into the cabinet. */
 .scene4-radio-panel {
     position: absolute;
-    left: 2.6vh;
-    right: 2.6vh;
-    top: 2.2vh;
-    bottom: 2.8vh;
-    border-radius: 0.3vh;
+    left: 2.6dvh;
+    right: 2.6dvh;
+    top: 2.2dvh;
+    bottom: 2.8dvh;
+    border-radius: 0.3dvh;
     background:
         radial-gradient(ellipse at 22% 12%, rgba(255, 236, 200, 0.08) 0%, rgba(255, 236, 200, 0) 60%),
         url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='260' height='260'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.05 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>"),
         linear-gradient(to bottom, #191614 0%, #0e0c0b 100%);
-    box-shadow: inset 0 0 0 0.2vh rgba(0, 0, 0, 0.6), inset 0 0.5vh 1.2vh rgba(0, 0, 0, 0.55), 0 0 0 0.15vh rgba(255, 220, 170, 0.08);
+    box-shadow: inset 0 0 0 0.2dvh rgba(0, 0, 0, 0.6), inset 0 0.5dvh 1.2dvh rgba(0, 0, 0, 0.55), 0 0 0 0.15dvh rgba(255, 220, 170, 0.08);
 }
 
 /* Brass panel screws, one rule each (placement knobs: left/right, top/bottom). Each slot sits at its own
@@ -1177,62 +1177,62 @@ body.chapter5-page {
 .scene4-screw-tl {
     left: 1.6%;
     top: 3%;
-    width: 1.5vh;
+    width: 1.5dvh;
     aspect-ratio: 1;
     border-radius: 50%;
     background:
         linear-gradient(35deg, transparent 44%, rgba(45, 30, 10, 0.85) 44%, rgba(45, 30, 10, 0.85) 56%, transparent 56%),
         radial-gradient(circle at 35% 30%, #f3d68f 0%, #b08a3e 55%, #5e4417 100%);
-    box-shadow: 0 0.2vh 0.4vh rgba(0, 0, 0, 0.7);
+    box-shadow: 0 0.2dvh 0.4dvh rgba(0, 0, 0, 0.7);
 }
 
 .scene4-screw-tr {
     right: 1.6%;
     top: 3%;
-    width: 1.5vh;
+    width: 1.5dvh;
     aspect-ratio: 1;
     border-radius: 50%;
     background:
         linear-gradient(-20deg, transparent 44%, rgba(45, 30, 10, 0.85) 44%, rgba(45, 30, 10, 0.85) 56%, transparent 56%),
         radial-gradient(circle at 35% 30%, #f3d68f 0%, #b08a3e 55%, #5e4417 100%);
-    box-shadow: 0 0.2vh 0.4vh rgba(0, 0, 0, 0.7);
+    box-shadow: 0 0.2dvh 0.4dvh rgba(0, 0, 0, 0.7);
 }
 
 .scene4-screw-bl {
     left: 1.6%;
     bottom: 3%;
-    width: 1.5vh;
+    width: 1.5dvh;
     aspect-ratio: 1;
     border-radius: 50%;
     background:
         linear-gradient(80deg, transparent 44%, rgba(45, 30, 10, 0.85) 44%, rgba(45, 30, 10, 0.85) 56%, transparent 56%),
         radial-gradient(circle at 35% 30%, #f3d68f 0%, #b08a3e 55%, #5e4417 100%);
-    box-shadow: 0 0.2vh 0.4vh rgba(0, 0, 0, 0.7);
+    box-shadow: 0 0.2dvh 0.4dvh rgba(0, 0, 0, 0.7);
 }
 
 .scene4-screw-br {
     right: 1.6%;
     bottom: 3%;
-    width: 1.5vh;
+    width: 1.5dvh;
     aspect-ratio: 1;
     border-radius: 50%;
     background:
         linear-gradient(10deg, transparent 44%, rgba(45, 30, 10, 0.85) 44%, rgba(45, 30, 10, 0.85) 56%, transparent 56%),
         radial-gradient(circle at 35% 30%, #f3d68f 0%, #b08a3e 55%, #5e4417 100%);
-    box-shadow: 0 0.2vh 0.4vh rgba(0, 0, 0, 0.7);
+    box-shadow: 0 0.2dvh 0.4dvh rgba(0, 0, 0, 0.7);
 }
 
 /* Signal meter: a cream face in a brass rim, top left of the panel. Placement knobs: left, top, width. */
 .scene4-meter {
     left: 6%;
     top: 10%;
-    width: 12vh;
+    width: 12dvh;
     aspect-ratio: 1;
     box-sizing: border-box;
     border-radius: 50%;
     background: radial-gradient(circle at 45% 35%, #f1e7cf 0%, #ddd0b0 70%, #c9b98f 100%);
-    border: 0.6vh solid #a8823c;
-    box-shadow: inset 0 0 0 0.17vh #f0d48e, inset 0 0.4vh 1vh rgba(0, 0, 0, 0.35), 0 0.7vh 1.6vh rgba(0, 0, 0, 0.7);
+    border: 0.6dvh solid #a8823c;
+    box-shadow: inset 0 0 0 0.17dvh #f0d48e, inset 0 0.4dvh 1dvh rgba(0, 0, 0, 0.35), 0 0.7dvh 1.6dvh rgba(0, 0, 0, 0.7);
     z-index: 3;
 }
 
@@ -1258,12 +1258,12 @@ body.chapter5-page {
 /* Pivots on its bottom end, at the arc's centre. applyScene4Tuning swings it with the rotate property. */
 .scene4-meter-needle {
     position: absolute;
-    left: calc(50% - 0.14vh);
+    left: calc(50% - 0.14dvh);
     bottom: 38%;
-    width: 0.28vh;
+    width: 0.28dvh;
     height: 36%;
     background: #6e1e14;
-    border-radius: 0.14vh;
+    border-radius: 0.14dvh;
     transform-origin: 50% 100%;
     rotate: -55deg;
     will-change: rotate; /* it moves every frame; on its own layer it turns without a repaint */
@@ -1271,9 +1271,9 @@ body.chapter5-page {
 
 .scene4-meter-hub {
     position: absolute;
-    left: calc(50% - 0.6vh);
-    bottom: calc(38% - 0.6vh);
-    width: 1.2vh;
+    left: calc(50% - 0.6dvh);
+    bottom: calc(38% - 0.6dvh);
+    width: 1.2dvh;
     aspect-ratio: 1;
     border-radius: 50%;
     background: radial-gradient(circle at 35% 30%, #f3d68f 0%, #8a6a2c 100%);
@@ -1281,7 +1281,7 @@ body.chapter5-page {
 
 /* Engraved labels: ivory paint in cut letters. Under the meter: left = the meter's left + half its width. */
 .scene4-label-signal {
-    left: calc(6% + 6vh);
+    left: calc(6% + 6dvh);
     top: 49%;
     margin: 0;
     translate: -50% 0;
@@ -1297,31 +1297,31 @@ body.chapter5-page {
 .scene4-terminal-left {
     left: 8%;
     top: 66%;
-    width: 2.4vh;
+    width: 2.4dvh;
     aspect-ratio: 1;
     border-radius: 50%;
     background:
         radial-gradient(circle, #1a120a 0%, #1a120a 18%, rgba(26, 18, 10, 0) 24%),
         radial-gradient(circle at 35% 30%, #f3d68f 0%, #b08a3e 55%, #5e4417 100%);
-    box-shadow: inset 0 0 0 0.25vh rgba(94, 68, 23, 0.6), 0 0.3vh 0.6vh rgba(0, 0, 0, 0.75);
+    box-shadow: inset 0 0 0 0.25dvh rgba(94, 68, 23, 0.6), 0 0.3dvh 0.6dvh rgba(0, 0, 0, 0.75);
 }
 
 .scene4-terminal-right {
     left: 18%;
     top: 66%;
-    width: 2.4vh;
+    width: 2.4dvh;
     aspect-ratio: 1;
     border-radius: 50%;
     background:
         radial-gradient(circle, #1a120a 0%, #1a120a 18%, rgba(26, 18, 10, 0) 24%),
         radial-gradient(circle at 35% 30%, #f3d68f 0%, #b08a3e 55%, #5e4417 100%);
-    box-shadow: inset 0 0 0 0.25vh rgba(94, 68, 23, 0.6), 0 0.3vh 0.6vh rgba(0, 0, 0, 0.75);
+    box-shadow: inset 0 0 0 0.25dvh rgba(94, 68, 23, 0.6), 0 0.3dvh 0.6dvh rgba(0, 0, 0, 0.75);
 }
 
 /* Beside the two terminals, on their right. */
 .scene4-label-phones {
-    left: calc(18% + 3.6vh);
-    top: calc(66% + 1.2vh);
+    left: calc(18% + 3.6dvh);
+    top: calc(66% + 1.2dvh);
     margin: 0;
     translate: 0 -50%;
     font-family: var(--font-heading);
@@ -1336,7 +1336,7 @@ body.chapter5-page {
 .scene4-dial {
     left: 63%;
     top: 56%;
-    width: 34vh;
+    width: 34dvh;
     aspect-ratio: 1;
     translate: -50% -50%;
     z-index: 3;
@@ -1411,19 +1411,19 @@ body.chapter5-page {
         radial-gradient(circle at 38% 32%, rgba(255, 245, 230, 0.13) 0%, rgba(255, 245, 230, 0) 38%),
         radial-gradient(circle closest-side at 50% 50%, #1b1816 0%, #0d0c0b 70%, #080707 83%, rgba(0, 0, 0, 0) 84%),
         repeating-conic-gradient(from 0deg, #34302c 0deg 4deg, #0a0908 4deg 8deg);
-    box-shadow: 0 0.8vh 1.8vh rgba(0, 0, 0, 0.75), inset 0 0 0 0.2vh #000;
+    box-shadow: 0 0.8dvh 1.8dvh rgba(0, 0, 0, 0.75), inset 0 0 0 0.2dvh #000;
     will-change: rotate; /* turned every frame of a scrub; on its own layer it doesn't repaint */
 }
 
 .scene4-knob-pointer {
     position: absolute;
     left: 6%;
-    top: calc(50% - 0.28vh);
+    top: calc(50% - 0.28dvh);
     width: 36%;
-    height: 0.56vh;
-    border-radius: 0.28vh;
+    height: 0.56dvh;
+    border-radius: 0.28dvh;
     background: #e9dfc6;
-    box-shadow: 0 0 0.4vh rgba(233, 223, 198, 0.35);
+    box-shadow: 0 0 0.4dvh rgba(233, 223, 198, 0.35);
 }
 
 /* Under the knob: left = the dial's left. */
@@ -1443,13 +1443,13 @@ body.chapter5-page {
    (docs/writing-guide.md, 2.1). Placement knobs: left, top, width. */
 .scene4-text {
     left: 50vw;
-    top: 64vh;
+    top: 64dvh;
     width: 40vw;
     z-index: 4;
 }
 
 .scene4-dateline {
-    margin: 0 0 1.4vh;
+    margin: 0 0 1.4dvh;
     font-family: var(--font-body);
     font-size: max(0.95vw, 13px);
     letter-spacing: 0.06em;
@@ -1510,12 +1510,12 @@ body.chapter5-page {
 }
 
 /* The operator: a snapshot pinned to the wall, top right. The wrapper places it. Placement knobs: right,
-   top, height. The canvas is 735 x 768, so at height 32vh it is 30.6vh wide -- .scene4-marconi-wrap's right
+   top, height. The canvas is 735 x 768, so at height 32dvh it is 30.6dvh wide -- .scene4-marconi-wrap's right
    offset counts on that. */
 .scene4-operator-wrap {
     right: 5vw;
-    top: 11vh;
-    height: 32vh;
+    top: 11dvh;
+    height: 32dvh;
     aspect-ratio: 735 / 768;
     rotate: 2.5deg;
     z-index: 3;
@@ -1525,19 +1525,19 @@ body.chapter5-page {
     display: block;
     width: 100%;
     height: 100%;
-    box-shadow: 0 0 0 1px rgba(200, 190, 160, 0.14), 0 1.4vh 3vh rgba(0, 0, 0, 0.6);
+    box-shadow: 0 0 0 1px rgba(200, 190, 160, 0.14), 0 1.4dvh 3dvh rgba(0, 0, 0, 0.6);
 }
 
 /* The brass drawing pin it hangs from, in the film strip's top edge. */
 .scene4-operator-tack {
     position: absolute;
-    left: calc(50% - 0.8vh);
-    top: 0.5vh;
-    width: 1.6vh;
+    left: calc(50% - 0.8dvh);
+    top: 0.5dvh;
+    width: 1.6dvh;
     aspect-ratio: 1;
     border-radius: 50%;
     background: radial-gradient(circle at 35% 30%, #f3d68f 0%, #b08a3e 55%, #5e4417 100%);
-    box-shadow: 0 0.4vh 0.6vh rgba(0, 0, 0, 0.65);
+    box-shadow: 0 0.4dvh 0.6dvh rgba(0, 0, 0, 0.65);
 }
 
 /* Static over the text only (the user's call): a small noise canvas stretched a little past the text, above
@@ -1545,10 +1545,10 @@ body.chapter5-page {
    the tuning (applyScene4Tuning). */
 .scene4-static {
     position: absolute;
-    top: -3vh;
+    top: -3dvh;
     left: -2vw;
     width: calc(100% + 4vw);
-    height: calc(100% + 6vh);
+    height: calc(100% + 6dvh);
     opacity: 0;
     pointer-events: none;
     -webkit-mask-image: radial-gradient(ellipse closest-side, #000 55%, rgba(0, 0, 0, 0) 100%);
@@ -1556,7 +1556,7 @@ body.chapter5-page {
 }
 
 /* On the wall beside the operator photo, on its left, without touching it (the user's call): right = the
-   photo's 5vw + its 30.6vh width + a gap. Placement knobs: right, top and width. When it opens
+   photo's 5vw + its 30.6dvh width + a gap. Placement knobs: right, top and width. When it opens
    (js/chapter5.js, placeMarconi) it is lifted from this top only if it (or its card, if taller) would come
    down onto the text. The photo is hidden by being clipped to nothing (.scene4-marconi-photo) until the
    hotspot is clicked (.is-open). The canvas is 1332 x 743.
@@ -1565,8 +1565,8 @@ body.chapter5-page {
    --tilt-*: where the photo goes once the S has been heard, to show the label card behind it. Up and to the
    left, a little smaller: to the right is the operator's photo, below it the text. */
 .scene4-marconi-wrap {
-    right: calc(5vw + 30.6vh + 2.5vw);
-    top: 10vh;
+    right: calc(5vw + 30.6dvh + 2.5vw);
+    top: 10dvh;
     width: 24vw;
     aspect-ratio: 1332 / 743;
     z-index: 12;
@@ -1620,9 +1620,9 @@ body.chapter5-page {
     width: calc(var(--wave-r) * 2);
     aspect-ratio: 1;
     box-sizing: border-box;
-    border: 0.3vh solid rgba(255, 226, 170, 0.85);
+    border: 0.3dvh solid rgba(255, 226, 170, 0.85);
     border-radius: 50%;
-    box-shadow: 0 0 1.2vh rgba(255, 210, 140, 0.45);
+    box-shadow: 0 0 1.2dvh rgba(255, 210, 140, 0.45);
     transform: translate(-50%, -50%) scale(0);
     opacity: 0;
     pointer-events: none;
@@ -1692,14 +1692,14 @@ body.chapter5-page {
     bottom: 9%;
     display: flex;
     align-items: center;
-    gap: 0.7vh;
-    padding: 0.7vh 1vh;
-    border-radius: 2vh;
+    gap: 0.7dvh;
+    padding: 0.7dvh 1dvh;
+    border-radius: 2dvh;
     background: rgba(12, 9, 6, 0.66);
 }
 
 .scene4-marconi-dot {
-    width: 1.2vh;
+    width: 1.2dvh;
     aspect-ratio: 1;
     border-radius: 50%;
     background: rgba(255, 190, 110, 0.22);
@@ -1708,16 +1708,16 @@ body.chapter5-page {
 
 .scene4-marconi-dot.is-lit {
     background: #ffc46e;
-    box-shadow: 0 0 0.8vh rgba(255, 180, 90, 0.8);
+    box-shadow: 0 0 0.8dvh rgba(255, 180, 90, 0.8);
 }
 
 .scene4-marconi-dot.is-keyed {
     background: #fff1d6;
-    box-shadow: 0 0 1.6vh 0.3vh rgba(255, 200, 120, 1);
+    box-shadow: 0 0 1.6dvh 0.3dvh rgba(255, 200, 120, 1);
 }
 
 .scene4-marconi-s-label {
-    margin-left: 0.5vh;
+    margin-left: 0.5dvh;
     font-family: var(--font-heading);
     font-size: max(0.85vw, 12px);
     letter-spacing: 0.1em;
@@ -1733,10 +1733,10 @@ body.chapter5-page {
     left: 3%;
     width: 94%;
     box-sizing: border-box;
-    padding: 1.6vh 1.2vw 1.8vh;
+    padding: 1.6dvh 1.2vw 1.8dvh;
     background-color: #ece0c4;
     color: #2a2118;
-    box-shadow: 0 0.8vh 2vh rgba(0, 0, 0, 0.45);
+    box-shadow: 0 0.8dvh 2dvh rgba(0, 0, 0, 0.45);
     opacity: 0;
     transition: opacity 250ms ease-in;
 }
@@ -1755,7 +1755,7 @@ body.chapter5-page {
 }
 
 .scene4-marconi-card-years {
-    margin: 0 0 0.9vh;
+    margin: 0 0 0.9dvh;
     font-family: var(--font-body);
     font-size: max(0.85vw, 12px);
     line-height: 1.4;
@@ -1782,7 +1782,7 @@ body.chapter5-page {
 .scene-broadcast {
     position: relative;
     width: 100vw;
-    height: 100vh;
+    height: 100dvh;
     overflow: hidden;
     background-color: #07080d;
 }
@@ -1793,8 +1793,8 @@ body.chapter5-page {
 .broadcast-bg {
     left: 50%;
     bottom: 0;
-    width: max(100vw, 177.78vh);
-    height: max(100vh, 56.25vw);
+    width: max(100vw, 177.78dvh);
+    height: max(100dvh, 56.25vw);
     translate: -50% 0;
     z-index: 1;
 }
@@ -1949,8 +1949,8 @@ body.chapter5-page {
    The canvas is 1400 x 915. On beat 3 it gives way to the farm family. */
 .broadcast-studio {
     left: 4vw;
-    top: 12vh;
-    height: 32vh;
+    top: 12dvh;
+    height: 32dvh;
     aspect-ratio: 1400 / 915;
     z-index: 5;
     transition: opacity 400ms ease-out, translate 400ms ease-out;
@@ -1958,19 +1958,19 @@ body.chapter5-page {
 
 .scene-broadcast.is-beat-3 .broadcast-studio {
     opacity: 0;
-    translate: 0 -2vh;
+    translate: 0 -2dvh;
     transition: opacity 700ms ease-in, translate 700ms ease-in;
 }
 
 /* Placement knobs: left, top, height. The canvas is 1400 x 1420. Beat 3. */
 .broadcast-farm {
     left: 5vw;
-    top: 9vh;
-    height: 44vh;
+    top: 9dvh;
+    height: 44dvh;
     aspect-ratio: 1400 / 1420;
     z-index: 5;
     opacity: 0;
-    translate: 0 2vh;
+    translate: 0 2dvh;
     transition: opacity 300ms ease-in, translate 300ms ease-in;
 }
 
@@ -1984,7 +1984,7 @@ body.chapter5-page {
    height. They come up one after another (--i), then the four with a radio light one by one (--n). */
 .broadcast-ten {
     left: 50%;
-    bottom: 5vh;
+    bottom: 5dvh;
     translate: -50% 0;
     display: flex;
     align-items: flex-end;
@@ -1996,11 +1996,11 @@ body.chapter5-page {
 .broadcast-ten-house {
     position: relative;
     width: 3.2vw;
-    height: 6vh;
+    height: 6dvh;
     background-color: #242b40;
     clip-path: polygon(0 40%, 50% 0, 100% 40%, 100% 100%, 0 100%);
     opacity: 0;
-    translate: 0 2.5vh;
+    translate: 0 2.5dvh;
     transition: opacity 250ms ease-in, translate 250ms ease-in;
 }
 
@@ -2035,14 +2035,14 @@ body.chapter5-page {
 
 /* Placement knobs: top, right, width. Same type as Scene 2's text, in Scene 2's warm colours. */
 .broadcast-text {
-    top: 12vh;
+    top: 12dvh;
     right: 6vw;
     width: 36vw;
     z-index: 10;
 }
 
 .broadcast-dateline {
-    margin: 0 0 1.6vh;
+    margin: 0 0 1.6dvh;
     font-family: var(--font-body);
     font-size: max(0.95vw, 13px);
     letter-spacing: 0.06em;
@@ -2052,7 +2052,7 @@ body.chapter5-page {
 
 /* A paragraph per beat. One that hasn't come up yet still takes its place, so nothing re-flows. */
 .broadcast-para {
-    margin: 0 0 1.4vh;
+    margin: 0 0 1.4dvh;
     font-family: var(--font-body);
     font-size: max(1.2vw, 16px);
     line-height: 1.65;
@@ -2092,7 +2092,7 @@ body.chapter5-page {
    so the photo always clears the whole card; the value here is the fallback. */
 .broadcast-conrad-wrap {
     left: 35vw;
-    top: 13vh;
+    top: 13dvh;
     width: 20vw;
     aspect-ratio: 844 / 630;
     z-index: 8;
@@ -2138,10 +2138,10 @@ body.chapter5-page {
     left: 3%;
     width: max(94%, 20vw, 260px);
     box-sizing: border-box;
-    padding: 1.6vh 1.2vw 1.8vh;
+    padding: 1.6dvh 1.2vw 1.8dvh;
     background-color: #ece0c4;
     color: #2a2118;
-    box-shadow: 0 0.8vh 2vh rgba(0, 0, 0, 0.45);
+    box-shadow: 0 0.8dvh 2dvh rgba(0, 0, 0, 0.45);
     opacity: 0;
     transition: opacity 200ms ease-in;
 }
@@ -2160,7 +2160,7 @@ body.chapter5-page {
 }
 
 .broadcast-conrad-card-years {
-    margin: 0 0 0.9vh;
+    margin: 0 0 0.9dvh;
     font-family: var(--font-body);
     font-size: max(0.85vw, 12px);
     line-height: 1.4;
@@ -2183,7 +2183,7 @@ body.chapter5-page {
 .scene-ending {
     position: relative;
     width: 100vw;
-    height: 100vh;
+    height: 100dvh;
     overflow: hidden;
     background-color: #0b0907;
 }
@@ -2192,7 +2192,7 @@ body.chapter5-page {
    left + half its width, its top + 57.5% of its height) and the ellipse's size. On beat 1 it dies with the dial. */
 .ending-lamplight {
     inset: 0;
-    background: radial-gradient(ellipse 30vw 38vh at calc(12vw + 24.7vh) 56vh, rgba(255, 170, 90, 0.22) 0%, rgba(255, 150, 70, 0.07) 45%, rgba(255, 140, 60, 0) 100%);
+    background: radial-gradient(ellipse 30vw 38dvh at calc(12vw + 24.7dvh) 56dvh, rgba(255, 170, 90, 0.22) 0%, rgba(255, 150, 70, 0.07) 45%, rgba(255, 140, 60, 0) 100%);
     pointer-events: none;
     transition: opacity 400ms ease-out;
 }
@@ -2205,8 +2205,8 @@ body.chapter5-page {
    needs nothing to stand on. */
 .ending-radio-wrap {
     left: 12vw;
-    top: 20vh;
-    height: 62vh;
+    top: 20dvh;
+    height: 62dvh;
     aspect-ratio: 1274 / 1600;
     -webkit-mask-image: linear-gradient(to bottom, #000 76%, transparent 100%);
     mask-image: linear-gradient(to bottom, #000 76%, transparent 100%);
@@ -2224,8 +2224,8 @@ body.chapter5-page {
     position: absolute;
     inset: 0;
     background: radial-gradient(ellipse 60% 48% at 50% 57.5%, rgba(8, 6, 4, 0.1) 0%, rgba(8, 6, 4, 0.5) 45%, rgba(8, 6, 4, 0.78) 100%);
-    -webkit-mask: url('../assets/img/chapter5/philco_cathedral_radio.png') center / 100% 100% no-repeat;
-    mask: url('../assets/img/chapter5/philco_cathedral_radio.png') center / 100% 100% no-repeat;
+    -webkit-mask: url('../assets/img/chapter5/philco_cathedral_radio.webp') center / 100% 100% no-repeat;
+    mask: url('../assets/img/chapter5/philco_cathedral_radio.webp') center / 100% 100% no-repeat;
     pointer-events: none;
 }
 
@@ -2287,11 +2287,11 @@ body.chapter5-page {
    until beat 2. */
 .ending-sheet-wrap {
     right: 12vw;
-    top: 24vh;
-    height: 100vh;
+    top: 24dvh;
+    height: 100dvh;
     aspect-ratio: 1428 / 1920;
     rotate: -3deg;
-    translate: 60vw 20vh;
+    translate: 60vw 20dvh;
     pointer-events: none;
     transition: translate 400ms ease-in;
 }
@@ -2317,7 +2317,7 @@ body.chapter5-page {
     width: 100%;
     height: 100%;
     z-index: -1;
-    transform: translate(var(--in-x, 20vw), var(--in-y, 10vh)) rotate(var(--in-rot, 0deg));
+    transform: translate(var(--in-x, 20vw), var(--in-y, 10dvh)) rotate(var(--in-rot, 0deg));
     transition: transform 300ms ease-in;
 }
 
@@ -2346,7 +2346,7 @@ body.chapter5-page {
    covered at once. */
 .ending-type-g {
     position: absolute;
-    background-image: url('../assets/img/chapter5/intercept_sheet_1940s.jpg');
+    background-image: url('../assets/img/chapter5/intercept_sheet_1940s.webp');
     background-repeat: no-repeat;
     clip-path: inset(0 100% 0 0);
 }
@@ -2358,7 +2358,7 @@ body.chapter5-page {
 
 /* Placement knobs: top, width. Centred lines, the chapter-ending form (docs/writing-guide.md), one per beat. */
 .ending-text {
-    top: 9vh;
+    top: 9dvh;
     left: 50%;
     width: 84vw;
     translate: -50% 0;
@@ -2367,7 +2367,7 @@ body.chapter5-page {
 }
 
 .ending-line {
-    margin: 0 0 1.4vh;
+    margin: 0 0 1.4dvh;
     font-family: var(--font-body);
     font-size: max(1.3vw, 17px);
     line-height: 1.6;

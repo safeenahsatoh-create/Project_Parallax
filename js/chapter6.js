@@ -65,14 +65,14 @@ document.addEventListener('DOMContentLoaded', () => {
     // any screen shape; the height comes from the picture's own shape), its turn, and its depth (0 far .. 1 near: how far the pointer shifts it). The order is the order
     // they are drawn. They overlap a little on purpose, nearer over farther.
     const BLUEPRINT = [
-        ['enigma', 'Enigma', { left: '4vw', top: '27vh', width: '18vw' }, -2, 0.9],
-        ['punchcard', 'IBM punched card', { left: '30vw', top: '7vh', width: '24vw' }, -6, 0.35],
-        ['curta', 'Curta calculator', { left: '23vw', top: '64vh', width: '16vw' }, 4, 1.0],
-        ['radio', 'Transistor radio', { left: '41vw', top: '63vh', width: '19vw' }, 2, 0.7],
-        ['core', 'Core memory', { left: '28vw', top: '32vh', width: '17vw' }, -5, 0.5],
-        ['sputnik', 'Sputnik 1', { left: '60vw', top: '3vh', width: '25vw' }, -4, 0.3],
-        ['hp9100', 'HP 9100A', { left: '50vw', top: '33vh', width: '23vw' }, 3, 0.6],
-        ['dsky', 'Apollo Guidance Computer', { left: '70vw', top: '61vh', width: '27vw' }, -3, 0.85],
+        ['enigma', 'Enigma', { left: '4vw', top: '27dvh', width: '18vw' }, -2, 0.9],
+        ['punchcard', 'IBM punched card', { left: '30vw', top: '7dvh', width: '24vw' }, -6, 0.35],
+        ['curta', 'Curta calculator', { left: '23vw', top: '64dvh', width: '16vw' }, 4, 1.0],
+        ['radio', 'Transistor radio', { left: '41vw', top: '63dvh', width: '19vw' }, 2, 0.7],
+        ['core', 'Core memory', { left: '28vw', top: '32dvh', width: '17vw' }, -5, 0.5],
+        ['sputnik', 'Sputnik 1', { left: '60vw', top: '3dvh', width: '25vw' }, -4, 0.3],
+        ['hp9100', 'HP 9100A', { left: '50vw', top: '33dvh', width: '23vw' }, 3, 0.6],
+        ['dsky', 'Apollo Guidance Computer', { left: '70vw', top: '61dvh', width: '27vw' }, -3, 0.85],
     ];
     const BLUEPRINT_DONE_MS = 3900;      // the last object has filled in (css/chapter6.css, the drawing's timings)
     const BLUEPRINT_WAIT_MS = 2000;      // start anyway if the art hasn't decoded by then
@@ -184,7 +184,7 @@ document.addEventListener('DOMContentLoaded', () => {
         sceneTransitioning = true;
         sceneIndex = newIndex;
         resetHold();
-        trackEl.style.transform = `translateY(-${sceneIndex * 100}vh)`;
+        trackEl.style.transform = `translateY(-${sceneIndex * 100}dvh)`;
         updateScrollDebug(SCENE_NAMES[sceneIndex], 1, 1);
         TimelineNav.setActive(sceneIndex);
         if (sceneIndex === 1) setTimeout(startBletchleyArrival, BLETCHLEY_ARRIVE_AFTER_MS);
@@ -202,13 +202,13 @@ document.addEventListener('DOMContentLoaded', () => {
     // does the rest.
     function scrubTrack(f) {
         trackEl.style.transition = 'none';
-        trackEl.style.transform = `translateY(-${f * (SCENE_COUNT - 1) * 100}vh)`;
+        trackEl.style.transform = `translateY(-${f * (SCENE_COUNT - 1) * 100}dvh)`;
     }
 
     function jumpToScene(newIndex) {
         trackEl.style.transition = '';
         if (newIndex === sceneIndex || sceneTransitioning || !blueprintReady) {
-            trackEl.style.transform = `translateY(-${sceneIndex * 100}vh)`;
+            trackEl.style.transform = `translateY(-${sceneIndex * 100}dvh)`;
             return newIndex === sceneIndex;
         }
         goToScene(newIndex);
@@ -2131,7 +2131,8 @@ document.addEventListener('DOMContentLoaded', () => {
     function handleWheel(e) {
         e.preventDefault();
         const now = performance.now();
-        wheelGap = now - lastWheelAt;
+        // A swipe says itself whether it's a new round (e.gap, see the touch handlers); the wheel is timed.
+        wheelGap = e.gap !== undefined ? e.gap : now - lastWheelAt;
         lastWheelAt = now;
         if (sceneTransitioning || Math.abs(e.deltaY) < WHEEL_DEADZONE) return;
         const dir = Math.sign(e.deltaY);
@@ -2185,20 +2186,36 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Touch devices never fire 'wheel' events, so a swipe is routed through the same logic -- except a drag
     // that started on the sheet, which moves the lens instead, or on the crib, which moves the crib.
+    // One swipe is one round of the wheel: its first chunk comes as a new round (gap: Infinity), the rest as the
+    // same round (gap: 0), so the holds count swipes, not how fast the finger moved. A swipe that changes the
+    // page stops there, and a second finger (a pinch) is not a swipe.
     const TOUCH_THRESHOLD = 40;
+    const TOUCH_BLOCK_PX = 10;  // past this it's a swipe, not a tap: keep the browser's own gestures out
     let touchStartY = null;
+    let touchFresh = false;
+    let touchScene = 0;
 
-    window.addEventListener('touchstart', (e) => { touchStartY = e.touches[0].clientY; }, { passive: true });
+    window.addEventListener('touchstart', (e) => {
+        if (e.touches.length > 1) { touchStartY = null; return; }
+        touchStartY = e.touches[0].clientY;
+        touchFresh = true;
+        touchScene = sceneIndex;
+    }, { passive: true });
     window.addEventListener('touchmove', (e) => {
         if (touchStartY === null) return;
         if (lensDragging || cribDragging) { e.preventDefault(); return; }
+        if (e.touches.length > 1 || sceneIndex !== touchScene) { touchStartY = null; return; }
         const diffY = touchStartY - e.touches[0].clientY;
+        if (Math.abs(diffY) > TOUCH_BLOCK_PX && e.cancelable) e.preventDefault();
         if (Math.abs(diffY) > TOUCH_THRESHOLD) {
             touchStartY = e.touches[0].clientY;
-            handleWheel({ deltaY: diffY, preventDefault: () => e.preventDefault() });
+            handleWheel({ deltaY: diffY, gap: touchFresh ? Infinity : 0, preventDefault() {} });
+            touchFresh = false;
         }
     }, { passive: false });
-    window.addEventListener('touchend', () => { touchStartY = null; }, { passive: true });
+    const endTouch = () => { touchStartY = null; };
+    window.addEventListener('touchend', endTouch, { passive: true });
+    window.addEventListener('touchcancel', endTouch, { passive: true });
 
     // So the overlay names the live page from the first frame.
     updateScrollDebug('blueprint', 0, 1);

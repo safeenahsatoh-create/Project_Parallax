@@ -12,7 +12,9 @@ document.addEventListener('DOMContentLoaded', () => {
     let mouseX = 0, mouseY = 0;
     let currentMouseX = 0, currentMouseY = 0;
 
-    document.addEventListener('mousemove', (e) => {
+    // A real mouse only: on a phone a tap fires a compat mousemove that would tip the scene toward the finger.
+    document.addEventListener('pointermove', (e) => {
+        if (e.pointerType !== 'mouse') return;
         // Normalize mouse to -1 to 1 range
         mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
         mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
@@ -52,7 +54,7 @@ document.addEventListener('DOMContentLoaded', () => {
         // Scene 1 is a light wall, Scene 2 a dark sky -- the fixed navbar has to invert with it.
         // Scenes 4 to 7 are light walls again. Scene 3 keeps the dark-scene navbar it already had.
         document.body.classList.toggle('ch4-dark-scene', sceneIndex === 1 || sceneIndex === 2);
-        trackEl.style.transform = `translateY(-${sceneIndex * 100}vh)`;
+        trackEl.style.transform = `translateY(-${sceneIndex * 100}dvh)`;
         TimelineNav.setActive(sceneIndex);
         setTimeout(() => { sceneTransitioning = false; }, SCENE_TRANSITION_MS);
     }
@@ -62,13 +64,13 @@ document.addEventListener('DOMContentLoaded', () => {
     // you had just scrolled into it from the scene before.
     function scrubTrack(f) {
         trackEl.style.transition = 'none';
-        trackEl.style.transform = `translateY(-${f * (SCENE_COUNT - 1) * 100}vh)`;
+        trackEl.style.transform = `translateY(-${f * (SCENE_COUNT - 1) * 100}dvh)`;
     }
 
     function jumpToScene(newIndex) {
         trackEl.style.transition = '';
         if (newIndex === sceneIndex || sceneTransitioning || scene1TrainAnimating) {
-            trackEl.style.transform = `translateY(-${sceneIndex * 100}vh)`;
+            trackEl.style.transform = `translateY(-${sceneIndex * 100}dvh)`;
             return newIndex === sceneIndex;
         }
         goToScene(newIndex);
@@ -178,6 +180,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function renderScene2Clouds() {
+        // The clouds only show on Scenes 1-3; past those, don't rewrite their transforms every frame (phones).
+        if (sceneIndex > 2) { requestAnimationFrame(renderScene2Clouds); return; }
         currentScene2CloudProgress += (scene2CloudProgress - currentScene2CloudProgress) * 0.08;
         const t = Math.min(1, currentScene2CloudProgress / SCENE2_CLOUD_THRESHOLD);
 
@@ -401,7 +405,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Scrolling down lays the railway to the left along the bottom edge: sleepers drop in one by one at
     // the front, and the two rails grow along one sleeper behind them. Scrolling up takes it back up
     // (rails first, then sleepers). It follows the wheel and stops where the wheel stops -- no play-out.
-    // All numbers are in railway_track_icon.png's 1920x1080 canvas, so the extension sits inside the
+    // All numbers are in railway_track_icon.webp's 1920x1080 canvas, so the extension sits inside the
     // track wrapper and follows its placement.
     const trackWrapEl = document.getElementById('scene5-track-wrap');
     const trackRailEls = trackWrapEl.querySelectorAll('.scene5-rail');
@@ -431,7 +435,7 @@ document.addEventListener('DOMContentLoaded', () => {
             sleeper.className = 'scene5-sleeper';
             sleeper.style.left = toCanvasPct(TRACK_FIRST_SLEEPER - k * TRACK_SPACING);
             const img = document.createElement('img');
-            img.src = 'assets/img/chapter4/railway_sleeper_wood.png';
+            img.src = 'assets/img/chapter4/railway_sleeper_wood.webp';
             img.alt = '';
             sleeper.appendChild(img);
             trackWrapEl.appendChild(sleeper);
@@ -646,8 +650,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (e.deltaY > 0) {
             // The 900ms shrink has to land before the exit fires, or the momentum tail
-            // of the flick that parked the train would trigger both at once.
-            if (scene1TrainAnimating) return;
+            // of the flick that parked the train would trigger both at once. On touch the exit also
+            // wants a new swipe (e.gap === 0 is the rest of the swipe that parked it).
+            if (scene1TrainAnimating || e.gap === 0) return;
             // Move the train to <body> so it escapes scene-1's overflow:hidden,
             // then fire the diagonal fly-out and commit Scene 2.
             document.body.appendChild(trainEl);
@@ -664,7 +669,8 @@ document.addEventListener('DOMContentLoaded', () => {
     // other way un-holds and resets the count.
     function handleScene2Boundary(e) {
         const now = performance.now();
-        const newRound = now - scene2LastWheelAt > SCENE2_ROUND_GAP_MS;
+        // A swipe says itself whether it's a new round (e.gap); the wheel is timed.
+        const newRound = e.gap !== undefined ? e.gap > SCENE2_ROUND_GAP_MS : now - scene2LastWheelAt > SCENE2_ROUND_GAP_MS;
         scene2LastWheelAt = now;
         const dir = Math.sign(e.deltaY);
         const atEdge = (dir > 0 && scene2CloudProgress >= SCENE2_CLOUD_THRESHOLD)
@@ -739,20 +745,34 @@ document.addEventListener('DOMContentLoaded', () => {
     window.addEventListener('wheel', handleWheel, { passive: false });
 
     // Touch devices never fire 'wheel' events, and overflow: hidden disables native
-    // touch-scroll too, so swipe has to be routed through the same logic.
+    // touch-scroll too, so swipe has to be routed through the same logic, in TOUCH_THRESHOLD chunks.
+    // - One swipe is one round of the wheel: its first chunk comes as a new round (gap: Infinity), the
+    //   rest as the same round (gap: 0), so the holds count swipes, not how fast the finger moved.
+    // - TOUCH_GAIN: the clouds and the track want ~1200px of travel each; a finger gives a third of it.
+    // - A swipe that changes the page stops there, and a second finger (a pinch) is not a swipe.
     const TOUCH_THRESHOLD = 40;
+    const TOUCH_BLOCK_PX = 10;  // past this it's a swipe, not a tap: keep the browser's own gestures out
+    const TOUCH_GAIN = 3;
     let touchStartY = null;
+    let touchFresh = false;
+    let touchScene = 0;
 
     function handleTouchStart(e) {
+        if (e.touches.length > 1) { touchStartY = null; return; }
         touchStartY = e.touches[0].clientY;
+        touchFresh = true;
+        touchScene = sceneIndex;
     }
 
     function handleTouchMove(e) {
         if (touchStartY === null) return;
+        if (e.touches.length > 1 || sceneIndex !== touchScene) { touchStartY = null; return; }
         const diffY = touchStartY - e.touches[0].clientY;
+        if (Math.abs(diffY) > TOUCH_BLOCK_PX && e.cancelable) e.preventDefault();
         if (Math.abs(diffY) > TOUCH_THRESHOLD) {
             touchStartY = e.touches[0].clientY;
-            handleWheel({ deltaY: diffY, preventDefault: () => e.preventDefault() });
+            handleWheel({ deltaY: diffY * TOUCH_GAIN, gap: touchFresh ? Infinity : 0, preventDefault() {} });
+            touchFresh = false;
         }
     }
 
@@ -763,6 +783,7 @@ document.addEventListener('DOMContentLoaded', () => {
     window.addEventListener('touchstart', handleTouchStart, { passive: true });
     window.addEventListener('touchmove', handleTouchMove, { passive: false });
     window.addEventListener('touchend', handleTouchEnd, { passive: true });
+    window.addEventListener('touchcancel', handleTouchEnd, { passive: true });
 
     // Pin the rest states so the transforms agree with the progress vars from the first frame.
     // Scene 1's goes last on purpose: the overlay shows whichever label was written most recently,
@@ -789,6 +810,10 @@ document.addEventListener('DOMContentLoaded', () => {
     function renderScene3Floating(now) {
         stepScene3Swap(now);
         stepScene5Track();
+
+        // The floating photos are Scene 3's (and seen from the scenes either side mid-slide); past those,
+        // skip the per-frame transforms.
+        if (sceneIndex < 1 || sceneIndex > 3) { requestAnimationFrame(renderScene3Floating); return; }
 
         // Smooth mouse follow (easing)
         currentMouseX += (mouseX - currentMouseX) * 0.05;

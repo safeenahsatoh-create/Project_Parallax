@@ -2,10 +2,10 @@
 
 body.chapter4-page {
     overflow: hidden;
-    height: 100vh;
+    height: 100dvh;
 }
 
-/* Scenes stack as 100vh siblings inside one translated track, so the next scene is a
+/* Scenes stack as 100dvh siblings inside one translated track, so the next scene is a
    drop-in. Keep this duration in sync with SCENE_TRANSITION_MS in js/chapter4.js when
    a snapping commit lands. */
 .chapter4-track {
@@ -19,7 +19,7 @@ body.chapter4-page {
 .scene-1 {
     position: relative;
     width: 100vw;
-    height: 100vh;
+    height: 100dvh;
     overflow: hidden;
     background-color: #e9e7e3;
 }
@@ -115,7 +115,7 @@ body.chapter4-page.ch4-dark-scene .navbar .nav-links a:hover {
 .scene6-photo-wrap {
     top: 50%;
     left: 50%;
-    width: max(100vw, 177.78vh);
+    width: max(100vw, 177.78dvh);
     aspect-ratio: 16 / 9;
 }
 
@@ -159,7 +159,7 @@ body.chapter4-page.ch4-dark-scene .navbar .nav-links a:hover {
 
 .scene-title {
     position: absolute;
-    top: 11vh;
+    top: 11dvh;
     left: 5.5vw;
     z-index: 10;
 }
@@ -177,7 +177,7 @@ body.chapter4-page.ch4-dark-scene .navbar .nav-links a:hover {
    so position: fixed references the viewport directly (no .chapter4-track transform to
    trap it). The shared sizing rule (.layer-train's top/left/width) still applies by class,
    and with position: fixed those percentages resolve against the viewport -- identical to
-   scene-1's 100vw x 100vh, so the train starts at the same pixel it left off. */
+   scene-1's 100vw x 100dvh, so the train starts at the same pixel it left off. */
 .layer-train.train-exiting {
     position: fixed;
     animation: train-exit 2500ms cubic-bezier(0.25, 0.1, 0.25, 1) forwards;
@@ -235,7 +235,7 @@ body.chapter4-page.ch4-dark-scene .navbar .nav-links a:hover {
 .scene-2 {
     position: relative;
     width: 100vw;
-    height: 100vh;
+    height: 100dvh;
     overflow: hidden;
     background-color: #2a2724;
     z-index: 1;
@@ -290,7 +290,7 @@ body.chapter4-page.ch4-dark-scene .navbar .nav-links a:hover {
     font-size: 4.6vw;
     line-height: 1.15;
     color: #edb045;
-    margin: 0 0 2.2vh;
+    margin: 0 0 2.2dvh;
 }
 
 /* White, with the halo inverted to match: the two go together, since a white glow behind white
@@ -328,7 +328,7 @@ body.chapter4-page.ch4-dark-scene .navbar .nav-links a:hover {
 /* No CSS filter here on purpose. These used to carry filter: blur(2px) brightness(0.9), but at
    scale(1.25) each bank is bigger than the screen and its img drifts non-stop, so the GPU re-ran
    the blur every frame -- on an Intel UHD that dropped ~30 frames as Scene 2 slid in (0 without
-   it). The blur + dim is now baked into cloud_1_fg.png / cloud_2_fg.png instead: premultiplied
+   it). The blur + dim is now baked into cloud_1_fg.webp / cloud_2_fg.webp instead: premultiplied
    PIL GaussianBlur(12) on the 1920x1080 art, RGB x0.9. r=12 (not the old 2px, which read as
    sharp) is picked from a 5/8/12 side-by-side so the front banks sit visibly out of focus against
    the sharp back ones. To retune the blur, regenerate those two files -- don't put a filter back. */
@@ -376,7 +376,7 @@ body.chapter4-page.ch4-dark-scene .navbar .nav-links a:hover {
 .scene-3 {
     position: relative;
     width: 100vw;
-    height: 100vh;
+    height: 100dvh;
     overflow: hidden;
     background-color: #d1cbc1;
 }
@@ -392,7 +392,7 @@ body.chapter4-page.ch4-dark-scene .navbar .nav-links a:hover {
 
 .scene3-text {
     position: absolute;
-    top: 15vh;
+    top: 15dvh;
     left: 50%;
     transform: translateX(-50%);
     width: 70vw;
@@ -490,7 +490,7 @@ body.chapter4-page.ch4-dark-scene .navbar .nav-links a:hover {
 
 .photo-2,
 .photo-5 {
-    --scene3-off: translateY(-120vh) rotate(20deg);
+    --scene3-off: translateY(-120dvh) rotate(20deg);
 }
 
 .photo-3,
@@ -519,7 +519,7 @@ body.chapter4-page.ch4-dark-scene .navbar .nav-links a:hover {
 .scene-4 {
     position: relative;
     width: 100vw;
-    height: 100vh;
+    height: 100dvh;
     overflow: hidden;
     background-color: #e9e7e3;
 }
@@ -543,12 +543,12 @@ body.chapter4-page.ch4-dark-scene .navbar .nav-links a:hover {
 
 /* ✏️ ตำแหน่งเฟืองทั้งกลุ่มซ้ายบน: translate(ซ้าย–ขวา, ขึ้น–ลง) */
 .scene4-cog-group-tl {
-    transform: translate(0vw, 5vh);
+    transform: translate(0vw, 5dvh);
 }
 
 /* ✏️ ตำแหน่งเฟืองทั้งกลุ่มขวาล่าง: translate(ซ้าย–ขวา, ขึ้น–ลง) */
 .scene4-cog-group-br {
-    transform: translate(0vw, -2vh);
+    transform: translate(0vw, -2dvh);
 }
 
 /* Cogs. Sizing comes from the shared cover-box group above; each cog has its own transform rule so
@@ -647,14 +647,17 @@ body.chapter4-page.ch4-dark-scene .navbar .nav-links a:hover {
     pointer-events: auto;
 }
 
-.scene4-jenny-wrap:has(.scene4-jenny-hitbox:hover) .scene4-jenny-img {
-    transform: scale(1.03);
-    filter: drop-shadow(0 6px 14px rgba(70, 50, 30, 0.35));
+/* Mouse only: on a touch screen the lift would stick after the tap. */
+@media (hover: hover) {
+    .scene4-jenny-wrap:has(.scene4-jenny-hitbox:hover) .scene4-jenny-img {
+        transform: scale(1.03);
+        filter: drop-shadow(0 6px 14px rgba(70, 50, 30, 0.35));
+    }
 }
 
 .scene4-title {
     position: absolute;
-    top: 9vh;
+    top: 9dvh;
     left: 60vw;
     margin: 0;
     font-family: var(--font-heading);
@@ -668,7 +671,7 @@ body.chapter4-page.ch4-dark-scene .navbar .nav-links a:hover {
 /* One narrow left-aligned paragraph block. */
 .scene4-body {
     position: absolute;
-    top: 20vh;
+    top: 20dvh;
     /* ✏️ ตำแหน่งแนวตั้งของก้อนข้อความ */
     left: 60vw;
     /* ✏️ ขอบซ้ายของก้อน */
@@ -686,7 +689,7 @@ body.chapter4-page.ch4-dark-scene .navbar .nav-links a:hover {
    rest is kept in the layout as a hidden ghost: lines stay put while the text types. */
 .scene4-hotspot-text {
     position: absolute;
-    top: 48vh;
+    top: 48dvh;
     left: 43vw;
     width: 36vw;
     margin: 0;
@@ -748,10 +751,10 @@ body.chapter4-page.ch4-dark-scene .navbar .nav-links a:hover {
 .scene-5 {
     position: relative;
     width: 100vw;
-    height: 100vh;
+    height: 100dvh;
     overflow: hidden;
     background-color: #e9e7e3;
-    --cover-w: max(100vw, 177.78vh);
+    --cover-w: max(100vw, 177.78dvh);
 }
 
 .layer-scene5-bg {
@@ -780,8 +783,8 @@ body.chapter4-page.ch4-dark-scene .navbar .nav-links a:hover {
     height: 100%;
 }
 
-/* Wooden track. railway_track_wood.png and railway_sleeper_wood.png are baked from the black
-   railway_track_icon.png by a one-off PIL script: same alpha, dark-brown wood painted in. Sleepers
+/* Wooden track. railway_track_wood.webp and railway_sleeper_wood.webp are baked from the black
+   railway_track_icon.webp by a one-off PIL script: same alpha, dark-brown wood painted in. Sleepers
    have vertical grain; rails have a y-only colour profile -- the exact stops of the gradient below --
    so the CSS rails join the baked ones without a seam, and scaleX can't stretch the pattern. To
    retune the colours, regenerate both PNGs and copy the rail stops here; don't filter them in CSS.
@@ -809,7 +812,7 @@ body.chapter4-page.ch4-dark-scene .navbar .nav-links a:hover {
 }
 
 /* Sleepers are made by buildScene5Track() in js/chapter4.js, which sets each one's left.
-   railway_sleeper_wood.png is the icon's first sleeper with no rails across it (so one that lands
+   railway_sleeper_wood.webp is the icon's first sleeper with no rails across it (so one that lands
    ahead of its rails is clean wood), with a 1px transparent pad all round -- hence the -1px margin
    and top 427. Not laid = parked above its spot and invisible; .is-laid drops it in, and the
    overshoot curve is the little bounce. The same transition in reverse lifts it back out. */
@@ -969,7 +972,7 @@ body.chapter4-page.ch4-dark-scene .navbar .nav-links a:hover {
     --rise: -0.085;
 }
 
-/* Coal lumps. coal_lump.png is a 1920x1080 canvas with the lump at (753,381)-(1116,708), so the crop
+/* Coal lumps. coal_lump.webp is a 1920x1080 canvas with the lump at (753,381)-(1116,708), so the crop
    box takes that 363:327 shape and the img is blown up and shifted to fill it exactly. The lumps are
    placed in vw from the bottom-left corner; each has its own rule so any one can be moved alone.
    --rot / --flip = resting tilt and mirror, --tumble = how far it spins on the way down, --delay = when
@@ -991,7 +994,7 @@ body.chapter4-page.ch4-dark-scene .navbar .nav-links a:hover {
     transform: rotate(var(--rot)) scaleX(var(--flip));
 }
 
-/* coal_lump.png is a pale silver-grey photo; darkened to sit with coal_pile.png (picked from a
+/* coal_lump.webp is a pale silver-grey photo; darkened to sit with coal_pile.webp (picked from a
    side-by-side of five variants -- any darker and the facets go to a flat black blob). */
 .scene5-lump-crop img {
     position: absolute;
@@ -1137,9 +1140,12 @@ body.chapter4-page.ch4-dark-scene .navbar .nav-links a:hover {
     animation: scene5-chuff 2.4s linear infinite, scene5-kick 700ms ease-out;
 }
 
-.scene5-engine-wrap:has(.scene5-engine-hitbox:hover) .scene5-engine-img {
-    scale: 1.03;
-    filter: drop-shadow(0 6px 14px rgba(70, 50, 30, 0.35));
+/* Mouse only: on a touch screen the lift would stick after the tap. */
+@media (hover: hover) {
+    .scene5-engine-wrap:has(.scene5-engine-hitbox:hover) .scene5-engine-img {
+        scale: 1.03;
+        filter: drop-shadow(0 6px 14px rgba(70, 50, 30, 0.35));
+    }
 }
 
 /* The engine's bounds in the canvas without the trailing rope, as % of the box. */
@@ -1249,7 +1255,7 @@ body.chapter4-page.ch4-dark-scene .navbar .nav-links a:hover {
 
 .scene5-title {
     position: absolute;
-    top: 11.5vh;
+    top: 11.5dvh;
     left: 12.5vw;
     margin: 0;
     font-family: var(--font-heading);
@@ -1263,7 +1269,7 @@ body.chapter4-page.ch4-dark-scene .navbar .nav-links a:hover {
 /* One narrow left-aligned paragraph block. */
 .scene5-body {
     position: absolute;
-    top: 22.5vh;
+    top: 22.5dvh;
     /* ✏️ ตำแหน่งแนวตั้งของก้อนข้อความ */
     left: 12.5vw;
     /* ✏️ ขอบซ้ายของก้อน */
@@ -1282,7 +1288,7 @@ body.chapter4-page.ch4-dark-scene .navbar .nav-links a:hover {
    engine wrapper so it forms *through* the steam. */
 .scene5-popup-text {
     position: absolute;
-    top: 40vh;
+    top: 40dvh;
     left: 62.4vw;
     width: 31.6vw;
     margin: 0;
@@ -1351,7 +1357,7 @@ body.chapter4-page.ch4-dark-scene .navbar .nav-links a:hover {
 /* Gravity on the way down (ease-in), then a small hop and a smaller one. */
 @keyframes scene5-lump-drop {
     0% {
-        transform: translateY(-115vh) rotate(var(--tumble));
+        transform: translateY(-115dvh) rotate(var(--tumble));
         animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
     }
 
@@ -1480,10 +1486,10 @@ body.chapter4-page.ch4-dark-scene .navbar .nav-links a:hover {
 .scene-6 {
     position: relative;
     width: 100vw;
-    height: 100vh;
+    height: 100dvh;
     overflow: hidden;
     background-color: #e9e7e3;
-    --cover-w: max(100vw, 177.78vh);
+    --cover-w: max(100vw, 177.78dvh);
 }
 
 .layer-scene6-bg {
@@ -1495,7 +1501,7 @@ body.chapter4-page.ch4-dark-scene .navbar .nav-links a:hover {
     z-index: 1;
 }
 
-/* Coal heaps. coal_heap.png is a 1920x1080 canvas with the heap at (749,327)-(1192,740), so the crop box
+/* Coal heaps. coal_heap.webp is a 1920x1080 canvas with the heap at (749,327)-(1192,740), so the crop box
    takes that 443:413 shape and the img is blown up and shifted to fill it exactly (same set-up as the
    Scene 5 lumps). Each heap is pinned to its own corner in vw, so it stays in the corner on any window
    shape. Move a heap with the outer box's left/right/bottom, not the img. */
@@ -1569,8 +1575,11 @@ body.chapter4-page.ch4-dark-scene .navbar .nav-links a:hover {
     animation: scene6-chuff 2.4s linear infinite, scene6-lurch 900ms ease-out;
 }
 
-.scene6-loco-wrap:has(.scene6-loco-hitbox:hover) .scene6-loco-rig {
-    scale: 1.03;
+/* Mouse only: on a touch screen the lift would stick after the tap. */
+@media (hover: hover) {
+    .scene6-loco-wrap:has(.scene6-loco-hitbox:hover) .scene6-loco-rig {
+        scale: 1.03;
+    }
 }
 
 .scene6-loco-body {
@@ -1582,8 +1591,11 @@ body.chapter4-page.ch4-dark-scene .navbar .nav-links a:hover {
     transition: filter 300ms ease;
 }
 
-.scene6-loco-wrap:has(.scene6-loco-hitbox:hover) .scene6-loco-body {
-    filter: drop-shadow(0 6px 14px rgba(70, 50, 30, 0.35));
+/* Mouse only: on a touch screen the lift would stick after the tap. */
+@media (hover: hover) {
+    .scene6-loco-wrap:has(.scene6-loco-hitbox:hover) .scene6-loco-body {
+        filter: drop-shadow(0 6px 14px rgba(70, 50, 30, 0.35));
+    }
 }
 
 /* The engine's bounds in the canvas, as % of the box. Clicks on the rest of the cover box fall through. */
@@ -1717,7 +1729,7 @@ body.chapter4-page.ch4-dark-scene .navbar .nav-links a:hover {
 
 .scene6-title {
     position: absolute;
-    top: 16.1vh;
+    top: 16.1dvh;
     left: 5.35vw;
     margin: 0;
     font-family: var(--font-heading);
@@ -1731,7 +1743,7 @@ body.chapter4-page.ch4-dark-scene .navbar .nav-links a:hover {
 /* One narrow left-aligned paragraph block. */
 .scene6-body {
     position: absolute;
-    top: 26.3vh;
+    top: 26.3dvh;
     /* ✏️ ตำแหน่งแนวตั้งของก้อนข้อความ */
     left: 4.8vw;
     /* ✏️ ขอบซ้ายของก้อน */
@@ -1756,7 +1768,7 @@ body.chapter4-page.ch4-dark-scene .navbar .nav-links a:hover {
    block per line (the lines the browser itself broke it into), and --i is each line's place in the train. */
 .scene6-hotspot-text {
     position: absolute;
-    top: 77vh;
+    top: 77dvh;
     left: 27.3vw;
     width: 37vw;
     margin: 0;
@@ -2003,7 +2015,7 @@ body.chapter4-page.ch4-dark-scene .navbar .nav-links a:hover {
 .scene-7 {
     position: relative;
     width: 100vw;
-    height: 100vh;
+    height: 100dvh;
     overflow: hidden;
     background-color: #e9e7e3;
 }
@@ -2232,5 +2244,430 @@ body.chapter4-page.ch4-dark-scene .navbar .nav-links a:hover {
 
     100% {
         opacity: 0;
+    }
+}
+
+/* ===================== Chapter 4 - Phones held upright (portrait) ===================== */
+/* Every scene here is laid out for a wide screen. Held upright, the shared 16:9 cover box would be as tall as
+   the screen and show only its middle quarter, with the art and its click targets off the sides. So in portrait
+   each cover-box layer gets its own box size and position from three knobs:
+     --pw  the box's width (bigger = the art is bigger)
+     --px  how far the box moves right from centred (negative = left)
+     --py  how far it moves down from centred (negative = up)
+   The layer's own transform (its place in the 1920x1080 composition) is left alone, so a hitbox or a puff inside
+   a wrapper still sits on its art. Text leaves its side column for full-width blocks, one under another, sized
+   in vw so the stack holds on any phone. The scene's museum label opens as a panel over the bottom (Scene 5's
+   over the top, where its steam rises). Scene 2 keeps its full-screen sky and only gets bigger type. */
+@media (orientation: portrait) {
+    .layer-factory,
+    .scene1-smoke-wrap,
+    .layer-train,
+    .scene4-cog-wrap,
+    .scene4-jenny-wrap,
+    .scene5-track-wrap,
+    .scene5-pile-wrap,
+    .scene5-engine-wrap,
+    .scene6-loco-wrap,
+    .scene6-photo-wrap {
+        width: var(--pw);
+        left: calc(50% + var(--px));
+        top: calc(50% + var(--py));
+    }
+
+    /* --- Shared text --- */
+    .scene4-title,
+    .scene5-title,
+    .scene6-title {
+        top: calc(var(--nav-height) + 2.5dvh);
+        left: 6vw;
+        right: 6vw;
+        font-size: 8.5vw;
+        white-space: normal;
+    }
+
+    /* --p-body / --p-label: the type sizes, as knobs (output/mobile/ch4-preview.html sets them live). */
+    .scene4-body,
+    .scene5-body,
+    .scene6-body {
+        left: 6vw;
+        right: 6vw;
+        width: auto;
+        font-size: max(14px, var(--p-body, 3.85vw));
+        line-height: 1.65;
+    }
+
+    /* The museum labels: a paper panel across the screen, shown only while the label is out. */
+    .scene4-hotspot-text,
+    .scene5-popup-text,
+    .scene6-hotspot-text {
+        left: 4vw;
+        right: 4vw;
+        width: auto;
+        top: auto;
+        bottom: 3dvh;
+        padding: 3.5vw 4vw;
+        border-radius: 10px;
+        font-size: max(14px, var(--p-label, 3.7vw));
+        line-height: 1.6;
+    }
+
+    .scene4-hotspot-text:has(*),
+    .scene5-popup-text,
+    .scene6-hotspot-text {
+        background: rgba(236, 233, 227, 0.94);
+        box-shadow: 0 4px 18px rgba(40, 30, 20, 0.22);
+    }
+
+    /* --- Scene 1: title on top, the train across the middle, the factory behind it on the right --- */
+    .scene-1,
+    .layer-train {               /* the train is moved to <body> for its exit, so it carries its own knobs */
+        --pw: 175vw;
+        --px: 8vw;
+        --py: calc(12dvh - 3.6vw);
+    }
+
+    .layer-factory,
+    .scene1-smoke-wrap {
+        --pw: 150vw;
+        --px: -22.35vw;
+        --py: calc(23.3vw - 20dvh);
+    }
+
+    /* On a wide screen the factory's bottom edge is below the fold; here it would end in a straight line on
+       the wall, so it fades out behind the train instead. */
+    .layer-factory {
+        -webkit-mask-image: linear-gradient(to bottom, #000 62%, transparent 88%);
+        mask-image: linear-gradient(to bottom, #000 62%, transparent 88%);
+    }
+
+    .scene-title {
+        top: calc(var(--nav-height) + 3dvh);
+        left: 0;
+        width: 100%;
+        text-align: center;
+    }
+
+    .scene-title-main {
+        font-size: 10.5vw;
+    }
+
+    /* --- Scene 2: same sky, bigger type --- */
+    .scene2-text {
+        width: 88vw;
+    }
+
+    .scene2-title {
+        font-size: 8vw;
+    }
+
+    .scene2-body {
+        font-size: max(14px, 3.9vw);
+        line-height: 1.65;
+        max-width: 88vw;
+    }
+
+    /* --- Scene 3: the text on top, the three film strips stacked down the screen --- */
+    .scene3-text {
+        top: calc(var(--nav-height) + 2dvh);
+        width: 90vw;
+    }
+
+    .scene3-body {
+        font-size: max(14px, 3.85vw);
+        line-height: 1.6;
+    }
+
+    /* The first strip starts under the text (whose height goes with the width, hence vw), the last one ends
+       at the bottom, and the middle one sits halfway between them -- so on a shorter phone they overlap more. */
+    .photo-1,
+    .photo-4 {
+        width: 223vw;
+        left: -65.5vw;
+        top: calc(var(--nav-height) + 2dvh + 14.3vw);
+    }
+
+    .photo-2,
+    .photo-5 {
+        width: 223vw;
+        left: -57.5vw;
+        top: calc(var(--nav-height) / 2 + 49.5dvh - 37.2vw);
+    }
+
+    .photo-3,
+    .photo-6 {
+        width: 223vw;
+        left: -65.5vw;
+        top: calc(97dvh - 88.7vw);
+    }
+
+    /* --- Scene 4: title, the jenny, the paragraph, the label panel; cogs in two corners --- */
+    .scene4-jenny-wrap {
+        --pw: 256vw;
+        --px: 65.25vw;
+        --py: calc(var(--nav-height) + 32.8vw - 50dvh);
+    }
+
+    .scene4-cog-wrap {
+        --pw: 250vw;
+    }
+
+    .scene4-cog-group-tl .scene4-cog-wrap {      /* top-right corner, half off the edge, above the jenny */
+        --px: 150vw;
+        --py: calc(var(--nav-height) + 51vw - 55dvh);
+    }
+
+    .scene4-cog-group-br .scene4-cog-wrap {      /* bottom-left corner */
+        --px: -135.6vw;
+        --py: calc(52dvh - 51.9vw);
+    }
+
+    /* This scene's year ribbon rides at mid-height, right over this paragraph's line ends: keep clear of it. */
+    .scene4-body {
+        top: calc(var(--nav-height) + 86vw);
+        right: 17vw;
+    }
+
+    /* --- Scene 5: title, paragraph, the engine on its track, pile and lumps at the bottom --- */
+    .scene5-engine-wrap {
+        --pw: 220vw;
+        --px: 18.1vw;
+        --py: calc(var(--nav-height) + 2.5dvh + 84vw - 50dvh);
+        --cover-w: var(--pw);
+    }
+
+    .scene5-track-wrap {
+        --pw: 160vw;
+        --px: -26vw;
+        --py: calc(var(--nav-height) + 2.5dvh + 92.3vw - 50dvh);
+    }
+
+    .scene5-pile-wrap {
+        --pw: 150vw;
+        --px: -6.7vw;
+        --py: calc(var(--nav-height) + 2.5dvh + 182.5vw - 50dvh);
+        --cover-w: var(--pw);
+    }
+
+    .scene5-body {
+        top: calc(var(--nav-height) + 2.5dvh + 13vw);
+    }
+
+    /* The label rises with the steam, so it opens over the paragraph at the top; the burst flies up-left into
+       it. Scoped to Scene 5's bursts: .burst-N on its own is also Scene 6's. */
+    .scene5-popup-text {
+        top: calc(var(--nav-height) + 2vw);
+        bottom: auto;
+    }
+
+    .scene5-burst.burst-1 { --dx: -0.06; --dy: -0.12; }
+    .scene5-burst.burst-2 { --dx: -0.12; --dy: -0.17; }
+    .scene5-burst.burst-3 { --dx: -0.18; --dy: -0.14; }
+    .scene5-burst.burst-4 { --dx: -0.09; --dy: -0.22; }
+    .scene5-burst.burst-5 { --dx: -0.15; --dy: -0.25; }
+    .scene5-burst.burst-6 { --dx: -0.03; --dy: -0.2; }
+
+    /* The heap of lumps: the same pile as on a wide screen, 2.8x bigger. */
+    .lump-1 { left: 2vw; bottom: -1.7vw; width: 14vw; }
+    .lump-2 { left: 13.4vw; bottom: -2vw; width: 12.6vw; }
+    .lump-3 { left: 24.2vw; bottom: -1.4vw; width: 13.7vw; }
+    .lump-4 { left: 35.8vw; bottom: -1.7vw; width: 12.3vw; }
+    .lump-5 { left: 7.3vw; bottom: 7.6vw; width: 12.9vw; }
+    .lump-6 { left: 18.8vw; bottom: 8.1vw; width: 13.4vw; }
+    .lump-7 { left: 30.2vw; bottom: 7.3vw; width: 12.3vw; }
+    .lump-8 { left: 18.5vw; bottom: 16.2vw; width: 12.9vw; }
+
+    /* --- Scene 6: title, the locomotive, the three photos, the paragraph, the label panel --- */
+    .scene6-loco-wrap {
+        --pw: 272vw;
+        --px: 66.1vw;
+        --py: calc(var(--nav-height) + 25.8vw - 50dvh);
+        --cover-w: var(--pw);
+    }
+
+    .photo-franzburg {
+        --pw: 155vw;
+        --px: -54.7vw;
+        --py: calc(var(--nav-height) + 71.6vw - 50dvh);
+    }
+
+    .photo-field {
+        --pw: 188vw;
+        --px: -48.2vw;
+        --py: calc(var(--nav-height) + 92.2vw - 50dvh);
+    }
+
+    .photo-polaroid {
+        --pw: 160vw;
+        --px: -57vw;
+        --py: calc(var(--nav-height) + 61.5vw - 50dvh);
+    }
+
+    .scene6-body {
+        top: calc(var(--nav-height) + 103vw);
+        text-indent: 4vw;
+    }
+
+    .coal-left {
+        left: -6vw;
+        bottom: -7vw;
+        width: 24vw;
+    }
+
+    .coal-right {
+        right: -8vw;
+        bottom: -3vw;
+        width: 25vw;
+    }
+
+    /* --- Scene 7: the closing lines as four (chapter4.html has the second copy), each still one line for its
+       spark, sized so the longest fits the width. --delay / --run as on the wide screen: each run in step with
+       its line's width (~37ms per em), each line starting just after the one before. --- */
+    .scene7-text:not(.scene7-text-portrait) {
+        display: none;
+    }
+
+    .scene-7 .scene7-text-portrait {
+        display: block;
+        font-size: 4.6vw;        /* line 2b is 18.7em: 86vw */
+        line-height: 1.85;
+    }
+
+    /* Widths 7.4 / 11.2 / 7.5 / 18.7em; run = (width + 1.8em) x 37ms. */
+    .scene7-line.line-1a { --delay: 900ms; --run: 340ms; }
+    .scene7-line.line-1b { --delay: 1340ms; --run: 481ms; }
+    .scene7-line.line-2a { --delay: 1970ms; --run: 344ms; }
+    .scene7-line.line-2b { --delay: 2410ms; --run: 758ms; }
+
+    /* The bulb's light on the wall, as on line 2; "เริ่มเรืองแสง" is a bigger share of this shorter line. */
+    .scene7-line.line-2b::before {
+        content: '';
+        position: absolute;
+        top: -110%;
+        bottom: -110%;
+        right: -9.5%;            /* "เริ่มเรืองแสง" is the last ~30% of 2b; the light is 1.6x that, centred on it */
+        width: 49%;
+        z-index: -1;
+        background: radial-gradient(closest-side, rgba(255, 196, 90, 0.5), rgba(255, 196, 90, 0));
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    .scene-7.is-arriving .scene7-line.line-2b::before {
+        animation: scene7-bulb-light 3600ms linear calc(var(--delay) + var(--run) * 0.94) both;
+    }
+}
+
+/* Scene 7's four-line copy is only for phones held upright (above). */
+.scene7-text-portrait {
+    display: none;
+}
+
+/* Touch screens have no hover to show that the jenny, the engine and the locomotive can be tapped, so each wears
+   a small pulsing dot while its label is away. The dot sits in its hitbox, so it follows the art. */
+@media (hover: none) {
+    .scene4-jenny-hitbox::after,
+    .scene5-engine-hitbox::after,
+    .scene6-loco-hitbox::after {
+        content: '';
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 16px;
+        height: 16px;
+        margin: -8px 0 0 -8px;
+        border-radius: 50%;
+        background: rgba(255, 246, 222, 0.95);
+        border: 2px solid rgba(141, 81, 25, 0.9);
+        animation: ch4-tap-hint 1.8s ease-out infinite;
+        pointer-events: none;
+    }
+
+    .scene-4:has(.scene4-hotspot-text *) .scene4-jenny-hitbox::after,
+    .scene-5:has(.scene5-popup-text.is-shown) .scene5-engine-hitbox::after,
+    .scene-6:has(.scene6-hotspot-text.is-shown) .scene6-loco-hitbox::after {
+        display: none;
+    }
+}
+
+@keyframes ch4-tap-hint {
+    0% { box-shadow: 0 0 0 0 rgba(141, 81, 25, 0.55); }
+    70% { box-shadow: 0 0 0 16px rgba(141, 81, 25, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(141, 81, 25, 0); }
+}
+
+/* ===================== Chapter 4 - Phones on their side (landscape, short) ===================== */
+/* A phone on its side is wider than 16:9 (about 2.16:1), so a cover box is taller than the screen and the art
+   comes out bigger next to the text than on a 16:9 window. Here the box is contained instead: as tall as the
+   screen, the composition exactly the 16:9 one, with plain wall either side (the wall is its own full-screen
+   layer). Scene 2's clouds and smog keep covering, or the closed clouds wouldn't reach the edges. The type steps
+   down from its 15-16px floors, which were what made the paragraphs run into the art, and the museum labels open
+   as panels on the right, over whatever is there. */
+@media (orientation: landscape) and (max-height: 500px) {
+    .layer-factory,
+    .scene1-smoke-wrap,
+    .layer-train,
+    .scene4-cog-wrap,
+    .scene4-jenny-wrap,
+    .scene5-track-wrap,
+    .scene5-pile-wrap,
+    .scene5-engine-wrap,
+    .scene6-loco-wrap,
+    .scene6-photo-wrap {
+        width: min(100vw, 177.78dvh);
+    }
+
+    .scene-5,
+    .scene-6 {
+        --cover-w: min(100vw, 177.78dvh);
+    }
+
+    .scene2-body,
+    .scene3-body {
+        font-size: 12.5px;
+    }
+
+    .scene4-body,
+    .scene5-body,
+    .scene6-body {
+        font-size: 13px;
+        line-height: 1.6;
+    }
+
+    .scene4-hotspot-text,
+    .scene5-popup-text,
+    .scene6-hotspot-text {
+        font-size: 12.5px;
+        line-height: 1.55;
+    }
+
+    .scene4-hotspot-text,
+    .scene6-hotspot-text {
+        left: 52vw;
+        right: 3vw;
+        width: auto;
+        top: auto;
+        bottom: 4dvh;
+        padding: 10px 14px;
+        border-radius: 10px;
+    }
+
+    .scene4-hotspot-text:has(*),
+    .scene6-hotspot-text {
+        background: rgba(236, 233, 227, 0.94);
+        box-shadow: 0 4px 18px rgba(40, 30, 20, 0.22);
+    }
+
+    .scene7-text {
+        font-size: 13px;
+    }
+
+    /* Scene 6's paragraph still reached the locomotive under it: one line fewer, and the engine a little lower
+       (`translate` adds to the wrapper's own transform). */
+    .scene6-body {
+        width: 45vw;
+    }
+
+    .scene6-loco-wrap {
+        translate: 0 7dvh;
     }
 }

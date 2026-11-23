@@ -100,7 +100,7 @@ document.addEventListener('DOMContentLoaded', () => {
         sceneLeaving = sceneIndex;
         sceneIndex = newIndex;
         resetReadGate();
-        trackEl.style.transform = `translateY(-${sceneIndex * 100}vh)`;
+        trackEl.style.transform = `translateY(-${sceneIndex * 100}dvh)`;
         TimelineNav.setActive(sceneIndex);
         const gesture = [['scene2-reveal', scene2Shown], ['scene3-power', scene3Shown],
             ['fleming-beats', flemingBeat / FLEMING_BEATS], ['scene4-tuning', scene4Shown],
@@ -122,13 +122,13 @@ document.addEventListener('DOMContentLoaded', () => {
     // you had just scrolled into it from the page before.
     function scrubTrack(f) {
         trackEl.style.transition = 'none';
-        trackEl.style.transform = `translateY(-${f * (SCENE_COUNT - 1) * 100}vh)`;
+        trackEl.style.transform = `translateY(-${f * (SCENE_COUNT - 1) * 100}dvh)`;
     }
 
     function jumpToScene(newIndex) {
         trackEl.style.transition = '';
         if (newIndex === sceneIndex || !scene1Ready || sceneTransitioning) {
-            trackEl.style.transform = `translateY(-${sceneIndex * 100}vh)`;
+            trackEl.style.transform = `translateY(-${sceneIndex * 100}dvh)`;
             return newIndex === sceneIndex;
         }
         // Left by a jump, the ending goes back to its start: nothing else would stop its typewriter.
@@ -209,7 +209,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const panTo = (selector) => ({ translate: `${cssVar(selector, '--scene2-pan')} 0` });
 
         // 0-450: the title fades and the camera pans.
-        add('.scene-title', [{ opacity: 1, translate: '0 0' }, { opacity: 0, translate: '0 -2vh' }], 0, 300);
+        add('.scene-title', [{ opacity: 1, translate: '0 0' }, { opacity: 0, translate: '0 -2dvh' }], 0, 300);
         add('.layer-room', [{ opacity: ROOM_SCENE1_OPACITY, translate: '0 0' },
             { opacity: ROOM_SCENE2_OPACITY, ...panTo('.layer-room') }], 0, 450);
         add('.scene1-bulb-wrap', [{ translate: '0 0', scale: '1' },
@@ -218,8 +218,8 @@ document.addEventListener('DOMContentLoaded', () => {
             add(selector, [{ translate: '0 0' }, panTo(selector)], 0, 450);
         });
         // 400-700: the place and date, then the paragraph.
-        add('.scene2-dateline', [{ opacity: 0, translate: '0 1vh' }, { opacity: 1, translate: '0 0' }], 400, 550);
-        add('.scene2-body', [{ opacity: 0, translate: '0 1.5vh' }, { opacity: 1, translate: '0 0' }], 480, 700);
+        add('.scene2-dateline', [{ opacity: 0, translate: '0 1dvh' }, { opacity: 1, translate: '0 0' }], 400, 550);
+        add('.scene2-body', [{ opacity: 0, translate: '0 1.5dvh' }, { opacity: 1, translate: '0 0' }], 480, 700);
         // 720-1000: Edison's photo comes up out of the dark.
         add('.scene2-edison-wrap', [{ opacity: 0, scale: '0.96' }, { opacity: 1, scale: '1' }], 720, 1000);
     }
@@ -402,7 +402,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const y = Math.pow(rnd(), 1.6) * STARS_LOWEST;
             const alpha = (0.15 + rnd() * 0.55) * (1 - y / (STARS_LOWEST + 10));
             const size = rnd() < 0.12 ? 1.5 : 0.6;
-            shadows.push(`${x.toFixed(2)}vw ${y.toFixed(2)}vh 0 ${size}px rgba(220, 230, 255, ${alpha.toFixed(2)})`);
+            shadows.push(`${x.toFixed(2)}vw ${y.toFixed(2)}dvh 0 ${size}px rgba(220, 230, 255, ${alpha.toFixed(2)})`);
         }
         document.getElementById('scene3-stars').style.boxShadow = shadows.join(', ');
     }
@@ -649,7 +649,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const TYPE = { startMs: 1300, wordMs: 60, returnMs: 150, rows: 6 };
     const endingKeys = [];      // every word's time from beat 2, ms: what the typewriter's sound is played from
     const typedSheet = new Image();     // the sheet as typed, behind the word boxes; decoded by goToScene
-    typedSheet.src = 'assets/img/chapter5/intercept_sheet_1940s.jpg';
+    typedSheet.src = 'assets/img/chapter5/intercept_sheet_1940s.webp';
 
     // The two sheets under the top one each slide in at their own speed, new every time (the user's call): a random
     // extra start offset and turn, duration and delay, set before beat 2's class goes on. One is always quick
@@ -664,7 +664,7 @@ document.addEventListener('DOMContentLoaded', () => {
             el.style.setProperty('--in-ms', `${Math.round(between(lo, hi))}ms`);
             el.style.setProperty('--in-delay', `${Math.round(between(0, 350))}ms`);
             el.style.setProperty('--in-x', `${between(8, 30).toFixed(1)}vw`);
-            el.style.setProperty('--in-y', `${between(4, 18).toFixed(1)}vh`);
+            el.style.setProperty('--in-y', `${between(4, 18).toFixed(1)}dvh`);
             el.style.setProperty('--in-rot', `${between(-8, 8).toFixed(1)}deg`);
         });
     }
@@ -1508,7 +1508,8 @@ document.addEventListener('DOMContentLoaded', () => {
     function handleWheel(e) {
         e.preventDefault();
         const now = performance.now();
-        wheelGap = now - lastWheelAt;
+        // A swipe says itself whether it's a new round (e.gap, see the touch handlers); the wheel is timed.
+        wheelGap = e.gap !== undefined ? e.gap : now - lastWheelAt;
         lastWheelAt = now;
         if (!scene1Ready || sceneTransitioning) return;
         if (Math.abs(e.deltaY) < WHEEL_DEADZONE) return;
@@ -1640,20 +1641,32 @@ document.addEventListener('DOMContentLoaded', () => {
     window.addEventListener('wheel', handleWheel, { passive: false });
 
     // Touch devices never fire 'wheel' events, and overflow: hidden disables native
-    // touch-scroll too, so swipe has to be routed through the same logic.
+    // touch-scroll too, so swipe has to be routed through the same logic, in TOUCH_THRESHOLD chunks.
+    // One swipe is one round of the wheel: its first chunk comes as a new round (gap: Infinity), the rest
+    // as the same round (gap: 0), so the holds and beats count swipes, not how fast the finger moved. A
+    // swipe that changes the page stops there, and a second finger (a pinch) is not a swipe.
     const TOUCH_THRESHOLD = 40;
+    const TOUCH_BLOCK_PX = 10;  // past this it's a swipe, not a tap: keep the browser's own gestures out
     let touchStartY = null;
+    let touchFresh = false;
+    let touchScene = 0;
 
     function handleTouchStart(e) {
+        if (e.touches.length > 1) { touchStartY = null; return; }
         touchStartY = e.touches[0].clientY;
+        touchFresh = true;
+        touchScene = sceneIndex;
     }
 
     function handleTouchMove(e) {
         if (touchStartY === null) return;
+        if (e.touches.length > 1 || sceneIndex !== touchScene) { touchStartY = null; return; }
         const diffY = touchStartY - e.touches[0].clientY;
+        if (Math.abs(diffY) > TOUCH_BLOCK_PX && e.cancelable) e.preventDefault();
         if (Math.abs(diffY) > TOUCH_THRESHOLD) {
             touchStartY = e.touches[0].clientY;
-            handleWheel({ deltaY: diffY, preventDefault: () => e.preventDefault() });
+            handleWheel({ deltaY: diffY, gap: touchFresh ? Infinity : 0, preventDefault() {} });
+            touchFresh = false;
         }
     }
 
@@ -1664,6 +1677,7 @@ document.addEventListener('DOMContentLoaded', () => {
     window.addEventListener('touchstart', handleTouchStart, { passive: true });
     window.addEventListener('touchmove', handleTouchMove, { passive: false });
     window.addEventListener('touchend', handleTouchEnd, { passive: true });
+    window.addEventListener('touchcancel', handleTouchEnd, { passive: true });
 
     // So the overlay names the live gesture from the first frame.
     updateScrollDebug('scene2-reveal', 0, 1);

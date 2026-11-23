@@ -5,112 +5,68 @@
    scroll-snap instantly and skip the transition animation. */
 body.chapter2-page {
     overflow: hidden;
-    height: 100vh;
+    height: 100dvh;
 }
 
 .chapter2-track {
-    transition: transform 700ms ease-in-out;
+    transition: transform 700ms cubic-bezier(0.65, 0, 0.35, 1); /* = SCENE_TRANSITION_MS in js/chapter2.js (900 until 2026-11-23) */
 }
 
 .scene-1 {
     position: relative;
     width: 100vw;
-    height: 100vh;
+    height: 100dvh;
     overflow: hidden;
-    background-color: #FAF0E6;
+    background-color: #0d0f11; /* ✏️ dark theme (was #FAF0E6); the ground gradient is in "Dark engraved theme" */
 }
 
 .layer {
     position: absolute;
 }
 
-/* Layer 1: Background */
-.layer-background {
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    z-index: 1;
-    animation: scene1-fade-in 800ms 0ms both ease-out;
-}
-
-/* Layer 2: Clouds */
-.layer-cloud-1 {
-    top: -25px;
-    right: -70px;
-    width: 65vw;
-    z-index: 2;
-    animation: scene1-cloud-1-enter 900ms 150ms both ease-out,
-        scene1-cloud-1-drift 11s 1050ms ease-in-out infinite alternate;
-}
-
-.layer-cloud-2 {
-    top: -40px;
-    left: -70px;
-    width: 72vw;
-    z-index: 2;
-    animation: scene1-cloud-2-enter 900ms 150ms both ease-out,
-        scene1-cloud-2-drift 13s 1050ms ease-in-out infinite alternate;
-}
+/* ✏️ Layers 1-2 (the painted background and the two watercolour clouds) are gone since the dark engraved
+   theme (2026-11-19): the background is now .layer-engraving, see "Dark engraved theme" near the end. */
 
 /* Layer 3: Foreground Artifacts */
 .layer-greek-statue {
     bottom: 8%;
     left: -13%;
-    height: 60vh;
+    height: 60dvh;
     transform: rotate(-22deg);
     z-index: 3;
-    animation: scene1-greek-statue-enter 650ms 350ms both ease-out;
+    animation: scene1-greek-statue-enter 1300ms 300ms both cubic-bezier(0.2, 0.8, 0.3, 1);
 }
 
 .layer-mayan-statue {
     bottom: 10%;
     right: 3%;
-    height: 50vh;
+    height: 50dvh;
     transform: rotate(13deg);
     z-index: 3;
-    animation: scene1-mayan-statue-enter 650ms 350ms both ease-out;
+    animation: scene1-mayan-statue-enter 1300ms 420ms both cubic-bezier(0.2, 0.8, 0.3, 1);
 }
 
-/* Layer 4: Paper Notes */
-.layer-storyboard {
-    width: 50vw;
-    z-index: 4;
-}
-
-.layer-storyboard-1 {
-    bottom: 6%;
-    left: 12%;
-    transform: rotate(11deg);
-    animation: scene1-storyboard-1-enter 600ms 500ms both ease-out;
-}
-
-.layer-storyboard-2 {
-    bottom: 6%;
-    left: 40%;
-    transform: rotate(307deg);
-    animation: scene1-storyboard-2-enter 600ms 560ms both ease-out;
-}
+/* ✏️ Layer 4 (the two taped paper notes under the coins) is gone since 2026-11-19: it covered the big year. */
 
 /* Layer 5: Coins */
+/* ✏️ Where the coins stand (2026-11-19). The value was worked out to clear the big year when it stood here under
+   the title; the year has since moved behind the title as a faint backdrop, and the coins kept their place. */
 .layer-mayan-coin {
+    top: calc(43% + 23.1dvh - 1.2vw);
     width: 10vw;
     z-index: 5;
 }
 
 .layer-mayan-coin-1 {
-    bottom: 23%;
     left: 32%;
     transform: rotate(26deg);
-    animation: scene1-coin-1-enter 550ms 650ms both ease-out;
+    animation: scene1-coin-1-enter 800ms 950ms both ease-out;
 }
 
 .layer-mayan-coin-2 {
-    bottom: 23%;
     left: 60%;
     transform: rotate(8deg);
-    animation: scene1-coin-2-enter 550ms 700ms both ease-out;
+    animation: scene1-coin-2-enter 800ms 1050ms both ease-out;
 }
 
 /* Scene Title */
@@ -121,11 +77,13 @@ body.chapter2-page {
     transform: translateX(-50%);
     text-align: right;
     z-index: 10;
-    animation: scene1-title-enter 700ms 750ms both ease-out;
+    /* ✏️ Shows at once (2026-11-20; it waited 1s, so coming from the home page, where the same title sits on the
+       left, it looked like the title moved over). The short fade hides the heading font swapping in. */
+    animation: scene1-title-enter 600ms 0ms both cubic-bezier(0.2, 0.8, 0.3, 1);
 }
 
 /* Scene 1 entrance + ambient drift keyframes (depth-staggered: background
-   settles first, title last, matching each layer's z-index order). Each
+   settles first; the title used to come last but now shows at once). Each
    keyframe's final transform matches the layer's static resting transform
    above so animation-fill-mode: both hands off cleanly. */
 @keyframes scene1-fade-in {
@@ -138,53 +96,9 @@ body.chapter2-page {
     }
 }
 
-@keyframes scene1-cloud-1-enter {
-    from {
-        transform: translateX(6vw);
-        opacity: 0;
-    }
-
-    to {
-        transform: translateX(0);
-        opacity: 1;
-    }
-}
-
-@keyframes scene1-cloud-1-drift {
-    from {
-        transform: translateX(0);
-    }
-
-    to {
-        transform: translateX(-1.2vw);
-    }
-}
-
-@keyframes scene1-cloud-2-enter {
-    from {
-        transform: translateX(-6vw);
-        opacity: 0;
-    }
-
-    to {
-        transform: translateX(0);
-        opacity: 1;
-    }
-}
-
-@keyframes scene1-cloud-2-drift {
-    from {
-        transform: translateX(0);
-    }
-
-    to {
-        transform: translateX(1.2vw);
-    }
-}
-
 @keyframes scene1-greek-statue-enter {
     from {
-        transform: translateY(40px) rotate(-22deg);
+        transform: translateY(70px) rotate(-22deg);
         opacity: 0;
     }
 
@@ -196,36 +110,12 @@ body.chapter2-page {
 
 @keyframes scene1-mayan-statue-enter {
     from {
-        transform: translateY(40px) rotate(13deg);
+        transform: translateY(70px) rotate(13deg);
         opacity: 0;
     }
 
     to {
         transform: translateY(0) rotate(13deg);
-        opacity: 1;
-    }
-}
-
-@keyframes scene1-storyboard-1-enter {
-    from {
-        transform: scale(0.7) rotate(11deg);
-        opacity: 0;
-    }
-
-    to {
-        transform: scale(1) rotate(11deg);
-        opacity: 1;
-    }
-}
-
-@keyframes scene1-storyboard-2-enter {
-    from {
-        transform: scale(0.7) rotate(307deg);
-        opacity: 0;
-    }
-
-    to {
-        transform: scale(1) rotate(307deg);
         opacity: 1;
     }
 }
@@ -266,7 +156,7 @@ body.chapter2-page {
 
 @keyframes scene1-title-enter {
     from {
-        transform: translateX(-50%) translateY(24px);
+        transform: translateX(-50%) translateY(32px);
         opacity: 0;
     }
 
@@ -279,35 +169,40 @@ body.chapter2-page {
 .scene-title-main {
     font-family: var(--font-heading);
     font-size: 7rem;
-    color: #443e38;
+    color: var(--c2-title); /* ✏️ colour set once at body.chapter2-page */
     margin: 0;
     white-space: nowrap;
 }
 
-/* Navbar (dark text/border for this chapter's light background) */
+/* ✏️ Navbar: light text/border on every page since the dark engraved theme (2026-11-19). Before it the
+   chapter ran on paper with dark controls, and js/chapter2.js lightened them only on the two dark-wall
+   pages (.is-dark-scene); that toggle is gone. */
 .navbar .logo,
 .navbar .nav-links a,
 .navbar .control-btn {
-    color: #4a4a44;
-    border-color: #4a4a44;
+    color: #f3eadb;
+    border-color: #f3eadb;
 }
 
-/* This chapter runs on white, where the era gold (#d4af37) drops to 2.1:1 contrast --
-   hovering would make a control *harder* to see than its resting #4a4a44 (8.9:1). A
-   darker gold keeps the era identity and reads on paper (4.9:1). Scoped to this page's
-   body, so it retints only this chapter's navbar: --accent-color is read in global.css's
-   two hover rules and the nav-link underline, and nowhere else chapter2.html loads. */
+/* The light gold of the dark pages: --accent-color is read in global.css's two hover rules and the
+   nav-link underline, and nowhere else chapter2.html loads, so this retints only this chapter's navbar. */
 body.chapter2-page {
-    --accent-color: #8a6d1f;
+    --accent-color: #e6b768;
+
+    /* ✏️ The chapter's text colours (picked by the user in the colour mock, 2026-11-19). Every text rule
+       below reads one of these, so a new colour is changed here once. */
+    --c2-title: #ffcc33;     /* every page title, and the picture titles in Scene 3 */
+    --c2-year: #ebdcc0;      /* Scene 1's faint 2650 behind the title */
+    --c2-accent: #b9473a;    /* subtitles, highlighted words, quote marks, small labels */
+    --c2-body: #f5f2ec;      /* running text, quotes, picture captions */
+    --c2-quote-by: #cfc8bd;  /* where a quote comes from */
 }
 
-/* The three rules above darken the navbar for this chapter's background, but they tie
-   with global.css's :hover rules on specificity (0,2,0) and win only because this file
-   loads second -- which silently killed hover feedback on every navbar control. These
-   restate the hover at (0,3,0) so it wins back.
-   .logo is deliberately absent: global.css gives it no :hover rule at all, so it does
-   not change colour in Chapter 1 either, and adding one here would break the parity
-   this fix exists to restore. */
+/* The three rules above tie with global.css's :hover rules on specificity (0,2,0) and win only because
+   this file loads second -- which silently killed hover feedback on every navbar control. These restate
+   the hover at (0,3,0) so it wins back.
+   .logo is deliberately absent: global.css gives it no :hover rule at all, so it does not change colour
+   in Chapter 1 either. */
 .navbar .control-btn:hover {
     color: var(--accent-color);
     border-color: var(--accent-color);
@@ -317,27 +212,29 @@ body.chapter2-page {
     color: var(--accent-color);
 }
 
+.navbar .logo,
+.navbar .nav-links a,
+.navbar .control-btn {
+    transition: color 0.6s ease, border-color 0.6s ease;
+}
+
 /* ===================== Chapter 2 - Scene 2 ===================== */
 
 .scene-2 {
     position: relative;
     width: 100vw;
-    height: 100vh;
+    height: 100dvh;
     overflow: hidden;
-    background-color: #FAF0E6;
+    background-color: #0d0f11; /* ✏️ dark theme (was #FAF0E6); the ground gradient is in "Dark engraved theme" */
 }
 
-/* Layer 1: Watercolor sky */
-.layer-sky {
-    top: -8%;
-    left: -5%;
-    width: 110%;
-    z-index: 1;
-}
+/* ✏️ Layer 1 (the watercolour sky) is gone since the dark engraved theme (2026-11-19). */
 
-/* Layer 2: Drifting dark mist clouds */
+/* Layer 2: Drifting dark mist clouds. ✏️ On the dark ground they read as a faint haze; filter, not
+   opacity, because [data-arrive] owns opacity (it fades them in to 1). */
 .layer-mist {
     z-index: 2;
+    filter: opacity(0.18);
 }
 
 .layer-mist-1 {
@@ -406,7 +303,7 @@ body.chapter2-page {
 .scene2-title {
     font-family: var(--font-heading);
     font-size: 4rem;
-    color: #2b2b2b;
+    color: var(--c2-title); /* ✏️ colour set once at body.chapter2-page */
     margin: 0;
     white-space: nowrap;
     transform: translateY(7rem);
@@ -416,7 +313,7 @@ body.chapter2-page {
     font-family: var(--font-heading);
     font-size: 1.75rem;
     font-weight: 700;
-    color: #a56a26;
+    color: var(--c2-accent); /* ✏️ colour set once at body.chapter2-page */
     /* 4.3em keeps the gap under the title the same as before the font got smaller */
     margin: 4.3em 0 0.6em;
 }
@@ -424,12 +321,12 @@ body.chapter2-page {
 .scene2-body {
     font-size: 1.35rem;
     line-height: 1.9;
-    color: #2b2b2b;
+    color: var(--c2-body); /* ✏️ colour set once at body.chapter2-page */
     margin: 0;
 }
 
 .scene2-body .highlight {
-    color: #a56a26;
+    color: var(--c2-accent); /* ✏️ colour set once at body.chapter2-page */
     font-weight: 700;
 }
 
@@ -462,130 +359,97 @@ body.chapter2-page {
 .scene-3 {
     position: relative;
     width: 100vw;
-    height: 100vh;
+    height: 100dvh;
     overflow: hidden;
-    background-color: #FAF0E6;
+    background-color: #0d0f11; /* ✏️ dark theme (was #FAF0E6); the ground gradient is in "Dark engraved theme" */
 }
 
-.layer-paper-bg {
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    z-index: 1;
-}
-
-.scene3-frame-wrap {
+/* ✏️ The two pyramids, each in a frame shaped from its own world (2026-11-19; it replaced the gold frame
+   with a sliding carousel and a torn-paper caption): Giza in a temple-pylon trapezoid, El Castillo in its
+   own stepped outline, with a gold edge. The page's one beat (goToSubSlide in js/chapter2.js) puts
+   .scene3-show-2 on .scene3-figures: El Castillo slides in over Giza, and Giza steps back. */
+.scene3-figures {
     position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    width: 82vw;
-    max-width: 1300px;
-    aspect-ratio: 16 / 9;
-    z-index: 10;
+    inset: 0;
+    z-index: 4;
 }
 
-.scene3-carousel {
+.scene3-fig {
     position: absolute;
-    top: 22%;
-    left: 8%;
-    width: 84%;
-    height: 65.4%;
-    overflow: hidden;
-    z-index: 2;
-}
-
-.scene3-track {
-    display: flex;
-    width: 200%;
-    height: 100%;
-    transform: translateX(0%);
-    transition: transform 700ms ease-in-out;
-}
-
-.scene3-track.scene3-show-2 {
-    transform: translateX(-50%);
-}
-
-.scene3-slide {
-    position: relative;
-    width: 50%;
-    height: 100%;
-    flex-shrink: 0;
-}
-
-.scene3-photo {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center 50%;
-    transform: scale(1.16);
-    z-index: 1;
-}
-
-.scene3-caption {
-    position: absolute;
-    top: 42.8%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    width: 26%;
-    z-index: 5;
-}
-
-.scene3-caption-bg {
-    display: block;
-    width: 100%;
-    height: auto;
-    transform: scale(2.5);
-}
-
-.scene3-caption-text {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    padding: 5% 2%;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-}
-
-.scene3-caption-title {
-    font-family: var(--font-heading);
-    font-size: 1.4rem;
-    font-weight: 700;
-    color: #2b2b2b;
-    margin: 0 0 0.4em;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    white-space: nowrap;
-    text-align: center;
-}
-
-.scene3-caption-body {
-    font-size: 12.95px;
-    line-height: 1.5;
-    color: #2b2b2b;
     margin: 0;
-    white-space: pre-line;
-    text-align: center;
+    transition: translate 1000ms cubic-bezier(0.2, 0.8, 0.3, 1), opacity 900ms ease, filter 900ms ease,
+        scale 1000ms cubic-bezier(0.2, 0.8, 0.3, 1);
 }
 
-.scene3-frame {
-    position: absolute;
-    top: 0;
-    left: 0;
+/* the gold edge: the shape filled with gold, and the photo clipped to the same shape 1.6% inside it */
+.scene3-shape {
+    position: relative;
     width: 100%;
     height: 100%;
-    object-fit: contain;
-    pointer-events: none;
-    z-index: 3;
+    background: linear-gradient(160deg, #f2d48a, #b0812f 45%, #e7c46f 70%, #8d6420);
+    clip-path: var(--scene3-shape);
+    filter: drop-shadow(0 18px 30px rgba(0, 0, 0, 0.45));
+}
+
+.scene3-shape img {
+    position: absolute;
+    inset: 1.6%;
+    width: 96.8%;
+    height: 96.8%;
+    max-width: none;
+    object-fit: cover;
+    clip-path: var(--scene3-shape);
+}
+
+.scene3-fig figcaption {
+    margin-top: 1.4dvh;
+    font-family: var(--font-body);
+    font-size: 0.95rem;
+    line-height: 1.5;
+    color: var(--c2-body); /* ✏️ colour set once at body.chapter2-page */
+}
+
+.scene3-fig-title {
+    display: block;
+    font-family: var(--font-heading);
+    font-size: 1.35rem;
+    color: var(--c2-title); /* ✏️ colour set once at body.chapter2-page */
+}
+
+.scene3-fig-giza {
+    left: 9%;
+    top: 10%;
+    width: 46vw;
+    height: 50dvh;
+    --scene3-shape: polygon(7% 0, 93% 0, 100% 100%, 0 100%);
+}
+
+/* the photos are the old carousel's, flattened onto a pale sky (they were cut-outs with a clear sky) */
+.scene3-fig-giza .scene3-shape img { object-position: center 60%; }
+
+.scene3-fig-castillo {
+    left: 50%;
+    top: 30%;
+    width: 38vw;
+    height: 54dvh;
+    z-index: 2;
+    --scene3-shape: polygon(0 100%, 0 32%, 9% 32%, 9% 24%, 18% 24%, 18% 16%, 27% 16%, 27% 8%, 36% 8%, 36% 0,
+        64% 0, 64% 8%, 73% 8%, 73% 16%, 82% 16%, 82% 24%, 91% 24%, 91% 32%, 100% 32%, 100% 100%);
+    opacity: 0;
+    translate: 14vw 0;
+}
+
+.scene3-fig-castillo .scene3-shape img { object-position: 40% 55%; }
+.scene3-fig-castillo figcaption { text-align: right; }
+
+.scene3-figures.scene3-show-2 .scene3-fig-castillo {
+    opacity: 1;
+    translate: 0 0;
+}
+
+.scene3-figures.scene3-show-2 .scene3-fig-giza {
+    filter: brightness(0.72);
+    scale: 0.97;
 }
 
 /* ===================== Chapter 2 - Scene 4 ===================== */
@@ -593,9 +457,9 @@ body.chapter2-page {
 .scene-4 {
     position: relative;
     width: 100vw;
-    height: 100vh;
+    height: 100dvh;
     overflow: hidden;
-    background-color: #FAF0E6;
+    background-color: #0d0f11; /* ✏️ dark theme (was #FAF0E6); the ground gradient is in "Dark engraved theme" */
 }
 
 .scene4-title {
@@ -604,7 +468,7 @@ body.chapter2-page {
     left: 9%;
     font-family: var(--font-heading);
     font-size: 5.5rem;
-    color: #443e38;
+    color: var(--c2-title); /* ✏️ colour set once at body.chapter2-page */
     margin: 0;
     line-height: 1;
     z-index: 10;
@@ -617,7 +481,7 @@ body.chapter2-page {
     font-family: var(--font-heading);
     font-size: 3rem;
     font-weight: 700;
-    color: #a56a26;
+    color: var(--c2-accent); /* ✏️ colour set once at body.chapter2-page */
     text-transform: uppercase;
     letter-spacing: 0.08em;
     margin: 0;
@@ -631,13 +495,13 @@ body.chapter2-page {
     width: 40vw;
     font-size: 1.35rem;
     line-height: 1.5;
-    color: #2b2b2b;
+    color: var(--c2-body); /* ✏️ colour set once at body.chapter2-page */
     margin: 0;
     z-index: 10;
 }
 
 .scene4-body .highlight {
-    color: #a56a26;
+    color: var(--c2-accent); /* ✏️ colour set once at body.chapter2-page */
     font-weight: 700;
     /* a span boundary confuses Chrome Thai line breaking; never split the name */
     white-space: nowrap;
@@ -652,7 +516,7 @@ body.chapter2-page {
     opacity: 1;
 }
 
-/* Anchored by the quill tip, not the centre: red_feather.png is a padded 1920x1080 canvas whose
+/* Anchored by the quill tip, not the centre: red_feather.webp is a padded 1920x1080 canvas whose
    tip sits at (771, 690) = 40.16% / 63.89%. With the origin and the translate on that point,
    top/left place the TIP exactly, so the Scene 4 trace (js) can run it along the text baseline. */
 .layer-feather {
@@ -707,9 +571,14 @@ body.chapter2-page {
     }
 }
 
-.scene4-scroll.is-unfurling {
+/* Hidden until the page arrives, then it unfurls once (js/chapter2.js adds .is-arriving). */
+.scene-4 .scene4-scroll {
+    opacity: 0;
+}
+
+.scene-4.is-arriving .scene4-scroll {
     transform-origin: left center;
-    animation: scene4-scroll-unfurl 0.9s ease-out both;
+    animation: scene4-scroll-unfurl 1.1s cubic-bezier(0.2, 0.8, 0.3, 1) 1100ms both;
 }
 
 .scene4-scroll-bg {
@@ -724,7 +593,7 @@ body.chapter2-page {
     top: 51%;
     left: 50%;
     transform: translate(-50%, -50%);
-    font-family: var(--font-heading);
+    font-family: var(--font-body);
     font-weight: 700;
     font-size: 2rem;
     color: #6b4a1e;
@@ -738,6 +607,11 @@ body.chapter2-page {
     width: 19vw;
     transform: translate(calc(-50% - 60vw), -50%) scale(2.87);
     z-index: 4;
+    transition: transform 1600ms cubic-bezier(0.2, 0.8, 0.3, 1) 700ms;
+}
+
+.scene-4.is-arriving .layer-sphinx {
+    transform: translate(-50%, -50%) scale(2.87);
 }
 
 /* ===================== Chapter 2 - Scene 5 ===================== */
@@ -745,9 +619,9 @@ body.chapter2-page {
 .scene-5 {
     position: relative;
     width: 100vw;
-    height: 100vh;
+    height: 100dvh;
     overflow: hidden;
-    background-color: #FAF0E6;
+    background-color: #0d0f11; /* ✏️ dark theme (was #FAF0E6); the ground gradient is in "Dark engraved theme" */
 }
 
 .scene5-title {
@@ -758,7 +632,7 @@ body.chapter2-page {
     font-family: var(--font-heading);
     font-size: 4rem;
     font-weight: 700;
-    color: #a56a26;
+    color: var(--c2-title); /* ✏️ colour set once at body.chapter2-page */
     margin: 0;
     z-index: 10;
 }
@@ -770,7 +644,7 @@ body.chapter2-page {
     width: 58vw;
     font-size: 1.35rem;
     line-height: 1.6;
-    color: #2b2b2b;
+    color: var(--c2-body); /* ✏️ colour set once at body.chapter2-page */
     margin: 0;
     z-index: 10;
 }
@@ -778,7 +652,7 @@ body.chapter2-page {
 .layer-pendant {
     position: absolute;
     top: 0;
-    height: 20vh;
+    height: 20dvh;
     overflow: hidden;
     z-index: 11;
 }
@@ -798,7 +672,7 @@ body.chapter2-page {
 }
 
 .layer-pendant-1 img {
-    height: 38.99vh;
+    height: 38.99dvh;
     transform: translate(-41.67%, -24.72%);
 }
 
@@ -810,7 +684,7 @@ body.chapter2-page {
 }
 
 .layer-pendant-2 img {
-    height: 32.88vh;
+    height: 32.88dvh;
     transform: translate(-41.98%, -15.93%);
 }
 
@@ -842,7 +716,7 @@ body.chapter2-page {
     position: absolute;
     bottom: 10%;
     left: 23%;
-    height: 45vh;
+    height: 45dvh;
     aspect-ratio: 300 / 771;
     overflow: hidden;
     z-index: 3;
@@ -853,7 +727,7 @@ body.chapter2-page {
     top: 0;
     left: 0;
     width: auto;
-    height: 63.04vh;
+    height: 63.04dvh;
     transform: translate(-9.74%, -13.70%);
 }
 
@@ -861,7 +735,7 @@ body.chapter2-page {
     position: absolute;
     bottom: 10%;
     left: 9%;
-    height: 45vh;
+    height: 45dvh;
     aspect-ratio: 319 / 768;
     overflow: hidden;
     z-index: 3;
@@ -872,7 +746,7 @@ body.chapter2-page {
     top: 0;
     left: 0;
     width: auto;
-    height: 63.28vh;
+    height: 63.28dvh;
     transform: translate(-32.08%, -14.26%);
 }
 
@@ -880,7 +754,7 @@ body.chapter2-page {
     position: absolute;
     bottom: 20%;
     right: 25%;
-    height: 45vh;
+    height: 45dvh;
     aspect-ratio: 300 / 771;
     overflow: hidden;
     z-index: 3;
@@ -892,7 +766,7 @@ body.chapter2-page {
     top: 0;
     left: 0;
     width: auto;
-    height: 63.04vh;
+    height: 63.04dvh;
     transform: translate(-9.74%, -13.70%);
 }
 
@@ -900,7 +774,7 @@ body.chapter2-page {
     position: absolute;
     bottom: 20%;
     right: 10%;
-    height: 45vh;
+    height: 45dvh;
     aspect-ratio: 319 / 768;
     overflow: hidden;
     z-index: 3;
@@ -912,7 +786,7 @@ body.chapter2-page {
     top: 0;
     left: 0;
     width: auto;
-    height: 63.28vh;
+    height: 63.28dvh;
     transform: translate(-32.08%, -14.26%);
 }
 
@@ -920,7 +794,7 @@ body.chapter2-page {
     position: absolute;
     bottom: 18%;
     left: 50%;
-    height: 35vh;
+    height: 35dvh;
     aspect-ratio: 700 / 431;
     overflow: hidden;
     transform: translateX(-50%);
@@ -932,7 +806,7 @@ body.chapter2-page {
     top: 0;
     left: 0;
     width: auto;
-    height: 73.7vh;
+    height: 73.7dvh;
     transform: translate(-31.15%, -30.37%);
 }
 
@@ -941,9 +815,9 @@ body.chapter2-page {
 .scene-6 {
     position: relative;
     width: 100vw;
-    height: 100vh;
+    height: 100dvh;
     overflow: hidden;
-    background-color: #FAF0E6;
+    background-color: #0d0f11; /* ✏️ dark theme (was #FAF0E6); the ground gradient is in "Dark engraved theme" */
 }
 
 .scene6-text {
@@ -951,11 +825,11 @@ body.chapter2-page {
     top: 15%;
     left: 5%;
     width: 38vw;
-    font-family: var(--font-heading);
+    font-family: var(--font-body);
     font-size: 1.35rem;
     font-weight: 700;
     line-height: 1.5;
-    color: #2b2b2b;
+    color: var(--c2-body); /* ✏️ colour set once at body.chapter2-page */
     margin: 0;
     z-index: 10;
     transition: opacity 0.6s ease;
@@ -973,7 +847,7 @@ body.chapter2-page {
     position: absolute;
     bottom: 1px;
     right: 0%;
-    height: 78vh;
+    height: 78dvh;
     z-index: 2;
 }
 
@@ -981,7 +855,7 @@ body.chapter2-page {
     position: absolute;
     bottom: 1px;
     right: 0%;
-    height: 78vh;
+    height: 78dvh;
     z-index: 3;
     transform-origin: 80% 20%;
 }
@@ -1094,20 +968,23 @@ body.chapter2-page {
 .scene-7 {
     position: relative;
     width: 100vw;
-    height: 100vh;
+    height: 100dvh;
     overflow: hidden;
-    background-color: #FAF0E6;
+    background-color: #0d0f11; /* ✏️ dark theme (was #FAF0E6); the ground gradient is in "Dark engraved theme" */
 }
 
 .scene7-title {
     position: absolute;
-    top: 12%;
+    top: 14%;
+    /* ✏️ หัวเรื่อง: อยู่บนก้อนข้อความทางซ้าย (แบบ D, 2026-11-18) */
     left: 8%;
-    width: 50vw;
+    width: auto;
+    white-space: nowrap;
+    /* บรรทัดเดียวเสมอ ไม่ตกลงไปชนข้อความ */
     font-family: var(--font-heading);
     font-size: 3.4rem;
     font-weight: 700;
-    color: #a56a26;
+    color: var(--c2-title); /* ✏️ colour set once at body.chapter2-page */
     margin: 0;
     z-index: 10;
 }
@@ -1116,7 +993,7 @@ body.chapter2-page {
     display: inline-block;
     transform-origin: left center;
     transform: rotate(0deg);
-    transition: transform 0.5s ease;
+    transition: transform 0.9s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 .layer-giza-wide {
@@ -1129,9 +1006,11 @@ body.chapter2-page {
 
 .layer-king-scribe-wrap {
     position: absolute;
-    top: 15%;
-    right: 17%;
-    height: 50vh;
+    top: 22%;
+    right: 8%;
+    /* ✏️ ระยะกรอบรูปวงรีจากขอบขวา — ค่าน้อย = ชิดขวามากขึ้น ห่างจากก้อนข้อความมากขึ้น */
+    height: 52dvh;
+    /* ✏️ ขนาดกรอบรูป — ถ้าแก้ ต้องแก้ height ของ .layer-king-scribe-portrait/-frame ด้านล่างตามสัดส่วน (= ค่านี้ × 70.03 / 50) */
     aspect-ratio: 647 / 771;
     overflow: hidden;
     z-index: 5;
@@ -1144,7 +1023,8 @@ body.chapter2-page {
     top: 0;
     left: 0;
     width: auto;
-    height: 70.03vh;
+    height: 72.83dvh;
+    /* = 52dvh × 70.03 / 50 ตามขนาดกรอบด้านบน ไม่งั้นรูปในกรอบเลื่อนหลุด */
 }
 
 .layer-king-scribe-portrait {
@@ -1179,9 +1059,11 @@ body.chapter2-page {
 
 .layer-worshippers-wrap {
     position: absolute;
-    bottom: 12%;
-    left: 6%;
-    height: 55vh;
+    bottom: 10%;
+    left: 8%;
+    /* ✏️ รูปปั้นอยู่ใต้ข้อความ ตรงแนวซ้ายเดียวกัน */
+    height: 32dvh;
+    /* ✏️ ขนาดรูปปั้น — ถ้าแก้ ต้องแก้ height ของ img ด้านล่างตามสัดส่วน (= ค่านี้ × 81.7 / 55) */
     aspect-ratio: 498 / 727;
     overflow: hidden;
     z-index: 3;
@@ -1192,38 +1074,54 @@ body.chapter2-page {
     top: 0;
     left: 0;
     width: auto;
-    height: 81.7vh;
+    height: 47.53dvh;
+    /* = 32dvh × 81.7 / 55 */
     transform: translate(-36.93%, -16.48%);
+}
+
+/* Short windows (e.g. 1280x720): the text block keeps its rem size while the statues
+   scale with vh, so the statues' heads reach the last line. Make them smaller there. */
+@media (max-height: 800px) {
+    .layer-worshippers-wrap {
+        height: 26dvh;
+        /* ✏️ ขนาดรูปปั้นบนจอเตี้ย */
+    }
+
+    .layer-worshippers-wrap img {
+        height: 38.62dvh;
+        /* = 26dvh × 81.7 / 55 */
+    }
 }
 
 .scene7-statue-caption {
     position: absolute;
     bottom: 6%;
-    left: 4%;
-    width: 22vw;
+    left: 8%;
+    width: auto;
+    white-space: nowrap;
     font-family: var(--font-body);
-    font-size: 1rem;
-    color: #6b5842;
-    text-align: center;
+    font-size: 0.9rem;
+    color: var(--c2-body); /* ✏️ colour set once at body.chapter2-page */
+    text-align: left;
     margin: 0;
     z-index: 10;
 }
 
-/* One left-aligned paragraph block in the empty space between the statues (left)
-   and the oval king-and-scribe portrait (right). */
+/* One left-aligned paragraph block under the title, with the small statues under it
+   and the oval king-and-scribe portrait alone on the right (layout D). */
 .scene7-text {
     position: absolute;
-    top: 36%;
+    top: 30%;
     /* ✏️ ตำแหน่งแนวตั้งของก้อนข้อความ */
-    left: 29%;
+    left: 8%;
     /* ✏️ ขอบซ้ายของก้อน */
-    width: 28vw;
+    width: 32vw;
     /* ✏️ ความกว้างของก้อน — ระวังชนกรอบรูปวงรีด้านขวา */
-    font-family: var(--font-heading);
+    font-family: var(--font-body);
     font-size: 1.35rem;
     font-weight: 700;
     line-height: 1.6;
-    color: #2b2b2b;
+    color: var(--c2-body); /* ✏️ colour set once at body.chapter2-page */
     text-align: left;
     margin: 0;
     z-index: 10;
@@ -1235,7 +1133,7 @@ body.chapter2-page {
 }
 
 .scene7-text .highlight {
-    color: #a56a26;
+    color: var(--c2-accent); /* ✏️ colour set once at body.chapter2-page */
     font-weight: 700;
 }
 
@@ -1244,106 +1142,123 @@ body.chapter2-page {
 .scene-8 {
     position: relative;
     width: 100vw;
-    height: 100vh;
+    height: 100dvh;
     overflow: hidden;
-    background-color: #FAF0E6;
+    background-color: #0d0f11; /* ✏️ dark theme (was #FAF0E6); the ground gradient is in "Dark engraved theme" */
 }
 
+/* ✏️ Layout C from the Scene 8 mock (2026-11-20, output/ch2-redesign/s8-layout-mock.html): the title, the text
+   and the quote are one block on the left; the stele stands large on the right, centred on 68vw, with the
+   tablets and the bronze head against its edges. The parchment labels are gone, and so are the two sphinxes
+   that stood at its foot (2026-11-22).
+   Sizes are min(N dvh, N x 0.5625 vw): N% of the window height, but never larger than a 16:9 window would
+   make them, so 16:10 windows keep the same proportions. */
 .scene8-title {
     position: absolute;
-    top: 7%;
-    left: 50%;
-    transform: translateX(-50%);
+    top: 15%; /* ✏️ */
+    left: 7vw; /* ✏️ */
+    transform: none;
     font-family: var(--font-heading);
     font-size: 4rem;
     font-weight: 700;
-    color: #2b2b2b;
+    color: var(--c2-title); /* ✏️ colour set once at body.chapter2-page */
     margin: 0;
     white-space: nowrap;
-    text-align: center;
+    text-align: left;
     z-index: 10;
 }
 
 .scene8-text {
     position: absolute;
-    top: 20%;
-    left: 50%;
-    transform: translateX(-50%);
-    /* wide enough to stay at 2 lines down to 1280px, so it clears the portrait frame */
-    width: 62vw;
-    max-width: 960px;
-    font-size: 1.35rem;
+    top: calc(15% + 6.6rem); /* ✏️ under the title, whose box is about 6.4rem tall */
+    left: 7vw; /* ✏️ */
+    transform: none;
+    width: 33vw; /* ✏️ */
+    font-size: 1.25rem;
     line-height: 1.75;
-    color: #2b2b2b;
-    text-align: center;
+    color: var(--c2-body); /* ✏️ colour set once at body.chapter2-page */
+    text-align: left;
     margin: 0;
     z-index: 10;
 }
 
 .scene8-text .highlight {
-    color: #a56a26;
+    color: var(--c2-accent); /* ✏️ colour set once at body.chapter2-page */
     font-weight: 700;
 }
 
+/* The stele's box is the round-topped stone itself (the cropped relief is 0.813 wide to 1 tall). */
 .scene8-portrait-wrap {
     position: absolute;
-    top: 57%;
-    left: 53%;
-    transform: translate(-50%, -50%) scale(1.10);
-    height: 50vh;
-    aspect-ratio: 550 / 638;
-    overflow: hidden;
+    top: 12%; /* ✏️ */
+    left: 68vw; /* ✏️ the stele's centre; the tablets, head and caption are placed from it */
+    transform: translateX(-50%);
+    height: min(64dvh, 36vw); /* ✏️ */
+    aspect-ratio: 0.813;
     z-index: 5;
 }
 
-.scene8-portrait {
+/* ✏️ The relief out of its square gold frame and into the round-topped outline of the stele it is cut on
+   (2026-11-19). */
+.scene8-stele {
     position: absolute;
-    top: 8%;
-    left: 0;
-    width: auto;
-    height: 63vh;
-    transform: translate(-35.68%, -20.46%);
+    inset: 0;
+    padding: 1.6%;
+    border-radius: 50% 50% 4px 4px / 30% 30% 4px 4px;
+    background: linear-gradient(160deg, #f2d48a, #b0812f 45%, #e7c46f 70%, #8d6420);
+    box-shadow: 0 16px 30px rgba(0, 0, 0, 0.35);
 }
 
-/* Museum-label caption under the Hammurabi relief frame. The frame is sized in vh, so a % top
-   keeps the caption just under it on any window height. */
+.scene8-stele img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    object-fit: cover;
+    border-radius: 50% 50% 3px 3px / 30% 30% 3px 3px;
+}
+
+/* Museum-label caption under the stele: the stele's top + its height + a small gap. */
 .scene8-portrait-caption {
     position: absolute;
-    top: 76%;
-    /* ✏️ ระยะห่างใต้กรอบรูป */
-    left: 49.6%;
+    top: calc(12% + min(64dvh, 36vw) + 1.2%); /* ✏️ ระยะห่างใต้ศิลา */
+    left: 68vw; /* ✏️ same as .scene8-portrait-wrap's left */
     transform: translateX(-50%);
-    width: 24vw;
+    width: 22vw;
     font-family: var(--font-body);
     font-size: 0.95rem;
     line-height: 1.5;
-    color: #6b5842;
+    color: var(--c2-body); /* ✏️ colour set once at body.chapter2-page */
     text-align: center;
     margin: 0;
     z-index: 6;
     pointer-events: none;
 }
 
+/* The tablets and the head lean on the stele's edges, in front of it. Their pictures are padded canvases cropped
+   by these wrappers: a wrapper's height and its picture's height go together (picture = 1.7195x the tablet
+   wrapper, 1.8443x the head wrapper), and moving one means changing top/left here, not the picture. The files
+   are the _nostroke copies: the white sticker outline taken off (2026-11-20, see the images README). */
 .scene8-tablet-wrap {
     position: absolute;
-    top: 40%;
-    left: 18%;
-    transform: translateY(-50%) rotate(-10deg) scale(1);
-    height: 20vh;
+    top: 49%; /* ✏️ */
+    left: calc(68vw - min(36.6dvh, 20.59vw)); /* ✏️ over the stele's lower-left edge */
+    transform: rotate(-10deg);
+    height: min(22dvh, 12.375vw);
     aspect-ratio: 549 / 628;
     overflow: hidden;
-    z-index: 4;
+    z-index: 7;
 }
 
 .scene8-tablet-wrap-2 {
     position: absolute;
-    top: 40%;
-    left: 23%;
-    transform: translateY(-50%) rotate(24deg) scale(0.9);
-    height: 20vh;
+    top: 43%; /* ✏️ */
+    left: calc(68vw - min(44.29dvh, 24.91vw)); /* ✏️ */
+    transform: rotate(14deg);
+    height: min(22dvh, 12.375vw);
     aspect-ratio: 549 / 628;
     overflow: hidden;
-    z-index: 3;
+    z-index: 6;
 }
 
 .scene8-tablet {
@@ -1351,19 +1266,19 @@ body.chapter2-page {
     top: 0;
     left: 0;
     width: auto;
-    height: 34.39vh;
+    height: min(37.83dvh, 21.28vw); /* 1.7195x the wrapper */
     transform: translate(-36.04%, -21.39%);
 }
 
 .scene8-bronze-wrap {
     position: absolute;
-    top: 55%;
-    right: 20%;
-    transform: translateY(-50%) rotate(6deg) scale(1);
-    height: 30vh;
+    top: 42%; /* ✏️ */
+    left: calc(68vw + min(18.41dvh, 10.36vw)); /* ✏️ over the stele's right edge */
+    transform: rotate(6deg);
+    height: min(30dvh, 16.875vw);
     aspect-ratio: 359 / 566;
     overflow: hidden;
-    z-index: 4;
+    z-index: 7;
 }
 
 .scene8-bronze {
@@ -1371,128 +1286,83 @@ body.chapter2-page {
     top: 0;
     left: 0;
     width: auto;
-    height: 55.33vh;
+    height: min(55.33dvh, 31.12vw); /* 1.8443x the wrapper */
     transform: translate(-40.73%, -23.89%);
 }
 
-.layer-sphinx-left {
-    position: absolute;
-    bottom: 0%;
-    left: 20%;
-    height: 35vh;
-    aspect-ratio: 716 / 576;
-    overflow: hidden;
-    z-index: 2;
+/* ✏️ The cylinder seal under the quote (2026-11-22, F in output/ch2-redesign/s8-props-mock.html; the two
+   sphinxes at the stele's foot were taken off the same day). A real seal (Met 323995) rolls along a strip of
+   clay and its impression appears behind it: js/chapter2.js moves the seal's left and the band's clip-path. */
+.scene8-seal-roll {
+    margin-top: 1.5rem;
 }
 
-.layer-sphinx-left img {
+.scene8-seal-strip {
+    position: relative;
+    height: min(9.5dvh, 5.344vw); /* ✏️ ความสูงแถบดิน (ค่าที่เลือกใน mock) */
+    cursor: pointer;
+    transition: translate 250ms ease;
+}
+
+.scene8-seal-strip:hover {
+    translate: 0 -3px;
+}
+
+/* One turn of the seal's impression, repeated along the strip; hidden by the clip until the seal rolls. */
+.scene8-seal-band {
     position: absolute;
-    top: 0;
+    inset: 0;
+    background: url('../assets/img/chapter2/cylinder_seal_impression_tile.webp') 0 0 / auto 100% repeat-x;
+    -webkit-mask: linear-gradient(to right, transparent, #000 2%, #000 98%, transparent);
+    mask: linear-gradient(to right, transparent, #000 2%, #000 98%, transparent);
+    clip-path: inset(0 100% 0 0);
+    border-radius: 3px;
+}
+
+/* The seal: its four photographed sides stacked, crossfaded by how far it has turned. left (in % of the
+   strip, written by the JS) is its centre, hence the -50% translate. */
+.scene8-seal {
+    position: absolute;
+    top: 7%;
     left: 0;
-    width: auto;
-    height: 187.5%;
-    transform: translate(-31.35%, -23.33%);
-}
-
-.layer-sphinx-right {
-    position: absolute;
-    bottom: 0%;
-    right: 20%;
-    height: 35vh;
-    aspect-ratio: 716 / 576;
-    overflow: hidden;
-    z-index: 2;
-    transform: scaleX(-1);
-}
-
-.layer-sphinx-right img {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: auto;
-    height: 187.5%;
-    transform: translate(-31.35%, -23.33%);
-}
-
-.scene8-sphinx-caption {
-    position: absolute;
-    bottom: -0.5em;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 130%;
-    font-family: var(--font-body);
-    font-size: 0.9rem;
-    color: #6b5842;
-    text-align: center;
-    margin: 0;
-    white-space: nowrap;
+    height: 86%;
+    aspect-ratio: 706 / 1200;
+    translate: -50% 0;
+    filter: drop-shadow(0 0 0.6px rgba(255, 214, 150, 0.7)) drop-shadow(0 5px 7px rgba(0, 0, 0, 0.6));
+    opacity: 0;
     pointer-events: none;
 }
 
-.scene8-scroll-tablet {
+.scene8-seal img {
     position: absolute;
-    top: 54%;
-    left: 3%;
-    width: 22vw;
-    transform: rotate(-8deg);
-    z-index: 6;
-}
-
-.scene8-scroll-tablet-bg {
-    display: block;
-    position: relative;
+    inset: 0;
     width: 100%;
-    height: auto;
-    top: -7vw;
-    left: 14vw;
-    transform: scale(1.5) rotate(6deg);
-    /* แก้ 0deg เป็นองศาที่ต้องการหมุนรูปพื้นหลัง */
+    height: 100%;
+    opacity: 0;
 }
 
-.scene8-scroll-tablet-text {
-    position: absolute;
-    top: -7%;
-    left: 115%;
-    width: 70%;
-    transform: translate(-50%, -50%) rotate(354deg);
-    font-family: var(--font-heading);
-    font-weight: 700;
-    font-size: 0.92rem;
-    color: #6b4a1e;
-    text-align: center;
+.scene8-seal-caption {
+    margin: 0.6rem 0 0;
+    font-family: var(--font-body);
+    font-size: 0.85rem;
+    line-height: 1.55;
+    color: var(--c2-quote-by); /* ✏️ colour set once at body.chapter2-page */
+    opacity: 0;
+    translate: 0 6px;
+    transition: opacity 600ms ease, translate 600ms ease;
 }
 
-.scene8-scroll-bronze {
-    position: absolute;
-    top: 50%;
-    right: 2%;
-    width: 20vw;
-    transform: rotate(8deg);
-    z-index: 6;
+.scene8-seal-caption.is-shown {
+    opacity: 1;
+    translate: none;
 }
 
-.scene8-scroll-bronze-bg {
+.scene8-seal-caption-head {
     display: block;
-    position: relative;
-    width: 100%;
-    height: auto;
-    top: -9vw;
-    left: -13vw;
-    transform: scale(1.5) rotate(0deg);
-    /* แก้ 0deg เป็นองศาที่ต้องการหมุนรูปพื้นหลัง */
-}
-
-.scene8-scroll-bronze-text {
-    position: absolute;
-    top: -29%;
-    left: -16%;
-    width: 70%;
-    transform: translate(-50%, -50%) rotate(350deg);
-    font-family: var(--font-heading);
-    font-weight: 700;
-    font-size: 0.8rem;
-    color: #6b4a1e;
-    text-align: center;
+    margin-bottom: 0.15rem;
+    font-size: 0.78rem;
+    letter-spacing: 0.04em;
+    color: var(--c2-accent); /* ✏️ colour set once at body.chapter2-page */
 }
 
 /* =========================================
@@ -1502,20 +1372,9 @@ body.chapter2-page {
 .scene-9 {
     position: relative;
     width: 100vw;
-    height: 100vh;
+    height: 100dvh;
     overflow: hidden;
-    background-color: #FAF0E6;
-}
-
-.scene9-bg {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    z-index: 0;
-    opacity: 0.6;
+    background-color: #0d0f11; /* ✏️ dark theme (was #FAF0E6); the ground gradient is in "Dark engraved theme" */
 }
 
 .scene9-content {
@@ -1532,26 +1391,30 @@ body.chapter2-page {
     font-family: var(--font-heading);
     font-size: 3.5rem;
     font-weight: 700;
-    color: #8b5a2b;
-    margin-top: 3vh;
-    margin-bottom: 5vh;
+    color: var(--c2-title); /* ✏️ colour set once at body.chapter2-page */
+    margin-top: 3dvh;
+    margin-bottom: 5dvh;
 }
 
 .scene9-text {
     font-family: var(--font-body);
     font-size: 1.35rem;
     line-height: 1.6;
-    color: #333;
+    color: var(--c2-body); /* ✏️ colour set once at body.chapter2-page */
     text-align: left;
-    margin-top: -3vh;
+    margin-top: -3dvh;
+}
+
+.scene9-text .highlight {
+    color: var(--c2-accent); /* ✏️ colour set once at body.chapter2-page */
 }
 
 .scene9-gallery {
     position: absolute;
-    bottom: 20vh;
+    bottom: 20dvh;
     left: 0;
     width: 100vw;
-    height: 70vh;
+    height: 70dvh;
     z-index: 2;
 }
 
@@ -1564,7 +1427,7 @@ body.chapter2-page {
 /* กรอบที่ 1 (ซ้ายสุด) - แนวนอน เอียงซ้าย */
 .scene9-frame.frame-1 {
     width: 42vw;
-    bottom: -8vh;
+    bottom: -8dvh;
     left: 6vw;
     transform: rotate(-10deg);
     z-index: 2;
@@ -1573,7 +1436,7 @@ body.chapter2-page {
 /* กรอบที่ 2 (กลางซ้าย) - แนวตั้ง เอียงขวา อยู่หน้าสุด */
 .scene9-frame.frame-2 {
     width: 48vw;
-    bottom: -14vh;
+    bottom: -14dvh;
     left: 15vw;
     transform: rotate(5deg);
     z-index: 5;
@@ -1582,7 +1445,7 @@ body.chapter2-page {
 /* กรอบที่ 3 (กลางขวา) - แนวตั้ง เอียงซ้ายนิดๆ อยู่หลังสุด */
 .scene9-frame.frame-3 {
     width: 48vw;
-    bottom: -8vh;
+    bottom: -8dvh;
     left: 28.5vw;
     transform: rotate(-2deg);
     z-index: 1;
@@ -1591,7 +1454,7 @@ body.chapter2-page {
 /* กรอบที่ 4 (ขวาสุด) - แผนที่วงกลม เอียงขวา */
 .scene9-frame.frame-4 {
     width: 42vw;
-    bottom: -10vh;
+    bottom: -10dvh;
     left: 45vw;
     transform: rotate(-20deg);
     z-index: 3;
@@ -1599,11 +1462,11 @@ body.chapter2-page {
 
 .scene9-scroll-wrap {
     position: absolute;
-    bottom: 6vh;
+    bottom: 6dvh;
     left: 48vw;
     transform: translateX(-50%);
     width: 28vw;
-    height: 8vh;
+    height: 8dvh;
     z-index: 10;
     display: flex;
     justify-content: center;
@@ -1612,250 +1475,365 @@ body.chapter2-page {
 
 .scene9-scroll-text {
     position: absolute;
-    font-family: var(--font-heading);
+    font-family: var(--font-body);
     font-size: 2rem;
     font-weight: 700;
-    color: #3a2210;
+    color: #dccaa9;
     text-align: center;
     top: 40%;
     transform: translateY(-50%);
+}
+
+/* ===================== ✏️ Scene 9 effects (2026-11-22) ===================== */
+/* The user's pick from output/ch2-redesign/s9-fx-mock.html (A, C, D, E there), run by "Scene 9" in
+   js/chapter2.js:
+   - the walk (a scrub): scrolling down walks you up to the frames. JS moves the gallery and writes
+     --scene9-walk (0 = far, 1 = close) on .scene-9; the rules here hang the rest off it;
+   - the chisel: "ศิลาจารึก" is cut one letter (.scene9-glyph) at a time once the page is in;
+   - too heavy to lift: a frame clicked strains, trembles and drops back, and says so (.scene9-heavy-note);
+   - the exit: the frames fall as the page leaves for Scene 10, and a papyrus floats down onto its scroll. */
+.scene-9 .scene9-gallery {
+    will-change: transform;
+}
+
+.scene-9 .scene9-content {
+    opacity: calc(1 - 0.85 * var(--scene9-walk, 0));
+}
+
+/* nowrap: split into letter boxes, the label could otherwise break between any two of them */
+.scene-9 .scene9-scroll-text {
+    white-space: nowrap;
+    opacity: calc(1 - var(--scene9-walk, 0));
+}
+
+/* The quote is the stone's own words (Hammurabi's epilogue): out of focus from afar, sharp once you are close. */
+.scene-9 .scene-quote-text {
+    filter: blur(calc((1 - var(--scene9-walk, 0)) * 6px)); /* ✏️ 6px = how blurred it is from afar */
+    opacity: calc(0.45 + 0.55 * var(--scene9-walk, 0));
+}
+
+.scene-9 .scene-quote-by {
+    filter: blur(calc((1 - var(--scene9-walk, 0)) * 6px)); /* ✏️ keep equal to the quote text's */
+    opacity: calc(0.45 + 0.55 * var(--scene9-walk, 0));
+}
+
+.scene-9 .scene-quote {
+    transform: scale(calc(1 + 0.08 * var(--scene9-walk, 0)));
+    transform-origin: 100% 100%;
+}
+
+/* A dark wash under the quote, so it stays readable once the frames have grown under it. */
+.scene9-veil {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    pointer-events: none;
+    opacity: var(--scene9-walk, 0);
+    background: radial-gradient(ellipse 46vw 62dvh at 88% 78%, rgba(8, 9, 10, 0.9) 0%, rgba(8, 9, 10, 0.62) 45%, rgba(8, 9, 10, 0) 100%);
+}
+
+.scene9-walk-hint {
+    position: absolute;
+    right: 2.5%;
+    bottom: 3.2%;
+    z-index: 7;
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: 0.85rem;
+    letter-spacing: 0.06em;
+    color: var(--c2-accent); /* ✏️ colour set once at body.chapter2-page */
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 600ms ease;
+}
+
+.scene-9.is-ready .scene9-walk-hint {
+    opacity: 0.85;
+    animation: scene9-hint-breathe 2.4s ease-in-out infinite;
+}
+
+.scene-9.is-walked .scene9-walk-hint {
+    opacity: 0;
+    animation: none;
+}
+
+@keyframes scene9-hint-breathe {
+    50% { opacity: 0.45; }
+}
+
+/* The chisel: each letter waits uncut, then is struck in with a flash and stays sunk into the stone. */
+.scene9-glyph {
+    display: inline-block;
+    opacity: 0;
+}
+
+.scene9-glyph.is-cut {
+    opacity: 1;
+    text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.9), 0 1px 1px rgba(255, 236, 200, 0.28);
+    animation: scene9-strike 520ms cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+@keyframes scene9-strike {
+    0% { opacity: 0; transform: translateY(-0.14em) scale(1.3); color: #fff6d8; text-shadow: 0 0 16px rgba(255, 214, 140, 0.95); }
+    30% { opacity: 1; color: #fff1c8; }
+    100% { transform: none; }
+}
+
+/* Too heavy to lift: once the page is in, a frame under the mouse rises a hair (no ring cue, the user's rule). */
+.scene-9.is-ready .scene9-frame {
+    transition-property: translate;
+    transition-duration: 280ms;
+    transition-delay: 0ms;
+    transition-timing-function: ease;
+}
+
+.scene-9.is-ready .scene9-frame.is-lift-hover {
+    translate: 0 -5px;
+}
+
+.scene9-heavy-note {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 8;
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: 1rem;
+    color: var(--c2-body); /* ✏️ colour set once at body.chapter2-page */
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* Chips, sparks, dust and the floating papyrus live in one fixed layer over the whole page (JS adds it), so the
+   papyrus can cross from Scene 9 into Scene 10. */
+.scene9-fx-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 9000;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.scene9-chip {
+    position: absolute;
+    left: 0;
+    top: 0;
+    border-radius: 1px;
+    background: #bfb39e;
+}
+
+.scene9-spark {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 34px;
+    height: 34px;
+    margin: -17px 0 0 -17px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 246, 214, 0.95) 0%, rgba(255, 196, 110, 0.55) 30%, rgba(255, 170, 80, 0) 70%);
+}
+
+.scene9-dust {
+    position: absolute;
+    left: 0;
+    top: 0;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(214, 200, 176, 0.42) 0%, rgba(190, 176, 152, 0.18) 45%, rgba(190, 176, 152, 0) 70%);
+}
+
+.scene9-paper {
+    position: absolute;
+    left: 0;
+    top: 0;
+    filter: drop-shadow(3px 8px 12px rgba(0, 0, 0, 0.45));
+    transform-origin: 50% 50%;
+}
+
+@media (max-width: 700px) {
+    .scene9-veil { background: linear-gradient(to top, rgba(8, 9, 10, 0.9) 0%, rgba(8, 9, 10, 0.6) 42%, rgba(8, 9, 10, 0) 70%); }
+    .scene-9 .scene-quote { transform-origin: 0 0; }
+    .scene9-walk-hint { right: auto; left: 6vw; bottom: 4%; }
+}
+
+/* Reduced motion: the label is simply there (JS skips the chisel), the hint stops breathing. JS also skips the
+   lift and the fall; the walk stays, since it only moves as far as you scroll. */
+@media (prefers-reduced-motion: reduce) {
+    .scene9-glyph { opacity: 1; }
+    .scene-9.is-ready .scene9-walk-hint { animation: none; }
 }
 
 /* =========================================
    SCENE 10
    ========================================= */
 
+/* ✏️ 2026-11-22: layout D, an open book (the user's pick from output/ch2-redesign/s10-layout-mock.html, with
+   its pictures). Left page: the two papyri, their caption, and Merer's words under them like a translation.
+   Right page: the title and text, the two papyrus watercolours under them. A faint gold spine runs between.
+   Every size is in --u: 1% of the screen height, but never wider than a 16:9 screen would make it, so a short
+   or very wide window keeps the same picture. */
 .scene-10 {
     position: relative;
     width: 100vw;
-    height: 100vh;
+    height: 100dvh;
     overflow: hidden;
-    background-color: #FAF0E6;
+    background-color: #0d0f11; /* ✏️ dark theme (was #FAF0E6); the ground gradient is in "Dark engraved theme" */
+    --u: min(1dvh, 0.5625vw);
+    --pap: 44;  /* ✏️ papyri size: the big sheet fits a box this many --u wide and 0.9 of that tall */
+    --frm: 36;  /* ✏️ watercolours' height, in --u */
+    --lc: 26vw; /* ✏️ the left page's centre */
+    /* each picture's own shape: width / height of its file */
+    --ar1: 0.9511; /* papyrus_heqanakht_letter.webp, 954 x 1003 */
+    --ar2: 1.0032; /* papyrus_amenhotep_sheet.webp, 943 x 940 */
+    --ar3: 0.6496; /* papyrus_stem_balugani.webp, 903 x 1390 */
+    --ar4: 0.6749; /* papyrus_umbel_bruce.webp, 903 x 1338 */
+    /* worked out from the above: the big sheet --pw x --ph, the small one --pw2 x --ph2 (0.78 of the big box),
+       the watercolours --fw1 x --fh1 and --fw2 x --fh2 (--frm tall, at most 1.1 x that wide) */
+    --pbox: calc(var(--pap) * var(--u));
+    --pw: min(var(--pbox), calc(var(--pbox) * 0.9 * var(--ar1)));
+    --ph: calc(var(--pw) / var(--ar1));
+    --pw2: min(calc(var(--pbox) * 0.78), calc(var(--pbox) * 0.702 * var(--ar2)));
+    --ph2: calc(var(--pw2) / var(--ar2));
+    --fh: calc(var(--frm) * var(--u));
+    --fw1: min(calc(var(--fh) * var(--ar3)), calc(var(--fh) * 1.1));
+    --fh1: calc(var(--fw1) / var(--ar3));
+    --fw2: min(calc(var(--fh) * var(--ar4)), calc(var(--fh) * 1.1));
+    --fh2: calc(var(--fw2) / var(--ar4));
+    /* where the lower of the two sheets ends; the caption and the quote go under it */
+    --sheets-bottom: max(16% + var(--ph), 16% + var(--ph) * 0.42 + var(--ph2));
+    --toff: min(5.6rem, 10.2dvh); /* from the title's top to the text's top */
+}
+
+/* the book's spine */
+.scene-10::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 13%;
+    bottom: 10%;
+    width: 1px;
+    background: linear-gradient(180deg, transparent, rgba(255, 204, 51, 0.4) 15%, rgba(255, 204, 51, 0.4) 85%, transparent);
+    z-index: 1;
+    pointer-events: none;
 }
 
 .scene10-title {
     position: absolute;
-    top: 23%;
-    left: 53%;
-    width: 40vw;
+    top: 15%;
+    left: 55vw;
+    width: 34vw;
     font-family: var(--font-heading);
-    font-size: 3.4rem;
+    font-size: min(3.4rem, 6.2dvh); /* shrinks on a short window, so the text never runs into the pictures */
     font-weight: 700;
-    color: #a56a26;
+    color: var(--c2-title); /* ✏️ colour set once at body.chapter2-page */
     margin: 0;
     z-index: 10;
 }
 
 .scene10-text {
     position: absolute;
-    top: 35%;
-    left: 53%;
-    width: 40vw;
+    top: calc(15% + var(--toff));
+    left: 55vw;
+    width: 33vw;
     font-family: var(--font-body);
-    font-size: 1.35rem;
+    font-size: min(1.25rem, 2.3dvh);
     line-height: 1.6;
-    color: #333;
+    color: var(--c2-body); /* ✏️ colour set once at body.chapter2-page */
     text-align: left;
+    text-wrap: pretty; /* no one-word last line */
     margin: 0;
     z-index: 10;
 }
 
-/* Every wrapper below is sized to the SOURCE PNG's actual alpha-channel bounding
-   box (measured directly, not eyeballed — see [[chapter2_scene10_status]]), not
-   the padded 1920x1080 canvas, so `width` here is the true visible size and
-   edge-offsets (negative % = bleeding off-screen) land where they visually look. */
+/* The pictures are tight cut-outs (credits in assets/img/chapter2/README.txt), so each fills its box and the
+   box's aspect-ratio is the file's own. */
 
+/* the big sheet: Heqanakht's letter. js/chapter2.js lands Scene 9's falling papyrus on this box (floatScene9Paper). */
 .scene10-scroll-wrap {
     position: absolute;
-    top: 25%;
-    left: 25%;
-    width: 20vw;
-    aspect-ratio: 686 / 548;
-    overflow: hidden;
+    top: 16%;
+    left: calc(var(--lc) - var(--pw) * 0.7);
+    width: var(--pw);
+    aspect-ratio: 954 / 1003;
     transform: rotate(-4deg);
     z-index: 2;
 }
 
+/* the small sheet: Amenhotep's Book of the Dead, centred on the big sheet's right part, overlapping it */
 .scene10-scroll-wrap-2 {
     position: absolute;
-    top: 35%;
-    left: 33%;
-    width: 16vw;
-    aspect-ratio: 686 / 548;
-    overflow: hidden;
+    top: calc(16% + var(--ph) * 0.42);
+    left: calc(var(--lc) + var(--pw) * 0.31 - var(--pw2) * 0.5);
+    width: var(--pw2);
+    aspect-ratio: 943 / 940;
     transform: rotate(3deg);
     z-index: 3;
 }
 
+/* the shadow lifts the papyrus off the dark page */
 .scene10-scroll {
     position: absolute;
-    top: 0;
-    left: 0;
-    width: 279.9%;
-    height: auto;
-    transform: translate(-31.77%, -24.63%);
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(0 0.9vh 1.6vh rgba(0, 0, 0, 0.65));
 }
 
-.scene10-stack-closeup-wrap {
+/* names the two sheets, so Merer's words under them don't read as their caption */
+.scene10-caption {
     position: absolute;
-    top: 26%;
-    left: -5%;
-    width: 20vw;
-    aspect-ratio: 527 / 623;
-    overflow: hidden;
+    top: calc(var(--sheets-bottom) + 2%);
+    left: calc(var(--lc) - 17vw);
+    width: 34vw;
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: min(0.8rem, 1.45dvh);
+    line-height: 1.5;
+    color: var(--c2-quote-by); /* ✏️ colour set once at body.chapter2-page */
+    z-index: 4;
+}
+
+.scene10-caption span {
+    display: block;
+}
+
+/* The two watercolours lean together, the flower head a little behind the stem; both stand on one line
+   (86% down the page). */
+.scene10-plant-wrap {
+    position: absolute;
+    top: calc(86% - var(--fh1));
+    left: 56vw;
+    width: var(--fw1);
+    aspect-ratio: 903 / 1390;
+    transform: rotate(-3deg);
+    z-index: 3;
+}
+
+.scene10-plant-wrap-2 {
+    position: absolute;
+    top: calc(86% - var(--fh2) + 2%);
+    left: calc(56vw + var(--fw1) * 0.82);
+    width: var(--fw2);
+    aspect-ratio: 903 / 1338;
+    transform: rotate(5deg);
     z-index: 2;
 }
 
-.scene10-stack-closeup {
+.scene10-plant {
     position: absolute;
-    top: 0;
-    left: 65px;
-    width: 210.3%;
-    height: auto;
-    transform: translate(-36.25%, -21.11%);
-}
-
-.scene10-stack-profile-wrap {
-    position: absolute;
-    bottom: -9%;
-    right: -5%;
-    width: 18vw;
-    aspect-ratio: 511 / 674;
-    overflow: hidden;
-    z-index: 2;
-}
-
-.scene10-stack-profile {
-    position: absolute;
-    top: 2px;
-    left: 27px;
-    width: 239.7%;
-    height: auto;
-    transform: translate(-36.67%, -18.70%);
-}
-
-.scene10-disc-wrap {
-    position: absolute;
-    width: 8vw;
-    aspect-ratio: 578 / 577;
-    overflow: hidden;
-    z-index: 11; /* frontmost in the scene — above the title/text (z-index: 10) */
-    opacity: 0; /* default hidden — JS drives the real value every tick in applyScene9Exit */
-    /* animation lives on each .scene10-disc-wrap.disc-N below instead — own amplitude/period per disc */
-}
-
-.scene10-disc-1 {
-    position: absolute;
-    top: 0;
-    left: 0%;
-    width: 332.2%;
-    height: auto;
-    transform: translate(-34.95%, -23.24%);
-}
-
-.scene10-disc-2 {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 332.2%;
-    height: auto;
-    transform: translate(-34.95%, -23.24%);
-}
-
-.scene10-disc-3 {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 332.2%;
-    height: auto;
-    transform: translate(-34.95%, -23.24%);
-}
-
-.scene10-disc-4 {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 332.2%;
-    height: auto;
-    transform: translate(-34.95%, -23.24%);
-}
-
-.scene10-disc-5 {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 332.2%;
-    height: auto;
-    transform: translate(-34.95%, -23.24%);
-}
-
-.scene10-disc-6 {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 332.2%;
-    height: auto;
-    transform: translate(-34.95%, -23.24%);
-}
-
-.scene10-disc-7 {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 332.2%;
-    height: auto;
-    transform: translate(-34.95%, -23.24%);
-}
-
-.scene10-disc-wrap.disc-1 { top: -2%; left: 10%; animation: scene10-disc-bob-1 3.2s ease-in-out infinite 0s; }
-.scene10-disc-wrap.disc-2 { top: -1%; left: 59%; animation: scene10-disc-bob-2 2.6s ease-in-out infinite 0.4s; }
-.scene10-disc-wrap.disc-3 { top: 55%; right: 20%; animation: scene10-disc-bob-3 3.8s ease-in-out infinite 0.9s; }
-.scene10-disc-wrap.disc-4 { top: 30%; right: -1%; animation: scene10-disc-bob-4 2.4s ease-in-out infinite 1.3s; }
-.scene10-disc-wrap.disc-5 { bottom: -2%; left: 44%; animation: scene10-disc-bob-5 3.4s ease-in-out infinite 0.2s; }
-.scene10-disc-wrap.disc-6 { bottom: -3%; left: -1%; animation: scene10-disc-bob-6 3s ease-in-out infinite 1.7s; }
-.scene10-disc-wrap.disc-7 { top: 30%; left: 24%; animation: scene10-disc-bob-7 2.8s ease-in-out infinite 0.6s; }
-
-@keyframes scene10-disc-bob-1 {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-18px); }
-}
-
-@keyframes scene10-disc-bob-2 {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-32px); }
-}
-
-@keyframes scene10-disc-bob-3 {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-22px); }
-}
-
-@keyframes scene10-disc-bob-4 {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-36px); }
-}
-
-@keyframes scene10-disc-bob-5 {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-16px); }
-}
-
-@keyframes scene10-disc-bob-6 {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-28px); }
-}
-
-@keyframes scene10-disc-bob-7 {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-24px); }
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(0 0.9vh 1.6vh rgba(0, 0, 0, 0.65));
 }
 
 .scene-11 {
     position: relative;
     width: 100vw;
-    height: 100vh;
+    height: 100dvh;
     overflow: hidden;
-    background-color: #FAF0E6;
+    background-color: #0d0f11; /* ✏️ dark theme (was #FAF0E6); the ground gradient is in "Dark engraved theme" */
 }
 
 /* opacity and transform are BOTH driven from JS (applyScene11Text in js/chapter2.js) --
@@ -1880,7 +1858,7 @@ body.chapter2-page {
     text-align: center;
     /* keep the line breaks in chapter2.json scene 2.5 (the chapter ending is set line by line) */
     white-space: pre-line;
-    color: #222;
+    color: var(--c2-body); /* ✏️ colour set once at body.chapter2-page */
     margin: 0;
     z-index: 2;
     opacity: 0;
@@ -1911,7 +1889,7 @@ Audio Toggle (Chapter 2)
 
 /* Fallback only: used if the navbar isn't present, so the button never disappears.
    Bottom-RIGHT because Chapter 2's bottom-left is occupied by .layer-vase /
-   .layer-liver-2 (Scene 6) and .scene10-disc-wrap.disc-6. */
+   .layer-liver-2 (Scene 6). */
 .audio-toggle-floating {
     position: fixed;
     right: 5%;
@@ -1920,4 +1898,490 @@ Audio Toggle (Chapter 2)
     margin-right: 0;
     background: rgba(255, 255, 255, 0.6);
     backdrop-filter: blur(4px);
+}
+
+/* ===================== ✏️ Dark engraved theme (2026-11-19) ===================== */
+/* The user's pick from the ideas mock (output/ch2-redesign/, artifact WyGMK49NWzsrmJ9NpUZRCA v4): every page
+   on a near-black ground with a faint old engraving behind it, as on winehistory.ge. The engravings are
+   public-domain plates (Description de l'Égypte, Layard, Catherwood; credits in assets/img/chapter2/README.txt),
+   baked as cream lines on black, so mix-blend-mode: screen lets only the lines through. */
+.scene-1, .scene-2, .scene-3, .scene-4, .scene-5, .scene-6,
+.scene-7, .scene-8, .scene-9, .scene-10, .scene-11 {
+    background-image: radial-gradient(ellipse at 50% 40%, #16181b 0%, #0d0f11 60%, #08090a 100%);
+}
+
+.scene-1 { --engraving: url('../assets/img/chapter2/bg_scene1_engraving_giza.webp'); }
+.scene-2 { --engraving: url('../assets/img/chapter2/bg_scene2_engraving_karnak.webp'); }
+.scene-3 { --engraving: url('../assets/img/chapter2/bg_scene3_engraving_castillo.webp'); }
+.scene-4 { --engraving: url('../assets/img/chapter2/bg_scene4_engraving_karnak_section.webp'); }
+.scene-5 { --engraving: url('../assets/img/chapter2/bg_scene5_engraving_second_pyramid.webp'); }
+.scene-6 { --engraving: url('../assets/img/chapter2/bg_scene6_engraving_karnak_barques.webp'); }
+.scene-7 { --engraving: url('../assets/img/chapter2/bg_scene7_engraving_nineveh_palaces.webp'); }
+.scene-8 { --engraving: url('../assets/img/chapter2/bg_scene8_engraving_nineveh_plunder.webp'); }
+.scene-9 { --engraving: url('../assets/img/chapter2/bg_scene9_engraving_papyri.webp'); }
+/* ✏️ 2026-11-22: Scene 10's dense hieroglyph sheet was too busy (the user); two papyrus plants in the bottom
+   corners instead, set fainter just below (the mock's "ต้นกก" at ×0.60) */
+.scene-10 { --engraving: url('../assets/img/chapter2/bg_scene10_engraving_papyrus_plant.webp'); }
+.scene-11 { --engraving: url('../assets/img/chapter2/bg_scene11_engraving_philae.webp'); }
+
+.layer-engraving {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    mix-blend-mode: screen;
+}
+
+.layer-engraving::before,
+.layer-engraving::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--engraving) center / cover no-repeat;
+}
+
+/* ✏️ how much of the engraving shows everywhere */
+.layer-engraving::before {
+    opacity: 0.1;
+}
+
+/* The torch: the same engraving, brighter and warm, inside a circle that follows the pointer (on touch screens
+   it sweeps by itself). --torch-x / --torch-y are set on :root by initChapter2Torch in js/chapter2.js. */
+.layer-engraving::after {
+    background: var(--engraving) center / cover no-repeat,
+        radial-gradient(circle at var(--torch-x, 50vw) var(--torch-y, 45vh),
+            rgba(255, 196, 120, 0.22), rgba(255, 196, 120, 0.06) 12vmax, transparent 21vmax);
+    background-blend-mode: screen;
+    /* ✏️ how bright the engraving gets under the torch */
+    opacity: 0.55;
+    -webkit-mask-image: radial-gradient(circle at var(--torch-x, 50vw) var(--torch-y, 45vh),
+        #000 0, rgba(0, 0, 0, 0.55) 8vmax, transparent 21vmax);
+    mask-image: radial-gradient(circle at var(--torch-x, 50vw) var(--torch-y, 45vh),
+        #000 0, rgba(0, 0, 0, 0.55) 8vmax, transparent 21vmax);
+}
+
+/* ✏️ Scene 10's plants: how much shows everywhere, and under the torch (the user's ×0.60 of 0.13 and 0.715) */
+.scene-10 .layer-engraving::before { opacity: 0.078; }
+.scene-10 .layer-engraving::after { opacity: 0.43; }
+
+/* Scene 1's background settles first, as the painted one did */
+.scene-1 .layer-engraving {
+    animation: scene1-fade-in 1200ms 0ms both ease-out;
+}
+
+/* Objects drift with the pointer, nearer ones further (initChapter2Depth in js/chapter2.js). Each object is
+   moved inside one of these, a box the size of its page that takes the object's z-index, so the object's
+   own transform stays free for its arrival and the scrubs. */
+.depth-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    will-change: transform;
+}
+
+/* --- Scene 1: the chapter's first year, large --- */
+.scene1-year {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+}
+
+.scene1-year-num,
+.scene1-year-era {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    margin: 0;
+    white-space: nowrap;
+    animation: scene1-year-enter 1100ms 600ms both cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+/* ✏️ The year is a faint backdrop behind the title (2026-11-19; the user: "อยากให้จางๆ อยู่ข้างหลังหัวข้อ").
+   Its size follows the title's, which is a fixed 7rem: 23rem makes the four digits a little wider and taller
+   than the title (47vw caps it on a phone). Its digits are centred on the title's letters, which sit 5.3rem
+   below the title's top (21%, .scene-title); the digits' own middle is 0.5035em below the top of this box.
+   Faint by opacity: scene1-year-enter sets opacity only in its "from", so it ends on this value. */
+.scene1-year-num {
+    --year-size: min(23rem, 47vw);
+    top: calc(21% + 5.3rem - 0.5035 * var(--year-size));
+    font-family: var(--font-heading);
+    font-size: var(--year-size);
+    line-height: 1;
+    opacity: 0.14; /* ✏️ how faint the year is */
+    color: var(--c2-year); /* ✏️ colour set once at body.chapter2-page */
+}
+
+.scene1-year-era {
+    /* ✏️ a small line under the title, saying what the faint year behind it is (the title's letters end
+       about 10.1rem below its top) */
+    top: calc(21% + 11.1rem);
+    font-family: var(--font-body);
+    font-size: 0.95rem;
+    letter-spacing: 0.08em;
+    color: var(--c2-accent); /* ✏️ colour set once at body.chapter2-page */
+}
+
+@keyframes scene1-year-enter {
+    from {
+        opacity: 0;
+        translate: 0 2dvh;
+    }
+
+    to {
+        translate: 0 0;
+    }
+}
+
+/* ✏️ The faint, very large year behind each page's text was taken off on 2026-11-19 (the user: it looked
+   layered over the engraving). Its markup and styles are in output/ch2-redesign/ideas.css (.ix-ghost-year). */
+
+/* --- Real quotes from the period, set large (copy: "quotes" in chapter2.json) --- */
+.scene-quote {
+    position: absolute;
+    margin: 0;
+    z-index: 6;
+    color: var(--c2-body); /* ✏️ colour set once at body.chapter2-page */
+}
+
+.scene-quote-mark {
+    display: block;
+    height: 0.62em;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 5.5rem;
+    line-height: 1;
+    color: var(--c2-accent); /* ✏️ colour set once at body.chapter2-page */
+}
+
+.scene-quote-text {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: 1.6rem;
+    font-weight: 700;
+    line-height: 1.6;
+    text-wrap: balance;
+    white-space: pre-line;
+}
+
+.scene-quote-by {
+    display: block;
+    margin-top: 0.9em;
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    line-height: 1.5;
+    text-align: right;
+    letter-spacing: 0.03em;
+    color: var(--c2-quote-by); /* ✏️ colour set once at body.chapter2-page */
+    white-space: pre-line;
+}
+
+/* Scene 4: the free band under the portrait's name tag (the sphinx sits mid-left) */
+.scene-4 .scene-quote { top: 79%; right: 4%; width: 40vw; text-align: right; }
+.scene-4 .scene-quote-mark { font-size: 3.6rem; }
+.scene-4 .scene-quote-text { font-size: 1.2rem; text-wrap: wrap; }
+
+/* Scene 8 ✏️ layout C (2026-11-20): under the text, in the left column; the seal's clay strip follows it */
+.scene-8 .scene-quote { top: 56%; left: 7vw; width: 30vw; }
+.scene-8 .scene-quote-mark { font-size: 4.6rem; }
+.scene-8 .scene-quote-text { font-size: 1.6rem; }
+.scene-8 .scene-quote-by { text-align: left; }
+
+/* Scene 9: the bottom-right corner beside the frames */
+.scene-9 .scene-quote { bottom: 8%; right: 2.5%; width: 24vw; }
+.scene-9 .scene-quote-text { font-size: 1.35rem; }
+
+/* Scene 10 ✏️ layout D (2026-11-22): Merer's own log on the left page, under the papyri and their caption
+   (--sheets-bottom is set on .scene-10) */
+.scene-10 .scene-quote { top: calc(var(--sheets-bottom) + 6.5%); left: calc(var(--lc) - 17vw); width: 34vw; }
+.scene-10 .scene-quote-mark { font-size: min(3.8rem, 6.6dvh); }
+.scene-10 .scene-quote-text { font-size: min(1.45rem, 2.5dvh); }
+.scene-10 .scene-quote-by { font-size: min(0.9rem, 1.6dvh); text-align: left; }
+
+/* Scene 11: the quote takes the top; the papyrus (below) the middle; the closing lines move down */
+.scene-11 .scene-quote { top: 11%; left: 50%; transform: translateX(-50%); width: min(62vw, 900px); text-align: center; }
+.scene-11 .scene-quote-by { text-align: center; }
+.scene-11 .scene11-text { top: 74%; }
+
+/* --- Scene 6: the vase and the liver tipped against each other (they tip as they arrive) --- */
+.scene-6.is-arriving .layer-vase { rotate: -9deg; }
+.scene-6.is-arriving .layer-liver-2 { rotate: 14deg; }
+
+/* --- Scene 2: the step pyramid builds itself with the scroll (a scrub in js/chapter2.js) --- */
+.scene2-pyramid {
+    position: absolute;
+    left: 50%;
+    /* fallbacks: fitScene2Pyramid() in js/chapter2.js sets top and width to fit between the text and the discs */
+    top: 49%;
+    width: min(40vw, 50dvh);
+    transform: translateX(-50%);
+    z-index: 3;
+    pointer-events: none;
+    color: #e6b768;
+}
+
+.scene2-pyramid svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+}
+
+.scene2-pyramid .tier-out { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; }
+.scene2-pyramid .tier-fill { fill: rgba(230, 183, 104, 0.09); stroke: none; }
+.scene2-pyramid .tier-hatch { stroke: currentColor; stroke-width: 0.7; }
+.scene2-pyramid .ground { stroke: currentColor; stroke-width: 1; opacity: 0.5; }
+
+/* the counter sits beside the base, so the pyramid can use the whole band above the discs */
+.scene2-pyramid-meta {
+    position: absolute;
+    inset: 0;
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    letter-spacing: 0.06em;
+}
+
+.scene2-pyramid-meta b {
+    font-family: var(--font-heading);
+    font-size: 1.6rem;
+    letter-spacing: 0;
+}
+
+.scene2-pyramid-tiers,
+.scene2-pyramid-height {
+    position: absolute;
+    bottom: 4.8%;
+    line-height: 1;
+    white-space: nowrap;
+}
+
+.scene2-pyramid-tiers { right: 100%; margin-right: 1.4vw; }
+.scene2-pyramid-height { left: 100%; margin-left: 1.4vw; }
+
+/* shown only while the pyramid is empty, in the space it is about to fill */
+.scene2-pyramid-hint {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    white-space: nowrap;
+    opacity: 0.75;
+    transition: opacity 400ms ease;
+}
+
+/* --- Scene 11: the papyrus crumbles to dust with the scroll, then a candle and the feather (a scrub) --- */
+.scene11-dust {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+}
+
+.scene11-dust canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+/* top, height, width (and the feather's left) are set by layoutScene11Dust() to fit the free band */
+.scene11-candle {
+    position: absolute;
+    left: 50%;
+    top: 42%;
+    width: 2.2dvh;
+    height: 10dvh;
+    transform: translateX(-50%);
+    border-radius: 0.4dvh 0.4dvh 0.2dvh 0.2dvh;
+    background: linear-gradient(90deg, #d9cbb0, #f6ecd9 45%, #cdbd9f);
+    opacity: 0;
+    transition: opacity 1200ms ease;
+}
+
+.scene11-candle::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: 100%;
+    width: 1.6dvh;
+    height: 3.6dvh;
+    transform: translateX(-50%);
+    border-radius: 50% 50% 45% 45% / 65% 65% 35% 35%;
+    background: radial-gradient(ellipse at 50% 75%, #fff9e0 0%, #ffd27a 35%, #ff9b3d 70%, rgba(255, 120, 40, 0) 100%);
+    animation: scene11-flame 1.6s ease-in-out infinite alternate;
+}
+
+.scene11-candle::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: 60%;
+    width: 46dvh;
+    height: 46dvh;
+    transform: translate(-50%, 50%);
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 200, 120, 0.32), rgba(255, 190, 110, 0.08) 45%, transparent 70%);
+    animation: scene11-glow 2.3s ease-in-out infinite alternate;
+    pointer-events: none;
+}
+
+@keyframes scene11-flame {
+    0% { transform: translateX(-50%) scale(1, 1) rotate(-2deg); }
+    50% { transform: translateX(-52%) scale(0.92, 1.08) rotate(2deg); }
+    100% { transform: translateX(-48%) scale(1.04, 0.95) rotate(-1deg); }
+}
+
+@keyframes scene11-glow {
+    from { opacity: 0.8; }
+    to { opacity: 1; }
+}
+
+.scene11-feather {
+    position: absolute;
+    left: calc(50% + 3dvh);
+    top: 46%;
+    width: 13dvh;
+    rotate: -14deg;
+    opacity: 0;
+    transition: opacity 1400ms ease 400ms;
+}
+
+.scene11-dust.is-gone .scene11-candle,
+.scene11-dust.is-gone .scene11-feather {
+    opacity: 1;
+}
+
+.scene11-dust-hint {
+    position: absolute;
+    left: 50%;
+    top: 61%;
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: 0.85rem;
+    letter-spacing: 0.06em;
+    color: var(--c2-accent); /* ✏️ colour set once at body.chapter2-page */
+    opacity: 0.8;
+    transition: opacity 600ms ease;
+}
+
+.scene11-dust.is-started .scene11-dust-hint {
+    opacity: 0;
+}
+
+@media (max-width: 700px) {
+    .scene-quote-mark { font-size: 3rem; }
+    .scene-quote-text { font-size: 0.95rem; line-height: 1.55; }
+    .scene-quote-by { font-size: 0.75rem; }
+    .scene-4 .scene-quote { top: auto; bottom: 2%; width: 62vw; }
+    .scene-4 .scene-quote-text { font-size: 0.95rem; }
+    .scene-9 .scene-quote { top: 63%; bottom: auto; right: auto; left: 6vw; width: 88vw; }
+    .scene-9 .scene-quote-text { font-size: 0.95rem; }
+    .scene-11 .scene-quote { top: 9%; width: 88vw; }
+    /* no free space on a phone in Scenes 8 and 10: their own text already fills the screen */
+    .scene-8 .scene-quote,
+    .scene-10 .scene-quote { display: none; }
+
+    /* ✏️ Scene 10 on a phone (2026-11-22): the open book's two pages don't fit side by side, so the text spans the
+       width on top and the four pictures share the band under it, the papyri left and the watercolours right.
+       The caption goes with the quote it was there for. --u is the width here, so the formulas on .scene-10 still
+       size every picture. */
+    .scene-10 { --u: 1vw; --lc: 30vw; --sheets-top: 50%; }
+    .scene-10::after,
+    .scene10-caption { display: none; }
+    .scene10-title { top: 9%; left: 7vw; width: 86vw; font-size: 2.4rem; }
+    /* starts under the year ribbon's tag, which sits about 17-22% down on this page */
+    .scene10-text { top: 23%; left: 7vw; width: 86vw; font-size: 0.95rem; }
+    .scene10-scroll-wrap { top: var(--sheets-top); }
+    .scene10-scroll-wrap-2 { top: calc(var(--sheets-top) + var(--ph) * 0.42); }
+    .scene10-plant-wrap { top: calc(92% - var(--fh1)); left: 53vw; }
+    .scene10-plant-wrap-2 { top: calc(92% - var(--fh2) + 2%); left: calc(53vw + var(--fw1) * 0.82); }
+
+    /* ✏️ Scene 8 on a phone (2026-11-20): layout C's left column is too narrow here, so the text spans the
+       width on top and the stele stands centred under it, the tablets and the head against its edges. */
+    .scene8-title { top: 10%; left: 7vw; }
+    .scene8-text { top: calc(10% + 6.6rem); width: 86vw; font-size: 1rem; }
+    .scene8-portrait-wrap { top: 46%; left: 50%; height: min(30dvh, 62vw); }
+    .scene8-portrait-caption { top: calc(46% + min(30dvh, 62vw) + 1%); left: 50%; width: 80vw; font-size: 0.8rem; }
+    .scene8-tablet-wrap { top: 62%; left: 4vw; height: 10dvh; }
+    .scene8-tablet-wrap-2 { top: 56%; left: 13vw; height: 10dvh; }
+    .scene8-tablet { height: 17.2dvh; } /* 1.7195x the wrapper */
+    .scene8-bronze-wrap { top: 53%; left: 70vw; height: 14dvh; }
+    .scene8-bronze { height: 25.82dvh; } /* 1.8443x the wrapper */
+
+    /* the pyramid goes under the (long, wrapped) text; the counter back under its base */
+    .scene2-pyramid { top: 76%; width: 58vw; }
+    .scene2-pyramid-meta {
+        position: static;
+        display: flex;
+        justify-content: space-between;
+        margin-top: 0.6dvh;
+        font-size: 0.7rem;
+    }
+    .scene2-pyramid-tiers,
+    .scene2-pyramid-height { position: static; margin: 0; }
+    .scene2-pyramid-meta b { font-size: 1.1rem; }
+    .scene2-pyramid-hint { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .scene1-year-num,
+    .scene1-year-era,
+    .scene11-candle::before,
+    .scene11-candle::after { animation: none; }
+}
+
+/* ===================== Page arrivals ===================== */
+/* Every element marked data-arrive in chapter2.html waits hidden until its page arrives,
+   then eases in once: js/chapter2.js adds .is-arriving to the page a moment into the slide
+   and never takes it off, so coming back to a page shows it as it was left (as in
+   chapter 6). --d is each element's own delay, set inline in the HTML.
+   The moves use the separate translate / scale / rotate properties, so they stack on top
+   of the transform each element already has and never fight the JS that writes transform
+   (the pharaohs and discs). filter is listed so the sledge keeps its hover fade. */
+[data-arrive] {
+    opacity: 0;
+    transition-property: opacity, translate, scale, rotate, filter;
+    transition-duration: 900ms, 1300ms, 1300ms, 1300ms, 300ms;
+    transition-timing-function: ease-out, cubic-bezier(0.2, 0.8, 0.3, 1),
+        cubic-bezier(0.2, 0.8, 0.3, 1), cubic-bezier(0.2, 0.8, 0.3, 1), ease;
+    transition-delay: var(--d, 0ms), var(--d, 0ms), var(--d, 0ms), var(--d, 0ms), 0ms;
+}
+
+[data-arrive="rise"]   { translate: 0 4dvh; }
+[data-arrive="left"]   { translate: -10vw 0; }
+[data-arrive="right"]  { translate: 10vw 0; }
+[data-arrive="grow"]   { scale: 0.92; }
+[data-arrive="unfurl"] { scale: 0.08 1; }
+
+/* drop and hang fall in from above and settle with a small overshoot; hang also swings */
+[data-arrive="drop"],
+[data-arrive="hang"] {
+    transition-duration: 900ms, 1600ms, 1300ms, 1900ms, 300ms;
+    transition-timing-function: ease-out, cubic-bezier(0.34, 1.35, 0.64, 1),
+        ease, cubic-bezier(0.34, 1.8, 0.64, 1), ease;
+}
+
+[data-arrive="drop"] { translate: 0 -45dvh; }
+[data-arrive="hang"] { translate: 0 -35dvh; rotate: 9deg; }
+
+/* The feather keeps its own short top/left glide: it rides the words as Scene 4 writes. */
+.layer-feather[data-arrive] {
+    transition-property: opacity, translate, top, left;
+    transition-duration: 900ms, 1300ms, 250ms, 250ms;
+    transition-timing-function: ease-out, cubic-bezier(0.2, 0.8, 0.3, 1), ease, ease;
+    transition-delay: var(--d, 0ms), var(--d, 0ms), 0ms, 0ms;
+}
+
+.is-arriving [data-arrive] {
+    opacity: 1;
+    translate: none;
+    scale: none;
+    rotate: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    [data-arrive] {
+        translate: none;
+        scale: none;
+        rotate: none;
+    }
 }

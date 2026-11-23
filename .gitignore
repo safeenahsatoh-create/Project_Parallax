@@ -3,3 +3,6 @@
 launch.json
 SKILL/
 .vscode/settings.json
+
+__MACOSX/
+.DS_Store

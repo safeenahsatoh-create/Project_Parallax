@@ -42,9 +42,7 @@
     height: calc(30px * var(--s));
     transform: translateY(-50%);
     filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .45));   /* here, not on the paper: its mask would cut it off */
-    cursor: grab;
-    touch-action: none;
-    user-select: none;
+    user-select: none;          /* only shows the year; the bar is what you drag */
     -webkit-user-select: none;
 }
 
@@ -59,10 +57,10 @@
     justify-content: center;
     gap: calc(4px * var(--s));
     padding: calc(5px * var(--s)) calc(10px + var(--bleed)) 0 calc(10px * var(--s));   /* the right keeps the year clear of the bar (and of the bleed) */
-    background: url('../assets/img/timeline/ribbon_paper.png') 0 0 / 100% 100%, var(--paper, #cfa86b);
+    background: url('../assets/img/timeline/ribbon_paper.webp') 0 0 / 100% 100%, var(--paper, #cfa86b);
     background-blend-mode: multiply;
-    -webkit-mask: url('../assets/img/timeline/ribbon_paper.png') 0 0 / 100% 100%;
-    mask: url('../assets/img/timeline/ribbon_paper.png') 0 0 / 100% 100%;
+    -webkit-mask: url('../assets/img/timeline/ribbon_paper.webp') 0 0 / 100% 100%;
+    mask: url('../assets/img/timeline/ribbon_paper.webp') 0 0 / 100% 100%;
     box-shadow: inset 0 0 10px 1px rgba(70, 38, 10, .55);
     color: #3a2414;
     line-height: 1;
@@ -86,9 +84,12 @@
     transition: top .45s ease;
 }
 
+.year-rail.is-dragging .year-rail-bar {
+    cursor: grabbing;
+}
+
 .year-rail.is-dragging .year-rail-bar,
 .year-rail.is-dragging .year-rail-handle {
-    cursor: grabbing;
     transition: none;
 }
 
@@ -103,7 +104,7 @@
 
 .year-rail-era {
     position: relative;         /* above the grain */
-    font-family: 'TorsilpDeMak', 'Krub', sans-serif;
+    font-family: var(--font-body);
     font-size: calc(11px * var(--s));
 }
 
@@ -137,6 +138,7 @@
     to { opacity: 1; transform: none; }
 }
 
-@media (max-width: 600px) {
-    .year-rail { --s: 1.2; }
+/* Phones (upright, or on their side): a smaller ribbon, since it rides over the text at the right edge. */
+@media (max-width: 600px), (max-height: 500px) {
+    .year-rail { --s: 0.95; }
 }

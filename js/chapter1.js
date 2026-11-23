@@ -22,6 +22,13 @@
     const savannaTextContainer = document.getElementById('savanna-text-container');
     const savannaText = document.getElementById('savanna-text');
 
+    // The screen height every scroll-progress sum uses. documentElement.clientHeight, not innerHeight: on a
+    // phone innerHeight grows when the address bar slides away mid-scroll, which made the scene jump in the
+    // very scroll that hid the bar. On desktop the two are the same (the scrollbar is hidden).
+    function viewH() {
+        return document.documentElement.clientHeight || window.innerHeight;
+    }
+
     // State
     let chapterData = null;
     let ticking = false;
@@ -243,6 +250,8 @@
 
             // Set up scroll listener
             window.addEventListener('scroll', onScroll, { passive: true });
+            // Turning a phone changes the screen height every progress sum divides by; redraw for it.
+            window.addEventListener('resize', () => { if (prologueFinished) onScroll(); }, { passive: true });
 
             // Start Prologue manual sequence
             initManualPrologue();
@@ -267,28 +276,28 @@
 
         if (shadowHabilis) {
             shadowHabilis.addEventListener('click', () => {
-                const progress = window.scrollY / (3 * window.innerHeight);
+                const progress = window.scrollY / (3 * viewH());
                 if (progress < 1.5) return;
                 playSfx('shadowReveal');
-                if (shadowHabilis.src.includes('Shadow_hibilis.PNG')) {
-                    shadowHabilis.src = 'assets/img/chapter1/Translation_Habilis.PNG';
+                if (shadowHabilis.src.includes('Shadow_hibilis.webp')) {
+                    shadowHabilis.src = 'assets/img/chapter1/Translation_Habilis.webp';
                     if (popupHabilis) popupHabilis.classList.add('show');
                 } else {
-                    shadowHabilis.src = 'assets/img/chapter1/Shadow_hibilis.PNG';
+                    shadowHabilis.src = 'assets/img/chapter1/Shadow_hibilis.webp';
                     if (popupHabilis) popupHabilis.classList.remove('show');
                 }
             });
         }
         if (shadowErectus) {
             shadowErectus.addEventListener('click', () => {
-                const progress = window.scrollY / (3 * window.innerHeight);
+                const progress = window.scrollY / (3 * viewH());
                 if (progress < 1.5) return;
                 playSfx('shadowReveal');
-                if (shadowErectus.src.includes('Shadow_erectus.PNG')) {
-                    shadowErectus.src = 'assets/img/chapter1/Translation_Erectus.PNG';
+                if (shadowErectus.src.includes('Shadow_erectus.webp')) {
+                    shadowErectus.src = 'assets/img/chapter1/Translation_Erectus.webp';
                     if (popupErectus) popupErectus.classList.add('show');
                 } else {
-                    shadowErectus.src = 'assets/img/chapter1/Shadow_erectus.PNG';
+                    shadowErectus.src = 'assets/img/chapter1/Shadow_erectus.webp';
                     if (popupErectus) popupErectus.classList.remove('show');
                 }
             });
@@ -313,7 +322,7 @@
 
         if (layerToolEl) {
             layerToolEl.addEventListener('click', () => {
-                const progress = window.scrollY / (3 * window.innerHeight);
+                const progress = window.scrollY / (3 * viewH());
                 if (progress < 4.6) return;
                 playSfx('toolClick');
                 const isOpen = popupToolEl && popupToolEl.classList.contains('show');
@@ -324,7 +333,7 @@
         }
         if (layerFireEl) {
             layerFireEl.addEventListener('click', () => {
-                const progress = window.scrollY / (3 * window.innerHeight);
+                const progress = window.scrollY / (3 * viewH());
                 if (progress < 4.6) return;
                 playSfx('fireClick');
                 const isOpen = popupFireEl && popupFireEl.classList.contains('show');
@@ -402,11 +411,11 @@
 
         if (popupHabilis && popupHabilis.classList.contains('show')) {
             popupHabilis.classList.remove('show');
-            if (shadowHabilis) shadowHabilis.src = 'assets/img/chapter1/Shadow_hibilis.PNG';
+            if (shadowHabilis) shadowHabilis.src = 'assets/img/chapter1/Shadow_hibilis.webp';
         }
         if (popupErectus && popupErectus.classList.contains('show')) {
             popupErectus.classList.remove('show');
-            if (shadowErectus) shadowErectus.src = 'assets/img/chapter1/Shadow_erectus.PNG';
+            if (shadowErectus) shadowErectus.src = 'assets/img/chapter1/Shadow_erectus.webp';
         }
 
         // Dismiss cave prop popups on scroll
@@ -434,7 +443,7 @@
         Promise.all(openingLayers.map(l => audioLayers[l.id].play()))
             .then(() => {
                 audioUnlocked = true;
-                updateAudio(window.scrollY / (3 * window.innerHeight));
+                updateAudio(window.scrollY / (3 * viewH()));
             })
             .catch(() => { /* rejected — retry on the next qualifying gesture */ });
     }
@@ -511,7 +520,7 @@
             audioSettlePending = false;
             // Re-read the scroll position rather than reusing the caller's: by the time
             // this frame runs the user may have moved on, and the live value is correct.
-            updateAudio(window.scrollY / (3 * window.innerHeight));
+            updateAudio(window.scrollY / (3 * viewH()));
         });
     }
 
@@ -532,6 +541,7 @@
             Object.keys(audioLayers).forEach(id => {
                 layerVolumes[id] = 0;          // so unmuting ramps up from silence
                 audioLayers[id].volume = 0;    // muting is instant, never ramped
+                if (!audioLayers[id].paused) audioLayers[id].pause(); // iOS ignores .volume
             });
             // Keep the cue list in sync while silent, so unmuting part-way through the
             // chapter doesn't fire every cue the user already scrolled past all at once.
@@ -580,6 +590,9 @@
 
             el.volume = AudioSettings.gain(next);
             if (next > 0.0005 && el.paused) el.play().catch(() => {});
+            // A bed at 0 is paused, not left playing silently: iOS ignores .volume, so there every bed
+            // would play at full together. play() above resumes it mid-loop.
+            else if (next <= 0.0005 && !el.paused) el.pause();
         });
 
         // updateParallax runs on scroll events, not on a standing rAF loop, so when the
@@ -620,7 +633,7 @@
         // Fires on mute and unmute, so the beds follow the click rather than waiting
         // for the next scroll event.
         AudioSettings.onChange(() => {
-            updateAudio(window.scrollY / (3 * window.innerHeight));
+            updateAudio(window.scrollY / (3 * viewH()));
         });
     }
 
@@ -642,7 +655,7 @@
     let ribbonIndex = 0;
 
     function stopScrollY(p) {
-        return p * 3 * window.innerHeight; // updateParallax: progress = scrollY / (3 * vh)
+        return p * 3 * viewH(); // updateParallax: progress = scrollY / (3 * vh)
     }
 
     function cancelRibbonTween() {
@@ -682,7 +695,7 @@
         if (!prologueFinished) return;
         // While it is being dragged or eased the ribbon stays put: hiding it under the finger would drop the drag.
         if (ribbonScrubbing || ribbonTween !== null) return;
-        const progress = window.scrollY / (3 * window.innerHeight);
+        const progress = window.scrollY / (3 * viewH());
         const shown = RIBBON_SCENES.findIndex(s => progress >= s.show[0] && progress <= s.show[1]);
         TimelineNav.setHidden(shown === -1);
         if (shown === -1 || shown === ribbonIndex) return;
@@ -755,21 +768,38 @@
     }
 
     function handlePrologueTouchStart(e) {
-        unlockAudio();
         if (prologueFinished) return;
         touchStartY = e.touches[0].clientY;
     }
 
+    // Only a swipe is taken over (preventDefault); a tap is left alone, so its click still reaches the navbar
+    // links, the mute button and the click fallback that unlocks audio. Phones only let sound start from a
+    // touchend or a click, never a touchstart, so this is where a swipe unlocks it.
     function handlePrologueTouchEnd(e) {
+        unlockAudio();
         if (prologueFinished) return;
-        e.preventDefault(); // Stop page scroll
         const touchEndY = e.changedTouches[0].clientY;
         if (touchStartY - touchEndY > 30) {
+            e.preventDefault();
             nextPrologueStep();
         } else if (touchEndY - touchStartY > 30) {
+            e.preventDefault();
             prevPrologueStep();
         }
     }
+
+    // After the prologue the page scrolls natively; the wheel can still go back into the prologue from the very
+    // top (handlePrologueScroll), and this is the same for a finger: a downward swipe while already at the top.
+    let topSwipeStartY = null;
+    window.addEventListener('touchstart', (e) => {
+        topSwipeStartY = prologueFinished && e.touches.length === 1 && window.scrollY <= 0 ? e.touches[0].clientY : null;
+    }, { passive: true });
+    window.addEventListener('touchend', (e) => {
+        if (topSwipeStartY === null) return;
+        const pulled = e.changedTouches[0].clientY - topSwipeStartY;
+        topSwipeStartY = null;
+        if (prologueFinished && window.scrollY <= 0 && pulled > 60) enterPrologueReverse();
+    }, { passive: true });
 
     async function prevPrologueStep() {
         if (isPrologueTransitioning || prologueFinished) return;
@@ -870,7 +900,7 @@
     function updateParallax() {
         const scrollY = window.scrollY;
         // Old scale was 400vh total, maxScroll 300vh (3 * vh). We keep progress 0-1 mapped to the first 300vh.
-        const vh = window.innerHeight;
+        const vh = viewH();
         const progress = scrollY / (3 * vh);
 
         updateAudio(progress);
