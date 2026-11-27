@@ -217,7 +217,8 @@ document.addEventListener('DOMContentLoaded', () => {
         ['.scene1-glass-woulfe', '.scene1-glass-round', '.scene1-glass-jar'].forEach((selector) => {
             add(selector, [{ translate: '0 0' }, panTo(selector)], 0, 450);
         });
-        // 400-700: the place and date, then the paragraph.
+        // 380-700: the page title (✏️ 2026-11-26), the place and date, then the paragraph.
+        add('.scene2-title', [{ opacity: 0, translate: '0 1dvh' }, { opacity: 1, translate: '0 0' }], 380, 530);
         add('.scene2-dateline', [{ opacity: 0, translate: '0 1dvh' }, { opacity: 1, translate: '0 0' }], 400, 550);
         add('.scene2-body', [{ opacity: 0, translate: '0 1.5dvh' }, { opacity: 1, translate: '0 0' }], 480, 700);
         // 720-1000: Edison's photo comes up out of the dark.
@@ -1681,6 +1682,59 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // So the overlay names the live gesture from the first frame.
     updateScrollDebug('scene2-reveal', 0, 1);
+
+    /* ===================== Torch ===================== */
+    // ✏️ 2026-11-26: a faint warm light follows the pointer over every page (.c5-torch in css/chapter5.css reads
+    // --torch-x / --torch-y). Copied from initChapter2Torch in js/chapter2.js: on a touch screen there is no
+    // pointer to follow between touches, so it sweeps slowly by itself when nobody has touched for a while
+    // (not with reduced motion).
+    function initChapter5Torch() {
+        const rootStyle = document.documentElement.style;
+        const SWEEP_AFTER_MS = 2500;
+        const coarse = window.matchMedia('(pointer: coarse)').matches;
+        const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        let x = window.innerWidth * 0.5;
+        let y = window.innerHeight * 0.45;
+        let lastTouch = 0;
+        let rafId = null;
+
+        function put(tx, ty) {
+            rootStyle.setProperty('--torch-x', `${tx.toFixed(1)}px`);
+            rootStyle.setProperty('--torch-y', `${ty.toFixed(1)}px`);
+        }
+
+        function frame(now) {
+            rafId = null;
+            if (coarse && !still && now - lastTouch > SWEEP_AFTER_MS) {
+                const t = now / 1000;
+                put(window.innerWidth * (0.5 + 0.32 * Math.sin(t * 0.45)), window.innerHeight * (0.45 + 0.2 * Math.sin(t * 0.7 + 1)));
+                if (!document.hidden) rafId = requestAnimationFrame(frame);
+                return;
+            }
+            put(x, y);
+            if (coarse && !still) rafId = requestAnimationFrame(frame); // keep watching for the idle sweep
+        }
+
+        function kick() {
+            if (rafId === null) rafId = requestAnimationFrame(frame);
+        }
+
+        window.addEventListener('pointermove', (e) => {
+            x = e.clientX;
+            y = e.clientY;
+            if (e.pointerType !== 'mouse') lastTouch = performance.now();
+            kick();
+        }, { passive: true });
+        window.addEventListener('touchstart', (e) => {
+            x = e.touches[0].clientX;
+            y = e.touches[0].clientY;
+            lastTouch = performance.now();
+            kick();
+        }, { passive: true });
+        document.addEventListener('visibilitychange', kick);
+        kick();
+    }
+    initChapter5Torch();
 
     // The ending carries the year of election night before it.
     TimelineNav.mount({

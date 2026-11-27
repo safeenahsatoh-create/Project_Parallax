@@ -3,6 +3,9 @@
 body.chapter5-page {
     overflow: hidden;
     height: 100dvh;
+    /* ✏️ The page titles (2026-11-26, "Page titles" at the end of this file): one size and colour for all six */
+    --c5-title-size: 3vw;      /* the user's pick in the titles mock */
+    --c5-title-color: #c9a26a; /* amber, the same as the place-and-date lines */
 }
 
 /* Scenes stack as 100dvh siblings inside .chapter5-track, same as chapter 4: goToScene() in
@@ -1542,13 +1545,16 @@ body.chapter5-page {
 
 /* Static over the text only (the user's call): a small noise canvas stretched a little past the text, above
    it, so the specks come out soft, its edges faded out so it reads as a haze, not a box. Its opacity follows
-   the tuning (applyScene4Tuning). */
+   the tuning (applyScene4Tuning).
+   ✏️ 2026-11-26: it starts under the page title, so "รหัสมอร์ส" stays sharp (the user's call): the title is one
+   line of --c5-title-size x 1.15 (its line-height) + its 0.6dvh margin. A title that wraps to two lines would
+   need that doubled. */
 .scene4-static {
     position: absolute;
-    top: -3dvh;
+    top: calc(var(--c5-title-size) * 1.15 + 0.6dvh - 3dvh);
     left: -2vw;
     width: calc(100% + 4vw);
-    height: calc(100% + 6dvh);
+    height: calc(100% - var(--c5-title-size) * 1.15 - 0.6dvh + 6dvh);
     opacity: 0;
     pointer-events: none;
     -webkit-mask-image: radial-gradient(ellipse closest-side, #000 55%, rgba(0, 0, 0, 0) 100%);
@@ -2381,4 +2387,101 @@ body.chapter5-page {
 .scene-ending.is-beat-2 .ending-line-2 {
     opacity: 1;
     transition: opacity 900ms ease-out 400ms;
+}
+
+/* ===================== Torch ===================== */
+/* ✏️ 2026-11-26, the user's pick after the ideas mock (output/ch5-redesign/): the chapter stays as it was, plus
+   a faint warm light round the pointer, like a lamp held up to the page. Chapter 2's torch colours, but here it
+   lights the page itself (Chapter 2's lights its engravings). One fixed layer over the whole track (the track's
+   transform makes it one layer of its own), under the year ribbon (90) and the navbar (100); it never takes a
+   click. --torch-x / --torch-y are set on :root by initChapter5Torch in js/chapter5.js. */
+.c5-torch {
+    --c5-torch-strength: 0.22; /* ✏️ how strong the light is at its centre */
+    --c5-torch-mid: 12vmax;    /* ✏️ where it has faded to about a quarter */
+    --c5-torch-size: 21vmax;   /* ✏️ how far it reaches */
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    pointer-events: none;
+    mix-blend-mode: screen;
+    background: radial-gradient(circle at var(--torch-x, 50vw) var(--torch-y, 45vh),
+        rgba(255, 196, 120, var(--c5-torch-strength)),
+        rgba(255, 196, 120, calc(var(--c5-torch-strength) * 0.27)) var(--c5-torch-mid),
+        transparent var(--c5-torch-size));
+}
+
+/* ===================== Page titles ===================== */
+/* ✏️ 2026-11-26, the user's picks from output/ch5-redesign/titles-mock.html: a large title above each page's
+   place-and-date line, first thing in each page's text box. Size and colour are set once on body.chapter5-page
+   (--c5-title-size / --c5-title-color); each title has its own rule below for fine-tuning. Scene 2's arrives with
+   the date line on the Scene 2 pan (buildScene2Timeline in js/chapter5.js), the ending's with the first beat. */
+
+.scene2-title {
+    margin: 0 0 0.6dvh;
+    font-family: var(--font-heading);
+    font-size: var(--c5-title-size);
+    font-weight: 700;
+    line-height: 1.15;
+    color: var(--c5-title-color);
+    text-shadow: 0 0 12px rgba(0, 0, 0, 0.85);
+    opacity: 0; /* the Scene 2 pan brings it up (buildScene2Timeline) */
+}
+
+.scene3-title {
+    margin: 0 0 0.6dvh;
+    font-family: var(--font-heading);
+    font-size: var(--c5-title-size);
+    font-weight: 700;
+    line-height: 1.15;
+    color: var(--c5-title-color);
+    text-shadow: 0 0 12px rgba(0, 0, 0, 0.85);
+}
+
+.fleming-title {
+    margin: 0 0 0.6dvh;
+    font-family: var(--font-heading);
+    font-size: var(--c5-title-size);
+    font-weight: 700;
+    line-height: 1.15;
+    color: var(--c5-title-color);
+    text-shadow: 0 0 12px rgba(0, 0, 0, 0.85);
+}
+
+.scene4-title {
+    position: relative; /* above the static's faded top edge (.scene4-static starts under this title) */
+    z-index: 1;
+    margin: 0 0 0.6dvh;
+    font-family: var(--font-heading);
+    font-size: var(--c5-title-size);
+    font-weight: 700;
+    line-height: 1.15;
+    color: var(--c5-title-color);
+    text-shadow: 0 0 12px rgba(0, 0, 0, 0.85);
+}
+
+.broadcast-title {
+    margin: 0 0 0.6dvh;
+    font-family: var(--font-heading);
+    font-size: var(--c5-title-size);
+    font-weight: 700;
+    line-height: 1.15;
+    color: var(--c5-title-color);
+    text-shadow: 0 0 12px rgba(0, 0, 0, 0.85);
+}
+
+.ending-title {
+    margin: 0 0 0.6dvh;
+    font-family: var(--font-heading);
+    font-size: var(--c5-title-size);
+    font-weight: 700;
+    line-height: 1.15;
+    color: var(--c5-title-color);
+    text-shadow: 0 0 12px rgba(0, 0, 0, 0.85);
+    opacity: 0;
+    transition: opacity 500ms ease-in;
+}
+
+.scene-ending.is-beat-1 .ending-title {
+    opacity: 1;
+    transition: opacity 900ms ease-out 200ms;
 }
