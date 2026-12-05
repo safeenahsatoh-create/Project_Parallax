@@ -1,8 +1,41 @@
 Chapter 3 images
 ================
 
-Every image here is either CC0 or public domain, so none of them needs permission. Add a new entry whenever
-you add an image. Built so far: the title page (the collage).
+Since 2026-12-05 the chapter is a teammate's page (the user's friend), so the live page uses the images in the
+first section below. The older collage_*.webp and scriptorium_* files were for the chapter's earlier title page
+and scriptorium page. Nothing uses them now, but they are kept, and their credits are further down.
+
+The friend's images (used by chapter3.html, css/chapter3.css, js/chapter3.js)
+------------------------------------------------------------------------------
+Each one is a .webp copy of the friend's file of the same name, re-encoded by Chromium. Cut-outs were
+encoded at quality 0.88, photos at 0.82, all at full size. They are not otherwise edited.
+
+The page itself credits the backgrounds and the clock photo; the friend's labels say "Wikimedia Commons ·
+public domain" for the manuscript pages. Where the friend gave no source, it says so below. Ask the friend
+before publishing anything wider.
+
+  File                       What                                         Source / licence (as the friend gave it)
+  monkwearmouth.webp         St Peter's Church, Monkwearmouth (3.1 bg)    Steve Daniels, Wikimedia Commons, CC BY-SA 2.0
+  clock-salisbury.webp       Salisbury Cathedral clock (3.2)              Immanuel Giel, Wikimedia Commons, public domain
+  mainz-1633.webp            Engraved view of Mainz on the Rhine, 1633    Merian, Wikimedia Commons, public domain
+                             (3.3 bg)
+  nuremberg-1493.webp        Woodcut of Nuremberg, Nuremberg Chronicle    Wikimedia Commons, public domain
+                             1493 (3.4 bg)
+  ezra-amiatinus.webp        Ezra the scribe, Codex Amiatinus fol. 5r     Wikimedia Commons, public domain
+  lindisfarne-matthew.webp   Lindisfarne Gospels fol. 27r                 Wikimedia Commons, public domain
+  lindisfarne-carpet.webp    Lindisfarne Gospels fol. 26v (carpet page)   Wikimedia Commons, public domain
+  bg3.webp                   Hero background                              not stated
+  crusader_knight.webp       Mounted crusader knight (hero)               not stated
+  bow.webp, arrow.webp       Bow and arrow (hero)                         not stated
+  bible.webp                 Hand-copied Bible (hero note, 3.1 gallery)   not stated
+  font.webp                  Metal type (hero note, 3.3)                  not stated
+  yohannes.webp              Gutenberg portrait (3.3)                     not stated (a later, imagined portrait)
+  printer.webp               Screw press (3.3)                            not stated
+  coin1.webp                 Coin (3.4)                                   not stated
+
+The older pages' images
+-----------------------
+Every image below is either CC0 or public domain, so none of them needs permission.
 
 The processing script lives outside the repo (make_objects.py); everything it did is written below, so the
 files can be rebuilt from the originals.

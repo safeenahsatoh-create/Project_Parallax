@@ -1,464 +1,302 @@
-/* ===================== Chapter 3 - Page shell ===================== */
+/* ===================== Chapter 3 - the Middle Ages =====================
+   A teammate's chapter (the user's friend), ported 2026-12-05 from their standalone chapter3.html. It is one long page
+   that scrolls freely, not the two-scroll paging of chapters 2 and 4-6 (the user's pick). Kept as they made it: the hero
+   (knight, bow and arrow, dissolving notes, candle light), 3.1 monastery, 3.2 stars and clock, 3.3 Gutenberg,
+   3.4 the year 1500, and the coal smoke. Left out on purpose (the site has its own): their top nav with the sound and
+   TH/EN buttons, the gold progress bar, the dots on the right (the year ribbon is there now), the footer (the
+   next-chapter sign does that) and all English copy. Fonts are the site's (the user's pick), not Krub/TorsilpDeMak.
+   Everything is under <main class="ch3"> or #ch3-only ids, so the navbar, ribbon and hand-over keep their own look. */
 
 body.chapter3-page {
-    overflow: hidden;
-    height: 100dvh;
+  --ink: #16110d; --ink2: #241a12; --paper: #f4ecd8; --paper2: #e8dcbc; --rust: #8a3b2b; --gold: #d9a93f; --brown: #6b4a32;
+  --night: #0b1220; --night2: #16213a;
+  --th: var(--font-body);
+  --c3-title-size: 3vw;   /* ✏️ 2026-12-05: the scene headings, one line, the size the user picked for ch5/ch6's titles */
+  --en: 'Andreas', 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif;   /* Latin and big digits */
+  font-family: var(--th);
+  background: var(--ink);
+  color: var(--paper);
+  line-height: 1.7;
+  /* global.css stops the body scrolling for the paged chapters; this one scrolls. */
+  overflow-x: hidden;
+  overflow-y: auto;
 }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+.ch3 img { display: block; max-width: 100%; }
+.ch3 button { font: inherit; color: inherit; }
+/* Samphan Condensed is thin: the headings get their weight from an outline, as in global.css. */
+.ch3 h1, .ch3 h2, .ch3 .plaque h3 { font-family: var(--font-heading); -webkit-text-stroke: var(--heading-stroke) currentColor; }
 
-/* Pages stack as 100dvh siblings inside .chapter3-track, as in chapters 4-6: goToScene() in js/chapter3.js
-   slides the track to translateY(-N * 100dvh). Page 0 is the title (the collage). */
-.chapter3-track {
-    transition: transform 700ms ease-in-out; /* keep in sync with SCENE_TRANSITION_MS in js/chapter3.js */
-    will-change: transform;
-}
+.ch3 section{position:relative;overflow:hidden}
+.wrap{position:relative;z-index:3;max-width:1140px;margin:0 auto;padding:clamp(5rem,14vh,9rem) clamp(1rem,5vw,3rem)}
+.kicker{font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;opacity:.7}
+.kicker b{font-weight:600;color:var(--gold)}
+/* ✏️ 2026-12-05 (the user): each heading on one line, at ch5/ch6's title size; the friend's had a line break and
+   clamp(2rem,5.6vw,4rem). On phones 3vw is too small to read, so a floor. */
+.ch3 h2{font-weight:700;font-size:var(--c3-title-size);line-height:1.15;white-space:nowrap;margin:.4rem 0 1.2rem}
+@media(max-width:700px){.ch3 h2{font-size:max(var(--c3-title-size),1.6rem)}}
+.story p{font-size:clamp(1.02rem,1.9vw,1.22rem);max-width:36rem;margin-bottom:1rem;opacity:.92}
+.story p.place{font-weight:600;opacity:1}
+.pl{will-change:translate} /* parallax layers move via the `translate` property */
+.abs{position:absolute}
+.scene{min-height:100vh}
+.scene .grid{display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(2rem,5vw,4rem);align-items:center;min-height:calc(100vh - 10rem)}
+@media(max-width:860px){.scene .grid{grid-template-columns:1fr}}
+.bignum{position:absolute;font:800 clamp(9rem,36vw,30rem)/1 var(--en);white-space:nowrap;z-index:0;user-select:none;pointer-events:none}
 
-.layer {
-    position: absolute;
-}
+/* ---------- reveal effects: slide + blur + zoom ---------- */
+.rv{opacity:0;filter:blur(10px);transform:translate3d(0,50px,0) scale(.96);transition:opacity .9s ease,filter .9s ease,transform .9s cubic-bezier(.2,.7,.2,1)}
+.rv.l{transform:translate3d(-70px,0,0) scale(.96)}
+.rv.r{transform:translate3d(70px,0,0) scale(.96)}
+.rv.in{opacity:1;filter:none;transform:none}
+.d1{transition-delay:.12s}.d2{transition-delay:.24s}.d3{transition-delay:.36s}.d4{transition-delay:.48s}
 
-/* ===================== Chapter 3 - The title: a collage of the Middle Ages ===================== */
+/* ---------- 00 hero ---------- */
+#heroWrap{position:relative;height:200vh;height:200svh}
+#top{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:#0d0a07;--hg:#e2b45f}
+#top .bg{position:absolute;inset:-8% 0;background:url(../assets/img/chapter3/bg3.webp) center/cover}
+#top,.scene,#smoke{perspective:1100px;perspective-origin:50% 45%}
+#top .bg.a{opacity:.16;filter:grayscale(1) blur(3px);transform:translateZ(-420px) scale(1.5)}
+#top .bg.b{opacity:.34;filter:grayscale(1) sepia(.5)}
+#top .fade{position:absolute;inset:0;background:linear-gradient(0deg,rgba(13,10,7,.95),rgba(13,10,7,.45) 45%,rgba(13,10,7,.35))}
+#top .abs{z-index:3}
+#top .knight{left:2%;bottom:7%;height:60vh;rotate:-8deg;filter:drop-shadow(0 30px 40px rgba(0,0,0,.65))}
+#top .bow{right:2%;bottom:10%;height:50vh;rotate:14deg;filter:drop-shadow(0 30px 40px rgba(0,0,0,.65))}
+#top .note{z-index:4;width:min(19vw,290px);aspect-ratio:1.4;display:grid;place-items:center;
+  background:radial-gradient(circle at 30% 25%,#f8efd6,#e6d5a8 75%);box-shadow:0 18px 40px rgba(0,0,0,.55);
+  clip-path:polygon(2% 4%,30% 0,62% 3%,98% 1%,100% 40%,97% 72%,99% 98%,60% 100%,28% 97%,1% 99%,3% 60%,0 30%)}
+#top .note img{width:91%;height:87%;object-fit:contain;filter:drop-shadow(0 6px 8px rgba(0,0,0,.4))}
+#top .note.n1{left:30%;bottom:7%;rotate:-9deg}
+#top .note.n2{left:52%;bottom:7%;rotate:7deg}
+#top .title{position:absolute;z-index:6;top:13%;left:50%;translate:-50% 0;text-align:center;width:100%;padding:0 1rem;will-change:transform,opacity}
+#top h1{font-weight:400;font-size:clamp(3.4rem,9vw,7.6rem);line-height:1.05;color:var(--hg);white-space:nowrap;text-shadow:0 6px 30px rgba(0,0,0,.7)}
+#top .sub{display:block;margin-top:.6rem;font:600 clamp(.75rem,1.4vw,1rem) var(--en);letter-spacing:.75em;padding-left:.75em;color:var(--hg);opacity:.9}
+#top .teaser{max-width:34rem;margin:1.4rem auto 0;font-size:clamp(.95rem,1.6vw,1.12rem);line-height:1.75;color:var(--paper);opacity:.88;text-shadow:0 2px 12px rgba(0,0,0,.8)}
+#top .teaser b{display:block;font-weight:600;color:var(--hg);margin-bottom:.2rem}
+#top .bigyear{position:absolute;z-index:5;left:50%;top:50%;translate:-50% 0;font:400 clamp(4.5rem,11vw,9.5rem)/1 var(--en);color:var(--hg);white-space:nowrap;pointer-events:none;text-shadow:0 8px 30px rgba(0,0,0,.5)}
+#top .ghostyear{position:absolute;z-index:4;left:63%;top:50%;font:400 clamp(4.5rem,11vw,9.5rem)/1 var(--en);color:rgba(226,180,95,.16);white-space:nowrap;pointer-events:none;user-select:none}
+/* ✏️ 2026-12-05: the friend's "บทที่ 3 · ค.ศ. 700" tag in the bottom-right corner is gone (the user: the year ribbon
+   already says it). */
+@media(max-width:700px){#top .note{width:42vw}#top .note.n1{left:5%}#top .note.n2{left:53%}#top .ghostyear{display:none}#top .knight{height:40vh;opacity:.6}#top .bow{height:32vh;opacity:.6}
+  #top .bigyear{top:auto;bottom:calc(6% + 30vw + 1rem)}}
+@media(max-height:700px) and (min-width:701px){#top .bigyear,#top .ghostyear{display:none}}
+.scrollhint{position:absolute;z-index:5;bottom:1.4rem;left:50%;translate:-50% 0;font-size:.8rem;letter-spacing:.25em;opacity:.7;animation:bob 2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(8px)}}
 
-/* The page: parchment, a little lighter in the middle. */
-.scene-collage {
-    position: relative;
-    width: 100vw;
-    height: 100dvh;
-    overflow: hidden;
-    background:
-        radial-gradient(ellipse 70% 60% at 45% 45%, rgba(255, 245, 220, 0.55), transparent 70%),
-        radial-gradient(ellipse 120% 100% at 50% 50%, #dcc79f 0%, #c3a676 70%, #9c8158 100%);
-}
+/* ---------- hero: candle light that follows the cursor + medieval silhouettes ---------- */
+#top{--mx:50%;--my:55%;--px:0;--py:0}
+#top .sky{position:absolute;inset:0;z-index:1;background:radial-gradient(ellipse at 50% 100%,rgba(120,70,30,.28),transparent 60%)}
+#top .skyline{position:absolute;left:0;right:0;bottom:0;width:100%;height:44%;z-index:1;pointer-events:none;transform:translate3d(calc(var(--px)*-14px),calc(var(--py)*-6px),-70px) scale(1.1)}
+#top .skyline.far{opacity:.75;height:40%;transform:translate3d(calc(var(--px)*-6px),calc(var(--py)*-3px),-220px) scale(1.3)}
+#top .skyline .win{fill:#f0b24a;animation:win 3.4s ease-in-out infinite alternate}
+#top .skyline .win:nth-child(2n){animation-duration:2.3s;animation-delay:-1s}
+#top .skyline .win:nth-child(3n){animation-duration:4.1s;animation-delay:-2s}
+@keyframes win{0%{opacity:.35}100%{opacity:.95}}
+/* The banners hang just under the site's navbar. */
+#top .banner{position:absolute;z-index:2;top:var(--nav-height);width:clamp(44px,6vw,86px);transform-origin:50% 0;animation:sway 5s ease-in-out infinite alternate;opacity:.8;filter:drop-shadow(0 12px 14px rgba(0,0,0,.6))}
+#top .banner.l{left:14%}#top .banner.r{right:14%;animation-delay:-2.2s}
+@keyframes sway{from{rotate:-4deg}to{rotate:4deg}}
+#top .shade{position:absolute;inset:0;z-index:2;pointer-events:none;
+  background:radial-gradient(circle clamp(220px,34vw,520px) at var(--mx) var(--my),rgba(8,5,3,0) 0%,rgba(8,5,3,.18) 45%,rgba(8,5,3,.68) 100%);opacity:calc(.55 + .45*var(--act,0))}
+#top .glow{position:absolute;inset:0;z-index:2;pointer-events:none;mix-blend-mode:screen;animation:flick 3s steps(1) infinite;
+  background:radial-gradient(circle clamp(140px,22vw,340px) at var(--mx) var(--my),rgba(255,184,86,calc(.42*var(--act,0))),rgba(255,140,40,calc(.16*var(--act,0))) 45%,transparent 72%)}
+#top .glow.soft{z-index:8;mix-blend-mode:soft-light;animation:none;
+  background:radial-gradient(circle clamp(200px,30vw,460px) at var(--mx) var(--my),rgba(255,200,120,calc(.55*var(--act,0))),transparent 70%)}
+@keyframes flick{0%{opacity:1}12%{opacity:.88}24%{opacity:.97}41%{opacity:.82}58%{opacity:1}73%{opacity:.9}89%{opacity:.96}}
+#top .knight{transform:translate3d(calc(var(--px)*22px),calc(var(--py)*10px),45px);transform-origin:30% 100%}
+#top .bow{transform:translate3d(calc(var(--px)*22px),calc(var(--py)*10px),45px)}
+#top .bow .bowimg{height:100%;width:auto;max-width:none;display:block}
+#top .bow .arrow{position:absolute;left:50.6%;top:49%;width:72%;max-width:none;height:auto;translate:calc(-50% + var(--ax,0px)) calc(-50% + var(--ay,0px));rotate:var(--ar,23.9deg);scale:var(--as,1)}
+#top .note.n1{transform:translate3d(calc(var(--px)*-10px),calc(var(--py)*-6px),35px)}
+#top .note.n2{transform:translate3d(calc(var(--px)*10px),calc(var(--py)*-6px),35px)}
+#top .bg.b{transform:translate3d(calc(var(--px)*-18px),calc(var(--py)*-10px),-280px) scale(1.4)}
+#top .bigyear{transform:translateZ(25px)}
+#top .ghostyear{transform:translateZ(-90px)}
+#top .banner{transform:translateZ(15px)}
+#top .embers{position:absolute;inset:0;z-index:7;pointer-events:none;overflow:hidden}
+#top .embers i{position:absolute;bottom:-10px;width:var(--s);height:var(--s);border-radius:50%;background:#ffc46b;box-shadow:0 0 8px 2px rgba(255,160,60,.8);opacity:0;animation:rise var(--d) linear var(--w) infinite}
+@keyframes rise{0%{opacity:0;transform:translate(0,0)}10%{opacity:.9}100%{opacity:0;transform:translate(var(--dx),-105vh)}}
+@media(max-width:700px){#top .banner{display:none}#top .skyline{height:45%}}
+@media(prefers-reduced-motion:reduce){#top .glow,#top .banner,#top .skyline .win,#top .embers i{animation:none}}
 
-/* The collage's own 16:9 box, as big as fits the screen and centred; every piece below is placed in % of it
-   (left/top of the box, width of the box's width), so the composition is the same on any screen. Text and
-   spacing inside it are in cqw (1% of the box's width). It is also what shakes when a piece lands. */
-.collage-stage {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    width: min(100vw, 177.78dvh);
-    aspect-ratio: 16 / 9;
-    translate: -50% -50%;
-    container-type: inline-size;
-}
+/* ---------- page-wide candle light (every scene) ---------- */
+#pageLight{position:fixed;inset:0;z-index:30;pointer-events:none;--vig:0;--gx:50%;--gy:55%}
+#pageLight .v{position:absolute;inset:0;opacity:calc(var(--vig)*var(--act,0));
+  background:radial-gradient(circle clamp(240px,36vw,560px) at var(--gx) var(--gy),rgba(14,8,4,0) 0%,rgba(14,8,4,.25) 45%,rgba(14,8,4,.78) 100%)}
+#pageLight .g{position:absolute;inset:0;mix-blend-mode:soft-light;opacity:calc(var(--vig)*1.4*var(--act,0));
+  background:radial-gradient(circle clamp(180px,26vw,400px) at var(--gx) var(--gy),rgba(255,196,110,.75),transparent 70%)}
+@media(prefers-reduced-motion:reduce){#pageLight{display:none}}
 
-/* A piece: its place and tilt are its own rule below. .collage-land is moved by the arrival (js/chapter3.js),
-   .collage-lift by the hover, the img by the landing squash, each its own job. */
-.collage-piece {
-    cursor: pointer;
-}
+/* ---------- object hotspots + museum labels ---------- */
+.obj{position:relative;display:block;width:100%;background:none;border:0;cursor:pointer;padding:0;text-align:center;-webkit-tap-highlight-color:transparent}
+.obj:focus-visible{outline:2px dashed var(--gold);outline-offset:8px;border-radius:12px}
+.obj .ring{position:absolute;left:var(--x,50%);top:var(--y,50%);width:22px;height:22px;translate:-50% -50%;border-radius:50%;background:var(--gold);box-shadow:0 0 0 4px rgba(217,169,63,.35);z-index:4}
+.obj .ring::after{content:"";position:absolute;inset:-10px;border-radius:50%;border:2px solid var(--gold);animation:ping 2s ease-out infinite}
+@keyframes ping{0%{opacity:.9;transform:scale(.5)}100%{opacity:0;transform:scale(1.9)}}
+.obj .hint{display:inline-flex;align-items:center;gap:.5rem;margin-top:1rem;font-size:.82rem;letter-spacing:.12em;padding:.35rem .9rem;border:1px solid currentColor;border-radius:99px;opacity:.75;transition:opacity .3s,background .3s}
+.obj:hover .hint,.obj[aria-expanded="true"] .hint{opacity:1;background:rgba(217,169,63,.15)}
+.obj[aria-expanded="true"] .ring::after{animation:none;opacity:0}
 
-.collage-img {
-    display: block;
-    width: 100%;
-    transform-origin: 50% 100%;
-    filter: drop-shadow(0 0.25cqw 0.45cqw rgba(50, 30, 10, 0.4));
-}
+.plaque{position:fixed;z-index:70;left:24px;bottom:24px;width:min(400px,calc(100vw - 32px));max-height:calc(100vh - 110px);overflow:auto;
+  background:#f7f0dc;color:var(--ink);border-radius:4px;padding:1.4rem 1.5rem 1.3rem;
+  box-shadow:0 30px 70px rgba(0,0,0,.5),inset 0 0 0 1px rgba(22,17,13,.15),inset 0 0 0 6px #f7f0dc,inset 0 0 0 7px rgba(138,59,43,.35);
+  opacity:0;visibility:hidden;transform:translateY(24px);transition:opacity .35s,transform .35s cubic-bezier(.2,.7,.2,1),visibility 0s .35s}
+.plaque.open{opacity:1;visibility:visible;transform:none;transition:opacity .35s,transform .35s cubic-bezier(.2,.7,.2,1),visibility 0s}
+.plaque .pk{font-size:.7rem;letter-spacing:.25em;text-transform:uppercase;color:var(--rust);margin-bottom:.5rem}
+.plaque h3{font-size:1.3rem;line-height:1.3;margin-bottom:.1rem}
+.plaque .alt{display:block;font:1rem var(--en);color:var(--brown);margin-bottom:.6rem}
+.plaque .meta{font-size:.85rem;font-weight:600;padding:.45rem 0;border-top:1px solid rgba(22,17,13,.18);border-bottom:1px solid rgba(22,17,13,.18);margin-bottom:.8rem}
+.plaque p{font-size:.95rem;line-height:1.7;margin-bottom:.6rem}
+.plaque p:last-child{margin-bottom:0}
+.plaque .x{position:absolute;top:.5rem;right:.6rem;width:34px;height:34px;border:0;background:none;font-size:1.5rem;line-height:1;cursor:pointer;color:var(--ink);opacity:.6;border-radius:50%}
+.plaque .x:hover,.plaque .x:focus-visible{opacity:1;background:rgba(22,17,13,.08);outline:none}
+/* Clear of the year ribbon on the right edge. */
+@media(min-width:861px){.plaque{left:auto;right:120px}}
+@media(max-width:600px){.plaque{left:16px;bottom:16px;width:calc(100vw - 80px)}}
 
-.collage-lift {
-    transition: transform 220ms ease-out;
-}
+/* ---------- framed paper + scroll depth + lit backgrounds ---------- */
+.pframe{position:relative;isolation:isolate;padding:clamp(.4rem,.9vw,.65rem);filter:drop-shadow(0 22px 34px rgba(0,0,0,.6));will-change:translate,rotate,scale,opacity}
+.pframe::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(circle at 30% 22%,#f8efd6,#e6d5a8 78%);
+  clip-path:polygon(1.5% 3%,28% 0,60% 2%,98.5% 1%,100% 38%,97.5% 70%,99% 98%,62% 100%,30% 97.5%,1% 99%,2.5% 62%,0 30%)}
+.pframe::after{content:"";position:absolute;top:-14px;left:50%;width:clamp(70px,22%,130px);height:30px;translate:-50% 0;rotate:-4deg;background:rgba(235,235,235,.55);z-index:2}
+.pframe .hint{color:var(--ink)}
+.pframe img{filter:none}
+#s3 .collage .c1,#s3 .collage .c3{filter:none}
+#s3 .collage .c1 .pframe,#s3 .collage .c3 .pframe{padding:.4rem}
+#s3 .collage .press img{filter:none}
+.depth{will-change:scale,opacity;transform-origin:50% 50%}
+.scene,#smoke{--mk:radial-gradient(circle clamp(280px,38vw,600px) at var(--lx,50%) var(--ly,50%),rgba(0,0,0,calc(.62 + .38*var(--act,0))) 0%,rgba(0,0,0,calc(.62 + .2*var(--act,0))) 42%,rgba(0,0,0,.62) 100%)}
+.bgstack{position:absolute;inset:0;z-index:0;pointer-events:none;perspective:900px;perspective-origin:50% 45%;overflow:hidden;
+  -webkit-mask-image:var(--mk);mask-image:var(--mk)}
+.bgl{position:absolute;left:-35%;top:-30%;width:170%;height:160%;will-change:translate;display:block}
+.ch3 img.bgl-photo{max-width:none;left:-50%;top:-50%;width:200%;height:200%;object-fit:cover;object-position:50% 40%;filter:brightness(.34) saturate(.8) sepia(.3) contrast(1.05)}
+.ch3 img.bgl-strip{max-width:none;left:-65%;top:-12%;width:230%;height:150%;object-fit:contain;object-position:50% 76%;mix-blend-mode:screen;opacity:.5}
+#s3 .bgstack{-webkit-mask-image:none;mask-image:none}
+#s3 .bgstack::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(18,13,9,.82) 0%,rgba(18,13,9,.62) 45%,rgba(18,13,9,.3) 100%)}
+#s1 .bgstack{-webkit-mask-image:none;mask-image:none}
+#s1 img.bgl-photo{object-position:50% 55%;filter:brightness(.62) saturate(.6) sepia(.45) contrast(1.05)}
+#s1 .bgstack::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(18,13,9,.78) 0%,rgba(18,13,9,.5) 45%,rgba(18,13,9,.15) 100%),linear-gradient(180deg,rgba(18,13,9,.55) 0%,transparent 22%,transparent 78%,rgba(18,13,9,.7) 100%)}
+#s1 .glow{display:none}
+.scene::after,#smoke::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;mix-blend-mode:screen;background:radial-gradient(circle clamp(220px,30vw,480px) at var(--lx,50%) var(--ly,50%),rgba(255,184,86,calc(.4*var(--act,0))),rgba(255,140,40,calc(.15*var(--act,0))) 45%,transparent 72%)}
+#s2 .bgstack,#s3 .bgstack,#s4 .bgstack,#smoke .bgstack{filter:brightness(1.7)}
 
-.collage-piece:hover .collage-lift {
-    transform: translateY(-0.5cqw) scale(1.025);
-}
+/* ---------- 3.3 side decorations (illuminated vine borders, quill + ink, stacked type) ---------- */
+#s3 .deco{position:absolute;top:7%;bottom:7%;width:clamp(76px,8.5vw,140px);z-index:1;pointer-events:none;opacity:.88}
+#s3 .deco.l{left:max(.6vw,6px)}
+/* In from the right edge, clear of the year ribbon. */
+#s3 .deco.r{right:max(8vw,124px)}
+#s3 .deco svg{display:block;width:100%;height:100%;filter:drop-shadow(0 10px 14px rgba(0,0,0,.45));transform-origin:50% 0;animation:decosway 9s ease-in-out infinite alternate}
+#s3 .deco.r svg{animation-duration:11s;animation-direction:alternate-reverse}
+#s3 .c1 .obj .hint{display:flex;width:max-content;margin:1rem auto 0 .3rem}
+@keyframes decosway{from{rotate:-1.2deg}to{rotate:1.2deg}}
+@media(max-width:1360px){#s3 .deco{display:none}}
+@media(prefers-reduced-motion:reduce){#s3 .deco svg{animation:none}}
+/* ---------- 3.1 gallery (prev / next) ---------- */
+.gal-view{position:relative;overflow:hidden}
+.gal-track{display:flex;transition:transform .55s cubic-bezier(.2,.7,.2,1)}
+.gal-slide{flex:0 0 100%;min-width:0}
+#s1 .gal-slide .obj img{width:100%;max-width:none;aspect-ratio:3/2;object-fit:cover;margin:0}
+.sl-btn{position:absolute;top:34%;translate:0 -50%;z-index:6;width:42px;height:42px;display:grid;place-items:center;border-radius:50%;border:1px solid rgba(244,236,216,.7);background:rgba(22,17,13,.55);color:var(--paper);cursor:pointer;backdrop-filter:blur(4px);transition:background .25s,color .25s,transform .25s}
+.sl-btn.prev{left:.5rem}.sl-btn.next{right:.5rem}
+.sl-btn:hover{background:var(--gold);color:var(--ink)}
+.sl-btn:active{transform:scale(.94)}
+.sl-btn:focus-visible,.gal-dots button:focus-visible{outline:2px dashed var(--gold);outline-offset:3px}
+.gal-foot{display:flex;flex-direction:column;align-items:center;gap:.65rem;margin-top:1.1rem}
+.gal-dots{display:flex;gap:.55rem}
+.gal-dots button{width:10px;height:10px;padding:0;border-radius:50%;border:1px solid var(--gold);background:none;cursor:pointer;transition:background .25s,transform .25s}
+.gal-dots button[aria-current="true"]{background:var(--gold);transform:scale(1.25)}
+.gal-caps{min-height:2.6em;text-align:center}
+.gal-caps .cap{display:none;font-size:.85rem;letter-spacing:.06em;color:var(--paper);opacity:.85;margin:0}
+.gal-caps .cap.on{display:block}
+.plaque .src{font-size:.75rem;opacity:.6;margin-top:.8rem}
+@media(prefers-reduced-motion:reduce){.gal-track{transition:none}}
+/* ---------- 3.1 monastery ---------- */
+#s1{background:radial-gradient(ellipse at 75% 45%,#3a2718,#1f1610 50%,#120d09)}
+#s1 .bignum{right:-2vw;top:4%;color:rgba(217,169,63,.06)}
+#s1 .desk{position:relative}
+#s1 .glow{position:absolute;left:50%;top:42%;width:120%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,196,92,.55),rgba(255,196,92,.15) 40%,transparent 65%);animation:flicker 3.2s ease-in-out infinite;z-index:0;pointer-events:none}
+@keyframes flicker{0%,100%{opacity:.9;scale:1}23%{opacity:.75;scale:.98}47%{opacity:1;scale:1.02}71%{opacity:.82;scale:.99}}
+#s1 .obj img{position:relative;z-index:1;width:min(100%,520px);margin:0 auto}
+#s1 .scribe{position:relative;z-index:1;margin:1.4rem auto 0;max-width:30rem;min-height:2.2em;font:clamp(1.15rem,2.4vw,1.6rem)/1.4 var(--en);color:#f1e3c0;text-align:center}
+#s1 .scribe::after{content:"";display:inline-block;width:2px;height:1em;margin-left:3px;vertical-align:-.15em;background:var(--rust);animation:caret 1s steps(1) infinite}
+#s1 .scribe.done::after{display:none}
+@keyframes caret{50%{opacity:0}}
 
-/* Until the arrival starts, nothing shows (the pieces wait off their places). */
-.collage-land {
-    opacity: 0;
-}
+/* ---------- 3.2 night & clock ---------- */
+#s2{background:linear-gradient(180deg,var(--ink2) 0%,var(--night) 18%,var(--night2) 75%,#1d1a22 100%)}
+#s2 .stars{position:absolute;inset:-45%;z-index:0;pointer-events:none}
+#s2 .stars i{position:absolute;width:var(--s);height:var(--s);border-radius:50%;background:#fff6dc;opacity:.7;animation:tw var(--d) ease-in-out infinite;animation-delay:var(--dl)}
+@keyframes tw{50%{opacity:.15}}
+#s2 .cloud{position:absolute;z-index:1;width:70vw;height:30vh;border-radius:50%;background:radial-gradient(ellipse,rgba(70,78,98,.75),rgba(70,78,98,0) 70%);filter:blur(18px);pointer-events:none;animation:drift 50s linear infinite alternate}
+#s2 .cloud.c2{animation-duration:70s;animation-direction:alternate-reverse}
+@keyframes drift{from{transform:translateX(-12vw)}to{transform:translateX(18vw)}}
+#s2 .bignum{left:50%;top:50%;translate:-50% -50%;color:rgba(217,169,63,.06)}
+#s2 .clockbox{position:relative;max-width:420px;margin:0 auto}
+#s2 .clockbox img{width:100%;height:auto;display:block}
+#s2 .credit{margin-top:.8rem;font-size:.72rem;letter-spacing:.06em;opacity:.55;text-align:center}
+#s1 .s1credit{position:absolute;left:0;right:0;bottom:.9rem;z-index:2;font-size:.7rem;letter-spacing:.05em;opacity:.5;text-align:center;padding:0 1rem}
+#s1 .s1credit a{color:inherit;pointer-events:auto;text-decoration:underline;text-underline-offset:2px}
+#s3 .s3credit{position:absolute;left:0;right:0;bottom:.9rem;z-index:2;font-size:.7rem;letter-spacing:.05em;opacity:.5;text-align:center;padding:0 1rem}
+#s4 .s4credit{position:absolute;left:0;right:0;bottom:.9rem;z-index:2;font-size:.7rem;letter-spacing:.05em;opacity:.5;text-align:center;padding:0 1rem}
 
-.scene-collage.is-playing .collage-land {
-    opacity: 1;
-}
+/* ---------- 3.3 gutenberg ---------- */
+#s3{background:linear-gradient(180deg,#120d09,#241810 45%,#1a120c)}
+#s3 .bignum{left:-3vw;bottom:2%;color:rgba(217,169,63,.06)}
+#s3 .collage{position:relative;height:clamp(420px,62vh,600px)}
+#s3 .collage .c1{position:absolute;left:0;top:0;width:68%;filter:drop-shadow(0 24px 30px rgba(22,17,13,.35))}
+#s3 .collage .c3{position:absolute;left:4%;bottom:2%;width:50%;filter:drop-shadow(0 24px 30px rgba(22,17,13,.35))}
+#s3 .collage .press{position:absolute;right:0;bottom:6%;width:58%;z-index:2}
+#s3 .collage .press img{width:100%;filter:drop-shadow(0 24px 30px rgba(22,17,13,.4))}
+@media(max-width:860px){#s3 .collage{height:clamp(380px,95vw,560px)}}
 
-/* The pieces, back to front: the buildings and siege engines, then the objects. */
-.collage-cathedral {
-    left: 1%;
-    top: 2%;
-    width: 17%;
-    transform: rotate(-2deg);
-    z-index: 1;
-}
+/* ---------- 3.4 spread ---------- */
+#s4{background:linear-gradient(180deg,var(--ink),#2a1c10)}
+#s4{overflow:clip}
+#s4 .fall{position:absolute;top:0;left:0;width:var(--w,60px);z-index:1;pointer-events:none;opacity:var(--o,.8);filter:blur(var(--bl,0px)) drop-shadow(0 12px 18px rgba(0,0,0,.45));animation:compfall var(--d,20s) linear var(--dl,0s) infinite;will-change:transform}
+@keyframes compfall{0%{transform:translate3d(0,-160px,0) rotate(0)}25%{transform:translate3d(var(--sw),26vh,0) rotate(calc(var(--rot)*.25))}50%{transform:translate3d(calc(var(--sw)*-.6),57vh,0) rotate(calc(var(--rot)*.5))}75%{transform:translate3d(var(--sw),88vh,0) rotate(calc(var(--rot)*.75))}100%{transform:translate3d(0,120vh,0) rotate(var(--rot))}}
+@media(prefers-reduced-motion:reduce){#s4 .fall{display:none}}
+#s4 .coin{position:absolute;width:clamp(56px,9vw,110px);filter:drop-shadow(0 20px 30px rgba(0,0,0,.5));z-index:1;opacity:.85}
+#s4 .wrap{min-height:100vh;display:grid;align-content:center;gap:1rem}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1.2rem;margin:1rem 0 3rem}
+.stat{padding:1.6rem 1.2rem;border:1px solid rgba(217,169,63,.4);border-radius:16px;background:rgba(244,236,216,.05);text-align:center}
+.stat b{display:block;font:800 clamp(2.6rem,7vw,4.4rem)/1 var(--en);color:var(--gold)}
+.stat span{font-size:.95rem;opacity:.8}
+#s4 .pick{display:grid;grid-template-columns:auto 1fr;gap:clamp(1.5rem,5vw,3.5rem);align-items:center}
+@media(max-width:640px){#s4 .pick{grid-template-columns:1fr;justify-items:center;text-align:center}#s4 .pick .story p{margin-inline:auto}}
+.sortbox{display:flex;align-items:flex-end;gap:1.4rem;background:none;border:0;cursor:pointer;padding:0}
+.sortbox:focus-visible{outline:2px dashed var(--gold);outline-offset:8px}
+.sort{display:block;width:96px;rotate:-10deg;transition:rotate .5s}
+.sortbox:hover .sort{rotate:-4deg}
+.sort .face{height:96px;display:grid;place-items:center;border-radius:4px 4px 0 0;
+  background:linear-gradient(135deg,#d7d9dc,#8d9196 55%,#5f6368);box-shadow:inset 0 2px 0 rgba(255,255,255,.5)}
+.sort .face span{font:700 4.4rem/1 var(--en);color:#40444a;transform:scaleX(-1);text-shadow:-1px -1px 0 rgba(255,255,255,.6),2px 3px 2px rgba(0,0,0,.35)}
+.sort .shank{height:150px;background:linear-gradient(90deg,#55595e,#9a9ea3 45%,#6c7075);border-radius:0 0 4px 4px;position:relative}
+.sort .shank::before{content:"";position:absolute;left:0;right:0;top:62%;height:6px;background:rgba(0,0,0,.28)}
+.imprint{width:104px;height:120px;display:grid;place-items:center;background:#f4ecd8;border-radius:2px;box-shadow:0 12px 30px rgba(0,0,0,.4);
+  opacity:0;transform:translateY(20px) rotate(4deg);transition:opacity .5s,transform .5s}
+.imprint span{font:700 4.4rem/1 var(--en);color:#1b1410}
+.sortbox[aria-pressed="true"] .imprint{opacity:1;transform:rotate(3deg)}
+.sortbox[aria-pressed="true"] .sort{rotate:0deg}
+.sortcap{display:block;margin-top:.9rem;font-size:.8rem;letter-spacing:.12em;opacity:.7;text-align:center}
 
-.collage-castle {
-    left: 74%;
-    top: 3%;
-    width: 20%;
-    transform: rotate(3deg);
-    z-index: 2;
-}
+/* ---------- smoke ---------- */
+#smoke{min-height:130vh;--s:0;background:linear-gradient(180deg,#2a1c10,#2b2622 40%,#3a3633)}
+#smoke .puff{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(150,145,138,.85),rgba(150,145,138,0) 68%);filter:blur(20px);
+  opacity:calc(var(--s) * .9);animation:puffrise 18s linear infinite;pointer-events:none}
+@keyframes puffrise{from{transform:translate(0,30vh) scale(.7)}to{transform:translate(6vw,-60vh) scale(1.5)}}
+#smoke .wrap{min-height:130vh;display:grid;place-items:center;text-align:center}
+#smoke p{font-size:clamp(1.35rem,3.6vw,2.4rem);line-height:1.5;max-width:44rem;text-shadow:0 4px 30px rgba(0,0,0,.6)}
+#smoke .window{position:absolute;left:50%;top:18%;translate:-50% 0;width:min(46vw,380px);aspect-ratio:3/4;border:10px solid #3a2a1c;border-radius:50% 50% 4px 4px/30% 30% 4px 4px;
+  background:linear-gradient(180deg,rgba(120,110,100,calc(.15 + var(--s) * .5)),rgba(60,55,50,.2));box-shadow:inset 0 0 0 4px #24180f;z-index:1;opacity:.55}
+#smoke .window::before,#smoke .window::after{content:"";position:absolute;background:#3a2a1c}
+#smoke .window::before{left:50%;top:0;bottom:0;width:8px;translate:-50% 0}
+#smoke .window::after{top:52%;left:0;right:0;height:8px}
 
-.collage-trebuchet {
-    left: 50%;
-    top: 1%;
-    width: 17%;
-    transform: rotate(2deg);
-    z-index: 3;
-}
-
-.collage-mangonel {
-    left: 17%;
-    top: 40%;
-    width: 24%;
-    transform: rotate(-3deg);
-    z-index: 4;
-}
-
-.collage-glassnun {
-    left: 33%;
-    top: 4%;
-    width: 13%;
-    transform: rotate(-5deg);
-    z-index: 5;
-}
-
-.collage-astrolabe {
-    left: 62%;
-    top: 33%;
-    width: 12%;
-    transform: rotate(6deg);
-    z-index: 6;
-}
-
-.collage-chess {
-    left: 87%;
-    top: 56%;
-    width: 11%;
-    transform: rotate(-4deg);
-    z-index: 7;
-}
-
-.collage-bell {
-    left: 44%;
-    top: 49%;
-    width: 13%;
-    transform: rotate(3deg);
-    z-index: 8;
-}
-
-.collage-pyx {
-    left: 2%;
-    top: 66%;
-    width: 13%;
-    transform: rotate(-5deg);
-    z-index: 9;
-}
-
-.collage-censer {
-    left: 18%;
-    top: 5%;
-    width: 10%;
-    transform: rotate(7deg);
-    z-index: 10;
-}
-
-.collage-sword {
-    left: 27%;
-    top: 12%;
-    width: 4.5%;
-    transform: rotate(-24deg);
-    z-index: 11;
-}
-
-.collage-helmet {
-    left: 45%;
-    top: 21%;
-    width: 9%;
-    transform: rotate(-6deg);
-    z-index: 12;
-}
-
-.collage-crozier {
-    left: 88%;
-    top: 5%;
-    width: 9%;
-    transform: rotate(8deg);
-    z-index: 13;
-}
-
-.collage-chalice {
-    left: 31%;
-    top: 52%;
-    width: 9%;
-    transform: rotate(-3deg);
-    z-index: 14;
-}
-
-.collage-ewer {
-    left: 74%;
-    top: 57%;
-    width: 8%;
-    transform: rotate(5deg);
-    z-index: 15;
-}
-
-.collage-aquamanile {
-    left: 57%;
-    top: 58%;
-    width: 15%;
-    transform: rotate(-2deg);
-    z-index: 16;
-}
-
-.collage-crossbow {
-    left: 33%;
-    top: 82%;
-    width: 22%;
-    transform: rotate(-6deg);
-    z-index: 17;
-}
-
-.collage-key {
-    left: 80%;
-    top: 86%;
-    width: 13%;
-    transform: rotate(12deg);
-    z-index: 18;
-}
-
-/* The era's name on a strip of black paper torn at both ends. */
-.collage-title {
-    left: 5%;
-    top: 39%;
-    transform: rotate(-2.5deg);
-    z-index: 50;
-    filter: drop-shadow(0 0.3cqw 0.5cqw rgba(30, 15, 5, 0.5));
-}
-
-.collage-strip {
-    background: #1d1813;
-    padding: 0.9cqw 3.4cqw 1.3cqw;
-    clip-path: polygon(0.5% 0%, -0.1% 10%, 1.6% 20%, 1.8% 30%, 1.6% 40%, 1.1% 50%, 0% 60%, 1% 70%, 0.3% 80%, 0.2% 90%, 0.8% 100%,
-        97.7% 100%, 97.9% 90%, 97.1% 80%, 97.6% 70%, 99.2% 60%, 98.7% 50%, 98.5% 40%, 98.2% 30%, 96.5% 20%, 95.4% 10%, 96.6% 0%);
-    transform-origin: 50% 100%;
-}
-
-.scene-title-main {
-    font-family: var(--font-heading);
-    font-size: 5.6cqw;
-    line-height: 1.15;
-    color: #f3e6cc;
-    margin: 0;
-    white-space: nowrap;
-}
-
-/* The dust a piece throws up where it lands (made and removed by js/chapter3.js). */
-.collage-dust {
-    position: absolute;
-    width: 10cqw;
-    height: 3cqw;
-    margin: -1.5cqw 0 0 -5cqw;
-    border-radius: 50%;
-    z-index: 60;
-    pointer-events: none;
-    background: radial-gradient(closest-side, rgba(235, 220, 190, 0.85), rgba(220, 200, 165, 0.4) 60%, transparent);
-}
-
-/* ===================== Chapter 3 - The scriptorium ===================== */
-.scene-scriptorium {
-    position: relative;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    align-items: center;
-    gap: 5vw;
-    height: 100dvh;
-    padding: var(--nav-height) max(8vw, 124px) 2dvh 6vw;
-    overflow: hidden;
-    color: #2a1d14;
-    background: radial-gradient(ellipse at 50% 45%, #f5e9ce, #e2cea2 65%, #c2a676);
-}
-
-/* Keep the painting's proportions. The quill's tip hangs over Ezra's hand at 40% / 57.5%. */
-.scriptorium-leaf {
-    position: relative;
-    grid-column: 2;
-    grid-row: 1;
-    justify-self: center;
-    width: min(100%, 60dvh, calc((100dvh - var(--nav-height) - 4dvh) * 1475 / 2052));
-    aspect-ratio: 1475 / 2052;
-}
-
-.scriptorium-svg {
-    display: block;
-    width: 100%;
-    height: 100%;
-}
-
-.scriptorium-quill {
-    left: 40%;
-    top: 32.5%;
-    width: min(72%, 30dvh);
-    transform: translateY(-100%);
-    transform-origin: 0 100%;
-    opacity: 0;
-    z-index: 3;
-    pointer-events: none;
-    filter: drop-shadow(0.3rem 0.55rem 0.45rem #4d2e1359);
-}
-
-.scriptorium-copy {
-    grid-column: 1;
-    grid-row: 1;
-    max-width: 37rem;
-    min-width: 0;
-    font-family: var(--font-body);
-    opacity: 0;
-    visibility: hidden;
-    transition: opacity 500ms ease;
-}
-
-.scene-scriptorium.is-ready .scriptorium-copy {
-    opacity: 1;
-    visibility: visible;
-}
-
-.scriptorium-copy :where(p, span) {
-    font-weight: 400;
-}
-
-.scriptorium-dateline {
-    margin-bottom: 0.85em;
-    color: #704520;
-    font-size: clamp(0.82rem, 1.05vw, 1.18rem);
-}
-
-.scriptorium-body {
-    font-size: clamp(1rem, 1.22vw, 1.5rem);
-    line-height: 1.6;
-}
-
-.scriptorium-hotspot {
-    display: inline;
-    border: 0;
-    background: none;
-    color: #952f18;
-    font: inherit;
-    line-height: 1;
-    text-decoration: underline dotted;
-    text-underline-offset: 0.22em;
-    cursor: pointer;
-}
-
-.scriptorium-card {
-    display: flex;
-    align-items: flex-start;
-    gap: clamp(0.65rem, 1.2vw, 1.2rem);
-    margin-top: clamp(0.6rem, 2dvh, 1.25rem);
-    padding: clamp(0.75rem, 1.4vw, 1.35rem);
-    background: #f6ebd2;
-    box-shadow: 0 0.35rem 1.25rem #4d2e1340;
-    font-size: clamp(0.8rem, 0.94vw, 1.1rem);
-    line-height: 1.45;
-    opacity: 0;
-    visibility: hidden;
-    translate: 0 0.55rem;
-    transition: opacity 240ms ease, translate 240ms ease;
-}
-
-.scene-scriptorium.is-card-open .scriptorium-card {
-    opacity: 1;
-    visibility: visible;
-    translate: none;
-}
-
-.scriptorium-card-img {
-    width: clamp(3.1rem, 22%, 7rem);
-    height: auto;
-    box-shadow: 0 0.15rem 0.4rem #4d2e1340;
-}
-
-.scriptorium-card-name {
-    font-size: 1.15em;
-    font-weight: 700;
-}
-
-.scriptorium-card-years {
-    margin: 0.3em 0 0.5em;
-    color: #704520;
-}
-
-.scriptorium-hint {
-    margin-top: 0.75rem;
-    color: #704520;
-    font-size: clamp(0.74rem, 0.9vw, 0.95rem);
-}
-
-.scene-scriptorium.is-ready { cursor: crosshair; }
-.scene-scriptorium.is-ready .scriptorium-leaf { cursor: pointer; }
-.scriptorium-text, .scriptorium-card { cursor: auto; }
-
-.scriptorium-drop,
-.scriptorium-fleck,
-.scriptorium-blot {
-    position: absolute;
-    translate: -50% -50%;
-    z-index: 2;
-    pointer-events: none;
-}
-
-.scriptorium-drop {
-    width: clamp(7px, 0.9vw, 16px);
-    aspect-ratio: 1;
-    border-radius: 50% 50% 46% 46%;
-    background: radial-gradient(circle at 35% 30%, #60402d, #160a06 62%);
-}
-
-.scriptorium-fleck {
-    border-radius: 50%;
-    background: #160a06;
-}
-
-.scriptorium-blot {
-    width: clamp(1.5rem, 4vw, 4.25rem);
-    aspect-ratio: 1.2;
-    border-radius: 46% 54% 42% 58%;
-    background: radial-gradient(ellipse, #22110b 24%, #392017b3 53%, transparent 72%);
-}
-
-/* On compact screens the label can cover part of the artwork, leaving the story and its trigger readable. */
-@media (max-width: 720px), (max-height: 610px) {
-    .scriptorium-card {
-        position: absolute;
-        z-index: 4;
-        top: var(--nav-height);
-        right: max(8vw, 124px);
-        width: min(36vw, 25rem);
-        margin: 0;
-    }
-}
-
-@media (max-width: 720px) and (orientation: portrait) {
-    .scene-scriptorium {
-        grid-template-columns: minmax(0, 1fr);
-        grid-template-rows: minmax(0, 1fr) auto;
-        gap: clamp(0.5rem, 2dvh, 1rem);
-        padding: calc(var(--nav-height) + 2px) clamp(1rem, 5vw, 2rem) clamp(0.75rem, 2dvh, 1.2rem);
-    }
-
-    .scriptorium-leaf {
-        grid-column: 1;
-        width: auto;
-        height: min(100%, 49dvh, 119vw);
-        max-width: 100%;
-    }
-
-    .scriptorium-quill { width: min(74%, 20dvh); }
-    .scriptorium-copy { grid-row: 2; }
-    .scriptorium-body { font-size: clamp(0.88rem, 3.9vw, 1.04rem); }
-    .scriptorium-dateline { margin-bottom: 0.4em; }
-    .scriptorium-hint { margin-top: 0.45rem; }
-
-    .scriptorium-card {
-        top: calc(var(--nav-height) + 3.25rem);
-        left: 5vw;
-        right: 5vw;
-        width: auto;
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .scriptorium-copy, .scriptorium-card { transition: none; }
-    .scriptorium-hint { display: none; }
-    .scene-scriptorium.is-ready, .scene-scriptorium.is-ready .scriptorium-leaf { cursor: auto; }
+@media (prefers-reduced-motion:reduce){
+  .bgl{translate:none!important}
+  html{scroll-behavior:auto}
+  .rv{opacity:1;filter:none;transform:none;transition:none}
+  .depth,.pframe{scale:none!important;rotate:none!important;opacity:1!important;translate:none!important}
+  .scrollhint,#s1 .glow,#s2 .stars i,#s2 .cloud,#smoke .puff,.obj .ring::after{animation:none}
 }
