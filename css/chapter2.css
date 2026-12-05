@@ -820,52 +820,123 @@ body.chapter2-page {
     background-color: #0d0f11; /* ✏️ dark theme (was #FAF0E6); the ground gradient is in "Dark engraved theme" */
 }
 
-.scene6-text {
+/* ✏️ 2026-12-02 redo, the user's picks from output/ch2-s6/s6-mock.html: layout 2 (the Lepsius copy framed on
+   the right, like the stele on page 8), effects A (the jar pours), B (the rope goes taut, the sledge slides),
+   the ring on the man pouring in the copy, and E (the first scroll plays it, js/chapter2.js); no sand under the
+   sledge, so it stands on the dark like the chapter's other things. The mock's numbers: sledge 46 x 0.8 vw,
+   13dvh up from the bottom, jar 25% of the sledge, the copy 45 x 0.96 vw wide. */
+.scene-6 {
+    --s6-sledge: 36.8vw; /* ✏️ the sledge's width */
+    --s6-rig-y: 13dvh;   /* ✏️ how high the sledge stands above the bottom */
+    --s6-jar: 25;        /* ✏️ the jar's height, % of the sledge's width */
+}
+
+/* the heading and the text: one column on the left, its left edge the sledge's and its caption's */
+.scene6-col {
     position: absolute;
-    top: 15%;
-    left: 5%;
-    width: 38vw;
+    left: 7vw;
+    top: 12dvh;
+    width: 33vw;
+    z-index: 10;
+}
+
+.scene6-title {
+    margin: 0 0 2.4dvh;
+    font-family: var(--font-heading);
+    font-size: 4rem;
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--c2-title); /* ✏️ colour set once at body.chapter2-page */
+}
+
+.scene6-text {
     font-family: var(--font-body);
     font-size: 1.35rem;
     font-weight: 700;
     line-height: 1.5;
     color: var(--c2-body); /* ✏️ colour set once at body.chapter2-page */
     margin: 0;
-    z-index: 10;
-    transition: opacity 0.6s ease;
 }
 
-.layer-sphinx-photo {
+/* everything else; js/chapter2.js measures the water and the rope in this box */
+.scene6-stage {
     position: absolute;
-    top: 5%;
-    right: -99px;
-    width: 76vw;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+}
+
+/* Lepsius's copy (1849), framed. The real wall was destroyed in 1890. */
+.scene6-plate {
+    position: absolute;
+    right: 7.5vw; /* clear of the year ribbon */
+    top: 12dvh;
+    width: 43.2vw; /* ✏️ */
+    margin: 0;
+    padding: 0.9vw;
+    border: 1px solid rgba(255, 204, 51, 0.45);
+    background: #0a0b0d;
+    box-shadow: 0 1.4vw 3vw rgba(0, 0, 0, 0.6);
+}
+
+.scene6-plate-box {
+    position: relative;
+    aspect-ratio: 2400 / 1129;
+    box-shadow: 0 1.2vw 2.6vw rgba(0, 0, 0, 0.6);
+}
+
+.scene6-plate-box img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.scene6-plate-cap,
+.scene6-sledge-cap {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: 0.85rem;
+    line-height: 1.55;
+    color: var(--c2-quote-by); /* ✏️ colour set once at body.chapter2-page */
+}
+
+.scene6-plate-cap {
+    margin-top: 0.5rem;
+    text-align: center;
+}
+
+/* the ring on the man pouring water in the copy (34.9%, 58.7% of it) */
+.scene6-ring {
+    position: absolute;
+    left: 34.9%;
+    top: 58.7%;
+    width: 7%;
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    border: 2px solid var(--c2-accent);
+    border-radius: 50%;
+    box-shadow: 0 0 10px rgba(185, 71, 58, 0.45), inset 0 0 8px rgba(185, 71, 58, 0.25);
+    opacity: 0;
+    scale: 1.6;
+}
+
+/* the sledge, its jar and rope; the rig slides as one */
+.scene6-rig {
+    position: absolute;
+    left: 7vw;
+    bottom: var(--s6-rig-y);
+    width: var(--s6-sledge);
+    aspect-ratio: 912 / 337;
+}
+
+.scene6-sledge {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
     z-index: 1;
-}
-
-.layer-orator-statue {
-    position: absolute;
-    bottom: 1px;
-    right: 0%;
-    height: 78dvh;
-    z-index: 2;
-}
-
-.layer-orator-arm {
-    position: absolute;
-    bottom: 1px;
-    right: 0%;
-    height: 78dvh;
-    z-index: 3;
-    transform-origin: 80% 20%;
-}
-
-.layer-sledge {
-    position: absolute;
-    top: 28%;
-    left: 17%;
-    width: 46vw;
-    z-index: 2;
+    filter: drop-shadow(0 1.2vw 1.2vw rgba(0, 0, 0, 0.55));
     transition: filter 0.3s ease;
 }
 
@@ -873,20 +944,169 @@ body.chapter2-page {
     position: absolute;
     z-index: 5;
     cursor: pointer;
+    pointer-events: auto;
 }
 
 #hitbox-sledge {
-    top: calc(28% + 6.2vw);
-    left: calc(17% + 7.8vw);
-    width: 31.2vw;
-    height: 12.9vw;
+    left: 0;
+    top: 42%;
+    width: 78%;
+    height: 58%;
 }
 
-#hitbox-sledge:hover~.layer-sledge {
-    filter: drop-shadow(0 0 12px rgba(255, 220, 120, 0.9)) drop-shadow(0 0 30px rgba(255, 180, 40, 0.6));
+#hitbox-sledge:hover ~ .scene6-sledge {
+    filter: drop-shadow(0 0 12px rgba(255, 220, 120, 0.8)) drop-shadow(0 1.2vw 1.2vw rgba(0, 0, 0, 0.55));
 }
 
-/* Wooden sledge popup */
+/* the jar stands on the front crossbar; it tips forward round its bottom-front corner. A click plays it again. */
+.scene6-jar-wrap {
+    position: absolute;
+    width: calc(var(--s6-jar) * 0.608%);
+    left: calc(69% - var(--s6-jar) * 0.608%);
+    bottom: 47%;
+    z-index: 3;
+    transform-origin: 100% 100%;
+    pointer-events: auto;
+    cursor: pointer;
+}
+
+.scene6-jar {
+    display: block;
+    width: 100%;
+    filter: drop-shadow(0 0.4vw 0.5vw rgba(0, 0, 0, 0.6));
+}
+
+.scene6-mouth {
+    position: absolute;
+    left: 50%;
+    top: 1%;
+    width: 2px;
+    height: 2px;
+}
+
+/* The rope: lashed round the near runner's upturned tip, slack on the ground until the haulers pull. js/chapter2.js
+   draws it as a chain of short pieces of the real rope picture (so it can droop and wiggle) and its shadow. No
+   z-index on the box, so its parts sit among the sledge's own layers: the shadow and the line under the sledge
+   (the line starts hidden behind the tip), the lashing over it. */
+.scene6-rope {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 0;
+    height: 0;
+}
+
+.scene6-rope-shadow {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1px;
+    height: 1px;
+    overflow: visible;
+    z-index: 0;
+    filter: blur(1.3px);
+}
+
+.scene6-rope-shadow line {
+    stroke: #000;
+    stroke-linecap: round;
+}
+
+.scene6-rope-line,
+.scene6-rope-lash {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 0;
+}
+
+.scene6-rope-lash {
+    z-index: 2;
+}
+
+.scene6-rope-line i,
+.scene6-rope-lash i {
+    position: absolute;
+    left: 0;
+    top: 0;
+    display: block;
+    background: url('../assets/img/chapter2/rope_tile_middle_kingdom.webp') 0 0 / auto 100% repeat-x;
+    transform-origin: 0 50%;
+}
+
+/* each turn of the lashing fades at both ends, where it goes round the back of the runner */
+.scene6-rope-lash i {
+    transform-origin: 50% 50%;
+    filter: brightness(0.8) drop-shadow(0 1px 1px rgba(0, 0, 0, 0.7));
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 20%, #000 80%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 20%, #000 80%, transparent);
+}
+
+/* where the water lands: with no sand under it, a faint glint of water (a dark stain would read as a glow) */
+.scene6-wet {
+    position: absolute;
+    translate: -50% -50%;
+    border-radius: 50%;
+    background: radial-gradient(ellipse 48% 38% at 46% 45%, rgba(190, 220, 240, 0.16), rgba(190, 220, 240, 0.05) 55%, transparent 72%);
+    opacity: 0;
+    scale: 0.3 0.3;
+}
+
+.scene6-water {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    filter: drop-shadow(0 0 3px rgba(160, 210, 240, 0.55));
+}
+
+.scene6-stream {
+    fill: none;
+    stroke: rgba(200, 228, 242, 0.85);
+    stroke-width: 3;
+    stroke-linecap: round;
+}
+
+.scene6-stream-flow {
+    opacity: 0;
+    fill: none;
+    stroke: rgba(255, 255, 255, 0.75);
+    stroke-width: 1.4;
+    stroke-linecap: round;
+    stroke-dasharray: 5 16;
+}
+
+.scene6-drop {
+    fill: rgba(210, 234, 246, 0.9);
+}
+
+.scene6-splash {
+    fill: none;
+    stroke: rgba(210, 234, 246, 0.7);
+    stroke-width: 1.4;
+}
+
+/* dust as the sledge moves */
+.scene6-puff {
+    position: absolute;
+    width: 2.2vw;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(196, 156, 104, 0.55), rgba(196, 156, 104, 0) 70%);
+    translate: -50% -50%;
+}
+
+/* just under the sledge */
+.scene6-sledge-cap {
+    position: absolute;
+    left: 7vw;
+    top: calc(100dvh - var(--s6-rig-y) + 4.5dvh);
+    width: 40vw;
+}
+
+/* The Djehutihotep popup: js/chapter2.js puts it beside the sledge with a tail pointing at it (data-side), or
+   above the sledge where there's no room on the right (phones) */
 .scene6-popup {
     position: absolute;
     width: 30vw;
@@ -914,7 +1134,7 @@ body.chapter2-page {
 }
 
 #popup-sledge {
-    top: 26%;
+    top: 26%; /* fallbacks; js/chapter2.js sets left and top when it opens */
     right: 14%;
     transform: translateY(15px);
 }
@@ -923,43 +1143,63 @@ body.chapter2-page {
     transform: translateY(0);
 }
 
-.layer-vase {
+#popup-sledge::before {
+    content: '';
     position: absolute;
-    bottom: 5%;
-    left: 5%;
-    width: 12vw;
-    z-index: 3;
+    background: rgba(20, 10, 0, 0.82);
 }
 
-.layer-liver {
-    position: absolute;
-    width: 12vw;
-    z-index: 4;
+#popup-sledge[data-side="right"]::before {
+    left: -11px;
+    bottom: 18px;
+    width: 11px;
+    height: 18px;
+    clip-path: polygon(100% 0, 0 50%, 100% 100%);
 }
 
-.layer-liver-1 {
-    bottom: 7%;
-    left: 12%;
+#popup-sledge[data-side="above"]::before {
+    bottom: -11px;
+    left: 36px;
+    width: 18px;
+    height: 11px;
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
 }
 
-.layer-liver-2 {
-    bottom: 12%;
-    left: 13%;
-    width: 11vw;
-    transform-origin: center;
-    z-index: 3;
-    animation: scene6-liver-sway 3s ease-in-out infinite;
-}
-
-@keyframes scene6-liver-sway {
-
-    0%,
-    100% {
-        transform: rotate(-90deg);
+/* phones: the text spans the width on top, the copy under it, the sledge at the bottom */
+@media (max-width: 700px) {
+    .scene-6 {
+        --s6-sledge: 68vw;
+        --s6-rig-y: 7dvh;
     }
 
-    50% {
-        transform: rotate(-75deg);
+    .scene6-col {
+        left: 6vw;
+        top: 9dvh;
+        width: 86vw;
+    }
+
+    .scene6-title {
+        margin-bottom: 1.4dvh;
+        font-size: 2.4rem;
+    }
+
+    .scene6-text {
+        font-size: 1.1rem;
+    }
+
+    .scene6-plate {
+        left: 3vw;
+        right: auto;
+        top: 42dvh;
+        width: 94vw;
+    }
+
+    .scene6-rig {
+        left: 6vw;
+    }
+
+    .scene6-sledge-cap {
+        display: none;
     }
 }
 
@@ -1888,8 +2128,7 @@ Audio Toggle (Chapter 2)
 }
 
 /* Fallback only: used if the navbar isn't present, so the button never disappears.
-   Bottom-RIGHT because Chapter 2's bottom-left is occupied by .layer-vase /
-   .layer-liver-2 (Scene 6). */
+   Bottom-RIGHT because Chapter 2's bottom-left is occupied by Scene 6's sledge. */
 .audio-toggle-floating {
     position: fixed;
     right: 5%;
@@ -2101,10 +2340,6 @@ Audio Toggle (Chapter 2)
 .scene-11 .scene-quote { top: 11%; left: 50%; transform: translateX(-50%); width: min(62vw, 900px); text-align: center; }
 .scene-11 .scene-quote-by { text-align: center; }
 .scene-11 .scene11-text { top: 74%; }
-
-/* --- Scene 6: the vase and the liver tipped against each other (they tip as they arrive) --- */
-.scene-6.is-arriving .layer-vase { rotate: -9deg; }
-.scene-6.is-arriving .layer-liver-2 { rotate: 14deg; }
 
 /* --- Scene 2: the step pyramid builds itself with the scroll (a scrub in js/chapter2.js) --- */
 .scene2-pyramid {

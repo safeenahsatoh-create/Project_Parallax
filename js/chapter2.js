@@ -336,49 +336,27 @@ document.addEventListener('DOMContentLoaded', async () => {
         // omitted = never fades out. A bed's volume is the max across its ranges.
         layers: [
             {
-                // Measured lead-in 745ms. 71.4s long.
+                // ✏️ 2026-12-05: every bed file in this chapter is now a seamless loop (its
+                // silent head and faded tail cut off, the tail crossfaded into the head; see
+                // README.txt), so no bed needs startAt/loopEnd any more and all loop natively.
                 id: 'mWonder',
                 src: audioSrc('mWonder'),
                 volume: 0.40,
-                startAt: 0.72,
                 ranges: [{ out: [2.40, 2.95] }]
             },
             {
-                // Measured lead-in 2694ms -- the worst of the set. Untrimmed this bed would
-                // go silent for 2.7s every 65s, right through the Imhotep scenes. Its last
-                // 1.7s is a fade-out, cut too so the cycle joins at a matched level.
                 id: 'mEgypt',
                 src: audioSrc('mEgypt'),
                 volume: 0.38,
-                startAt: 2.66,
-                loopEnd: 63.65,
                 ranges: [{ in: [2.40, 2.95], out: [5.40, 5.90] }]
             },
             {
-                // Measured lead-in 26ms, so no startAt: the track opens on its first frame.
-                // It runs at a flat level to 36.5s, then fades for its last 4s into 3s of
-                // silence, so loopEnd cuts the cycle before the fade starts. 36.50 was
-                // picked over the later candidates by matching levels across the loop
-                // point: the seam there is +1.5dB, where 41.10 (the last frame still within
-                // 6dB of the body's typical level, which is how the audit script suggests a
-                // loopEnd) reads -12.0dB and dips audibly every cycle.
-                //
-                // NOTE: audio-audit.js reports this file as "45086ms of silence at the
-                // head" and suggests startAt 45.06. That is an artefact, not a property of
-                // the file -- its last 27 frames all carry an identical global_gain of 210,
-                // which is the parser reading past the audio data. The script only drops 3
-                // trailing frames, so that value becomes the file's apparent peak and every
-                // real frame then sits more than 12dB under it. Real peak is 170.
                 id: 'mChaos',
                 src: audioSrc('mChaos'),
                 volume: 0.40,
-                loopEnd: 36.50,
                 ranges: [{ in: [5.40, 5.90], out: [6.40, 6.90] }]
             },
             {
-                // TEMPORARY trim: inherited from mWonder, whose file this currently borrows
-                // (lead-in 745ms). Drop it when a real mLaw arrives.
-                //
                 // The fade-out starts before Scene 10, so the music is already coming down
                 // by the time that scene lands. It used to be [9.05, 9.60], which sits
                 // entirely inside the one boundary the position JUMPS across -- so it
@@ -400,7 +378,6 @@ document.addEventListener('DOMContentLoaded', async () => {
                 id: 'mLaw',
                 src: audioSrc('mLaw'),
                 volume: 0.36,
-                startAt: 0.72,
                 ranges: [{ in: [6.40, 6.90], out: [8.80, 9.70] }]
             },
             {
@@ -450,12 +427,9 @@ document.addEventListener('DOMContentLoaded', async () => {
                 ranges: [{ in: [8.50, 9.00], out: [9.05, 9.50] }]
             },
             {
-                // Measured lead-in 1337ms, and a 1.8s fade-out at the tail.
                 id: 'aRuin',
                 src: audioSrc('aRuin'),
                 volume: 0.26,
-                startAt: 1.30,
-                loopEnd: 21.67,
                 ranges: [{ in: [9.05, 9.60] }]
             }
         ],
@@ -1126,8 +1100,8 @@ document.addEventListener('DOMContentLoaded', async () => {
             [4, '.scene4-portrait-wrap', 0.55], [4, '.layer-sphinx', 1],
             [5, '.layer-pendant-1', 0.35], [5, '.layer-pendant-2', 0.45], [5, '.layer-pharaoh-left-1', 0.75], [5, '.layer-pharaoh-left-2', 0.75],
             [5, '.layer-rock-pile', 1], [5, '.layer-pharaoh-right-1', 0.75], [5, '.layer-pharaoh-right-2', 0.75],
-            [6, '.layer-orator-statue', 0.8], [6, '.layer-orator-arm', 0.8], [6, '.layer-sledge', 0.6],
-            [6, '.layer-vase', 1], [6, '.layer-liver-1', 1], [6, '.layer-liver-2', 1],
+            // ✏️ 2026-12-02: only the framed copy drifts on page 6; the sledge, its water and rope stay put, as in the mock
+            [6, '.scene6-plate', 0.35],
             [7, '.layer-king-scribe-wrap', 0.55], [7, '.layer-worshippers-wrap', 0.9],
             [8, '.scene8-tablet-wrap', 0.7], [8, '.scene8-tablet-wrap-2', 0.7], [8, '.scene8-portrait-wrap', 0.35],
             [8, '.scene8-bronze-wrap', 0.8],
@@ -1181,7 +1155,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         const scene4FeatherEl = document.querySelector('.layer-feather');
         const nemesLeftEl = document.querySelector('.layer-pharaoh-left-2');
         const nemesRightEl = document.querySelector('.layer-pharaoh-right-2');
-        const scene6ArmEl = document.querySelector('.layer-orator-arm');
         const scene6HitboxSledgeEl = document.getElementById('hitbox-sledge');
         const scene6PopupSledgeEl = document.getElementById('popup-sledge');
 
@@ -1203,12 +1176,9 @@ document.addEventListener('DOMContentLoaded', async () => {
         const arrived = new Array(SCENE_COUNT).fill(false); // its arrival has played (it plays once)
         const ready = new Array(SCENE_COUNT).fill(false);   // ...and finished, so its beat may start
         arrived[0] = true;
-        setTimeout(() => { ready[0] = true; }, ARRIVAL_MS[0]);
-
-        // js/debug-overlay.js is a dev aid; the page must still run with its script tag removed.
-        function debug(label, current, max) {
-            if (typeof window.updateScrollDebug === 'function') window.updateScrollDebug(label, current, max);
-        }
+        // ✏️ 2026-11-28: arriving through the hand-over from Chapter 1, Scene 1's CSS arrival is paused under the cover
+        // (html.nx-holding, css/next-chapter.css), so its clock starts when the cover has gone (js/next-chapter.js).
+        NextChapter.ready.then(() => setTimeout(() => { ready[0] = true; }, ARRIVAL_MS[0]));
 
         /* ===================== Tweens ===================== */
         const ease = {
@@ -1427,7 +1397,6 @@ document.addEventListener('DOMContentLoaded', async () => {
             TimelineNav.setYear(2, SCENE3_SLIDE_YEARS[scene3SlideIndex]);
             // ✏️ El Castillo slides in over Giza (css/chapter2.css, .scene3-figures.scene3-show-2)
             scene3FiguresEl.classList.toggle('scene3-show-2', scene3SlideIndex === 1);
-            debug('scene3-beat', scene3SlideIndex, 1);
             setTimeout(() => { subTransitioning = false; }, SUB_TRANSITION_MS);
         }
 
@@ -1510,7 +1479,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         let scene4FeatherPath = null;
 
         function applyScene4Feather(t) {
-            debug('scene4-feather', t, 1);
             const wordEls = Array.from(scene4BodyEl.querySelectorAll('.scene4-word'));
             if (t <= 0) {
                 scene4FeatherEl.style.left = ''; // back to its decorative CSS rest spot by the title
@@ -1545,7 +1513,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         const NEMES_SLIDE_VW = 30; // clears the viewport from their rest positions (left 5%, right 10%)
 
         function applyScene5PharaohSlide(t) {
-            debug('scene5-beat', t, 1);
             const offsetVw = (1 - t) * NEMES_SLIDE_VW;
             nemesLeftEl.style.transform = `translateX(-${offsetVw}vw)`;
             nemesRightEl.style.transform = `scaleX(-1) translateX(-${offsetVw}vw)`; // the CSS mirror, which an inline transform replaces
@@ -1554,19 +1521,503 @@ document.addEventListener('DOMContentLoaded', async () => {
         const nemesTween = makeTween(applyScene5PharaohSlide);
         nemesTween.set(0);
 
-        /* ===================== Scene 6: the orator waves as the page arrives ===================== */
-        const ARM_WAVE_FREQ = 3; // full waves over the run
-        const ARM_WAVE_AMPLITUDE_DEG = 18;
+        /* ===================== Scene 6: water on the ground, and the sledge slides ===================== */
+        // ✏️ 2026-12-02, the user's picks from output/ch2-s6/s6-mock.html: layout 2, effects A (the jar pours), B (the
+        // rope goes taut and the sledge slides), the ring, and E (the first scroll plays it: beats[5]); no sand.
+        // Lepsius's copy of the Djehutihotep wall shows a man pouring water in front of the colossus's sledge; the
+        // page then does the same with the real things (a sledge, a jar and a rope of the period, all Met). The ring
+        // comes up on the man in the copy as the page arrives; the first scroll tips the jar, takes up the rope and
+        // slides the sledge, and scrolling back plays it back. A click on the jar plays it again; a click on the
+        // sledge opens the Djehutihotep popup beside it. Reduced motion shows it already played.
+        const scene6El = sceneEls[5];
+        const scene6StageEl = scene6El.querySelector('.scene6-stage');
+        const scene6PlateEl = scene6El.querySelector('.scene6-plate');
+        const scene6RingEl = scene6El.querySelector('.scene6-ring');
+        const scene6RigEl = scene6El.querySelector('.scene6-rig');
+        const scene6JarEl = scene6El.querySelector('.scene6-jar-wrap');
+        const scene6MouthEl = scene6El.querySelector('.scene6-mouth');
+        const scene6WetEl = scene6El.querySelector('.scene6-wet');
+        const scene6WaterEl = scene6El.querySelector('.scene6-water');
+        const scene6StreamEl = scene6El.querySelector('.scene6-stream');
+        const scene6FlowEl = scene6El.querySelector('.scene6-stream-flow');
+        const scene6SplashesEl = scene6El.querySelector('.scene6-splashes');
+        const scene6RopeLineEl = scene6El.querySelector('.scene6-rope-line');
+        const scene6RopeShadowEl = scene6El.querySelector('.scene6-rope-shadow');
+        const scene6LashEls = Array.from(scene6El.querySelectorAll('.scene6-rope-lash i'));
+        const scene6Still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const SCENE6_TILT_DEG = 78;          // how far the jar tips
+        const SCENE6_SLIDE_VW = 8;           // how far the sledge slides
+        const SCENE6_RING_AFTER_MS = 2100;   // the ring comes up once the copy is in
+        const SCENE6_PLAY_MS = 8200;         // the whole play: ring 1200, jar 4000, rope and slide 2800, a rest
+        const SCENE6_BACK_MS = 900;          // scrolling back: the sledge slides back this long
 
-        function applyScene6Arm(t) {
-            scene6ArmEl.style.transform = `rotate(${Math.sin(t * ARM_WAVE_FREQ * Math.PI * 2) * ARM_WAVE_AMPLITUDE_DEG}deg)`;
+        let scene6Step = 0;         // the beat: 0 before the play, 1 once it has played (or is playing)
+        let scene6Token = 0;        // bumping it drops a play's steps still to come
+        let scene6Anims = [];
+        let scene6Timers = [];
+        let scene6BusyUntil = 0;
+        let scene6Pouring = false;
+        let scene6RingShown = false;
+        let scene6ArrivedAt = 0;
+
+        function scene6At(ms, fn) {
+            const token = scene6Token;
+            scene6Timers.push(setTimeout(() => { if (token === scene6Token) fn(); }, ms));
         }
-        const armTween = makeTween(applyScene6Arm);
+
+        function scene6Anim(el, keyframes, opts) {
+            const a = el.animate(keyframes, Object.assign({ fill: 'forwards' }, opts));
+            scene6Anims.push(a);
+            return a;
+        }
+
+        // Where the water falls and lands, in px of the stage. The jar is measured tipped, where it pours from.
+        function measureScene6() {
+            const sr = scene6StageEl.getBoundingClientRect();
+            if (!sr.width) return null;
+            const keep = scene6JarEl.style.transform;
+            scene6JarEl.style.transform = `rotate(${SCENE6_TILT_DEG}deg)`;
+            const m = scene6MouthEl.getBoundingClientRect();
+            scene6JarEl.style.transform = keep;
+            const rr = scene6RigEl.getBoundingClientRect();
+            const mx = m.left + 1 - sr.left;
+            const my = m.top + 1 - sr.top;
+            const gx = mx + rr.width * 0.02;
+            const gy = rr.top - sr.top + rr.height * 0.9;
+            scene6WaterEl.setAttribute('viewBox', `0 0 ${sr.width} ${sr.height}`);
+            const d = `M ${mx} ${my} Q ${mx + rr.width * 0.03} ${my + (gy - my) * 0.25} ${gx} ${gy}`;
+            scene6StreamEl.setAttribute('d', d);
+            scene6FlowEl.setAttribute('d', d);
+            const len = scene6StreamEl.getTotalLength();
+            scene6StreamEl.style.strokeDasharray = `${len} ${len}`;
+            if (!scene6Pouring) scene6StreamEl.style.strokeDashoffset = `${len}`;
+            Object.assign(scene6WetEl.style, {
+                left: `${gx + rr.width * 0.04}px`, top: `${gy}px`,
+                width: `${rr.width * 0.52}px`, height: `${rr.width * 0.13}px`,
+            });
+            layoutScene6Rope();
+            return { rr, gx, gy, len };
+        }
+
+        // The popup opens beside the sledge, its tail on the front of the far runner; if there's no room on the
+        // right (phones), above the sledge with the tail pointing down at it.
+        function placeScene6Popup() {
+            const sr = scene6El.getBoundingClientRect();
+            const rr = scene6RigEl.getBoundingClientRect();
+            const vw = sr.width / 100;
+            const gap = 1.4 * vw;
+            const ribbon = 7.5 * vw; // the year ribbon's strip
+            const pw = scene6PopupSledgeEl.offsetWidth;
+            const ph = scene6PopupSledgeEl.offsetHeight;
+            const rx = rr.right - sr.left;
+            const ry = rr.top - sr.top;
+            let left;
+            let top;
+            let side;
+            if (rx + gap + pw <= sr.width - ribbon) {
+                side = 'right';
+                left = rx + gap;
+                top = ry + rr.height * 0.55 + 34 - ph; // the tail (26px up from the bottom) meets the runner's tip
+                // not over the copy's caption on a short window
+                const pl = scene6PlateEl.getBoundingClientRect();
+                if (left < pl.right - sr.left && left + pw > pl.left - sr.left) top = Math.max(top, pl.bottom - sr.top + vw);
+            } else {
+                side = 'above';
+                left = Math.min(Math.max(4 * vw, rr.left - sr.left + rr.width * 0.25), sr.width - pw - 4 * vw);
+                top = ry - ph - gap;
+            }
+            Object.assign(scene6PopupSledgeEl.style, { left: `${left}px`, top: `${Math.max(8, top)}px`, right: 'auto' });
+            scene6PopupSledgeEl.dataset.side = side;
+        }
+
+        /* --- the rope --- */
+        // In px inside the rig (so it slides with the sledge). Fractions are of the sledge picture: the near runner's
+        // tip has its front edge at 72.7% x / 78% y, and the runners rest on the ground at ~99% y. Slack: from behind
+        // the tip it droops to the ground by LAND and lies there in a lazy wiggle, running GROUND_DEG downhill (towards
+        // the haulers, off the right edge). Taut: one straight line from the tip, TAUT_DEG uphill to the haulers'
+        // hands. The shadow stays on the ground, so you see it lift.
+        const SCENE6_ROPE_TIE = [0.70, 0.79];
+        const SCENE6_ROPE_LAND = 0.81;
+        const SCENE6_ROPE_GROUND = 0.992;
+        const SCENE6_ROPE_GROUND_DEG = 5;
+        const SCENE6_ROPE_TAUT_DEG = -2;
+        // the turns round the tip: centre x (of W), centre y (of H), length (of H); slanted along the runner's end
+        const SCENE6_LASH = [[0.676, 0.815, 0.235], [0.690, 0.815, 0.225], [0.704, 0.81, 0.2]];
+        const SCENE6_LASH_DEG = 65;
+        let scene6Rope = null;
+        let scene6RopeTaut = false;
+        let scene6RopeRaf = 0;
+
+        function scene6RopeGeo() {
+            const W = scene6RigEl.offsetWidth;
+            const H = scene6RigEl.offsetHeight;
+            if (!W) return null;
+            const th = Math.max(5, H * 0.03);
+            const x0 = W * SCENE6_ROPE_TIE[0];
+            const y0 = H * SCENE6_ROPE_TIE[1];
+            const xEnd = scene6StageEl.clientWidth - scene6RigEl.offsetLeft + W * 0.4 + window.innerWidth * SCENE6_SLIDE_VW / 100;
+            const tg = Math.tan(SCENE6_ROPE_GROUND_DEG * Math.PI / 180);
+            const tt = Math.tan(SCENE6_ROPE_TAUT_DEG * Math.PI / 180);
+            const lx = W * SCENE6_ROPE_LAND;
+            const gY = (x) => H * SCENE6_ROPE_GROUND + (x - lx) * tg;
+            const ly = gY(lx);
+            // the droop: a cubic that leaves the tip almost level and meets the ground flat, read back by x
+            const P = [[x0, y0], [x0 + (lx - x0) * 0.55, y0 + th * 0.3], [lx - (lx - x0) * 0.3, ly], [lx, ly]];
+            const bez = [];
+            for (let i = 0; i <= 40; i++) {
+                const t = i / 40;
+                const m = 1 - t;
+                const k = [m * m * m, 3 * m * m * t, 3 * m * t * t, t * t * t];
+                bez.push([0, 1].map((c) => k[0] * P[0][c] + k[1] * P[1][c] + k[2] * P[2][c] + k[3] * P[3][c]));
+            }
+            const droop = (x) => {
+                for (let i = 1; i < bez.length; i++) {
+                    if (bez[i][0] >= x) {
+                        const a = bez[i - 1];
+                        const b = bez[i];
+                        return a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0] || 1);
+                    }
+                }
+                return ly;
+            };
+            // lying on the ground it isn't ruler-straight
+            const wig = (x) => {
+                const d = x - lx;
+                if (d <= 0) return 0;
+                return Math.min(1, d / (W * 0.25)) * th * (0.9 * Math.sin(d / (W * 0.42)) + 0.5 * Math.sin(d / (W * 0.17) + 1.3));
+            };
+            const step = Math.max(8, th * 2);
+            const xs = [];
+            for (let x = x0; x < xEnd; x += step) xs.push(x);
+            xs.push(xEnd);
+            return {
+                W, H, th, x0, xEnd, xs,
+                slack: xs.map((x) => (x <= lx ? droop(x) : gY(x) + wig(x))),
+                plain: xs.map(gY),
+                wig: xs.map(wig),
+                taut: xs.map((x) => y0 + (x - x0) * tt),
+            };
+        }
+
+        function layoutScene6Rope() {
+            scene6Rope = scene6RopeGeo();
+            const R = scene6Rope;
+            if (!R) return;
+            const n = R.xs.length - 1;
+            while (scene6RopeLineEl.children.length < n) scene6RopeLineEl.appendChild(document.createElement('i'));
+            while (scene6RopeLineEl.children.length > n) scene6RopeLineEl.lastChild.remove();
+            while (scene6RopeShadowEl.children.length < n) scene6RopeShadowEl.appendChild(document.createElementNS(SVG_NS, 'line'));
+            while (scene6RopeShadowEl.children.length > n) scene6RopeShadowEl.lastChild.remove();
+            SCENE6_LASH.forEach(([cx, cy, l], i) => {
+                const len = R.H * l;
+                Object.assign(scene6LashEls[i].style, {
+                    width: `${len}px`, height: `${R.th}px`,
+                    transform: `translate(${R.W * cx - len / 2}px, ${R.H * cy - R.th / 2}px) rotate(${SCENE6_LASH_DEG}deg)`,
+                    backgroundPositionX: `${-i * 37}px`,
+                });
+            });
+            drawScene6Rope(scene6RopeTaut ? 1 : 0);
+        }
+
+        // lift(u): 0 slack .. 1 taut (may overshoot) for a point u along the rope (0 at the tip, 1 at the far end); a
+        // number means the same for every point. wob: px of twang, biggest mid-rope. Each piece carries on the rope
+        // picture where the last one left off, so the twist runs on unbroken.
+        function drawScene6Rope(lift, wob = 0) {
+            const R = scene6Rope;
+            if (!R) return;
+            const f = typeof lift === 'number' ? () => lift : lift;
+            const n = R.xs.length;
+            const span = R.xEnd - R.x0;
+            const pts = [];
+            for (let i = 0; i < n; i++) {
+                const u = (R.xs[i] - R.x0) / span;
+                const e = f(u);
+                const y = R.slack[i] + (R.taut[i] - R.slack[i]) * e + wob * Math.sin(Math.PI * u);
+                const g = R.plain[i] + R.wig[i] * Math.max(0, 1 - e); // the ground under it
+                pts.push([R.xs[i], y, Math.max(0, g - y), g]);
+            }
+            const segs = scene6RopeLineEl.children;
+            const shades = scene6RopeShadowEl.children;
+            let cum = 0;
+            for (let i = 0; i < n - 1; i++) {
+                const a = pts[i];
+                const b = pts[i + 1];
+                const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+                const s = segs[i].style;
+                s.width = `${len + 1.5}px`;
+                s.height = `${R.th}px`;
+                s.transform = `translate(${a[0]}px, ${a[1] - R.th / 2}px) rotate(${Math.atan2(b[1] - a[1], b[0] - a[0])}rad)`;
+                s.backgroundPositionX = `${-cum}px`;
+                cum += len;
+                // shadow: tight and dark where the rope lies on the ground, wider and fainter the higher it is
+                const h = (a[2] + b[2]) / 2;
+                const l = shades[i];
+                l.setAttribute('x1', a[0] + a[2] * 0.3);
+                l.setAttribute('y1', a[3] + R.th * 0.25);
+                l.setAttribute('x2', b[0] + b[2] * 0.3);
+                l.setAttribute('y2', b[3] + R.th * 0.25);
+                l.setAttribute('stroke-width', R.th * (0.85 + h / 60));
+                l.setAttribute('stroke-opacity', (0.06 + 0.6 * Math.exp(-h / 14)).toFixed(3));
+            }
+        }
+
+        // The haulers take up the slack: the far end lifts first, the lift runs back to the sledge, the rope snaps a
+        // little past straight and twangs.
+        function tightenScene6Rope(ms) {
+            const token = scene6Token;
+            const t0 = performance.now();
+            const LAG = 0.45;
+            const TWANG_MS = 520;
+            const back = (s) => 1 + 2.2 * Math.pow(s - 1, 3) + 1.2 * Math.pow(s - 1, 2);
+            scene6RopeTaut = true;
+            const step = (now) => {
+                if (token !== scene6Token || !scene6Rope) return;
+                const el = now - t0;
+                const t = el / ms;
+                const lift = (u) => back(Math.min(1, Math.max(0, (t - LAG * (1 - u)) / (1 - LAG))));
+                const wob = el > ms ? scene6Rope.th * 0.7 * Math.sin((el - ms) / 1000 * 2 * Math.PI * 9) * Math.exp(-(el - ms) / 150) : 0;
+                drawScene6Rope(lift, wob);
+                if (el < ms + TWANG_MS) scene6RopeRaf = requestAnimationFrame(step);
+                else drawScene6Rope(1);
+            };
+            scene6RopeRaf = requestAnimationFrame(step);
+        }
+
+        // Scrolling back: the rope drops back to the ground.
+        function slackenScene6Rope(ms) {
+            const t0 = performance.now();
+            const step = (now) => {
+                const k = Math.min(1, (now - t0) / ms);
+                drawScene6Rope(1 - ease.inOutCubic(k));
+                if (k < 1) scene6RopeRaf = requestAnimationFrame(step);
+                else scene6RopeTaut = false;
+            };
+            scene6RopeRaf = requestAnimationFrame(step);
+        }
+
+        /* --- the play --- */
+        // Back to before the play, at once (the ring stays if the page has shown it).
+        function resetScene6() {
+            scene6Token++;
+            scene6Timers.forEach(clearTimeout);
+            scene6Timers = [];
+            scene6Anims.forEach((a) => a.cancel());
+            scene6Anims = [];
+            cancelAnimationFrame(scene6RopeRaf);
+            scene6RopeTaut = false;
+            scene6SplashesEl.replaceChildren();
+            scene6StageEl.querySelectorAll('.scene6-puff').forEach((p) => p.remove());
+            scene6Pouring = false;
+            scene6BusyUntil = 0;
+            scene6Step = 0;
+            if (scene6RingShown) scene6Anim(scene6RingEl, [{ opacity: 1, scale: 1 }], { duration: 1 });
+            measureScene6();
+        }
+
+        // As it is once the play has run.
+        function endScene6() {
+            resetScene6();
+            scene6Step = 1;
+            scene6RingShown = true;
+            scene6Anim(scene6RingEl, [{ opacity: 0.35, scale: 1 }], { duration: 1 });
+            scene6Anim(scene6WetEl, [{ opacity: 1, scale: '1 1' }], { duration: 1 });
+            scene6RopeTaut = true;
+            drawScene6Rope(1);
+            scene6Anim(scene6RigEl, [{ transform: `translateX(${SCENE6_SLIDE_VW}vw)` }], { duration: 1 });
+        }
+
+        function showScene6Ring() {
+            if (scene6RingShown) return;
+            scene6RingShown = true;
+            scene6Anim(scene6RingEl, [{ opacity: 0, scale: 1.6 }, { opacity: 1, scale: 1 }], { duration: scene6Still ? 1 : 900, easing: 'ease-out' });
+        }
+
+        // The beat. Nothing waits for a page's arrival in this chapter, but the play measures the sledge, so a scroll
+        // made while it is still sliding in starts the play the moment it has arrived.
+        function playScene6() {
+            if (scene6Still) {
+                endScene6();
+                return;
+            }
+            resetScene6();
+            scene6Step = 1;
+            const wait = Math.max(0, scene6ArrivedAt + ARRIVAL_MS[5] - performance.now());
+            scene6BusyUntil = performance.now() + wait + SCENE6_PLAY_MS;
+            scene6At(wait, runScene6);
+        }
+
+        function runScene6() {
+            const g = measureScene6();
+            if (!g) return;
+            // 0. the ring on the man pouring in the copy
+            if (scene6RingShown) {
+                scene6Anim(scene6RingEl, [{ opacity: 1, scale: 1 }, { opacity: 1, scale: 1.12, offset: 0.4 }, { opacity: 1, scale: 1 }],
+                    { duration: 900, easing: 'ease-in-out' });
+            } else {
+                scene6RingShown = true;
+                scene6Anim(scene6RingEl, [{ opacity: 0, scale: 1.6 }, { opacity: 1, scale: 1, offset: 0.6 }, { opacity: 1, scale: 1.08, offset: 0.8 }, { opacity: 1, scale: 1 }],
+                    { duration: 1100, easing: 'ease-out' });
+            }
+            scene6At(2600, () => scene6Anim(scene6RingEl, [{ opacity: 1, scale: 1 }, { opacity: 0.35, scale: 1 }], { duration: 900 }));
+            let t = 1200;
+
+            // 1. the jar tips and pours, and the water lands in front of the sledge
+            scene6At(t, () => {
+                scene6Anim(scene6JarEl, [{ transform: 'rotate(0deg)' }, { transform: `rotate(${SCENE6_TILT_DEG}deg)` }],
+                    { duration: 900, easing: 'cubic-bezier(0.45, 0, 0.3, 1)' });
+            });
+            scene6At(t + 800, () => {
+                scene6Pouring = true;
+                scene6Anim(scene6StreamEl, [{ strokeDashoffset: g.len }, { strokeDashoffset: 0 }], { duration: 320, easing: 'ease-in' });
+                scene6Anim(scene6FlowEl, [{ strokeDashoffset: 0 }, { strokeDashoffset: -42 }], { duration: 420, iterations: Infinity, easing: 'linear' });
+                scene6Anim(scene6FlowEl, [{ opacity: 0 }, { opacity: 1 }], { duration: 300 });
+                splashScene6(g, 2400);
+            });
+            scene6At(t + 1100, () => {
+                scene6Anim(scene6WetEl, [{ opacity: 0, scale: '0.25 0.25' }, { opacity: 0.85, scale: '0.75 0.7', offset: 0.5 }, { opacity: 1, scale: '1 1' }],
+                    { duration: 1900, easing: 'ease-out' });
+            });
+            scene6At(t + 3200, () => {
+                scene6Anim(scene6StreamEl, [{ strokeDashoffset: 0 }, { strokeDashoffset: -g.len }], { duration: 380, easing: 'ease-out' });
+                scene6Anim(scene6FlowEl, [{ opacity: 1 }, { opacity: 0 }], { duration: 300 });
+            });
+            scene6At(t + 3400, () => {
+                scene6Pouring = false;
+                scene6Anim(scene6JarEl, [{ transform: `rotate(${SCENE6_TILT_DEG}deg)` }, { transform: 'rotate(0deg)' }],
+                    { duration: 750, easing: 'cubic-bezier(0.3, 0, 0.2, 1)' });
+            });
+            t += 4000;
+
+            // 2. the rope goes taut and the sledge slides onto the wet ground
+            scene6At(t, () => tightenScene6Rope(700));
+            scene6At(t + 750, () => {
+                scene6Anim(scene6RigEl, [{ transform: 'translateX(0)' }, { transform: `translateX(${SCENE6_SLIDE_VW}vw)` }],
+                    { duration: 2000, easing: 'cubic-bezier(0.5, 0, 0.25, 1)' });
+                puffScene6(2000);
+            });
+            scene6At(t + 2800, () => {
+                if (scene6PopupSledgeEl.classList.contains('show')) placeScene6Popup();
+            });
+        }
+
+        // Scrolling back plays it back: the sledge slides back, the rope drops, the jar stands up, the water goes.
+        function unplayScene6() {
+            if (scene6Still) {
+                resetScene6();
+                return;
+            }
+            // where things are now, before the play's animations are dropped
+            const rigFrom = getComputedStyle(scene6RigEl).transform;
+            const jarFrom = getComputedStyle(scene6JarEl).transform;
+            const wetCs = getComputedStyle(scene6WetEl);
+            const wetFrom = { opacity: wetCs.opacity, scale: wetCs.scale };
+            const wasTaut = scene6RopeTaut;
+            resetScene6();
+            if (rigFrom !== 'none') {
+                scene6Anim(scene6RigEl, [{ transform: rigFrom }, { transform: 'translateX(0)' }], { duration: SCENE6_BACK_MS, easing: 'cubic-bezier(0.4, 0, 0.2, 1)' });
+            }
+            if (jarFrom !== 'none') {
+                scene6Anim(scene6JarEl, [{ transform: jarFrom }, { transform: 'rotate(0deg)' }], { duration: 500, easing: 'ease-out' });
+            }
+            if (+wetFrom.opacity > 0) {
+                scene6Anim(scene6WetEl, [wetFrom, { opacity: 0, scale: wetFrom.scale }], { duration: 600, easing: 'ease-out' });
+            }
+            if (wasTaut) {
+                scene6RopeTaut = true;
+                drawScene6Rope(1); // in the same frame as the reset, so it never shows slack first
+                slackenScene6Rope(600);
+            }
+            scene6BusyUntil = performance.now() + SCENE6_BACK_MS;
+            scene6At(SCENE6_BACK_MS, () => {
+                if (scene6PopupSledgeEl.classList.contains('show')) placeScene6Popup();
+            });
+        }
+
+        // Drops and small rings where the water lands, for as long as it pours.
+        function splashScene6(g, ms) {
+            const token = scene6Token;
+            const t0 = performance.now();
+            const one = () => {
+                if (token !== scene6Token || performance.now() - t0 > ms) return;
+                const e = document.createElementNS(SVG_NS, 'ellipse');
+                e.setAttribute('class', 'scene6-splash');
+                e.setAttribute('cx', g.gx);
+                e.setAttribute('cy', g.gy);
+                e.setAttribute('rx', g.rr.width * 0.035);
+                e.setAttribute('ry', g.rr.width * 0.01);
+                e.style.transformBox = 'view-box';
+                e.style.transformOrigin = `${g.gx}px ${g.gy}px`;
+                scene6SplashesEl.appendChild(e);
+                e.animate([{ transform: 'scale(0.2)', opacity: 0.9 }, { transform: 'scale(1.6)', opacity: 0 }],
+                    { duration: 700, easing: 'ease-out' }).onfinish = () => e.remove();
+                for (let k = 0; k < 2; k++) {
+                    const c = document.createElementNS(SVG_NS, 'circle');
+                    c.setAttribute('class', 'scene6-drop');
+                    c.setAttribute('cx', g.gx);
+                    c.setAttribute('cy', g.gy);
+                    c.setAttribute('r', 1.6);
+                    scene6SplashesEl.appendChild(c);
+                    const dx = (Math.random() - 0.3) * g.rr.width * 0.07;
+                    const up = g.rr.width * (0.025 + Math.random() * 0.03);
+                    c.animate([
+                        { transform: 'translate(0, 0)', opacity: 1 },
+                        { transform: `translate(${dx * 0.5}px, ${-up}px)`, opacity: 1, offset: 0.45 },
+                        { transform: `translate(${dx}px, ${up * 0.2}px)`, opacity: 0 },
+                    ], { duration: 520 + Math.random() * 200, easing: 'ease-out' }).onfinish = () => c.remove();
+                }
+                setTimeout(one, 170 + Math.random() * 120);
+            };
+            one();
+        }
+
+        // Dust kicked up behind the runners as the sledge moves.
+        function puffScene6(ms) {
+            const token = scene6Token;
+            const t0 = performance.now();
+            const one = () => {
+                if (token !== scene6Token || performance.now() - t0 > ms * 0.85) return;
+                const sr = scene6StageEl.getBoundingClientRect();
+                const rr = scene6RigEl.getBoundingClientRect();
+                [[0.12, 0.55], [0.4, 0.9], [0.62, 0.97]].forEach(([fx, fy]) => {
+                    const p = document.createElement('i');
+                    p.className = 'scene6-puff';
+                    p.style.left = `${rr.left - sr.left + rr.width * fx}px`;
+                    p.style.top = `${rr.top - sr.top + rr.height * fy}px`;
+                    scene6StageEl.appendChild(p);
+                    p.animate([
+                        { opacity: 0, scale: 0.4, translate: '-50% -50%' },
+                        { opacity: 0.9, scale: 1, offset: 0.25 },
+                        { opacity: 0, scale: 2.2, translate: `calc(-50% - ${2 + Math.random() * 3}vw) calc(-50% - ${1 + Math.random() * 2}vw)` },
+                    ], { duration: 1100, easing: 'ease-out' }).onfinish = () => p.remove();
+                });
+                setTimeout(one, 260);
+            };
+            one();
+        }
+
+        scene6JarEl.addEventListener('click', () => {
+            if (sceneIndex !== 5 || performance.now() < scene6BusyUntil) return;
+            playScene6();
+        });
 
         scene6HitboxSledgeEl.addEventListener('click', () => {
             playSfx('sledgeClick');
+            if (!scene6PopupSledgeEl.classList.contains('show')) placeScene6Popup();
             scene6PopupSledgeEl.classList.toggle('show');
         });
+
+        let scene6ResizeRaf = 0;
+        window.addEventListener('resize', () => {
+            cancelAnimationFrame(scene6ResizeRaf);
+            scene6ResizeRaf = requestAnimationFrame(() => {
+                if (performance.now() < scene6BusyUntil) return;
+                if (scene6Step === 1) endScene6();
+                else resetScene6();
+                if (scene6PopupSledgeEl.classList.contains('show')) placeScene6Popup();
+            });
+        });
+
+        requestAnimationFrame(resetScene6);
 
         /* ===================== Scene 7: the text arrives line by line; one beat tips the title ===================== */
         const SCENE7_LINE_Y_TOLERANCE = 8;  // px; words within this band count as the same line
@@ -1612,7 +2063,6 @@ document.addEventListener('DOMContentLoaded', async () => {
             scene7Tilted = on;
             scene7TitleWord2El.style.transform = on ? `rotate(${SCENE7_WORD2_TILT_DEG}deg)` : 'rotate(0deg)';
             scene7TiltBusyUntil = performance.now() + SCENE7_TILT_MS;
-            debug('scene7-beat', on ? 1 : 0, 1);
         }
 
         /* ===================== Scene 8: a cylinder seal rolls along the clay under the quote ===================== */
@@ -1904,7 +2354,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
 
         function applyScene9Walk(w) {
-            debug('scene9-walk', w, 1);
             scene9El.style.setProperty('--scene9-walk', w.toFixed(4));
             scene9El.classList.toggle('is-walked', w > 0.04);
             scene9Scale = 1 + (SCENE9_ZOOM - 1) * w;
@@ -2147,7 +2596,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         const SCENE11_TEXT_TO_PX = -50; // the dust's layout (below) works out where this leaves the text
 
         function applyScene11Text(t) {
-            debug('scene11-text', t, 1);
             // The fade completes at 80% of the rise, so the sentence is readable before it stops.
             scene11TextEl.style.opacity = mapRange(t, 0, 0.8, 0, 1);
             const y = mapRange(t, 0, 1, SCENE11_TEXT_FROM_PX, SCENE11_TEXT_TO_PX);
@@ -2324,6 +2772,14 @@ document.addEventListener('DOMContentLoaded', async () => {
                 busy: () => nemesTween.busy,
                 reset: () => nemesTween.set(0),
             },
+            // ✏️ 2026-12-02: Scene 6's water and sledge (the user's E: the first scroll plays it)
+            5: {
+                count: 1,
+                get: () => scene6Step,
+                run: (b) => (b === 1 ? playScene6() : unplayScene6()),
+                busy: () => performance.now() < scene6BusyUntil,
+                reset: resetScene6,
+            },
             6: {
                 count: 1,
                 get: () => (scene7Tilted ? 1 : 0),
@@ -2464,7 +2920,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         // What a page does as it comes into view: its arrival the first time, plus putting back anything a
         // flourish moved (Scene 2's discs roll back in, Scene 9's frames rise).
         function arrive(i) {
-            debug(`scene${i + 1}`, 1, 1);
             if (i === 1) fitScene2Pyramid();
             if (i === 1 && glyphTween.value !== 0) glyphTween.go(0, 1900, ease.outCubic);
             if (i === 8) {
@@ -2476,7 +2931,10 @@ document.addEventListener('DOMContentLoaded', async () => {
             arrived[i] = true;
             sceneEls[i].classList.add('is-arriving');
             let readyMs = ARRIVAL_MS[i];
-            if (i === 5) setTimeout(() => armTween.go(1, 2600, ease.inOutSine, () => armTween.set(0)), 900);
+            if (i === 5) {
+                scene6ArrivedAt = performance.now();
+                setTimeout(showScene6Ring, SCENE6_RING_AFTER_MS);
+            }
             if (i === 6) readyMs = revealScene7Text();
             if (i === 7) scene8SealTimer = setTimeout(rollScene8Seal, SCENE8_SEAL_AFTER_MS);
             if (i === 10) scene11Tween.go(1, 2400, ease.outCubic);
@@ -2695,13 +3153,16 @@ document.addEventListener('DOMContentLoaded', async () => {
             return true;
         }
 
-        debug('scene1', 1, 1);
-
         TimelineNav.mount({
             years: SCENE_YEARS,
             canJump: () => !sceneTransitioning,
             scrub: scrubTrack,
             jump: jumpToScene,
         });
+
+        // ✏️ 2026-11-28: the hand-over to Chapter 3 (js/next-chapter.js): its sign comes up once Scene 11 has arrived
+        // and its papyrus has crumbled away (at once since 2026-12-02, no rest).
+        const LAST = SCENE_COUNT - 1;
+        NextChapter.mount({ from: 2, atEnd: () => sceneIndex === LAST && !sceneTransitioning && ready[LAST] && scrubs[LAST].target >= 1 });
     }
 });

@@ -10,15 +10,20 @@
     <link rel="stylesheet" href="css/global.css">
     <link rel="stylesheet" href="css/chapter2.css">
     <link rel="stylesheet" href="css/timeline-nav.css">
+    <link rel="stylesheet" href="css/next-chapter.css">
+    <!-- ✏️ Arriving through the hand-over from the chapter before (js/next-chapter.js): dark from the first paint. -->
+    <script>try { var h = JSON.parse(sessionStorage.getItem('chronos-handover')); if (h && h.page === 2 && Date.now() - h.t < 20000) document.documentElement.setAttribute('data-nx', ''); } catch (e) {}</script>
 </head>
 
 <body class="chapter2-page">
+    <!-- ✏️ The hand-over between chapters (js/next-chapter.js, css/next-chapter.css): the "scroll on" sign on the last page, and the cover from the chapter before.
+         Before the page's own script, which holds its opening on NextChapter.ready. -->
+    <script src="js/next-chapter.js"></script>
     <!-- Navbar -->
     <div id="navbar-root" data-era="1"></div>
     <script src="js/navbar.js"></script>
     <!-- The year ribbon on the right edge; drag it to scroll through the pages. -->
     <script src="js/timeline-nav.js"></script>
-    <script src="js/debug-overlay.js"></script>
 
     <div class="chapter2-track">
     <!-- Scene 1 -->
@@ -141,22 +146,45 @@
         <div class="layer-pharaoh layer-pharaoh-right-2"><img src="assets/img/chapter2/pharaoh_nemes.webp" alt="Pharaoh"></div>
     </div>
 
-    <!-- Scene 6 -->
+    <!-- Scene 6 ✏️ 2026-12-02 redo, the user's picks from output/ch2-s6/s6-mock.html: the real things instead of
+         the cartoon sled and the Etruscan / Maya props. Lepsius's copy of the Djehutihotep wall framed on the right,
+         the real sledge with a real jar and rope at the bottom left; the first scroll plays them (js/chapter2.js). -->
     <div class="scene-6">
         <div class="layer-engraving" aria-hidden="true"></div>
 
-        <p class="scene6-text" data-arrive="rise" style="--d:300ms"></p>
+        <div class="scene6-col">
+            <h2 class="scene6-title" data-arrive="rise" style="--d:100ms">เทน้ำลงทราย</h2>
+            <p class="scene6-text" data-arrive="rise" style="--d:300ms"></p>
+        </div>
 
-        <img src="assets/img/chapter2/etruscan_orator_statue.webp" class="layer-orator-statue" alt="Etruscan Orator" data-arrive="rise" style="--d:450ms">
-        <img src="assets/img/chapter2/etruscan_orator_statue_arm.png" class="layer-orator-arm" alt="" data-arrive="rise" style="--d:450ms">
+        <div class="scene6-stage">
+            <figure class="scene6-plate" data-arrive="fade" style="--d:250ms">
+                <div class="scene6-plate-box">
+                    <img src="assets/img/chapter2/djehutihotep_colossus_lepsius.webp" alt="ภาพคัดลอกฉากลากรูปปั้นยักษ์ จากผนังสุสานของเจฮูติโฮเทป">
+                    <span class="scene6-ring" aria-hidden="true"></span>
+                </div>
+                <figcaption class="scene6-plate-cap">ภาพคัดลอกจากผนังสุสานของเจฮูติโฮเทป (Lepsius ค.ศ. 1849)<br>ผนังจริงถูกทำลายไปเมื่อ ค.ศ. 1890</figcaption>
+            </figure>
+            <div class="scene6-wet" aria-hidden="true"></div>
+            <div class="scene6-rig" data-arrive="left" style="--d:650ms">
+                <div class="hitbox-prop" id="hitbox-sledge"></div>
+                <img src="assets/img/chapter2/sledge_senwosret_i.webp" class="scene6-sledge" alt="เลื่อนไม้ของจริง">
+                <div class="scene6-rope" aria-hidden="true">
+                    <svg class="scene6-rope-shadow"></svg>
+                    <div class="scene6-rope-line"></div>
+                    <div class="scene6-rope-lash"><i></i><i></i><i></i></div>
+                </div>
+                <div class="scene6-jar-wrap"><img src="assets/img/chapter2/water_jar_middle_kingdom.webp" class="scene6-jar" alt="โถน้ำดินเผา"><i class="scene6-mouth"></i></div>
+            </div>
+            <svg class="scene6-water" aria-hidden="true">
+                <path class="scene6-stream"></path>
+                <path class="scene6-stream-flow"></path>
+                <g class="scene6-splashes"></g>
+            </svg>
+            <p class="scene6-sledge-cap" data-arrive="fade" style="--d:1100ms">เลื่อนไม้ของจริง จากหมู่พีระมิดของฟาโรห์เซนุสเรตที่ 1 อายุราว 3,900 ปี</p>
+        </div>
 
-        <div class="hitbox-prop" id="hitbox-sledge"></div>
-        <img src="assets/img/chapter2/wooden_sledge.webp" class="layer-sledge" alt="Wooden Sledge" data-arrive="left" style="--d:650ms">
         <div class="scene6-popup" id="popup-sledge"><p id="text-popup-sledge"></p></div>
-
-        <img src="assets/img/chapter2/mayan_painted_vase.webp" class="layer-vase" alt="Mayan Painted Vase" data-arrive="rise" style="--d:850ms">
-        <img src="assets/img/chapter2/etruscan_liver_piacenza.webp" class="layer-liver layer-liver-1" alt="Liver of Piacenza" data-arrive="rise" style="--d:1000ms">
-        <img src="assets/img/chapter2/etruscan_liver_piacenza.webp" class="layer-liver layer-liver-2" alt="Liver of Piacenza" data-arrive="rise" style="--d:1000ms">
     </div>
 
     <!-- Scene 7 -->

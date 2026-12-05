@@ -145,6 +145,50 @@ Scene 8 cylinder seal (2026-11-22, F of output/ch2-redesign/s8-props-mock.html)
               colours of the Met's field-rental tablet 321792 (also CC0).
 
 
+Scene 6 redo (2026-12-02, the user's picks from output/ch2-s6/s6-mock.html)
+---------------------------------------------------------------------------
+  Made by bake_lepsius_paper.py / cut_props*.py / rope_tile.py (outside the repo).
+
+  djehutihotep_colossus_lepsius.webp  (the framed copy)
+    Print    : C. R. Lepsius, Denkmäler aus Aegypten und Aethiopien, Abth. II,
+               Bl. 134, panel a (1849): "Altes Reich. Dynastie XII. Berscheh.
+               Felsengrab" - the colossus of Djehutihotep dragged on its
+               sledge, a man pouring water in front of it. NYPL scan.
+               The wall itself was destroyed in 1890; no photo of it exists.
+    Licence  : public domain
+    Source   : https://commons.wikimedia.org/wiki/File:Altes_Reich._Dynastie_XII._Berscheh._Felsengrab_(NYPL_b14291191-38146).jpg
+    Edits    : cropped to the colossus scene (x 2075-5560, y 900-2540 of the
+               scan), 2400px wide, gentle levels; colours kept. The ring in
+               css/chapter2.css (34.9%, 58.7%) sits on the man pouring.
+
+  sledge_senwosret_i.webp
+    Object   : Sledge from the mortuary complex of Senwosret I, Lisht,
+               ca. 1961-1917 BCE. The Metropolitan Museum of Art, 545485.
+    Licence  : Met Open Access, CC0 1.0
+    Source   : https://www.metmuseum.org/art/collection/search/545485
+    Edits    : cut out of the black-and-white photo, toned like wood, its
+               floor shadow trimmed by hand.
+
+  water_jar_middle_kingdom.webp
+    Object   : Large water jar, Middle Kingdom. The Metropolitan Museum of
+               Art, 549603.
+    Licence  : Met Open Access, CC0 1.0
+    Source   : https://www.metmuseum.org/art/collection/search/549603
+    Edits    : cut out of the photo's ground.
+
+  rope_tile_middle_kingdom.webp
+    Object   : Rope, Middle Kingdom. The Metropolitan Museum of Art, 585315.
+    Licence  : Met Open Access, CC0 1.0
+    Source   : https://www.metmuseum.org/art/collection/search/585315
+    Edits    : a piece straightened into a tile that repeats along its length
+               (js/chapter2.js draws the rope from short pieces of it).
+
+  NOT USED since 2026-12-02 (files kept): wooden_sledge.webp,
+    etruscan_orator_statue.webp, mayan_painted_vase.webp,
+    etruscan_liver_piacenza.webp (the old Scene 6; the orator's arm,
+    etruscan_orator_statue_arm.png, was already missing).
+
+
 bg_scene<N>_*.webp  (Scenes 3-11, the painted page backgrounds; NOT USED since 2026-11-19)
 -----------------------------------------------------------------------------------------
   Taken off the page when the dark engraved theme replaced them (as were
