@@ -2601,17 +2601,20 @@ Audio Toggle (Chapter 2)
     .layer-pendant-1 img { height: 25.34dvh; } /* 1.9495x the wrapper */
     .layer-pendant-2 { left: 80%; }
     .layer-pendant-2 img { height: 21.37dvh; } /* 1.644x the wrapper */
-    /* the four pharaohs round the rock pile, smaller; the nemes pair slides in from the edges on the beat */
-    .layer-pharaoh-left-1 { bottom: 8%; left: 17%; height: 30dvh; } /* ✏️ */
-    .layer-pharaoh-left-1 img { height: 42.03dvh; } /* 1.4009x the wrapper */
-    .layer-pharaoh-left-2 { bottom: 8%; left: -4%; height: 30dvh; } /* ✏️ */
-    .layer-pharaoh-left-2 img { height: 42.19dvh; } /* 1.4062x the wrapper */
-    .layer-pharaoh-right-1 { bottom: 14%; right: 17%; height: 30dvh; } /* ✏️ */
-    .layer-pharaoh-right-1 img { height: 42.03dvh; }
-    .layer-pharaoh-right-2 { bottom: 14%; right: -4%; height: 30dvh; } /* ✏️ */
-    .layer-pharaoh-right-2 img { height: 42.19dvh; }
-    .layer-rock-pile { bottom: 22%; height: 24dvh; } /* ✏️ */
-    .layer-rock-pile img { height: 50.54dvh; } /* 2.1057x the wrapper */
+    /* the four pharaohs in two columns round the rock pile (the user, 2026-12-06): top left and bottom left, top
+       right and bottom right. The khepresh pair is the top row and comes with the page; the nemes pair is the
+       bottom row and slides in from the edges on the beat. The gap between the rows is where the ribbon's tag
+       sits on this page (about 62% down), so it never covers a figure. */
+    .layer-pharaoh-left-1 { bottom: 42%; left: 10vw; height: 25dvh; } /* ✏️ top left */
+    .layer-pharaoh-left-1 img { height: 35.02dvh; } /* 1.4009x the wrapper */
+    .layer-pharaoh-left-2 { bottom: 7%; left: 3vw; height: 25dvh; } /* ✏️ bottom left */
+    .layer-pharaoh-left-2 img { height: 35.16dvh; } /* 1.4062x the wrapper */
+    .layer-pharaoh-right-1 { bottom: 42%; right: 10vw; height: 25dvh; } /* ✏️ top right */
+    .layer-pharaoh-right-1 img { height: 35.02dvh; }
+    .layer-pharaoh-right-2 { bottom: 7%; right: 3vw; height: 25dvh; } /* ✏️ bottom right */
+    .layer-pharaoh-right-2 img { height: 35.16dvh; }
+    .layer-rock-pile { bottom: 26%; height: 22dvh; } /* ✏️ */
+    .layer-rock-pile img { height: 46.33dvh; } /* 2.1057x the wrapper */
 
     /* --- Scene 6: the text across the top, the copy under it, the sledge at the bottom --- */
     .scene-6 {
