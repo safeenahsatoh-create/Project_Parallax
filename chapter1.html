@@ -1,155 +1,212 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="th">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CHRONOS - Chapter 1: Stone Age</title>
+    <!-- ✏️ Chapter 1 (2026-12-05 redesign, built in output/ch1-redesign2): one savanna diorama of real public domain /
+         CC0 photographs (sources in assets/img/chapter1/CREDITS.md, never on screen), the user's own Homo figures,
+         cave and fire. The page script is js/chapter1.js; the styles are css/chapter1.css. -->
 
-    <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Inter:wght@300;400;600&display=swap"
-        rel="stylesheet">
 
-    <!-- CSS -->
     <link rel="stylesheet" href="css/global.css">
-    <link rel="stylesheet" href="css/chapter1.css">
     <link rel="stylesheet" href="css/timeline-nav.css">
+    <link rel="stylesheet" href="css/next-chapter.css">
+    <link rel="stylesheet" href="css/chapter1.css">
 </head>
 
-<body>
-    <!-- Navbar -->
+<body class="c1n-page">
+    <script src="js/next-chapter.js"></script>
     <div id="navbar-root" data-era="0"></div>
     <script src="js/navbar.js"></script>
 
-    <!-- Scroll Spacer -->
-    <div class="scroll-container"></div>
+    <!-- One stage. The scene below is one savanna, layered far to near, and every page happens in it: the light
+         (sky photo + grade) changes with the hour and the camera moves a little between pages. data-page /
+         data-beat on #c1n drive every state in c1n.css. -->
+    <main class="c1n" id="c1n" data-page="0" data-beat="0">
 
-    <!-- Parallax Viewport -->
-    <div class="parallax-viewport">
-        <!-- Z-Index Matrix layers -->
-        <img src="assets/img/chapter1/sky-base.webp" class="layer layer-sky" alt="Sky">
-
-        <img src="assets/img/chapter1/sun-rising.webp" class="layer layer-sun" id="layer-sun" alt="Sun">
-
-        <img src="assets/img/chapter1/clouds-bg.webp" class="layer layer-clouds-bg" id="layer-clouds-bg" alt="Clouds Background">
-
-        <img src="assets/img/chapter1/clouds-fg.webp" class="layer layer-clouds-fg" id="layer-clouds-fg" alt="Clouds Foreground">
-
-        <img src="assets/img/chapter1/savanna-ground.webp" class="layer layer-ground" alt="Savanna Ground">
-
-        <img src="assets/img/chapter1/Derr.webp" class="layer layer-deer" id="layer-deer" alt="Deer">
-        <img src="assets/img/chapter1/Elephant2.webp" class="layer layer-elephant" id="layer-elephant" alt="Elephant">
-        <img src="assets/img/chapter1/Lion2.webp" class="layer layer-lion" id="layer-lion" alt="Lion">
-        <img src="assets/img/chapter1/Giraffe.webp" class="layer layer-giraffe" id="layer-giraffe" alt="Giraffe">
-
-        <img src="assets/img/chapter1/bird.webp" class="layer layer-bird" id="layer-bird" alt="bird">
-
-        <img src="assets/img/chapter1/cave-entrance.PNG" class="layer layer-cave-entrance" id="layer-cave-entrance"
-            alt="Cave Entrance">
-
-        <img src="assets/img/chapter1/cave-midground.webp" class="layer layer-cave-mid" id="layer-cave-mid" alt="Cave Midground">
-
-        <img src="assets/img/chapter1/cave-foreground.webp" class="layer layer-cave-front" id="layer-cave-front"
-            alt="Cave Foreground">
-
-        <!-- Phase 0: Prologue Overlay -->
-        <div class="black-overlay" id="black-overlay"></div>
-        <div class="prologue-container" id="prologue-container">
-            <p class="prologue-text" id="prologue-1"></p>
-            <p class="prologue-text" id="prologue-2"></p>
-            <p class="prologue-text" id="prologue-3"></p>
-            <p class="prologue-text" id="prologue-4"></p>
+        <!-- ===== the diorama ===== -->
+        <div class="c1n-scene" aria-hidden="true">
+            <div class="c1n-sky">
+                <i class="c1n-skyimg c1n-sky-dawn"></i>
+                <i class="c1n-skyimg c1n-sky-day"></i>
+                <i class="c1n-skyimg c1n-sky-dusk"></i>
+                <i class="c1n-skyimg c1n-sky-night"></i>
+                <i class="c1n-horizon-glow"></i>
+                <img class="c1n-moon" src="assets/img/chapter1/scene/moon.webp" alt="">
+                <!-- living things in the sky (behind the land, so they pass behind the trees). Birds: one sprite of
+                     four wing-beat frames cut from four spoonbills of one flock (c1n.css plays it with steps()). -->
+                <div class="c1n-flock c1n-flock-dawn">
+                    <i class="c1n-bird" style="--x:0vw;--y:0dvh;--s:1;--fd:0s"></i>
+                    <i class="c1n-bird" style="--x:-4.5vw;--y:2.4dvh;--s:0.9;--fd:-0.21s"></i>
+                    <i class="c1n-bird" style="--x:-8vw;--y:-1.6dvh;--s:0.85;--fd:-0.38s"></i>
+                    <i class="c1n-bird" style="--x:-11.5vw;--y:3.6dvh;--s:0.8;--fd:-0.1s"></i>
+                    <i class="c1n-bird" style="--x:-15vw;--y:0.8dvh;--s:0.75;--fd:-0.3s"></i>
+                    <i class="c1n-bird" style="--x:-18vw;--y:-2.6dvh;--s:0.7;--fd:-0.45s"></i>
+                </div>
+                <div class="c1n-flock c1n-flock-dusk">
+                    <i class="c1n-bird" style="--x:0vw;--y:0dvh;--s:1;--fd:-0.05s"></i>
+                    <i class="c1n-bird" style="--x:3.6vw;--y:-2dvh;--s:0.92;--fd:-0.26s"></i>
+                    <i class="c1n-bird" style="--x:6.8vw;--y:1.8dvh;--s:0.88;--fd:-0.4s"></i>
+                    <i class="c1n-bird" style="--x:10vw;--y:-3.4dvh;--s:0.82;--fd:-0.15s"></i>
+                    <i class="c1n-bird" style="--x:13.4vw;--y:0.4dvh;--s:0.78;--fd:-0.33s"></i>
+                    <i class="c1n-bird" style="--x:16.6vw;--y:-1.4dvh;--s:0.74;--fd:-0.5s"></i>
+                    <i class="c1n-bird" style="--x:19.6vw;--y:2.6dvh;--s:0.7;--fd:-0.2s"></i>
+                </div>
+                <!-- noon: two vultures circling high on still wings (no flapping: vultures soar) -->
+                <div class="c1n-soar c1n-soar-a"><div class="c1n-soar-y"><img class="c1n-vulture" src="assets/img/chapter1/props/vulture-a.webp" alt=""></div></div>
+                <div class="c1n-soar c1n-soar-b"><div class="c1n-soar-y"><img class="c1n-vulture" src="assets/img/chapter1/props/vulture-b.webp" alt=""></div></div>
+            </div>
+            <!-- each layer: an outer box the camera moves (CSS), an inner box the pointer moves (JS) -->
+            <div class="c1n-layer c1n-l-land" style="--d:0.35"><div class="c1n-par">
+                <img class="c1n-land" src="assets/img/chapter1/scene/land.webp" alt="">
+            </div></div>
+            <div class="c1n-layer c1n-l-acacia" style="--d:0.48"><div class="c1n-par">
+                <img class="c1n-acacia" src="assets/img/chapter1/scene/acacia.webp" alt="">
+            </div></div>
+            <div class="c1n-layer c1n-l-mid" style="--d:0.55"><div class="c1n-par">
+                <!-- the animals stand on the plain, whole, each with its shadow on the ground (::after) -->
+                <div class="c1n-animal c1n-lion"><img src="assets/img/chapter1/props/lion.webp" alt="สิงโต"></div>
+                <div class="c1n-animal c1n-gazelle"><img src="assets/img/chapter1/props/gazelle.webp" alt="กวางเงยหน้าระวังภัย"></div>
+                <div class="c1n-figs" id="c1n-figs">
+                    <img class="c1n-fig c1n-fig-habilis" id="c1n-fig-habilis" src="assets/img/chapter1/scene/fig-habilis.webp" alt="โฮโม ฮาบิลิส นั่งยองๆ ทุบหิน">
+                    <img class="c1n-fig c1n-fig-erectus" id="c1n-fig-erectus" src="assets/img/chapter1/scene/fig-erectus.webp" alt="โฮโม อีเร็กตัส นั่งปั่นไม้จุดไฟ">
+                    <img class="c1n-figc c1n-figc-habilis" src="assets/img/chapter1/scene/fig-habilis-colour.webp" alt="">
+                    <img class="c1n-figc c1n-figc-erectus" src="assets/img/chapter1/scene/fig-erectus-colour.webp" alt="">
+                </div>
+            </div></div>
+            <div class="c1n-layer c1n-l-near" style="--d:1"><div class="c1n-par">
+                <img class="c1n-near" src="assets/img/chapter1/scene/near.webp" alt="">
+            </div></div>
+            <!-- night: the user's own cave drawing, one 16:9 box over the whole screen (no camera shift). Its sky is
+                 see-through, so the night sky above shows in it. Page 4 has the copy with the fire painted out; on
+                 page 5 the drawing as drawn (with its fire) fades in, and the firelight glows on it. -->
+            <div class="c1n-cavebox c1n-cave">
+                <img class="c1n-cave-img c1n-cave-dark" src="assets/img/chapter1/scene/cave-dark.webp" alt="">
+                <img class="c1n-cave-img c1n-cave-fire" src="assets/img/chapter1/scene/cave-fire.webp" alt="">
+                <i class="c1n-cave-tint"></i>
+                <!-- page 4: bats leave the cave at night (sprite: four wing-beat frames from one colony photo) -->
+                <div class="c1n-bats">
+                    <i class="c1n-batpath" style="--ex:-62%;--ey:-88%;--bd:0s;--fd:0s"><i class="c1n-bat"></i></i>
+                    <i class="c1n-batpath" style="--ex:-54%;--ey:-96%;--bd:0.35s;--fd:-0.16s"><i class="c1n-bat"></i></i>
+                    <i class="c1n-batpath" style="--ex:-70%;--ey:-80%;--bd:0.7s;--fd:-0.3s"><i class="c1n-bat"></i></i>
+                    <i class="c1n-batpath" style="--ex:-46%;--ey:-100%;--bd:1.15s;--fd:-0.08s"><i class="c1n-bat"></i></i>
+                    <i class="c1n-batpath" style="--ex:-66%;--ey:-92%;--bd:1.6s;--fd:-0.24s"><i class="c1n-bat"></i></i>
+                </div>
+                <!-- the fire's glow on the walls and floor, under the fire; then the user's own fire drawing
+                     (Fire.webp, cropped) on top, ungraded so it stays sharp -->
+                <i class="c1n-firelight"></i>
+                <img class="c1n-flame" src="assets/img/chapter1/scene/cave-flame.webp" alt="">
+            </div>
+            <i class="c1n-scrim"></i>
         </div>
 
-        <!-- Phase 4: Savanna Text Overlay -->
-        <div class="savanna-text-container" id="savanna-text-container">
-            <p id="savanna-text"></p>
-        </div>
+        <!-- ===== 0 · the cover: the savanna at first light ===== -->
+        <section class="c1n-p c1n-p0" data-p="0" aria-label="ปก">
+            <div class="c1n-cover-title">
+                <span class="c1n-kicker">บทที่ 1</span>
+                <h1 class="c1n-cover-main">ยุคก่อนประวัติศาสตร์</h1>
+                <span class="c1n-rule"></span>
+                <p class="c1n-cover-sub">แอฟริกาตะวันออก · สองล้านปีก่อน</p>
+            </div>
+            <div class="c1n-hint" aria-hidden="true"><span></span>เลื่อนลง</div>
+        </section>
 
-        <!-- Phase 5: Story Continuation -->
-        <img src="assets/img/chapter1/Bg3.webp" class="layer layer-phase5 layer-bg3" id="layer-bg3" alt="Background 3">
-        <img src="assets/img/chapter1/Sun4.webp" class="layer layer-phase5 layer-sun4" id="layer-sun4" alt="Sun 4">
-        <img src="assets/img/chapter1/Grass.webp" class="layer layer-phase5 layer-grass" id="layer-grass" alt="Grass">
-        <img src="assets/img/chapter1/Shadow_hibilis.webp" class="layer layer-phase5 layer-shadow-habilis"
-            id="layer-shadow-habilis" alt="Shadow Habilis">
-        <img src="assets/img/chapter1/Shadow_erectus.webp" class="layer layer-phase5 layer-shadow-erectus"
-            id="layer-shadow-erectus" alt="Shadow Erectus">
+        <!-- ===== 1 · the opening (1.1): the light goes out, one line per beat ===== -->
+        <section class="c1n-p c1n-p1" data-p="1" aria-label="ตอนเปิด">
+            <!-- the room you are in tonight goes away line by line (its light, then the city outside); the stars come
+                 out; first light shows low down, and page 2 opens on it -->
+            <div class="c1n-open-bg" aria-hidden="true">
+                <i class="c1n-ob c1n-ob-stars"></i>
+                <i class="c1n-ob c1n-ob-dawn"></i>
+                <img class="c1n-ob c1n-ob-lights" src="assets/img/chapter1/scene/open-lights.webp" alt="">
+                <img class="c1n-ob c1n-ob-room" src="assets/img/chapter1/scene/open-room.webp" alt="">
+            </div>
+            <div class="c1n-bigyear c1n-open-year" aria-hidden="true"><b>2,000,000</b><span>ปีก่อน</span></div>
+            <div class="c1n-lines c1n-open-lines">
+                <p class="c1n-line" data-line="0"></p>
+                <p class="c1n-line" data-line="1"></p>
+                <p class="c1n-line" data-line="2"></p>
+                <p class="c1n-line" data-line="3"></p>
+            </div>
+        </section>
 
-        <!-- Footprints moving at the bottom -->
-        <div class="footprints-container layer-phase5" id="footprints-container">
-            <img src="assets/img/chapter1/footDino.webp" class="footprint" id="foot-1" alt="Footprint 1">
-            <img src="assets/img/chapter1/footDino.webp" class="footprint" id="foot-2" alt="Footprint 2">
-            <img src="assets/img/chapter1/footDino.webp" class="footprint" id="foot-3" alt="Footprint 3">
-            <img src="assets/img/chapter1/footDino.webp" class="footprint" id="foot-4" alt="Footprint 4">
-            <img src="assets/img/chapter1/footDino.webp" class="footprint" id="foot-5" alt="Footprint 5">
-        </div>
+        <!-- ===== 2 · the savanna (1.2): eyes open; the lion in the open; a gazelle in the near grass ===== -->
+        <section class="c1n-p c1n-p2" data-p="2" aria-label="ทุ่งหญ้าสะวันนา">
+            <div class="c1n-place">
+                <span class="c1n-kicker">สองล้านปีก่อน</span>
+                <h2 class="c1n-place-main">แอฟริกาตะวันออก</h2>
+            </div>
+            <div class="c1n-block c1n-block2">
+                <span class="c1n-kicker">แอฟริกาตะวันออก</span>
+                <h3 class="c1n-head">ทุ่งหญ้าสะวันนา</h3>
+                <span class="c1n-rule"></span>
+                <p class="c1n-text" id="c1n-text-2"></p>
+            </div>
+        </section>
 
-        <!-- Character Popups -->
-        <div class="character-popup" id="popup-habilis">
-            <p id="text-popup-habilis"></p>
-        </div>
-        <div class="character-popup" id="popup-erectus">
-            <p id="text-popup-erectus"></p>
-        </div>
+        <!-- ===== 3 · the first people (1.3): two shadows in the evening grass; a tag turns its figure to colour ===== -->
+        <section class="c1n-p c1n-p3" data-p="3" aria-label="มนุษย์ยุคแรก">
+            <div class="c1n-block c1n-block3">
+                <span class="c1n-kicker">ตอนเย็น</span>
+                <h3 class="c1n-head">มนุษย์ยุคแรก</h3>
+                <span class="c1n-rule"></span>
+                <p class="c1n-text" id="c1n-text-3"></p>
+            </div>
+            <aside class="c1n-tag c1n-tag-habilis" id="c1n-tag-habilis" aria-live="polite"></aside>
+            <aside class="c1n-tag c1n-tag-erectus" id="c1n-tag-erectus" aria-live="polite"></aside>
+        </section>
 
-        <!-- Section Transition Mask -->
-        <div class="section-transition-mask" id="section-transition-mask"></div>
+        <!-- ===== 4 · night at the cave mouth (1.4, lines 1-2): real stones knapping ===== -->
+        <section class="c1n-p c1n-p4" data-p="4" aria-label="กลางคืน ปากถ้ำ">
+            <div class="c1n-block c1n-block4">
+                <span class="c1n-kicker">กลางคืน</span>
+                <h3 class="c1n-head">ปากถ้ำ</h3>
+                <span class="c1n-rule"></span>
+                <p class="c1n-text" id="c1n-text-4"></p>
+            </div>
+            <div class="c1n-knap" id="c1n-knap">
+                <img class="c1n-knap-flake c1n-knap-flake-a" src="assets/img/chapter1/props/knap-flake-a.webp" alt="">
+                <img class="c1n-knap-flake c1n-knap-flake-b" src="assets/img/chapter1/props/knap-flake-b.webp" alt="">
+                <img class="c1n-knap-core" id="c1n-knap-core" src="assets/img/chapter1/props/knap-core.webp" alt="แกนหินที่ถูกกะเทาะ">
+                <img class="c1n-knap-hammer" src="assets/img/chapter1/props/hammerstone.webp" alt="หินค้อน">
+                <i class="c1n-chips" aria-hidden="true"></i>
+            </div>
+            <aside class="c1n-tag c1n-tag-stone" id="c1n-tag-stone" aria-live="polite"></aside>
+        </section>
 
-        <div class="scene3-text-container" id="scene3-text-container">
-            <p id="scene3-text"></p>
-        </div>
+        <!-- ===== 5 · the fire (1.4, lines 3-4): the fire in the user's cave is lit ===== -->
+        <section class="c1n-p c1n-p5" data-p="5" aria-label="กองไฟ">
+            <div class="c1n-block c1n-block5">
+                <span class="c1n-kicker">กองไฟ</span>
+                <div class="c1n-bigyear c1n-fire-year"><b>1,000,000</b><span>ปีก่อน</span></div>
+                <p class="c1n-text" id="c1n-text-5"></p>
+            </div>
+            <!-- the same box as the cave in the scene, so the click spot sits on the drawn fire at every screen size -->
+            <div class="c1n-cavebox c1n-firebox">
+                <button type="button" class="c1n-fire" id="c1n-fire" aria-label="กองไฟในถ้ำ"></button>
+            </div>
+            <aside class="c1n-tag c1n-tag-fire" id="c1n-tag-fire" aria-live="polite"></aside>
+        </section>
 
-        <!-- Phase 6: Night Sky -->
-        <img src="assets/img/chapter1/BG_Dark.webp" class="layer layer-phase6 layer-bg-dark" id="layer-bg-dark"
-            alt="Dark Background">
-        <img src="assets/img/chapter1/Star.webp" class="layer layer-phase6 layer-star" id="layer-star" alt="Stars">
-        <img src="assets/img/chapter1/Moon.webp" class="layer layer-phase6 layer-moon" id="layer-moon" alt="Moon">
+        <!-- ===== 6 · the ending (1.5): the flake in your hand, the fire going out ===== -->
+        <section class="c1n-p c1n-p6" data-p="6" aria-label="ตอนจบ">
+            <img class="c1n-flake" src="assets/img/chapter1/props/flake.webp" alt="สะเก็ดหินคม">
+            <div class="c1n-lines c1n-end-lines">
+                <p class="c1n-line" data-line="0"></p>
+                <p class="c1n-line" data-line="1"></p>
+                <p class="c1n-line" data-line="2"></p>
+                <p class="c1n-line" data-line="3"></p>
+            </div>
+        </section>
+    </main>
 
-        <!-- Phase 7: Cave Scene (scroll-zoom) -->
-        <img src="assets/img/chapter1/Rockfinal.webp" class="layer layer-phase6 layer-rock" id="layer-rock" alt="Rock">
-        <img src="assets/img/chapter1/Cavefinal.webp" class="layer layer-phase6 layer-cave-final" id="layer-cave-final"
-            alt="Cave Final">
-
-        <!-- Hitboxes for Cave Props (placed before images for CSS ~ selector) -->
-        <div id="hitbox-tool" class="layer-phase6 hitbox-prop"></div>
-        <div id="hitbox-fire" class="layer-phase6 hitbox-prop"></div>
-
-        <!-- Cave props — on top of Cavefinal -->
-        <img src="assets/img/chapter1/Tool.webp" class="layer layer-phase6 layer-tool" id="layer-tool" alt="Tool">
-        <img src="assets/img/chapter1/Tool.webp" class="layer layer-phase6 layer-tool-2" id="layer-tool-2" alt="Tool 2">
-        <img src="assets/img/chapter1/Fire.webp" class="layer layer-phase6 layer-fire" id="layer-fire" alt="Fire">
-
-        <!-- Scene 1.4 Story Text -->
-        <div class="scene4-text-container" id="scene4-text-container">
-            <p id="scene4-text"></p>
-        </div>
-
-        <!-- Cave Prop Popups -->
-        <div class="cave-popup" id="popup-tool">
-            <p id="text-popup-tool"></p>
-        </div>
-        <div class="cave-popup" id="popup-tool-2">
-            <p id="text-popup-tool-2"></p>
-        </div>
-        <div class="cave-popup" id="popup-fire">
-            <p id="text-popup-fire"></p>
-        </div>
-
-        <!-- Scene 1.5 Ending Mask & Text -->
-        <div class="ending-black-mask" id="ending-black-mask"></div>
-        <div class="scene5-text-container" id="scene5-text-container">
-            <p id="scene5-text"></p>
-        </div>
-    </div>
-
-    <!-- JS -->
-    <!-- Shared mute state. Must load before the page script, which reads
-         AudioSettings while building its audio elements. -->
     <script src="js/audio-settings.js"></script>
-    <!-- The year ribbon on the right edge; drag it to scroll through the scenes. -->
     <script src="js/timeline-nav.js"></script>
+    <script src="js/chapter-audio.js"></script>
     <script src="js/chapter1.js"></script>
 </body>
 
