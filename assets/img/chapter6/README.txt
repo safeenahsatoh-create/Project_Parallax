@@ -246,3 +246,107 @@ bombe_gears_bg.webp  (story 6.2, scene 3 including the title page)
               after the full-screen crop was too enlarged and dark.
   Note      : machinery atmosphere, not a photograph of a Bombe. The interactive foreground is the actual
               wartime Bombe photograph credited above. Both new backgrounds use real photos, not generated art.
+
+
+Dark ground drawings (2026-11-28, pages 2-6)
+--------------------------------------------
+Since 2026-11-28 pages 2-6 use Chapter 2's near-black ground with a faint drawing behind everything (css
+"Dark ground"), so the five photo backgrounds credited above (bletchley_map_bg, bombe_gears_bg, eniac_room_bg,
+living_1959_bg, living_1966_bg) are no longer used. They are kept, not deleted.
+
+All five drawings are from US patents, which are in the public domain. The scans are the PDFs on Google Patents
+(patentimages.storage.googleapis.com).
+  Edits     : page images pulled out of each PDF (their CCITT G4 streams wrapped as TIFF); the paper removed and
+              the ink kept as lines on black; the sheets laid out on a 1600 x 900 canvas clear of each page's
+              text; lines tinted pale blue (#eaf4ff, the user's pick). WebP quality 82. Scripts outside the repo
+              (ccitt_extract.py, convert_engr6.py, bake_ice.py); the untinted mock copies are in
+              output/ch6-redesign/bg/.
+
+bg_bletchley_drawing_scherbius.webp  (story 6.1, page 2)
+  Patent    : US 1,657,411, Arthur Scherbius, "Ciphering machine" (filed 1923, granted 1928)
+  Used      : the drawing sheet, turned anticlockwise so its figure numbers fall behind the intercept sheets.
+
+bg_bombe_drawing_korn.webp  (story 6.2, page 3)
+  Patent    : US 1,938,028, Willi Korn, "Electrical coding and de-coding device" (filed 1929, granted 1933)
+  Used      : sheets 4 and 5 (PDF pages 3 and 4), the Enigma's toothed rotors. The Bombe itself was secret and
+              never patented; the rotors match the drums on the page.
+
+bg_eniac_drawing_eniac.webp  (story 6.3, page 4)
+  Patent    : US 3,120,606, J. Presper Eckert Jr. & John W. Mauchly, "Electronic numerical integrator and
+              computer" (filed 1947, granted 1964)
+  Used      : sheets 37, 85 and 86 (PDF pages 36, 84 and 85), three front panels side by side.
+
+bg_radio_drawing_transistor.webp  (story 6.4, page 5)
+  Patent    : US 2,524,035, John Bardeen & Walter H. Brattain, "Three-electrode circuit element utilizing
+              semiconductive materials" (filed 1948, granted 1950)
+  Used      : sheets 1 and 2.
+
+bg_moon_drawing_kilby.webp  (story 6.5, page 6)
+  Patent    : US 3,138,743, Jack S. Kilby, "Miniaturized electronic circuits" (filed 1959, granted 1964)
+  Used      : sheets 2 and 4, kept clear of the top right where the Moon comes up.
+
+Arrival effects: real props that play by themselves (2026-11-28, pages 2-6)
+---------------------------------------------------------------------------
+The user's picks from output/ch6-redesign/fx-mock.html (page 2 B, 3 A, 4 A, 5 B, 6 A). Photos of real objects
+from Wikimedia Commons, each public domain or CC0 as checked on its file page on 2026-11-28. Cut out by scripts
+outside the repo (blue grounds keyed out; the tube with GrabCut on its dark photo; the drums as circles found by
+a Hough transform; the transistor card with a difference matte). WebP q86, up to 900 px.
+
+fx_keylist.webp  (page 2)
+  Object    : a Luftwaffe Enigma key sheet ("Maschinen-Schluessel Nr. 649"), WWII
+  Licence   : public domain
+  Source    : https://commons.wikimedia.org/wiki/File:Enigma_keylist_3_rotor.jpg
+
+fx_drum_yellow.webp, fx_drum_yellow2.webp, fx_drum_red.webp  (page 3)
+  Object    : Bombe drums on the rebuilt Bombe at Bletchley Park
+  Licence   : CC0 (TedColes, own photo)
+  Source    : https://commons.wikimedia.org/wiki/File:Rotating_upper_bombe_drum.jpg
+
+fx_enigma_rotor.webp  (page 3, three of it under the drums; added 2026-12-03)
+  Object    : an Enigma rotor (rotor VI), Bletchley Park
+  Licence   : public domain (Matt Crypto, en.wikipedia)
+  Source    : https://commons.wikimedia.org/wiki/File:Enigma-rotor-BP.jpg
+  Edits     : cut off its grey ground (output/ch6-redesign/fx/rotor.webp), 900 px.
+
+fx_tube_rca808.webp  (pages 4 and 5)
+  Object    : an RCA 808 power vacuum tube (a 1930s-40s transmitting triode; it stands in for ENIAC's own types,
+              of which no clean CC0 cut-out could be made)
+  Licence   : public domain (Masaki Ikeda, own work)
+  Source    : https://commons.wikimedia.org/wiki/File:RCA_%E2%80%99808%E2%80%99_Power_Vacuum_Tube.jpg
+
+fx_p416.webp  (page 5)
+  Object    : Soviet P416 germanium transistors on a factory paper card, 1960s (the same kind of part as the
+              1959 radio's, not the same maker)
+  Licence   : CC0 ("Retired electrician", own work)
+  Source    : https://commons.wikimedia.org/wiki/File:Soviet_%D0%9F416_germanium_transistors_on_a_factory_paper_card_01.jpg
+
+fx_apollo11_insignia.webp  (page 6)
+  Object    : the Apollo 11 mission insignia
+  Licence   : public domain (NASA)
+  Source    : https://commons.wikimedia.org/wiki/File:Apollo_11_insignia.png
+
+Page 5 also uses ic_flatpack.webp and obj_dsky.webp (credited above), which the old click effect used.
+
+The end of the journey (2026-11-30): the last screen after the Moon page, the six things you held in a row.
+Cut out by scripts outside the repo. The flake, the ticket and the tube stand in for the story's own objects:
+the label under each gives the story's year, not the object's.
+
+end_flake.webp
+  Object    : a Palaeolithic stone flake (one of five flakes and cores in a museum case; the bottom-left one).
+              Its site and date are not given; it stands for Chapter 1's flake of 2 million years ago
+  Licence   : CC0 (Gary Todd, Flickr)
+  Source    : https://commons.wikimedia.org/wiki/File:Paleolithic_Stone_Flakes_and_Cores_(10233759505).jpg
+
+end_stick.webp
+  Object    : a composing stick with set lead type (its reflection on the glass removed)
+  Licence   : CC0 (Nationaal Archief / Anefo, Bestanddeelnr 254-5239)
+  Source    : https://commons.wikimedia.org/wiki/File:Zethaak,_Bestanddeelnr_254-5239.jpg
+
+end_ticket.webp
+  Object    : a British Railways Edmondson card ticket, Machynlleth to Glandyfi, 2nd single, issued 1964 (the
+              card format British railways used from about 1840; it stands for Chapter 4's ticket of the 1830s)
+  Licence   : CC0
+  Source    : https://commons.wikimedia.org/wiki/File:Railway_ticket_Machynlleth_to_Glandyfi_2nd_Single_issued_23.07.1964.jpg
+
+The row also uses fx_tube_rca808.webp (above) and Chapter 2's papyrus_hieratic_scroll_crop.webp (credited in
+assets/img/chapter2).

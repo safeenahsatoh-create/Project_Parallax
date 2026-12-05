@@ -1,5 +1,23 @@
 document.addEventListener('DOMContentLoaded', () => {
 
+    /* ===================== Recorded sound ===================== */
+    // ✏️ 2026-12-02: music and the sounds of the two pages that had none, through the shared chapters 4-6 mixer
+    // (js/chapter-audio.js). The Bombe, ENIAC, the radio and the Moon keep their own synthesized sound (further
+    // down); the music dips under them. Files, sources and licences: assets/audio/chapter6/README.txt. Music is
+    // at -20 LUFS, loops at -23, one-shots at a -2 dB peak.
+    ChapterAudio.mount({
+        dir: 'assets/audio/chapter6/',
+        music: [{ src: 'commons-bach-goldberg-aria-musopen.mp3', volume: 0.4, pages: [0, 1, 2, 3, 4, 5] }],
+        ambience: {
+            teletype: { src: 'freesound-craigsmith-teletype-483336.mp3', volume: 0.16, pages: [1] },
+        },
+        sfx: {
+            pencil: { src: 'freesound-sirrealist2-pencil-strokes-278159.mp3', volume: 0.4 },
+            sheets: { src: 'freesound-mafon2-paper-rustle-360646.mp3', volume: 0.35 },
+        },
+        duck: { 2: 0.7, 3: 0.7, 4: 0.3, 5: 0.5 },
+    });
+
     const trackEl = document.querySelector('.chapter6-track');
     const blueprintEl = document.getElementById('scene-blueprint');
     const blueprintItemsEl = document.getElementById('blueprint-items');
@@ -13,10 +31,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const enigmaCardEl = bletchleyEl.querySelector('.bletchley-enigma-card');
     const bombeEl = document.getElementById('scene-bombe');
     const bombePrintEl = document.getElementById('bombe-print-wrap');
-    const cipherEl = document.getElementById('bombe-cipher');
-    const guessEl = document.getElementById('bombe-guess');
-    const verdictEl = document.getElementById('bombe-verdict');
-    const replayEl = document.getElementById('bombe-replay');
     const slipLettersEl = document.getElementById('bombe-slip-letters');
     const bombeHotspotEl = document.getElementById('bombe-hotspot');
     const turingCardEl = bombeEl.querySelector('.bombe-turing-card');
@@ -27,18 +41,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const eniacEl = document.getElementById('scene-eniac');
     const eniacPrintEl = document.getElementById('eniac-print-wrap');
     const eniacGlowEl = document.getElementById('eniac-glow');
-    const handEl = document.getElementById('eniac-hand');
     const eniacHotspotEl = document.getElementById('eniac-hotspot');
     const colossusCardEl = eniacEl.querySelector('.eniac-colossus-card');
     const radioEl = document.getElementById('scene-radio');
-    const radioInsideEl = document.getElementById('radio-inside');
-    const radioDoorEl = document.getElementById('radio-door');
-    const radioChipEl = document.getElementById('radio-chip');
-    const radioAgcEl = document.getElementById('radio-agc');
     const radioHotspotEl = document.getElementById('radio-hotspot');
     const radioIcEl = document.getElementById('radio-ic');
     const moonEl = document.getElementById('scene-moon');
-    const moonTvEl = document.getElementById('moon-tv');
     const moonGlassEl = document.getElementById('moon-glass');
     const moonPictureEl = document.getElementById('moon-picture');
     const moonDotEl = document.getElementById('moon-dot');
@@ -117,15 +125,19 @@ document.addEventListener('DOMContentLoaded', () => {
         // A frame later, so the boxes have their sizes before the drawing starts.
         requestAnimationFrame(() => requestAnimationFrame(() => {
             blueprintEl.classList.add('is-drawing');
+            ChapterAudio.play('pencil');   // heard only if this visitor's browser already allows sound
             setTimeout(() => {
                 blueprintReady = true;
-                updateScrollDebug('blueprint', 1, 1);
             }, BLUEPRINT_DONE_MS);
         }));
     }
 
-    Promise.all(Array.from(blueprintEl.querySelectorAll('img'), (img) => img.decode().catch(() => {}))).then(startBlueprint);
-    setTimeout(startBlueprint, BLUEPRINT_WAIT_MS);
+    // ✏️ 2026-11-28: arriving through the hand-over from Chapter 5, the drawing waits until its cover has gone
+    // (js/next-chapter.js); otherwise NextChapter.ready has resolved already.
+    NextChapter.ready.then(() => {
+        Promise.all(Array.from(blueprintEl.querySelectorAll('img'), (img) => img.decode().catch(() => {}))).then(startBlueprint);
+        setTimeout(startBlueprint, BLUEPRINT_WAIT_MS);
+    });
     window.addEventListener('resize', () => { if (blueprintDrawn) layoutBlueprint(); });
     // The next page's art decodes in the background, so it isn't decoded while the track slides it in.
     bletchleyEl.querySelectorAll('img').forEach((img) => img.decode().catch(() => {}));
@@ -183,9 +195,9 @@ document.addEventListener('DOMContentLoaded', () => {
         if (sceneIndex === 3) eniacDrawUntil = performance.now() + SCENE_TRANSITION_MS;
         sceneTransitioning = true;
         sceneIndex = newIndex;
+        ChapterAudio.setScene(sceneIndex);
         resetHold();
         trackEl.style.transform = `translateY(-${sceneIndex * 100}dvh)`;
-        updateScrollDebug(SCENE_NAMES[sceneIndex], 1, 1);
         TimelineNav.setActive(sceneIndex);
         if (sceneIndex === 1) setTimeout(startBletchleyArrival, BLETCHLEY_ARRIVE_AFTER_MS);
         if (sceneIndex === 2) setTimeout(startBombeArrival, BOMBE_ARRIVE_AFTER_MS);
@@ -243,6 +255,19 @@ document.addEventListener('DOMContentLoaded', () => {
         return ++backRounds >= LEAVE_ROUNDS;
     }
 
+    /* ===================== ✏️ Arrival effects (2026-11-28) ===================== */
+    // Every story page has a .c6fx box of small real objects (chapter6.html; css/chapter6.css "Arrival effects")
+    // that plays by itself FX_AFTER_MS after the page's arrival starts: .is-play starts its CSS keyframes. Pages
+    // 3-6 also run their own part of the scene by themselves on the same clock (the old click effects are gone,
+    // the user's pick): fxLater(fn, ms) is ms after .is-play, the same zero as the CSS times.
+    const FX_AFTER_MS = 1600;
+    const fxLater = (fn, ms) => setTimeout(fn, FX_AFTER_MS + ms);
+
+    function playFx(sceneEl) {
+        const box = sceneEl.querySelector('.c6fx');
+        if (box) setTimeout(() => box.classList.add('is-play'), FX_AFTER_MS);
+    }
+
     /* ===================== Bletchley - arrival ===================== */
     // Plays once, the first time the page is reached (CSS on .is-arriving): the sheets slide in a moment after
     // the page has started to come up, then the text, the photo and the lens. The Enigma's word is live from
@@ -256,6 +281,8 @@ document.addEventListener('DOMContentLoaded', () => {
         if (bletchleyArrived) return;
         bletchleyArrived = true;
         bletchleyEl.classList.add('is-arriving');
+        ChapterAudio.play('sheets');   // the two intercept sheets slide in
+        playFx(bletchleyEl);
         // The Bombe's art decodes in the background now, so it isn't decoded while the track slides it in.
         bombeEl.querySelectorAll('img').forEach((img) => img.decode().catch(() => {}));
         setTimeout(() => {
@@ -380,8 +407,11 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     /* ===================== The Bombe - arrival ===================== */
-    // Plays once, the first time the page is reached (CSS on .is-arriving): the print slides in, then the text
-    // and the crib. From .is-ready the crib can be dragged and Turing's name opens his label.
+    // Plays once, the first time the page is reached (CSS on .is-arriving): the print slides in, then the text.
+    // From .is-ready Turing's name opens his label. ✏️ 2026-11-28: then the machine runs by itself (the crib you
+    // dragged is gone): its drums turn while the three real ones spin (css "Page 3"), and all stop together.
+    const FX_BOMBE_RUN_MS = 1900;       // from .is-play: the real drums start to turn
+    const FX_BOMBE_STOP_MS = 4200;      // ... and stop (their 2.4 s spin)
     const BOMBE_ARRIVE_AFTER_MS = 350;
     const BOMBE_DONE_MS = 2400;
     let bombeArrived = false;
@@ -390,14 +420,21 @@ document.addEventListener('DOMContentLoaded', () => {
     function startBombeArrival() {
         if (bombeArrived) return;
         bombeArrived = true;
-        layoutCrib();
         bombeEl.classList.add('is-arriving');
+        playFx(bombeEl);
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            fxLater(onBombeStopped, 0);
+            endRotorsAndCrib();
+        } else {
+            fxLater(runBombe, FX_BOMBE_RUN_MS);
+            fxLater(stopBombe, FX_BOMBE_STOP_MS);
+            playRotorsAndCrib();
+        }
         // ENIAC's art decodes in the background now, so it isn't decoded while the track slides it in.
         eniacEl.querySelectorAll('img').forEach((img) => img.decode().catch(() => {}));
         setTimeout(() => {
             bombeEl.classList.add('is-ready');
             bombeReady = true;
-            hintCrib();
         }, BOMBE_DONE_MS);
     }
 
@@ -434,7 +471,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const BOMBE_RUN_STEPS = 46;         // rotor steps a second at full speed: the top drums ~1.8 turns a second
     const BOMBE_SPIN_UP_S = 0.6;        // time constant of the motor coming up to speed
     const BOMBE_HALT_S = 0.06;          // ... and of the drums halting on the stop's step
-    const BOMBE_RUN_MS = 3800;          // how long it runs once the crib is clear, before the stop
     const bombeDrums = [];
 
     // Each drum's face is a disc of the print itself, placed over its drum and shown at the same spot, so at
@@ -468,6 +504,109 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     buildBombe();
+
+    /* ===================== The Bombe - the rotors and the crib ===================== */
+    // ✏️ 2026-12-03, the user's picks from output/ch6-bombe/bombe-mock.html (css "Page 3"), on the effects' clock:
+    // - under each real drum the Enigma rotor it stands in for (CSS turns it with its drum), with a window whose
+    //   letter ticks while the drums turn and stops on STOP_LETTERS, as the print's slip does;
+    // - under the print the guessed word, stepped along a row of cipher text one place every CRIB_STEP_MS; each clash
+    //   (a letter on the same letter, which Enigma can't do) is ringed, until it sits where nothing clashes.
+    const ROTOR_SPIN_MS = 2400;     // the drums' turn (css fx-spin-down / fx-step4 / fx-step1), from FX_BOMBE_RUN_MS
+    const ROTOR_LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    const rotorTagEls = Array.from(bombeEl.querySelectorAll('.c6-rotor-tag'));
+    // The cipher row is made so the guessed word clashes at every place before CRIB_FIT and nowhere at it (seed 2970
+    // in the mock's scratchpad): places 0-7 clash once or twice each. The letters are made up; the caption says so.
+    const CRIB_CIPHER = 'ZVTUXMEYMVGOREDHNKBNGKBQYE';
+    const CRIB_WORD = 'WETTERVORHERSAGE';
+    const CRIB_FIT = 8;
+    const CRIB_START_MS = 800;      // from .is-play
+    const CRIB_STEP_MS = 530;       // ✏️ the user's pick (at 420 it would reach the fit as the machine stops)
+    const cribRowEl = bombeEl.querySelector('.c6-crib-row');
+    const cribSlipEl = bombeEl.querySelector('.c6-crib-slip');
+    cribRowEl.innerHTML = CRIB_CIPHER.split('').map((c) => `<span>${c}</span>`).join('');
+    cribSlipEl.innerHTML = CRIB_WORD.split('').map((c) => `<span>${c}</span>`).join('');
+    const cribCipherEls = Array.from(cribRowEl.children);
+    const cribWordEls = Array.from(cribSlipEl.children);
+
+    // A CSS cubic-bezier as a function of time (by bisection), for the first drum's spin-down.
+    function cubicBezier(x1, y1, x2, y2) {
+        const bx = (s) => 3 * x1 * s * (1 - s) ** 2 + 3 * x2 * s * s * (1 - s) + s ** 3;
+        const by = (s) => 3 * y1 * s * (1 - s) ** 2 + 3 * y2 * s * s * (1 - s) + s ** 3;
+        return (t) => {
+            let lo = 0;
+            let hi = 1;
+            for (let k = 0; k < 30; k++) {
+                const mid = (lo + hi) / 2;
+                if (bx(mid) < t) lo = mid; else hi = mid;
+            }
+            return by((lo + hi) / 2);
+        };
+    }
+    const rotorSpinDown = cubicBezier(0.3, 0.6, 0.3, 1); // fx-spin-down's easing
+    const letterAfter = (c, n) => ROTOR_LETTERS[((ROTOR_LETTERS.indexOf(c) + n) % 26 + 26) % 26];
+
+    // p: 0..1 through the drums' turn. The first turns three whole turns (78 letters) back round to its letter, the
+    // second steps four letters (at the middle of fx-step4's snaps), the third one (fx-step1's).
+    function showRotorTags(p) {
+        const q = Math.max(0, Math.min(1, p));
+        const steps = [
+            Math.floor(rotorSpinDown(q) * 78 + 1e-6) - 78,
+            [0.21, 0.46, 0.71, 0.965].filter((x) => q >= x).length - 4,
+            (q >= 0.75 ? 1 : 0) - 1,
+        ];
+        rotorTagEls.forEach((tag, i) => {
+            const c = letterAfter(STOP_LETTERS[i], steps[i]);
+            if (tag.textContent !== c) tag.textContent = c;
+            tag.classList.toggle('is-stop', p >= 1);
+        });
+    }
+
+    function runRotorTags() {
+        const t0 = performance.now();
+        const tick = (now) => {
+            const p = (now - t0) / ROTOR_SPIN_MS;
+            showRotorTags(p);
+            if (p < 1) requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+    }
+
+    // The guessed word at place `off`; with `mark`, its clashes ringed, or, where there are none, the gold fit.
+    function setCrib(off, mark) {
+        cribSlipEl.style.setProperty('--off', off);
+        cribCipherEls.forEach((el) => el.classList.remove('is-clash', 'is-fit'));
+        cribWordEls.forEach((el) => el.classList.remove('is-clash'));
+        cribSlipEl.classList.remove('is-fit');
+        if (!mark) return;
+        let clash = false;
+        cribWordEls.forEach((el, i) => {
+            if (CRIB_WORD[i] !== CRIB_CIPHER[off + i]) return;
+            clash = true;
+            el.classList.add('is-clash');
+            cribCipherEls[off + i].classList.add('is-clash');
+        });
+        if (clash) return;
+        cribSlipEl.classList.add('is-fit');
+        for (let i = 0; i < CRIB_WORD.length; i++) cribCipherEls[off + i].classList.add('is-fit');
+    }
+
+    function playRotorsAndCrib() {
+        fxLater(runRotorTags, FX_BOMBE_RUN_MS);
+        fxLater(() => cribSlipEl.classList.add('is-in'), CRIB_START_MS);
+        for (let k = 0; k <= CRIB_FIT; k++) {
+            const t = CRIB_START_MS + k * CRIB_STEP_MS;
+            fxLater(() => setCrib(k, false), t);
+            fxLater(() => setCrib(k, true), t + Math.min(200, CRIB_STEP_MS * 0.48));
+        }
+    }
+
+    function endRotorsAndCrib() {
+        showRotorTags(1);
+        cribSlipEl.classList.add('is-in');
+        setCrib(CRIB_FIT, true);
+    }
+
+    showRotorTags(0);
 
     // The machine: one count of rotor steps (bombePos), run up to speed and halted on a whole step. Each
     // column reads it from its own start: the top drum turns with every step, the middle one steps a 26th
@@ -507,11 +646,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function onBombeStopped() {
         bombeEl.classList.remove('is-running');
-        // Halted because the crib was moved off the clear place before the stop: no stop to show.
-        if (!cribSolved) return;
         bombeEl.classList.add('is-stopped');
         playThunk();
-        updateScrollDebug('bombe stop', 1, 1);
     }
 
     function stepBombe(t) {
@@ -534,202 +670,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         clatter(before, bombePos, dt);
         drawDrums();
-        if (bombeTarget > 0) updateScrollDebug('bombe run', bombeSpeed, BOMBE_RUN_STEPS);
     }
-
-    /* ===================== The Bombe - the crib ===================== */
-    // The cipher line and the guessed word (WETTERVORHERSAGE, "weather forecast", a real Bletchley crib). Enigma
-    // never turned a letter into itself, so wherever a letter of the crib sits on the same letter of the cipher,
-    // that offset is out. make_s62.py picked a line where exactly one offset survives (CRIB_CLEAR_AT). The crib
-    // is dragged along it (a finger too, and that drag isn't a swipe), and settles on the nearest whole letter;
-    // the arrow buttons on its ends and the arrow keys move it a letter at a time. It nudges once on arrival.
-    // Settled where nothing clashes, the Bombe runs, then stops. It can always be played again (the user's
-    // call): the crib never locks, moving it off the clear place takes the stop away (and halts a run without
-    // one), coming back runs it again, and "เล่นใหม่" (shown at the stop) slides it back to the start.
-    const CIPHER_LINE = 'WWDVBTDQGKCTUWTRNSQKVVAUHXQZ';
-    const CRIB = 'WETTERVORHERSAGE';
-    const CRIB_LAST = CIPHER_LINE.length - CRIB.length;     // the furthest offset
-    const CRIB_SETTLE_MS = 150;
-    const BOMBE_START_AFTER_MS = 400;
-    // The line under the rule (the rule itself is fixed, in chapter6.html): what to do, then how it went.
-    const VERDICT_HELP = `เลื่อนคำที่เดาไว้ ${CRIB} (แปลว่าพยากรณ์อากาศ) จนไม่เหลือช่องแดง ลากหรือกดลูกศรก็ได้`;
-    const CRIB_HINT_SHIFT = 0.7;        // the nudge at arrival, in letters: right and back, once
-    const CRIB_HINT_MS = 1100;
-    const ARROW_SVG = (d) => `<svg viewBox="0 0 10 10" aria-hidden="true"><path d="${d}"/></svg>`;
-    let cribPrevEl = null;
-    let cribNextEl = null;
-    const VERDICT_CLEAR = 'ไม่เหลือช่องแดง ตำแหน่งนี้ส่งให้บอมบ์ลองต่อ';
-    const verdictClash = (letter) => `ตัว ${letter} ชนกับตัวข้างบน ตำแหน่งนี้ตัดทิ้ง เลื่อนต่อ`;
-    const cipherLetters = [];
-    const guessLetters = [];
-    let cribOffset = 0;
-    let cribCell = 0;
-    let cribDragging = false;
-    let cribDragFrom = null;
-    let cribSolved = false;
-    let cribSolvedAt = -1;
-    let bombeTimers = [];
-
-    function buildCrib() {
-        const add = (parent, list) => (ch) => {
-            const el = document.createElement('div');
-            el.className = 'bombe-letter';
-            el.textContent = ch;
-            parent.appendChild(el);
-            list.push(el);
-        };
-        CIPHER_LINE.split('').forEach(add(cipherEl, cipherLetters));
-        CRIB.split('').forEach(add(guessEl, guessLetters));
-        // The arrows ride on the crib's two ends (the user's call: dragging alone wasn't found). A press on
-        // them is not the start of a drag.
-        const arrow = (cls, label, d, dir) => {
-            const btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = `bombe-guess-arrow ${cls}`;
-            btn.setAttribute('aria-label', label);
-            btn.innerHTML = ARROW_SVG(d);
-            btn.addEventListener('pointerdown', (e) => e.stopPropagation());
-            btn.addEventListener('click', (e) => {
-                e.stopPropagation();
-                if (bombeReady && !sceneTransitioning) moveCrib(dir);
-            });
-            guessEl.appendChild(btn);
-            return btn;
-        };
-        cribPrevEl = arrow('bombe-guess-arrow-prev', 'เลื่อนไปทางซ้ายหนึ่งตัว', 'M7 1 L2 5 L7 9 Z', -1);
-        cribNextEl = arrow('bombe-guess-arrow-next', 'เลื่อนไปทางขวาหนึ่งตัว', 'M3 1 L8 5 L3 9 Z', 1);
-        syncCribArrows();
-        // The clash at the start shows from the first look (the user's call: with nothing red, the rule
-        // couldn't be seen); the line under the rule says what to do until the crib first moves.
-        showCrib(0);
-        verdictEl.classList.remove('is-clash');
-        verdictEl.textContent = VERDICT_HELP;
-    }
-
-    function syncCribArrows() {
-        cribPrevEl.disabled = Math.round(cribOffset) <= 0;
-        cribNextEl.disabled = Math.round(cribOffset) >= CRIB_LAST;
-    }
-
-    function moveCrib(dir) {
-        cribOffset = Math.round(cribOffset) + dir;
-        settleCrib();
-    }
-
-    // Once, as the page becomes ready: the crib slides a little right and back, so it reads as something
-    // that moves.
-    function hintCrib() {
-        if (cribSolved || cribDragging || !guessEl.animate) return;
-        const shift = `${(CRIB_HINT_SHIFT * cribCell).toFixed(1)}px`;
-        guessEl.animate(
-            [{ transform: 'none' }, { transform: `translateX(${shift})`, offset: 0.4 }, { transform: 'none' }],
-            { duration: CRIB_HINT_MS, easing: 'ease-in-out' },
-        );
-    }
-
-    buildCrib();
-
-    function layoutCrib() {
-        cribCell = cipherLetters[0].getBoundingClientRect().width;
-        guessEl.style.translate = `${(cribOffset * cribCell).toFixed(1)}px 0`;
-    }
-
-    window.addEventListener('resize', layoutCrib);
-
-    // Move the crib to offset o (a fraction while dragging) and mark the clashes at the letter it is nearest.
-    // Returns the first clashing letter there, or '' if none.
-    function showCrib(o) {
-        guessEl.style.translate = `${(o * cribCell).toFixed(1)}px 0`;
-        const n = Math.max(0, Math.min(CRIB_LAST, Math.round(o)));
-        cipherLetters.forEach((el) => el.classList.remove('is-clash'));
-        let first = '';
-        guessLetters.forEach((el, i) => {
-            const clash = CIPHER_LINE[n + i] === CRIB[i];
-            el.classList.toggle('is-clash', clash);
-            if (clash) {
-                cipherLetters[n + i].classList.add('is-clash');
-                if (!first) first = CRIB[i];
-            }
-        });
-        guessEl.classList.toggle('is-clear', !first);
-        verdictEl.classList.toggle('is-clash', !!first);
-        verdictEl.classList.toggle('is-clear', !first);
-        verdictEl.textContent = first ? verdictClash(first) : VERDICT_CLEAR;
-        return first;
-    }
-
-    function settleCrib() {
-        cribOffset = Math.max(0, Math.min(CRIB_LAST, Math.round(cribOffset)));
-        syncCribArrows();
-        guessEl.style.transition = `translate ${CRIB_SETTLE_MS}ms ease-out, border-color 300ms ease`;
-        const clash = showCrib(cribOffset);
-        setTimeout(() => { guessEl.style.transition = ''; }, CRIB_SETTLE_MS + 10);
-        updateScrollDebug('bombe crib', cribOffset, CRIB_LAST);
-        if (clash) {
-            unsolveCrib();
-            return;
-        }
-        if (cribSolved) return;     // already solved here (an arrow pressed at the end of the line)
-        cribSolved = true;
-        cribSolvedAt = cribOffset;
-        bombeEl.classList.add('is-solved');
-        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-            bombeTimers.push(setTimeout(onBombeStopped, BOMBE_START_AFTER_MS));
-            return;
-        }
-        bombeTimers.push(setTimeout(runBombe, BOMBE_START_AFTER_MS));
-        bombeTimers.push(setTimeout(stopBombe, BOMBE_START_AFTER_MS + BOMBE_RUN_MS));
-    }
-
-    // Off the clear place again: the stop goes, and a run still going halts where it is.
-    function unsolveCrib() {
-        if (!cribSolved) return;
-        cribSolved = false;
-        cribSolvedAt = -1;
-        bombeTimers.forEach(clearTimeout);
-        bombeTimers = [];
-        if (bombeTarget > 0) stopBombe();
-        bombeEl.classList.remove('is-solved', 'is-stopped');
-    }
-
-    replayEl.addEventListener('click', (e) => {
-        e.stopPropagation();
-        if (!bombeReady || sceneTransitioning) return;
-        cribOffset = 0;
-        settleCrib();
-        verdictEl.classList.remove('is-clash');
-        verdictEl.textContent = VERDICT_HELP;
-    });
-
-    guessEl.addEventListener('pointerdown', (e) => {
-        if (!bombeReady || sceneTransitioning) return;
-        cribDragging = true;
-        cribDragFrom = { x: e.clientX, offset: cribOffset };
-        guessEl.classList.add('is-dragging');
-        guessEl.setPointerCapture(e.pointerId);
-    });
-    guessEl.addEventListener('pointermove', (e) => {
-        if (!cribDragging) return;
-        cribOffset = Math.max(0, Math.min(CRIB_LAST, cribDragFrom.offset + (e.clientX - cribDragFrom.x) / cribCell));
-        if (cribSolved && Math.round(cribOffset) !== cribSolvedAt) unsolveCrib();
-        showCrib(cribOffset);
-    });
-    const endCribDrag = () => {
-        if (!cribDragging) return;
-        cribDragging = false;
-        guessEl.classList.remove('is-dragging');
-        settleCrib();
-    };
-    guessEl.addEventListener('pointerup', endCribDrag);
-    guessEl.addEventListener('pointercancel', endCribDrag);
-
-    window.addEventListener('keydown', (e) => {
-        if (sceneIndex !== 2 || !bombeReady || cribDragging) return;
-        const dir = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
-        if (!dir) return;
-        e.preventDefault();
-        moveCrib(dir);
-    });
 
     /* ===================== The Bombe - Turing's label ===================== */
     // His name opens it once the page has arrived: his print rises from below, the card comes up over the
@@ -829,7 +770,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     /* ===================== ENIAC - arrival ===================== */
     // Plays once, the first time the page is reached (CSS on .is-arriving): the print slides in, dark, then the
-    // text. From .is-ready the tube rises in your hand and "โคลอสซัส" opens its label.
+    // text. From .is-ready "โคลอสซัส" opens its label. ✏️ 2026-11-28: then the machine comes on by itself (the tube
+    // in your hand is gone), once the three real tubes have warmed up (css "Page 4").
+    const FX_ENIAC_ON_MS = 3800;        // from .is-play
     const ENIAC_ARRIVE_AFTER_MS = 350;
     const ENIAC_DONE_MS = 2400;
     let eniacArrived = false;
@@ -840,12 +783,13 @@ document.addEventListener('DOMContentLoaded', () => {
         eniacArrived = true;
         layoutEniacGlow();
         eniacEl.classList.add('is-arriving');
+        playFx(eniacEl);
+        fxLater(turnEniacOn, FX_ENIAC_ON_MS);
         // The radio's art decodes in the background now, so it isn't decoded while the track slides it in.
         radioEl.querySelectorAll('img').forEach((img) => img.decode().catch(() => {}));
         setTimeout(() => {
             eniacEl.classList.add('is-ready');
             eniacReady = true;
-            raiseHand();
         }, ENIAC_DONE_MS);
     }
 
@@ -975,7 +919,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const DEAD_GLASS_R = 8;                 // a blown tube's dark glass, print px
     const SMOKE_R = 16;                     // a puff of its smoke, print px (it grows as it rises)
     const SMOKE_RISE = 110;                 // how far a puff rises before it's gone, print px
-    const TUBE_ON_PRINT_H = 46;             // a tube's height on the print: the one in your hand shrinks to it
     const WAVE_MS_PER_PX = 1.6;             // the machine comes on outward from the socket, this much later a px
     const ENIAC_GLOW_MAX_DPR = 1.5;
     const eniacTubes = ENIAC_TUBES.map(([x, y, s]) => ({
@@ -1025,30 +968,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     window.addEventListener('resize', () => { if (eniacArrived) layoutEniacGlow(); });
-
-    // A tube's place on the screen: its print px through the print box's turn about its centre.
-    function tubePoint(i) {
-        const rect = eniacPrintEl.getBoundingClientRect();
-        const turn = (parseFloat(getComputedStyle(eniacPrintEl).rotate) || 0) * Math.PI / 180;
-        const lx = (eniacTubes[i].x / ENIAC_PRINT_W - 0.5) * eniacPrintEl.offsetWidth;
-        const ly = (eniacTubes[i].y / ENIAC_PRINT_H - 0.5) * eniacPrintEl.offsetHeight;
-        return {
-            x: rect.left + rect.width / 2 + lx * Math.cos(turn) - ly * Math.sin(turn),
-            y: rect.top + rect.height / 2 + lx * Math.sin(turn) + ly * Math.cos(turn),
-        };
-    }
-
-    // The nearest blown tube to a screen point, within reach (print px); -1 if none.
-    function deadNear(clientX, clientY, reach) {
-        let best = -1;
-        let bestD = (reach / ENIAC_PRINT_W * eniacPrintEl.offsetWidth) ** 2;
-        for (const i of deadOrder) {
-            const p = tubePoint(i);
-            const d = (p.x - clientX) ** 2 + (p.y - clientY) ** 2;
-            if (d < bestD) { bestD = d; best = i; }
-        }
-        return best;
-    }
 
     // Each frame, while the page is on screen (or sliding away): ease every glow toward on or off, draw the
     // lit ones additively, then the smoke over the blown ones; the hum follows how much of the machine is lit.
@@ -1102,7 +1021,7 @@ document.addEventListener('DOMContentLoaded', () => {
         hum(lit / eniacTubes.length);
     }
 
-    // The machine comes on: the tube just put in first, then outward from it, each a little later the further
+    // The machine comes on: the empty socket's tube first, then outward from it, each a little later the further
     // it is. Then the tubes start to blow.
     function turnEniacOn() {
         eniacOn = true;
@@ -1121,24 +1040,19 @@ document.addEventListener('DOMContentLoaded', () => {
             tb.onAt = now + wait;
             last = Math.max(last, wait);
         });
-        updateScrollDebug('eniac on', 1, 1);
         setTimeout(scheduleBlow, last);
     }
 
-    /* ===================== ENIAC - tubes blow, and you replace them ===================== */
+    /* ===================== ENIAC - tubes blow, and are replaced ===================== */
     // Once it runs, a lit tube blows every BLOW_EVERY_MS (a flash, a pop, then smoke), up to MAX_DEAD at once
-    // so the machine never goes out. While any is blown a new tube rises in your hand; clicked (or the smoking
-    // tube itself), it flies into the oldest blown socket. It never ends (the user's call), and it only runs
-    // while the page is on screen.
+    // so the machine never goes out. ✏️ 2026-11-28: each blown tube is replaced by itself REPLACE_AFTER_MS later
+    // (it used to rise in your hand to be clicked in). It never ends (the user's call), and blows only while the
+    // page is on screen.
     const BLOW_EVERY_MS = [5000, 8000];
     const MAX_DEAD = 3;
-    const FLIGHT_MS = 1050;                 // keep in sync with .eniac-hand.is-flying's transform transition
-    const HAND_BACK_MS = 600;               // the next tube rises this long after the last one lands
-    const DEAD_REACH = 40;                  // print px round a smoking tube that a click finds it
+    const REPLACE_AFTER_MS = [2500, 4000];
     const deadOrder = [];                   // blown tubes, oldest first
     let blowTimer = 0;
-    let handUp = false;
-    let handTarget = -1;                    // the tube the hand's tube is flying to
 
     function scheduleBlow() {
         clearTimeout(blowTimer);
@@ -1154,76 +1068,31 @@ document.addEventListener('DOMContentLoaded', () => {
             for (let k = 0; k < 50; k++) {
                 const i = Math.floor(Math.random() * eniacTubes.length);
                 const tb = eniacTubes[i];
-                if (tb.dead || tb.want === 0 || i === handTarget) continue;
+                if (tb.dead || tb.want === 0) continue;
                 tb.dead = true;
                 tb.deadAt = performance.now() / 1000;
                 tb.flash = 0.14;
                 tb.want = 0;
                 deadOrder.push(i);
                 playBlow();
-                raiseHand();
-                updateScrollDebug('eniac blown', deadOrder.length, MAX_DEAD);
+                const [soonest, latest] = REPLACE_AFTER_MS;
+                setTimeout(() => replaceTube(i), soonest + Math.random() * (latest - soonest));
                 break;
             }
         }
         scheduleBlow();
     }
 
-    // A tube rises in your hand when there is a socket for it: the empty one before the machine runs, a blown
-    // one after.
-    function raiseHand() {
-        if (!eniacReady || handUp || handTarget >= 0) return;
-        if (eniacOn && !deadOrder.length) return;
-        handUp = true;
-        handEl.classList.add('is-up');
-    }
-
-    // The tube flies from your hand, its top to the socket, shrinking to a tube's size on the print (and
-    // righting itself: the flight's transform replaces the turn).
-    function flyHand(i) {
-        handUp = false;
-        handTarget = i;
-        const r = handEl.getBoundingClientRect();
-        const p = tubePoint(i);
-        const s = (eniacPrintEl.offsetHeight / ENIAC_PRINT_H * TUBE_ON_PRINT_H) / r.height;
-        handEl.classList.add('is-flying');
-        handEl.style.transform = `translate(${(p.x - (r.left + r.width / 2)).toFixed(1)}px, ${(p.y - r.top).toFixed(1)}px) scale(${s.toFixed(3)})`;
-        handEl.style.opacity = '0';
-        setTimeout(() => landHand(i), FLIGHT_MS);
-    }
-
-    function landHand(i) {
-        handTarget = -1;
-        if (!eniacOn) {
-            turnEniacOn();
-        } else {
-            const tb = eniacTubes[i];
-            tb.dead = false;
-            tb.want = 1;
-            tb.flash = 0.08;
-            deadOrder.splice(deadOrder.indexOf(i), 1);
-            updateScrollDebug('eniac blown', deadOrder.length, MAX_DEAD);
-        }
+    // A new tube in a blown socket: it lights again with a small flash, and the plug's click.
+    function replaceTube(i) {
+        const tb = eniacTubes[i];
+        if (!tb.dead) return;
+        tb.dead = false;
+        tb.want = 1;
+        tb.flash = 0.08;
+        deadOrder.splice(deadOrder.indexOf(i), 1);
         playPlug();
-        // Back below the edge at once, for the next one.
-        handEl.classList.add('is-reset');
-        handEl.classList.remove('is-flying', 'is-up');
-        handEl.style.transform = '';
-        handEl.style.opacity = '';
-        void handEl.offsetWidth;
-        handEl.classList.remove('is-reset');
-        setTimeout(raiseHand, HAND_BACK_MS);
     }
-
-    handEl.addEventListener('click', () => {
-        if (!handUp || sceneTransitioning || sceneIndex !== 3 || colossusOpen) return;
-        flyHand(eniacOn ? deadOrder[0] : eniacSocket);
-    });
-    eniacPrintEl.addEventListener('click', (e) => {
-        if (!eniacOn || !handUp || sceneTransitioning || colossusOpen) return;
-        const i = deadNear(e.clientX, e.clientY, DEAD_REACH);
-        if (i >= 0) flyHand(i);
-    });
 
     /* ===================== ENIAC - Colossus's label ===================== */
     // The word "โคลอสซัส" opens it once the page has arrived: the card comes up under the text, Colossus's print
@@ -1248,7 +1117,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     /* ===================== The radio - arrival ===================== */
     // Plays once, the first time the page is reached (CSS on .is-arriving): the radio slides in, then the text.
-    // From .is-ready the radio opens and "ชิป" opens its label.
+    // From .is-ready "ชิป" opens its label. ✏️ 2026-11-28: the radio comes on by itself as the real objects start
+    // (css "Page 5"), and its tune dies away as the chip goes into the Apollo computer (opening its front is gone).
+    const FX_RADIO_QUIET_MS = 6900;     // from .is-play: the computer takes the chip
     const RADIO_ARRIVE_AFTER_MS = 350;
     const RADIO_DONE_MS = 2200;
     let radioArrived = false;
@@ -1258,6 +1129,15 @@ document.addEventListener('DOMContentLoaded', () => {
         if (radioArrived) return;
         radioArrived = true;
         radioEl.classList.add('is-arriving');
+        playFx(radioEl);
+        fxLater(() => {
+            radioPlaying = true;
+            syncRadioSound(true);
+        }, 0);
+        fxLater(() => {
+            radioPlaying = false;
+            syncRadioSound();
+        }, FX_RADIO_QUIET_MS);
         // The Moon's art decodes in the background now, so it isn't decoded while the track slides it in.
         moonEl.querySelectorAll('img').forEach((img) => img.decode().catch(() => {}));
         setTimeout(() => {
@@ -1266,131 +1146,11 @@ document.addEventListener('DOMContentLoaded', () => {
         }, RADIO_DONE_MS);
     }
 
-    /* ===================== The radio - inside, the chip, the computer ===================== */
-    // Click the front and it swings open: the radio comes on. Click a transistor and all seven fly together into
-    // one chip (the sound dies away); the Apollo Guidance Computer comes in, the chip flies into it, and it rises
-    // out of the frame. Click the open front and it closes, setting everything back to play again (the user's
-    // call). The label opens from the word "ชิป", or from the chip itself while it's there.
-    // Where the seven transistors sit, in % of the inside of the case (on the board's tracks), and where they
-    // meet: the board's middle.
-    const RADIO_TRANSISTORS = [[14, 36], [27, 32], [42, 36], [18, 56], [33, 52], [47, 50], [28, 76]];
-    const RADIO_MEET = [32, 55];
-    const AGC_SLOT = [0.3, 0.45];           // where the chip goes into the computer, of its picture
-    const CHIP_IN_AGC_SCALE = 0.35;
-    // The run after a transistor is clicked, ms from the click.
-    const RADIO_CHIP_AT = 1100;             // the transistors have met: the chip
-    const RADIO_AGC_AT = 3200;              // the computer comes in
-    const RADIO_FLY_AT = 4600;              // the chip flies into it
-    const RADIO_FLY_MS = 1000;              // keep in sync with .radio-chip.is-flying's transform transition
-    const RADIO_RISE_AT = 6000;             // the computer rises away
-    const RADIO_DONE_AT = 9500;
-    const radioTransistors = RADIO_TRANSISTORS.map(([x, y]) => {
-        const el = document.createElement('div');
-        el.className = 'radio-tr';
-        el.style.left = `${x}%`;
-        el.style.top = `${y}%`;
-        radioInsideEl.appendChild(el);
-        return el;
-    });
-    let radioOpen = false;
-    let radioGathered = false;
-    let radioPlaying = false;               // the radio's sound: on while it's open, until the chip
-    let radioTimers = [];
-    const radioLater = (fn, ms) => radioTimers.push(setTimeout(fn, ms));
-
-    function openRadio() {
-        radioOpen = true;
-        radioEl.classList.add('is-open');
-        radioPlaying = true;
-        playDoor();
-        syncRadioSound(true);
-        updateScrollDebug('radio open', 1, 1);
-    }
-
-    // Closed again: everything set back, so it can be played again.
-    function closeRadio() {
-        radioTimers.forEach(clearTimeout);
-        radioTimers = [];
-        radioOpen = false;
-        radioGathered = false;
-        radioPlaying = false;
-        radioEl.classList.remove('is-open', 'is-gathering', 'is-chip', 'is-agc', 'is-rising');
-        radioTransistors.forEach((el, i) => {
-            el.style.left = `${RADIO_TRANSISTORS[i][0]}%`;
-            el.style.top = `${RADIO_TRANSISTORS[i][1]}%`;
-        });
-        radioChipEl.classList.remove('is-flying');
-        radioChipEl.style.transform = '';
-        radioChipEl.style.opacity = '';
-        radioAgcEl.classList.remove('is-bump');
-        playDoor();
-        syncRadioSound();
-        updateScrollDebug('radio closed', 0, 1);
-    }
-
-    radioDoorEl.addEventListener('click', (e) => {
-        if (!radioReady || sceneTransitioning || sceneIndex !== 4) return;
-        e.stopPropagation();
-        if (radioOpen) closeRadio();
-        else openRadio();
-    });
-
-    // The seven fly to the board's middle and fade as they arrive; the chip comes up where they met.
-    function gatherTransistors() {
-        radioGathered = true;
-        radioPlaying = false;
-        syncRadioSound();
-        radioEl.classList.add('is-gathering');
-        radioTransistors.forEach((el) => {
-            el.style.left = `${RADIO_MEET[0]}%`;
-            el.style.top = `${RADIO_MEET[1]}%`;
-        });
-        radioLater(() => {
-            const scene = radioEl.getBoundingClientRect();
-            const inside = radioInsideEl.getBoundingClientRect();
-            radioChipEl.style.left = `${(inside.left - scene.left + inside.width * RADIO_MEET[0] / 100).toFixed(1)}px`;
-            radioChipEl.style.top = `${(inside.top - scene.top + inside.height * RADIO_MEET[1] / 100).toFixed(1)}px`;
-            radioEl.classList.add('is-chip');
-            updateScrollDebug('radio chip', 1, 1);
-        }, RADIO_CHIP_AT);
-        radioLater(() => radioEl.classList.add('is-agc'), RADIO_AGC_AT);
-        radioLater(flyChip, RADIO_FLY_AT);
-        radioLater(() => {
-            radioEl.classList.add('is-rising');
-            updateScrollDebug('radio agc rising', 1, 1);
-        }, RADIO_RISE_AT);
-        radioLater(() => updateScrollDebug('radio done', 1, 1), RADIO_DONE_AT);
-    }
-
-    // The chip flies into the computer's case, shrinking, and the computer takes it with a small knock.
-    function flyChip() {
-        const c = radioChipEl.getBoundingClientRect();
-        const a = radioAgcEl.getBoundingClientRect();
-        const dx = a.left + a.width * AGC_SLOT[0] - (c.left + c.width / 2);
-        const dy = a.top + a.height * AGC_SLOT[1] - (c.top + c.height / 2);
-        radioChipEl.classList.add('is-flying');
-        radioChipEl.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) scale(${CHIP_IN_AGC_SCALE})`;
-        radioChipEl.style.opacity = '0';
-        radioLater(() => {
-            radioEl.classList.remove('is-chip');
-            radioChipEl.classList.remove('is-flying');
-            radioChipEl.style.transform = '';
-            radioChipEl.style.opacity = '';
-            radioAgcEl.classList.add('is-bump');
-            playPlug();
-        }, RADIO_FLY_MS);
-    }
-
-    radioTransistors.forEach((el) => el.addEventListener('click', (e) => {
-        if (!radioOpen || radioGathered || sceneTransitioning) return;
-        e.stopPropagation();
-        gatherTransistors();
-    }));
-    radioAgcEl.addEventListener('animationend', () => radioAgcEl.classList.remove('is-bump'));
+    let radioPlaying = false;               // the radio's sound (syncRadioSound): on from the start of the objects
 
     /* ===================== The radio - the chip's label ===================== */
-    // The word "ชิป" opens it once the page has arrived, and so does the chip while it's there. Clicking again,
-    // anywhere but the card, scrolling, or leaving closes it.
+    // The word "ชิป" opens it once the page has arrived. Clicking again, anywhere but the card, scrolling, or
+    // leaving closes it.
     let icOpen = false;
 
     function setIc(open) {
@@ -1404,40 +1164,35 @@ document.addEventListener('DOMContentLoaded', () => {
         e.stopPropagation();
         setIc(!icOpen);
     });
-    radioChipEl.addEventListener('click', (e) => {
-        e.stopPropagation();
-        setIc(!icOpen);
-    });
     document.addEventListener('click', (e) => {
         if (icOpen && !radioIcEl.contains(e.target)) setIc(false);
     });
 
     /* ===================== The Moon - arrival ===================== */
     // Plays once, the first time the page is reached (CSS on .is-arriving): the set's light comes up, then the
-    // set, then the text. From .is-ready the set can be switched off.
+    // set, then the text. ✏️ 2026-11-28: then the set goes off by itself and the ending runs on (no clicks).
+    const FX_MOON_OFF_MS = 4000;        // from .is-play
     const MOON_ARRIVE_AFTER_MS = 350;
     const MOON_DONE_MS = 2200;
     let moonArrived = false;
-    let moonReady = false;
 
     function startMoonArrival() {
         if (moonArrived) return;
         moonArrived = true;
         moonEl.classList.add('is-arriving');
-        setTimeout(() => {
-            moonEl.classList.add('is-ready');
-            moonReady = true;
-        }, MOON_DONE_MS);
+        playFx(moonEl);
+        fxLater(switchOff, FX_MOON_OFF_MS);
+        setTimeout(() => moonEl.classList.add('is-ready'), MOON_DONE_MS);
     }
 
     /* ===================== The Moon - the set off, a message to the Moon ===================== */
-    // Click the set and it goes off: the picture folds to a bright line, the line to a dot, and the dot stays.
-    // The room stays dark (the user's call): the old set fades out, the dateline turns to tonight, and the real
+    // The set goes off by itself: the picture folds to a bright line, the line to a dot, and the dot stays. The
+    // room stays dark (the user's call): the old set fades out, the dateline counts on to tonight, and the real
     // Moon is up there in the dark; the street is heard again. The dot opens out into a phone standing where the
-    // set was, lit with the viewer's own date and time and a message ready. Press send and a light runs to the
-    // Moon in MOON_LIGHT_S (light's real time over that distance), the Moon glows, and the light comes back; send
-    // as often as you like. Click the set (while it's still there) or the phone itself and the set comes back
-    // on, to play again (the user's call). The site ends here.
+    // set was, lit with the viewer's own date and time and a message, which goes by itself: a light runs to the
+    // Moon in MOON_LIGHT_S (light's real time over that distance), the Moon glows, and the light comes back.
+    // ✏️ 2026-11-28: it all plays once, by itself (it used to be clicks, and could be played again). The site
+    // ends here.
     // The picture tube's face: a superellipse (n = 4.2 fits the 14KD's glass), as a clip-path in % of its box.
     const GLASS_N = 4.2;
     function glassShape(n, count = 96) {
@@ -1452,8 +1207,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     moonGlassEl.style.clipPath = glassShape(GLASS_N);
 
-    // The dateline, then and now: the year turns to the viewer's own once the set has gone.
-    const MOON_DATELINE_THEN = moonDatelineEl.textContent;
+    // The dateline once the set has gone: tonight, the viewer's own year.
     const MOON_DATELINE_NOW = `คืนนี้ ปี ${new Date().getFullYear()}`;
     const MOON_YEAR_THEN = '1969';          // the year ribbon's, until the set has gone
 
@@ -1465,7 +1219,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const MOON_PHONE_AT = 3800;             // the dot opens out into the phone ...
     const MOON_PHONE_MS = 1300;             // ... over this long
     const MOON_PHONE_LIT_AFTER = 700;       // its screen lights partway, with "โทรศัพท์บนโต๊ะสว่างขึ้น"
-    const MOON_ON_MS = 520;                 // coming back on: a dot, a line, the picture
+    const MOON_SEND_AFTER = 1200;           // the message goes this long after the phone has opened out
+    const MOON_COUNT_MS = 1800;             // the dateline and the ribbon count from 1969 to tonight
     // Earth to Moon at light's speed: about 384,400 km / 299,792 km/s (docs/writing-guide.md, sources).
     const MOON_LIGHT_S = 1.28;
     const SNOW_EVERY_MS = 70;
@@ -1500,8 +1255,7 @@ document.addEventListener('DOMContentLoaded', () => {
         moonLater(placeMoonDot, MOON_FOLD_MS - 80);
         moonLater(() => {
             moonEl.classList.add('is-now');
-            moonDatelineEl.textContent = MOON_DATELINE_NOW;
-            TimelineNav.setYear(5, String(new Date().getFullYear()));
+            countToTonight();
         }, MOON_NOW_AT);
         moonLater(() => moonLineEls[0].classList.add('is-shown'), MOON_LINE1_AT);
         moonLater(() => {
@@ -1509,7 +1263,21 @@ document.addEventListener('DOMContentLoaded', () => {
             syncMoonSound();
         }, MOON_TRAFFIC_AT);
         moonLater(openPhone, MOON_PHONE_AT);
-        updateScrollDebug('moon off', 0, 1);
+    }
+
+    // ✏️ The dateline and the year ribbon count on from 1969 to tonight's year, then the dateline says "คืนนี้".
+    function countToTonight() {
+        const from = Number(MOON_YEAR_THEN);
+        const to = new Date().getFullYear();
+        const t0 = performance.now();
+        const tick = () => {
+            const k = Math.min(1, (performance.now() - t0) / MOON_COUNT_MS);
+            const y = Math.round(from + (to - from) * (1 - (1 - k) ** 2));
+            moonDatelineEl.textContent = k < 1 ? `ปี ${y}` : MOON_DATELINE_NOW;
+            TimelineNav.setYear(5, String(y));
+            if (k < 1) requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
     }
 
     // The dot sits on the glass's centre (in the page's own box: the track may be moving it).
@@ -1539,10 +1307,8 @@ document.addEventListener('DOMContentLoaded', () => {
             moonEl.classList.add('is-lit-phone');
             moonLineEls[1].classList.add('is-shown');
         }, MOON_PHONE_LIT_AFTER);
-        moonLater(() => {
-            playTap();
-            updateScrollDebug('moon phone', 1, 1);
-        }, MOON_PHONE_MS);
+        moonLater(playTap, MOON_PHONE_MS);
+        moonLater(sendToMoon, MOON_PHONE_MS + MOON_SEND_AFTER);
     }
 
     // A point on an element, in the page's own box (the track may be moving it): fx, fy are fractions of its box.
@@ -1552,10 +1318,10 @@ document.addEventListener('DOMContentLoaded', () => {
         return [r.left + r.width * fx - page.left, r.top + r.height * fy - page.top];
     }
 
-    // Send: the light runs from the phone to the Moon, the Moon glows, the light runs back. The timer on the phone
-    // counts the way there; the first time, the last two lines come up.
+    // The message goes: the light runs from the phone to the Moon, the Moon glows, the light runs back. The timer
+    // on the phone counts the way there and back; the last two lines come up. (The hidden send button is where
+    // the light starts.)
     function sendToMoon() {
-        moonSendEl.disabled = true;
         const from = moonPoint(moonSendEl, 0.5, 0);
         const to = moonPoint(moonSkyEl, 0.4, 0.6);
         const len = Math.hypot(to[0] - from[0], to[1] - from[1]);
@@ -1593,62 +1359,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 there.cancel();
                 playTap();
                 moonTimerEl.textContent = `ไปกลับ ${(MOON_LIGHT_S * 2).toFixed(2)} วินาที`;
-                moonSendEl.disabled = false;
-                moonSendEl.textContent = 'ส่งอีกครั้ง';
                 if (!moonSent) {
                     moonSent = true;
                     moonLineEls[3].classList.add('is-shown');
-                    updateScrollDebug('moon end', 1, 1);
                 }
             };
         };
     }
-
-    function resetSend() {
-        moonSendEl.disabled = false;
-        moonSendEl.textContent = moonSendEl.dataset.th;
-        moonTimerEl.textContent = '';
-        moonSkyEl.classList.remove('is-pinged');
-        moonSent = false;
-    }
-
-    // Back on, in the dark: the Moon goes, the set returns, and the picture opens out from a dot.
-    function switchOn() {
-        stopMoonRun();
-        moonOff = false;
-        moonTraffic = false;
-        moonEl.classList.remove('is-off', 'is-now', 'is-phone', 'is-lit-phone');
-        moonDotEl.classList.remove('is-on');
-        moonDatelineEl.textContent = MOON_DATELINE_THEN;
-        TimelineNav.setYear(5, MOON_YEAR_THEN);
-        moonLineEls.forEach((el) => el.classList.remove('is-shown'));
-        resetSend();
-        moonAnims.push(moonPictureEl.animate([
-            { transform: 'scale(0.01, 0.008)', filter: 'brightness(4)' },
-            { transform: 'scale(1, 0.008)', filter: 'brightness(4)', offset: 0.45 },
-            { transform: 'scale(1, 1)', filter: 'brightness(1)' },
-        ], { duration: MOON_ON_MS, easing: 'ease-out' }));
-        playSwitch();
-        syncMoonSound(true);
-        updateScrollDebug('moon on', 0, 1);
-    }
-
-    moonTvEl.addEventListener('click', (e) => {
-        if (!moonReady || sceneTransitioning || sceneIndex !== 5) return;
-        e.stopPropagation();
-        if (moonOff) switchOn();
-        else switchOff();
-    });
-    moonPhoneEl.addEventListener('click', (e) => {
-        if (!moonOff || sceneTransitioning || sceneIndex !== 5) return;
-        e.stopPropagation();
-        switchOn();
-    });
-    moonSendEl.addEventListener('click', (e) => {
-        e.stopPropagation();   // not the phone's click, which brings the set back
-        if (!moonOff || sceneTransitioning || sceneIndex !== 5) return;
-        sendToMoon();
-    });
 
     // The phone's lock screen: the viewer's own date and time.
     const moonClockEl = document.getElementById('moon-screen-clock');
@@ -1706,11 +1423,10 @@ document.addEventListener('DOMContentLoaded', () => {
         popHz: 3200,
         hissLevel: 0.06,
     };
-    // The radio's page: a click as the front opens or shuts; while it's open, the radio plays -- a hiss and a
+    // The radio's page: while it plays (from the start of the page's objects), the radio plays -- a hiss and a
     // little waltz through a small speaker (both synthesised; the tune is made up for the page) -- dying away as
     // the transistors become a chip.
     const RADIO_SOUND = {
-        doorLevel: 0.3,
         staticLevel: 0.025,
         staticHz: 2600,
         musicLevel: 0.05,
@@ -1728,7 +1444,6 @@ document.addEventListener('DOMContentLoaded', () => {
         hissLevel: 0.03,
         hissHz: 3200,
         thumpLevel: 0.5,
-        switchLevel: 0.3,
         pingLevel: 0.07,
         sendHz: 1760,
         moonHz: 988,
@@ -1907,6 +1622,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function unlockAudio() {
         audioUnlocked = true;
+        ChapterAudio.unlock();
         if (!audioCtx) buildAudio();
         if (audioCtx && audioCtx.state === 'suspended' && audioWanted()) audioCtx.resume().catch(() => {});
         syncAudioRunning();
@@ -1980,11 +1696,6 @@ document.addEventListener('DOMContentLoaded', () => {
     function playPlug() {
         if (!audioLive(3)) return;
         playBurst(clickBuf, plugBus, ENIAC_SOUND.plugLevel, audioCtx.currentTime, 0.7);
-    }
-
-    function playDoor() {
-        if (!audioLive(4)) return;
-        playBurst(clickBuf, plugBus, RADIO_SOUND.doorLevel, audioCtx.currentTime, 0.55);
     }
 
     // The radio's hiss and tune: on while it plays and its page can be heard, otherwise dying away (and the tune
@@ -2090,11 +1801,6 @@ document.addEventListener('DOMContentLoaded', () => {
         playBurst(clickBuf, hissBus, 0.15, now, 1);
     }
 
-    function playSwitch() {
-        if (!audioLive(5)) return;
-        playBurst(clickBuf, plugBus, MOON_SOUND.switchLevel, audioCtx.currentTime, 0.9);
-    }
-
     // A soft sine ping, for the message to the Moon.
     function playPing(hz) {
         if (!audioLive(5)) return;
@@ -2170,7 +1876,8 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
         if (sceneIndex === 5) {
-            // Back to the radio. A scroll-down does nothing: the site ends here (the user's call).
+            // Back to the radio. A scroll-down does nothing here: once the page has played out, the "จบการเดินทาง"
+            // sign counts those scrolls itself (The end of the journey, below).
             if (dir < 0 && holdOpen(-1)) goToScene(4);
         }
     }
@@ -2203,7 +1910,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }, { passive: true });
     window.addEventListener('touchmove', (e) => {
         if (touchStartY === null) return;
-        if (lensDragging || cribDragging) { e.preventDefault(); return; }
+        if (lensDragging) { e.preventDefault(); return; }
         if (e.touches.length > 1 || sceneIndex !== touchScene) { touchStartY = null; return; }
         const diffY = touchStartY - e.touches[0].clientY;
         if (Math.abs(diffY) > TOUCH_BLOCK_PX && e.cancelable) e.preventDefault();
@@ -2217,8 +1924,213 @@ document.addEventListener('DOMContentLoaded', () => {
     window.addEventListener('touchend', endTouch, { passive: true });
     window.addEventListener('touchcancel', endTouch, { passive: true });
 
-    // So the overlay names the live page from the first frame.
-    updateScrollDebug('blueprint', 0, 1);
+    /* ===================== ✏️ The end of the journey (2026-11-30) ===================== */
+    // The user's pick from output/ch6-ending/ (closing lines A, "โทรศัพท์มือถือ / ในวันนี้"). Once the Moon page has
+    // played out (its last line up) and rested, the chapters' "scroll on" sign (js/next-chapter.js) comes up as
+    // "จบการเดินทาง". Two scrolls down, or a click on it, bring the last screen (#journey-end in chapter6.html,
+    // css/chapter6.css "The end of the journey"):
+    // - it comes in from the right edge, and the year rolls back from this year to two million years ago;
+    // - the year goes up small, and the six things you held come up left to right, the year stepping forward to each
+    //   one's data-year;
+    // - the closing lines come up, then the way on: back to the eras, or Chapter 1 again.
+    // While it is up it takes the wheel and swipes; once it has played out, two scrolls up (two swipes down) take it
+    // away, back to the Moon page. Times are at the hand-over's pace (NextChapter.K stretches them, as there).
+    function initJourneyEnd() {
+        const journeyEl = document.getElementById('journey-end');
+        if (!journeyEl) return;     // a page without it (the old mocks in output/ load this script)
+        const journeyFigs = [...journeyEl.querySelectorAll('.c6end-obj')];
+        const journeyLines = [...journeyEl.querySelectorAll('.c6end-lines p')];
+        const journeyActions = journeyEl.querySelector('.c6end-actions');
+        const JOURNEY_NOW = new Date().getFullYear();
+        const JOURNEY_BACK_TO = -2000000;               // the year it rolls back to (Chapter 1's flake)
+        const journeyYears = journeyFigs.map((f) => (f.dataset.year === 'now' ? JOURNEY_NOW : Number(f.dataset.year)));
+        const JK = NextChapter.K;
+        let journeyOpen = false;        // the screen is up: input goes to it, not to the pages
+        let journeyDone = false;        // ... and has played out: only then do scrolls up take it away
+        let journeyYear = null;         // the year counter (NextChapter.counter), made fresh each time
+        let journeyAnims = [];
+        let journeyClosed = null;       // resolves the sign's wait (onPlay's promise)
+        let journeyBack = 0;
+
+        const journeyWait = (ms) => new Promise((r) => setTimeout(r, ms * JK));
+        const journeyAnim = (node, frames, ms, easing = 'ease', delay = 0) => {
+            const a = node.animate(frames, { duration: ms * JK, delay: delay * JK, easing, fill: 'both' });
+            journeyAnims.push(a);
+            return a;
+        };
+        const journeyEase = (p) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
+        function journeyRoll(from, to, ms) {
+            return new Promise((done) => {
+                const t0 = performance.now();
+                (function frame(now) {
+                    const p = Math.max(0, Math.min(1, (now - t0) / (ms * JK)));
+                    journeyYear.set(from + (to - from) * journeyEase(p));
+                    if (p < 1) requestAnimationFrame(frame);
+                    else done();
+                })(t0);
+            });
+        }
+
+        function openJourney() {
+            journeyOpen = true;
+            journeyDone = false;
+            journeyBack = 0;
+            const now = new Date();
+            document.getElementById('journey-phone-date').textContent = now.toLocaleDateString('th-TH', { weekday: 'long', day: 'numeric', month: 'long' });
+            document.getElementById('journey-phone-clock').textContent = now.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', hour12: false });
+            journeyYear = NextChapter.counter(JOURNEY_NOW, JOURNEY_BACK_TO);
+            journeyYear.set(JOURNEY_NOW);
+            journeyEl.prepend(journeyYear.node);
+            journeyEl.hidden = false;
+            playJourney();
+            return new Promise((r) => { journeyClosed = r; });
+        }
+
+        async function playJourney() {
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                journeyYear.node.style.opacity = '0';
+                [...journeyFigs, ...journeyLines, journeyActions].forEach((n) => { n.style.opacity = '1'; });
+                journeyActions.classList.add('is-on');
+                journeyDone = true;
+                return;
+            }
+            journeyAnim(journeyEl, [{ clipPath: 'inset(0 0 0 100%)' }, { clipPath: 'inset(0 0 0 0)' }], 700, 'cubic-bezier(0.7, 0, 0.2, 1)');
+            journeyAnim(journeyYear.node, [{ opacity: 0 }, { opacity: 1 }], 500, 'ease', 350);
+            await journeyWait(600);
+            await journeyRoll(JOURNEY_NOW, JOURNEY_BACK_TO, 1700);
+            await journeyWait(400);
+            // The year goes up small, its leading zeros folding away as it steps forward with the objects.
+            journeyAnim(journeyYear.node, [{ translate: '-50% -50%', scale: '1' }, { translate: '-50% calc(-50% - 27dvh)', scale: '0.36' }], 700, 'cubic-bezier(0.4, 0, 0.2, 1)');
+            journeyYear.fold(true);
+            await journeyWait(700);
+            for (let i = 0; i < journeyFigs.length; i++) {
+                journeyAnim(journeyFigs[i], [{ opacity: 0, translate: '0 4dvh' }, { opacity: 1, translate: '0 0' }], 700, 'cubic-bezier(0.2, 0.8, 0.3, 1)');
+                if (i > 0) await journeyRoll(journeyYears[i - 1], journeyYears[i], 520);
+                else await journeyWait(520);
+                await journeyWait(160);
+            }
+            await journeyWait(500);
+            journeyAnim(journeyYear.node, [{ opacity: 1 }, { opacity: 0 }], 600);
+            for (const p of journeyLines) {
+                journeyAnim(p, [{ opacity: 0, translate: '0 1dvh' }, { opacity: 1, translate: '0 0' }], 900, 'cubic-bezier(0.2, 0.8, 0.3, 1)');
+                await journeyWait(1100);
+            }
+            journeyAnim(journeyActions, [{ opacity: 0 }, { opacity: 1 }], 700);
+            journeyActions.classList.add('is-on');
+            journeyDone = true;
+        }
+
+        function closeJourney() {
+            if (!journeyOpen) return;
+            journeyOpen = false;
+            const out = journeyEl.animate([{ clipPath: 'inset(0 0 0 0)' }, { clipPath: 'inset(0 0 0 100%)' }],
+                { duration: 700, easing: 'cubic-bezier(0.7, 0, 0.2, 1)', fill: 'forwards' });
+            out.finished.then(() => {
+                journeyEl.hidden = true;
+                out.cancel();
+                journeyAnims.forEach((a) => a.cancel());
+                journeyAnims = [];
+                [...journeyFigs, ...journeyLines, journeyActions].forEach((n) => { n.style.opacity = ''; });
+                journeyActions.classList.remove('is-on');
+                journeyYear.node.remove();
+                journeyYear = null;
+                journeyClosed();
+            });
+        }
+
+        function journeyRound(dir) {
+            if (!journeyDone) return;
+            if (dir > 0) { journeyBack = 0; return; }
+            if (++journeyBack >= LEAVE_ROUNDS) closeJourney();
+        }
+        // Capture on window runs before the pages' own handlers; stopping it there keeps them from moving the track.
+        let journeyWheelAt = -Infinity;
+        window.addEventListener('wheel', (e) => {
+            if (!journeyOpen) return;
+            e.stopPropagation();
+            e.preventDefault();
+            const now = performance.now();
+            const gap = now - journeyWheelAt;
+            journeyWheelAt = now;
+            if (Math.abs(e.deltaY) >= WHEEL_DEADZONE && gap > LEAVE_ROUND_GAP_MS) journeyRound(Math.sign(e.deltaY));
+        }, { capture: true, passive: false });
+        let journeyTouchY = null;
+        window.addEventListener('touchstart', (e) => {
+            if (journeyOpen) journeyTouchY = e.touches.length === 1 ? e.touches[0].clientY : null;
+        }, { capture: true, passive: true });
+        window.addEventListener('touchmove', (e) => {
+            if (!journeyOpen) return;
+            e.stopPropagation();
+            if (e.cancelable) e.preventDefault();
+            if (journeyTouchY === null) return;
+            const dy = journeyTouchY - e.touches[0].clientY;
+            if (Math.abs(dy) > TOUCH_THRESHOLD) {
+                journeyTouchY = null;   // one swipe, one round
+                journeyRound(Math.sign(dy));
+            }
+        }, { capture: true, passive: false });
+
+        NextChapter.mount({
+            from: 6,
+            label: 'จบการเดินทาง',
+            atEnd: () => sceneIndex === 5 && !sceneTransitioning && moonSent && !journeyOpen,
+            onPlay: openJourney,
+        });
+    }
+    initJourneyEnd();
+
+    /* ===================== Torch ===================== */
+    // ✏️ 2026-11-27: a faint warm light follows the pointer on every page (since 2026-11-28 behind the pictures and
+    // the text: .c6-backdrop::after in css/chapter6.css reads --torch-x / --torch-y). Copied from initChapter5Torch in js/chapter5.js: on a touch screen there is no
+    // pointer to follow between touches, so it sweeps slowly by itself when nobody has touched for a while
+    // (not with reduced motion).
+    function initChapter6Torch() {
+        const rootStyle = document.documentElement.style;
+        const SWEEP_AFTER_MS = 2500;
+        const coarse = window.matchMedia('(pointer: coarse)').matches;
+        const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        let x = window.innerWidth * 0.5;
+        let y = window.innerHeight * 0.45;
+        let lastTouch = 0;
+        let rafId = null;
+
+        function put(tx, ty) {
+            rootStyle.setProperty('--torch-x', `${tx.toFixed(1)}px`);
+            rootStyle.setProperty('--torch-y', `${ty.toFixed(1)}px`);
+        }
+
+        function frame(now) {
+            rafId = null;
+            if (coarse && !still && now - lastTouch > SWEEP_AFTER_MS) {
+                const t = now / 1000;
+                put(window.innerWidth * (0.5 + 0.32 * Math.sin(t * 0.45)), window.innerHeight * (0.45 + 0.2 * Math.sin(t * 0.7 + 1)));
+                if (!document.hidden) rafId = requestAnimationFrame(frame);
+                return;
+            }
+            put(x, y);
+            if (coarse && !still) rafId = requestAnimationFrame(frame); // keep watching for the idle sweep
+        }
+
+        function kick() {
+            if (rafId === null) rafId = requestAnimationFrame(frame);
+        }
+
+        window.addEventListener('pointermove', (e) => {
+            x = e.clientX;
+            y = e.clientY;
+            if (e.pointerType !== 'mouse') lastTouch = performance.now();
+            kick();
+        }, { passive: true });
+        window.addEventListener('touchstart', (e) => {
+            x = e.touches[0].clientX;
+            y = e.touches[0].clientY;
+            lastTouch = performance.now();
+            kick();
+        }, { passive: true });
+        document.addEventListener('visibilitychange', kick);
+        kick();
+    }
+    initChapter6Torch();
 
     // The title carries Bletchley's year, and the Bombe (no dateline of its own) the year before it.
     TimelineNav.mount({

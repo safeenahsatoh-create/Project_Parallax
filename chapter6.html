@@ -10,16 +10,20 @@
     <link rel="stylesheet" href="css/global.css">
     <link rel="stylesheet" href="css/chapter6.css">
     <link rel="stylesheet" href="css/timeline-nav.css">
+    <link rel="stylesheet" href="css/next-chapter.css">
+    <!-- ✏️ Arriving through the hand-over from the chapter before (js/next-chapter.js): dark from the first paint. -->
+    <script>try { var h = JSON.parse(sessionStorage.getItem('chronos-handover')); if (h && h.page === 6 && Date.now() - h.t < 20000) document.documentElement.setAttribute('data-nx', ''); } catch (e) {}</script>
 </head>
 
 <body class="chapter6-page">
+    <!-- ✏️ The hand-over between chapters (js/next-chapter.js, css/next-chapter.css): the cover from Chapter 5's hand-over.
+         Before the page's own script, which holds its opening on NextChapter.ready. -->
+    <script src="js/next-chapter.js"></script>
     <!-- Navbar. data-era is the 0-based era index the picker uses: chapter 6 = 5. -->
     <div id="navbar-root" data-era="5"></div>
     <script src="js/navbar.js"></script>
     <!-- The year ribbon on the right edge; drag it to scroll through the scenes. -->
     <script src="js/timeline-nav.js"></script>
-    <!-- Dev scroll readout. Required: goToScene() calls updateScrollDebug() unguarded. -->
-    <script src="js/debug-overlay.js"></script>
 
     <div class="chapter6-track">
 
@@ -30,6 +34,9 @@
              The objects are built by js/chapter6.js (buildBlueprint) from BLUEPRINT; .is-drawing (once the art
              has decoded) plays the drawing. Every image is credited in assets/img/chapter6/README.txt. -->
         <div class="scene-blueprint" id="scene-blueprint">
+            <!-- ✏️ 2026-11-28: the torch, behind everything on the page (css/chapter6.css "Dark ground"). Every page
+                 starts with one; on pages 2-6 it also holds the faint patent drawing. -->
+            <div class="layer c6-backdrop" aria-hidden="true"></div>
             <div class="layer blueprint-grid" id="blueprint-grid"></div>
             <div class="layer blueprint-title" id="blueprint-title">
                 <h1 class="scene-title-main" data-th="ยุคดิจิทัล"></h1>
@@ -44,6 +51,7 @@
              they read once broken. .is-arriving (js/chapter6.js, the first time the page is reached) plays the
              entrance: the sheets slide in, the lens settles, the story's text and the team's photo come up. -->
         <div class="scene-bletchley" id="scene-bletchley">
+            <div class="layer c6-backdrop" aria-hidden="true"></div>
             <div class="layer bletchley-lamplight"></div>
 
             <!-- The sheets. Their canvas is 1428 x 1920 (60px of shadow round the paper). The two under it are
@@ -63,6 +71,8 @@
 
             <!-- The story's text. "เครื่องเอนิกมา" opens the Enigma's label. -->
             <div class="layer bletchley-text">
+                <!-- ✏️ Page titles (2026-11-27, the user's picks from output/ch6-redesign/titles-mock.html) -->
+                <h2 class="bletchley-title" data-th="เครื่องเอนิกมา"></h2>
                 <p class="bletchley-dateline" data-th="เบลตช์ลีย์พาร์ก อังกฤษ ปี 1940"></p>
                 <p class="bletchley-body">
                     <span data-th="กระดาษแบบเดียวกับแผ่นนั้นกองอยู่เต็มโต๊ะ ทุกแผ่นดักฟังมาจากวิทยุของกองทัพเยอรมัน การตั้งค่า"></span><span class="bletchley-hotspot" id="bletchley-hotspot" role="button" tabindex="-1" data-th="เครื่อง&#x2060;เอ&#x2060;นิก&#x2060;มา"></span><span data-th="ที่ใช้เข้ารหัสจะเปลี่ยนใหม่ทุก 24&nbsp;ชั่วโมง ถ้า&#x2060;วัน&#x2060;นี้หาไม่เจอ พรุ่งนี้ก็ต้องเริ่มใหม่หมด"></span>
@@ -83,16 +93,22 @@
                     </p>
                 </div>
             </div>
+
+            <!-- ✏️ 2026-11-28 arrival effect, plays by itself (css/chapter6.css "Arrival effects"): the month's key
+                 sheet slides in on the desk and today's row lights up -- the settings that change every 24 hours. -->
+            <div class="c6fx c6fx-p2" aria-hidden="true">
+                <div class="fx-obj keylist"><img src="assets/img/chapter6/fx_keylist.webp" alt=""><span class="fx-row"></span></div>
+            </div>
         </div>
 
         <!-- ===================== The Bombe (story 6.2) ===================== -->
         <!-- The wartime Bombe as a print, its 108 drums live: js/chapter6.js lays a disc over each drum, cut from
-             the same print, and turns them the way the machine did. Below, a cipher line and the crib: you drag
-             the guessed word along it, every offset where a letter sits on the same letter is struck out (Enigma
-             never turned a letter into itself), and once it rests where nothing clashes the Bombe runs and stops.
-             .is-arriving plays the entrance the first time the page is reached, .is-ready makes the crib and
-             Turing's name live, .is-stopped is the machine's stop. -->
+             the same print, and turns them the way the machine did. ✏️ 2026-11-28: it plays by itself (the crib you
+             dragged is gone, the user's pick): three real drums roll in under the text and spin with the print's
+             own, then everything stops together and the stop's slip shows. .is-arriving plays the entrance the first
+             time the page is reached, .is-ready makes Turing's name live, .is-stopped is the machine's stop. -->
         <div class="scene-bombe" id="scene-bombe">
+            <div class="layer c6-backdrop" aria-hidden="true"></div>
             <div class="layer bombe-lamplight"></div>
 
             <!-- The print. Its canvas is 1430 x 1282; the drums, the stop's letters and the stop's slip (pinned on
@@ -107,24 +123,10 @@
 
             <!-- The story's text. "แอลัน ทัวริง" opens Turing's label. -->
             <div class="layer bombe-text">
+                <h2 class="bombe-title" data-th="บอมบ์"></h2>
                 <p class="bombe-body">
                     <span data-th="กลองโลหะ 108 อันในตู้เหล็กหมุนเสียงดังกึกๆ "></span><span class="bombe-hotspot" id="bombe-hotspot" role="button" tabindex="-1" data-th="แอลัน&nbsp;ทัวริง"></span><span data-th=" ยืนดูเครื่องที่เขาออกแบบ เครื่องนี้ลองตำแหน่งโรเตอร์ของเอ&#x2060;นิก&#x2060;มาทีละแบบ แล้วตัดแบบที่ขัดกับคำที่เดาไว้ว่าอยู่ใน&#x2060;ข้อ&#x2060;ความ&#x2060;ทิ้ง เครื่องนี้ชื่อบอมบ์ (Bombe) ต่อยอดจากเครื่องของนัก&#x2060;ถอด&#x2060;รหัส&#x2060;ชาวโปแลนด์"></span>
                 </p>
-            </div>
-
-            <!-- The crib: the cipher line, the guessed word under it (dragged), and the verdict on where it rests.
-                 js/chapter6.js builds the letter cells (buildCrib) from CIPHER_LINE and CRIB. -->
-            <div class="layer bombe-crib" id="bombe-crib">
-                <p class="bombe-crib-label" data-th="ข้อความที่ดักฟังได้"></p>
-                <div class="bombe-cipher" id="bombe-cipher"></div>
-                <div class="bombe-guess-track">
-                    <div class="bombe-guess" id="bombe-guess"></div>
-                </div>
-                <!-- The rule, then what to do (js/chapter6.js changes this line as the crib moves). -->
-                <p class="bombe-rule" data-th="เอ&#x2060;นิก&#x2060;มาไม่เคยแปลงตัวอักษรเป็นตัวเดิม ช่องที่ชนกันจึงใช้ไม่ได้"></p>
-                <p class="bombe-verdict" id="bombe-verdict"></p>
-                <!-- Shown at the stop: slides the crib back to the start, to play again. -->
-                <button type="button" class="bombe-replay" id="bombe-replay" data-th="เล่นใหม่"></button>
             </div>
 
             <!-- Turing's label: his print rises from the bottom edge, its card over the left of the Bombe with a
@@ -145,20 +147,50 @@
                     </div>
                 </div>
             </div>
+
+            <!-- ✏️ 2026-11-28 arrival effect, plays by itself (css/chapter6.css "Arrival effects"): three real Bombe
+                 drums roll in under the text, the first spins down, the next steps, the last steps once, and all stop
+                 with the print's drums (js/chapter6.js, startBombeArrival). -->
+            <div class="c6fx c6fx-p3" aria-hidden="true">
+                <div class="fx-obj drum d1"><img src="assets/img/chapter6/fx_drum_yellow.webp" alt=""></div>
+                <div class="fx-obj drum d2"><img src="assets/img/chapter6/fx_drum_yellow2.webp" alt=""></div>
+                <div class="fx-obj drum d3"><img src="assets/img/chapter6/fx_drum_red.webp" alt=""></div>
+                <!-- ✏️ 2026-12-03, the user's picks from output/ch6-bombe/bombe-mock.html: under each drum the real Enigma
+                     rotor it stands in for, turning with it, and a window whose letter stops on the stop's letters
+                     (js/chapter6.js fills it in). -->
+                <div class="fx-obj c6-rotor r0" style="--i:0"><img src="assets/img/chapter6/fx_enigma_rotor.webp" alt=""></div>
+                <div class="fx-obj c6-rotor r1" style="--i:1"><img src="assets/img/chapter6/fx_enigma_rotor.webp" alt=""></div>
+                <div class="fx-obj c6-rotor r2" style="--i:2"><img src="assets/img/chapter6/fx_enigma_rotor.webp" alt=""></div>
+                <span class="c6-rotor-tag" style="--i:0"></span>
+                <span class="c6-rotor-tag" style="--i:1"></span>
+                <span class="c6-rotor-tag" style="--i:2"></span>
+                <p class="c6-rotor-cap">โรเตอร์ของเอนิกมาของจริง กลองหนึ่งอันในบอมบ์ทำหน้าที่แทนโรเตอร์หนึ่งตัว</p>
+                <!-- ...and under the print, the guessed word slid along a row of cipher text on a strip of intercept paper
+                     (js/chapter6.js writes the letters and steps it). -->
+                <div class="c6-crib">
+                    <div class="c6-crib-paper">
+                        <div class="c6-crib-row"></div>
+                        <div class="c6-crib-track"><div class="c6-crib-slip"></div></div>
+                    </div>
+                    <p class="c6-crib-cap">สาธิตวิธีที่ใช้จริง: คำว่า <b>WETTERVORHERSAGE</b> (พยากรณ์อากาศ) มักอยู่ในรายงานอากาศที่ส่งทุกเช้า เลื่อนเทียบกับรหัสทีละช่อง ช่องไหนตัวอักษรตรงกันใช้ไม่ได้ เพราะเอนิกมาไม่เคยเข้ารหัสตัวอักษรเป็นตัวมันเอง</p>
+                </div>
+            </div>
         </div>
 
         <!-- ===================== ENIAC (story 6.3) ===================== -->
         <!-- ENIAC as a print, dark: the machine isn't running. Every tube top on the print has its own glow,
-             drawn by js/chapter6.js on the canvas over it. The tube in your hand (chapter 5's) rises at the
-             bottom right; clicked, it flies into the empty socket and the machine comes on from there outward.
-             Then tubes blow on their own, smoking, and a new tube comes up in your hand to replace each -- for
-             as long as you like (the user's call). .is-arriving plays the entrance the first time the page is
-             reached, .is-ready makes the tube and the word "โคลอสซัส" live, .is-on is the machine running. -->
+             drawn by js/chapter6.js on the canvas over it. ✏️ 2026-11-28: it plays by itself (the tube in your hand
+             is gone, the user's pick): three real tubes rise bottom left and warm up, the middle one flickers out,
+             and the machine comes on from the empty socket outward. Then tubes blow on their own, smoking, and each
+             is replaced by itself a moment later. .is-arriving plays the entrance the first time the page is
+             reached, .is-ready makes the word "โคลอสซัส" live, .is-on is the machine running. -->
         <div class="scene-eniac is-dark" id="scene-eniac">
+            <div class="layer c6-backdrop" aria-hidden="true"></div>
             <div class="layer eniac-lamplight"></div>
 
             <!-- The story's text. "โคลอสซัส" opens Colossus's label. -->
             <div class="layer eniac-text">
+                <h2 class="eniac-title" data-th="คอมพิวเตอร์ 27 ตัน"></h2>
                 <p class="eniac-dateline" data-th="ฟิลาเดลเฟีย สหรัฐอเมริกา ปี 1946"></p>
                 <p class="eniac-body">
                     <span data-th="คอมพิวเตอร์ ENIAC หนักกว่า 27 ตัน ตู้ของมันเรียงเต็ม&#x2060;ห้อง และใช้หลอดสุญญากาศแบบเดียวกับใน&#x2060;มือ&#x2060;คุณราว 18,000 หลอด แทบทุกวันจะมีหลอดขาดหลาย&#x2060;หลอด ช่วง&#x2060;แรกเครื่องจึงใช้งานได้แค่ราวครึ่งเวลา ตอน&#x2060;นั้นคนนอกไม่มีใครรู้ว่า ที่เบลตช์&#x2060;ลีย์&#x2060;พาร์ก เครื่อง"></span><span class="eniac-hotspot" id="eniac-hotspot" role="button" tabindex="-1" data-th="โคลอสซัส"></span><span data-th="ใช้หลอดแบบเดียวกันถอดรหัสมาตั้งแต่ปี 1944"></span>
@@ -174,9 +206,6 @@
                 <canvas class="eniac-glow" id="eniac-glow"></canvas>
             </div>
 
-            <!-- The tube in your hand. -->
-            <img src="assets/img/chapter6/tube_in_hand.webp" class="layer eniac-hand" id="eniac-hand" role="button" alt="หลอดสุญญากาศในมือคุณ">
-
             <!-- Colossus's label: the card in the empty space under the text, Colossus's print rising beside it. -->
             <div class="layer eniac-colossus" id="eniac-colossus">
                 <img src="assets/img/chapter6/colossus_1944_print.webp" class="eniac-colossus-img" alt="Colossus Mark 2 at Bletchley Park">
@@ -188,72 +217,41 @@
                     </p>
                 </div>
             </div>
+
+            <!-- ✏️ 2026-11-28 arrival effect, plays by itself (css/chapter6.css "Arrival effects"): three real
+                 vacuum tubes rise bottom left, their filaments warm one by one, the middle one flickers out. -->
+            <div class="c6fx c6fx-p4" aria-hidden="true">
+                <div class="fx-obj tube t1"><img src="assets/img/chapter6/fx_tube_rca808.webp" alt=""><span class="fx-glow"></span></div>
+                <div class="fx-obj tube t2"><img src="assets/img/chapter6/fx_tube_rca808.webp" alt=""><span class="fx-glow"></span></div>
+                <div class="fx-obj tube t3"><img src="assets/img/chapter6/fx_tube_rca808.webp" alt=""><span class="fx-glow"></span></div>
+            </div>
         </div>
 
         <!-- ===================== The transistor radio (story 6.4) ===================== -->
-        <!-- A Bush TR82 (the real one, cut out): its front opens on a hinge like a door, and the radio comes on.
-             Inside, drawn: a board with seven transistors, the ferrite aerial, the tuning capacitor, the PP9
-             battery and the speaker. Click a transistor and all seven fly together into one chip; then the
-             Apollo Guidance Computer (the real one) comes in, the chip flies into it, and it rises out of the
-             frame, up toward the Moon. Clicking the open front closes the radio and sets it all back, to play
-             again (the user's call). .is-arriving plays the entrance the first time the page is reached,
-             .is-ready makes the radio and the word "ชิป" live; js/chapter6.js runs the rest. -->
+        <!-- A Bush TR82 (the real one, cut out). ✏️ 2026-11-28: it plays by itself (opening its front is gone, the
+             user's pick): the radio comes on, and along the bottom left a real vacuum tube shrinks away, a card of
+             real germanium transistors comes up where it stood, a chip appears and flies into the Apollo Guidance
+             Computer (the real one), and the radio's tune dies away. .is-arriving plays the entrance the first time
+             the page is reached, .is-ready makes the word "ชิป" live. -->
         <div class="scene-radio" id="scene-radio">
+            <div class="layer c6-backdrop" aria-hidden="true"></div>
             <div class="layer radio-lamplight"></div>
 
             <!-- The story's text. "ชิป" opens the chip's label. -->
             <div class="layer radio-text">
+                <h2 class="radio-title" data-th="ทรานซิสเตอร์"></h2>
                 <p class="radio-dateline" data-th="ห้องทดลองเบลล์ นิวเจอร์ซีย์ ปี 1947"></p>
                 <p class="radio-body">
                     <span data-th="บนผลึกเจอร์เมเนียมมีขั้วทองคำสองขั้วกดอยู่ ห่างกันแคบกว่าเส้น&#x2060;ผม มันขยายเสียงพูดได้เหมือนหลอดใน&#x2060;มือ&#x2060;คุณ โดยไม่ต้องรอให้ไส้หลอดร้อนและไม่เรือง&#x2060;แสง ปี 1959 วิทยุหิ้วรุ่นใหม่ของบุชในอังกฤษใช้กล่องแบบเดียวกับรุ่นที่ใช้หลอด แต่ข้างในเป็นทรานซิสเตอร์ 7&nbsp;ตัวกับแบตเตอรี่ก้อนเดียว ช่วงเดียวกันนั้น ในสหรัฐฯ มีคนคิดวิธีรวมทรานซิสเตอร์หลายตัวไว้บน"></span><span class="radio-hotspot" id="radio-hotspot" role="button" tabindex="-1" data-th="ชิป"></span><span data-th="แผ่นเดียว ปี 1969 ยานอะพอลโล 11 พาคอมพิวเตอร์ที่สร้างจากชิปแบบนี้ขึ้นไปด้วยสองเครื่อง หนักเครื่องละ 32&nbsp;กิโลกรัม"></span>
                 </p>
             </div>
 
-            <!-- The radio. Its canvas is 1000 x 770; the inside is drawn in % of the case, behind the front. -->
+            <!-- The radio. Its canvas is 1000 x 770. -->
             <div class="layer radio-wrap" id="radio-wrap">
-                <div class="radio-inside" id="radio-inside">
-                    <div class="radio-board">
-                        <svg class="radio-tracks" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-                            <g fill="none" stroke="#b5733c" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M6 24 H30 V40 H58 V24 H94"/>
-                                <path d="M6 52 H20 V78 H52 V58 H94"/>
-                                <path d="M14 94 V66 H40 V34"/>
-                                <path d="M62 94 V72 H86 V38"/>
-                                <path d="M28 8 V30 H48"/>
-                                <path d="M74 8 V46 H66"/>
-                                <path d="M44 94 V84 H70"/>
-                            </g>
-                            <g fill="#8a6230">
-                                <circle cx="30" cy="40" r="1.6"/><circle cx="58" cy="24" r="1.6"/><circle cx="20" cy="78" r="1.6"/>
-                                <circle cx="52" cy="58" r="1.6"/><circle cx="40" cy="34" r="1.6"/><circle cx="86" cy="38" r="1.6"/>
-                                <circle cx="48" cy="30" r="1.6"/><circle cx="66" cy="46" r="1.6"/><circle cx="70" cy="84" r="1.6"/>
-                            </g>
-                        </svg>
-                        <!-- Resistors and capacitors, for the look of a board: not clickable. -->
-                        <i class="radio-part radio-res" style="left: 8%; top: 31%; rotate: 0deg"></i>
-                        <i class="radio-part radio-res" style="left: 66%; top: 31%; rotate: 0deg"></i>
-                        <i class="radio-part radio-res" style="left: 24%; top: 86%; rotate: 0deg"></i>
-                        <i class="radio-part radio-res" style="left: 80%; top: 64%; rotate: 90deg"></i>
-                        <i class="radio-part radio-cap" style="left: 62%; top: 80%"></i>
-                        <i class="radio-part radio-cap" style="left: 9%; top: 62%"></i>
-                        <i class="radio-part radio-cap" style="left: 84%; top: 14%"></i>
-                    </div>
-                    <div class="radio-rod"></div>
-                    <div class="radio-tuner"></div>
-                    <div class="radio-battery"><span>PP9</span></div>
-                    <div class="radio-speaker"></div>
-                </div>
-                <div class="radio-door" id="radio-door" role="button" aria-label="เปิดหรือปิดฝาวิทยุ">
+                <div class="radio-door" id="radio-door">
                     <img src="assets/img/chapter6/obj_radio.webp" class="radio-door-face" alt="วิทยุบุช TR82 ปี 1959">
-                    <div class="radio-door-back"></div>
                 </div>
             </div>
-
-            <!-- The chip the seven transistors become (placed by js/chapter6.js where they meet). -->
-            <img src="assets/img/chapter6/ic_flatpack.webp" class="layer radio-chip" id="radio-chip" alt="ชิป">
-
-            <!-- The Apollo Guidance Computer, with its keypad (the DSKY). -->
-            <img src="assets/img/chapter6/obj_dsky.webp" class="layer radio-agc" id="radio-agc" alt="คอมพิวเตอร์นำร่องของยานอะพอลโล">
 
             <!-- The chip's label: a museum card in the empty space under the text. -->
             <div class="layer radio-ic" id="radio-ic">
@@ -263,19 +261,30 @@
                     data-th="แจ็ก คิลบี ที่เท็กซัสอินสทรูเมนต์ส และโรเบิร์ต นอยซ์ ที่แฟร์ไชลด์ ต่างคนต่างคิดวิธีรวมทรานซิสเตอร์และชิ้นส่วนอื่นไว้บนแผ่นสารกึ่งตัวนำแผ่นเดียว คอมพิวเตอร์นำร่องของยานอะพอลโลรุ่นที่บินไปดวงจันทร์ใช้ชิปราว 2,800&nbsp;ตัว">
                 </p>
             </div>
+
+            <!-- ✏️ 2026-11-28 arrival effect, plays by itself (css/chapter6.css "Arrival effects"): a vacuum tube
+                 shrinks away, the card of germanium transistors comes up where it stood, the chip appears and flies
+                 into the Apollo Guidance Computer. -->
+            <div class="c6fx c6fx-p5" aria-hidden="true">
+                <div class="fx-obj oldtube"><img src="assets/img/chapter6/fx_tube_rca808.webp" alt=""></div>
+                <div class="fx-obj strip"><img src="assets/img/chapter6/fx_p416.webp" alt=""></div>
+                <div class="fx-obj chip"><img src="assets/img/chapter6/ic_flatpack.webp" alt=""></div>
+                <div class="fx-obj dsky"><img src="assets/img/chapter6/obj_dsky.webp" alt=""></div>
+            </div>
         </div>
 
         <!-- ===================== The Moon, and back to the present (story 6.5) ===================== -->
         <!-- The end of the site. A real living room at night (Seattle, about 1966), in July 1969: a black-and-white
-             set (a Toshiba 14KD, the real one, cut out) shows the first step on the Moon. Click the set and it goes
-             off as such sets did -- the picture folds to a line, the line to a dot -- but the dot stays. The room
-             stays dark (the user's call): the old set fades out, the dateline turns to tonight, and the real Moon is
-             up there in the dark, where the picture came from. The dot opens out into a phone with a message ready;
-             press send and a light runs to the Moon in 1.3 seconds (light's real time) and back, as often as you like.
-             Click the phone itself and the set comes back on, to play again. Nothing follows: the site ends there.
-             .is-arriving plays the entrance the first time the page is reached, .is-ready makes the set live,
-             .is-off is the set off, .is-now tonight. -->
+             set (a Toshiba 14KD, the real one, cut out) shows the first step on the Moon. ✏️ 2026-11-28: it all plays by
+             itself (no clicks, the user's pick). The set goes off as such sets did -- the picture folds to a line, the
+             line to a dot -- but the dot stays. The room stays dark (the user's call): the old set fades out, the
+             dateline counts on to tonight, and the real Moon is up there in the dark, where the picture came from. The
+             dot opens out into a phone with a message, which goes by itself: a light runs to the Moon in 1.3 seconds
+             (light's real time) and back. The Apollo 11 emblem floats bottom left. Nothing follows: the site ends there.
+             .is-arriving plays the entrance the first time the page is reached, .is-off is the set off, .is-now
+             tonight. -->
         <div class="scene-moon" id="scene-moon">
+            <div class="layer c6-backdrop" aria-hidden="true"></div>
             <!-- The set's light on the dark room. -->
             <div class="layer moon-spill" id="moon-spill"></div>
 
@@ -285,6 +294,7 @@
             <!-- The story's text: the dateline (js/chapter6.js turns it to tonight), the first line, then the four
                  that come after: two with the Moon and the phone, two with the first message sent. -->
             <div class="layer moon-text">
+                <h2 class="moon-title" data-th="ก้าวบนดวงจันทร์"></h2>
                 <p class="moon-dateline" id="moon-dateline" data-th="ห้องนั่งเล่นหลังหนึ่ง กรกฎาคม 1969"></p>
                 <p class="moon-body" data-th="บนจอโทรทัศน์ขาวดำ ชายในชุดอวกาศค่อยๆ ก้าวลงบนดวง&#x2060;จันทร์"></p>
                 <p class="moon-body moon-line" data-th="ดวงจันทร์ยังอยู่ตรงนั้น ที่ที่ภาพเมื่อครู่ส่งมา"></p>
@@ -295,7 +305,7 @@
 
             <!-- The set. Its canvas is 1400 x 859; the glass box is the picture tube's face, clipped to its
                  shape by js/chapter6.js. -->
-            <div class="layer moon-tv" id="moon-tv" role="button" aria-label="ปิดหรือเปิดโทรทัศน์">
+            <div class="layer moon-tv" id="moon-tv">
                 <img src="assets/img/chapter6/tv_14kd_1962.webp" class="moon-tv-img" alt="โทรทัศน์ขาวดำโตชิบา 14KD ปี 1962">
                 <div class="moon-glass" id="moon-glass">
                     <div class="moon-picture" id="moon-picture">
@@ -313,8 +323,9 @@
             <div class="layer moon-dot" id="moon-dot"></div>
 
             <!-- The phone the dot opens out into, standing where the set was (drawn in CSS). Its lock screen shows
-                 the viewer's own date and time, and a message to send to the Moon. -->
-            <div class="layer moon-phone" id="moon-phone" role="button" aria-label="เปิดโทรทัศน์อีกครั้ง">
+                 the viewer's own date and time, and the message that goes to the Moon (the send button is kept,
+                 hidden, as where the light starts). -->
+            <div class="layer moon-phone" id="moon-phone">
                 <div class="moon-phone-glow"></div>
                 <div class="moon-phone-screen">
                     <div class="moon-screen-date" id="moon-screen-date"></div>
@@ -330,12 +341,71 @@
             <!-- The light on its way to the Moon and back, and its trail (js/chapter6.js places them). -->
             <div class="layer moon-trail" id="moon-trail"></div>
             <div class="layer moon-pulse" id="moon-pulse"></div>
+
+            <!-- ✏️ 2026-11-28 arrival effect, plays by itself (css/chapter6.css "Arrival effects"): the Apollo 11
+                 emblem rises, turns upright and floats. -->
+            <div class="c6fx c6fx-p6" aria-hidden="true">
+                <div class="fx-obj insignia"><img src="assets/img/chapter6/fx_apollo11_insignia.webp" alt=""></div>
+            </div>
         </div>
 
     </div>
 
+    <!-- ✏️ 2026-11-30 the end of the journey (the user's pick from output/ch6-ending/): once the Moon page has played
+         out, the "จบการเดินทาง" sign (js/next-chapter.js) brings this last screen up over the pages. The year rolls back
+         to two million years ago, then the six things you held, one from each chapter, come up in a row, the year
+         stepping forward to each one's data-year ("now" = this year), and the closing lines and the way on come last.
+         js/chapter6.js ("The end of the journey") plays it; css/chapter6.css has the layout. The labels give each
+         object's year in the story; three of the pictures are stand-ins (assets/img/chapter6/README.txt). -->
+    <div class="c6end" id="journey-end" hidden>
+        <div class="c6end-row">
+            <figure class="c6end-obj c6end-flake" data-year="-2000000">
+                <div class="c6end-pic"><img src="assets/img/chapter6/end_flake.webp" alt="สะเก็ดหิน"></div>
+                <figcaption><b data-th="สะเก็ดหิน"></b><small data-th="2 ล้านปีก่อน"></small></figcaption>
+            </figure>
+            <figure class="c6end-obj c6end-papyrus" data-year="-2560">
+                <div class="c6end-pic"><img src="assets/img/chapter2/papyrus_hieratic_scroll_crop.webp" alt="ปาปิรุส"></div>
+                <figcaption><b data-th="ปาปิรุส"></b><small data-th="ก่อน ค.ศ. 2560"></small></figcaption>
+            </figure>
+            <figure class="c6end-obj c6end-type" data-year="1450">
+                <div class="c6end-pic"><img src="assets/img/chapter6/end_stick.webp" alt="ตัวพิมพ์ตะกั่ว"></div>
+                <figcaption><b data-th="ตัวพิมพ์ตะกั่ว"></b><small data-th="ราว ค.ศ. 1450"></small></figcaption>
+            </figure>
+            <figure class="c6end-obj c6end-ticket" data-year="1830">
+                <div class="c6end-pic"><img src="assets/img/chapter6/end_ticket.webp" alt="ตั๋วรถไฟ"></div>
+                <figcaption><b data-th="ตั๋วรถไฟ"></b><small data-th="ค.ศ. 1830"></small></figcaption>
+            </figure>
+            <figure class="c6end-obj c6end-tube" data-year="1920">
+                <div class="c6end-pic"><img src="assets/img/chapter6/fx_tube_rca808.webp" alt="หลอดสุญญากาศ"></div>
+                <figcaption><b data-th="หลอดสุญญากาศ"></b><small data-th="ค.ศ. 1920"></small></figcaption>
+            </figure>
+            <!-- The phone is drawn, as on the Moon page; js/chapter6.js puts tonight's date and time on its screen. -->
+            <figure class="c6end-obj c6end-phone" data-year="now">
+                <div class="c6end-pic">
+                    <div class="c6end-handset">
+                        <div class="c6end-handset-screen">
+                            <div class="c6end-handset-date" id="journey-phone-date"></div>
+                            <div class="c6end-handset-clock" id="journey-phone-clock"></div>
+                        </div>
+                    </div>
+                </div>
+                <figcaption><b data-th="โทรศัพท์มือถือ"></b><small data-th="ในวันนี้"></small></figcaption>
+            </figure>
+        </div>
+        <div class="c6end-lines">
+            <p data-th="ทั้งหกชิ้นเคยอยู่ในมือคุณ"></p>
+            <p data-th="จากสะเก็ดหินเมื่อสองล้านปีก่อน ถึงโทรศัพท์มือถือในวันนี้"></p>
+        </div>
+        <div class="c6end-actions">
+            <a href="index.html?era=5" data-th="กลับไปเลือกยุค"></a>
+            <a href="chapter1.html" data-th="เริ่มใหม่ที่บท 1"></a>
+        </div>
+    </div>
+
     <!-- Shared mute state (the Bombe, ENIAC, the radio and the set have sound). Must load before the page script. -->
     <script src="js/audio-settings.js"></script>
+    <!-- The recorded music and page sounds (files in assets/audio/chapter6/), beside the page's own synthesized ones. -->
+    <script src="js/chapter-audio.js"></script>
 
     <!-- JS -->
     <script src="js/chapter6.js"></script>
