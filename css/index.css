@@ -394,3 +394,167 @@ html.returning.loaded .light-layer {
     background: rgba(0, 0, 0, 0.5);
     backdrop-filter: blur(4px);
 }
+
+/* =========================================
+   ABOUT PANEL
+   The navbar's เกี่ยวกับ opens one scrolling sheet over the page (layout A from
+   output/about-mock/, the user's pick 2026-12-05). The panel itself is the scroller;
+   js/index.js stops turning the wheel/swipes into era changes while it is open.
+   ========================================= */
+.about {
+    --about-dim: .88;          /* ✏️ how dark the page behind gets */
+    --about-gold: #d1a75f;     /* = --portal-glow on the era picker */
+    --about-ink: #f0e9db;      /* = --portal-ink */
+    --about-faint: #a69d8d;    /* = --portal-faint */
+    --about-rule: rgb(209 167 95 / .22);
+    position: fixed;
+    inset: 0;
+    z-index: 200;              /* over the navbar (100) */
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    color: var(--about-ink);
+    /* Andreas left out: names, student IDs and URLs read in plain digits and Latin */
+    font-family: 'FkLindo', 'Krub', sans-serif;
+    font-size: 17px;           /* ✏️ text size; everything inside is in em */
+    line-height: 1.75;
+    opacity: 0;
+    transition: opacity .3s ease;   /* ABOUT_FADE_MS in js/index.js waits for this */
+}
+.about.is-open { opacity: 1; }
+.about[hidden] { display: none; }
+
+.about-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgb(5 5 5 / var(--about-dim));
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+}
+.about-sheet {
+    position: relative;
+    max-width: 720px;
+    margin: 0 auto;
+    padding: calc(var(--nav-height) + 4dvh) 24px 14dvh;
+    transform: translateY(14px);
+    transition: transform .45s cubic-bezier(.2, .8, .2, 1);
+}
+.about.is-open .about-sheet { transform: none; }
+
+.about-close {
+    position: fixed;
+    top: calc(var(--nav-height) / 2 - 22px);   /* in the navbar's row */
+    right: 5%;                                  /* = the navbar's side padding */
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    border: 1px solid rgb(255 255 255 / .25);
+    background: rgb(5 5 5 / .4);
+    color: var(--about-ink);
+    cursor: pointer;
+    z-index: 3;
+    transition: border-color .3s ease, color .3s ease;
+}
+.about-close svg { width: 16px; height: 16px; }
+.about-close:focus-visible { outline: 2px solid var(--about-gold); outline-offset: 4px; }
+@media (hover: hover) {
+    .about-close:hover { border-color: var(--about-gold); color: var(--about-gold); }
+}
+
+.about-head { margin-bottom: 2.6em; }
+.about-kicker {
+    font: 400 .8em 'Andreas', serif;
+    letter-spacing: 3px;
+    color: var(--about-gold);
+    margin-bottom: .4em;
+}
+.about-title {
+    font: 400 clamp(34px, 4.4vw, 56px)/1.2 var(--font-heading);
+    -webkit-text-stroke: var(--heading-stroke) currentColor;
+    margin-bottom: .2em;
+}
+.about-sec + .about-sec {
+    margin-top: 3em;
+    padding-top: 2.4em;
+    border-top: 1px solid var(--about-rule);
+}
+.about-sec-title {
+    font: 400 1.9em/1.25 var(--font-heading);
+    -webkit-text-stroke: var(--heading-stroke) currentColor;
+    color: var(--about-gold);
+    margin-bottom: .6em;
+}
+.about-sec h4 {
+    font: 400 1.25em/1.3 var(--font-heading);
+    -webkit-text-stroke: var(--heading-stroke) currentColor;
+    color: var(--about-gold);
+    margin: 1.6em 0 .5em;
+}
+.about-sec p + p { margin-top: .9em; }
+.about-faint { color: var(--about-faint); }
+.about a { color: var(--about-gold); text-underline-offset: 3px; }
+
+/* the six eras */
+.about-eras { list-style: none; margin-top: 1.4em; border-top: 1px solid var(--about-rule); }
+.about-eras li {
+    display: grid;
+    grid-template-columns: 2.2em 1fr;
+    column-gap: .6em;
+    padding: .55em 0;
+    border-bottom: 1px solid var(--about-rule);
+}
+.about-eras .n { font: 400 1.1em 'Andreas', serif; color: var(--about-gold); grid-row: span 2; padding-top: .1em; }
+.about-eras .t { font-weight: 700; }
+.about-eras .w { color: var(--about-faint); font-size: .9em; line-height: 1.5; }
+
+/* how to */
+.about-how { display: grid; grid-template-columns: 7.5em 1fr; gap: .7em 1.2em; }
+.about-how dt { color: var(--about-gold); font-weight: 700; }
+.about-how dd { margin: 0; }
+
+/* team */
+.about-course { color: var(--about-faint); font-size: .9em; letter-spacing: .5px; }
+.about-project {
+    font: 400 1.45em/1.4 var(--font-heading);
+    -webkit-text-stroke: var(--heading-stroke) currentColor;
+    margin: .3em 0 .1em;
+}
+.about-project-en { color: var(--about-faint); font-style: italic; }
+.about-people {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: .5em 1.2em;
+    margin: 1.4em 0;
+    padding: 1.1em 0;
+    border-block: 1px solid var(--about-rule);
+}
+.about-people dt { color: var(--about-gold); font-weight: 700; }
+.about-people dd { margin: 0; }
+.about-people .id { color: var(--about-faint); font-variant-numeric: tabular-nums; margin-left: .6em; white-space: nowrap; }
+
+/* credits */
+.about-credits { list-style: none; }
+.about-credits li { padding: .35em 0 .35em 1.1em; position: relative; }
+.about-credits li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 1.05em;
+    width: .4em;
+    height: 1px;
+    background: var(--about-gold);
+}
+.about-credits b { font-weight: 700; }
+
+@media (max-width: 600px) {
+    .about { font-size: 16px; }
+    .about-sheet { padding: calc(var(--nav-height) + 3dvh) 16px 12dvh; }
+    .about-close { right: 16px; }   /* = the phone navbar's side padding */
+    .about-how, .about-people { grid-template-columns: 1fr; gap: .1em; }
+    .about-how dd, .about-people dd { margin-bottom: .7em; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .about, .about-sheet { transition: none; }
+    .about-sheet { transform: none; }
+}

@@ -36,7 +36,7 @@
         <div class="nav-right">
             <ul class="nav-links">
                 <li><a href="#" class="active" id="nav-eras">ยุคสมัย</a></li>
-                <li><a href="#" id="nav-about">เกี่ยวกับ</a></li>
+                <li><a href="#" id="nav-about" aria-haspopup="dialog" aria-controls="about">เกี่ยวกับ</a></li>
             </ul>
         </div>
     </nav>
@@ -89,6 +89,113 @@
                 </section>
             </div>
         </main>
+    </div>
+
+    <!-- About panel: a full-screen sheet over the page, opened by the navbar's เกี่ยวกับ.
+         Outside #app-container, which is moved with translateY. Credits are summed up by source;
+         only the items whose licence or permission asks for a name are named
+         (sources: assets/img/*/README.txt / CREDITS.md, Font/Font_Thai/*/README.txt). -->
+    <div class="about" id="about" role="dialog" aria-modal="true" aria-labelledby="about-title" hidden>
+        <div class="about-backdrop" data-close></div>
+        <!-- Outside the sheet: the sheet's rise-in transform would carry a fixed button along with it -->
+        <button class="about-close" type="button" aria-label="ปิด" data-close>
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+                <line x1="2" y1="2" x2="14" y2="14"></line>
+                <line x1="14" y1="2" x2="2" y2="14"></line>
+            </svg>
+        </button>
+        <div class="about-sheet">
+            <header class="about-head">
+                <p class="about-kicker">CHRONOS</p>
+                <h2 class="about-title" id="about-title">เกี่ยวกับ</h2>
+            </header>
+
+            <section class="about-sec" aria-labelledby="about-story-title">
+                <h3 class="about-sec-title" id="about-story-title">เว็บนี้คืออะไร</h3>
+                <p>CHRONOS เล่าวิวัฒนาการของเทคโนโลยีเป็นการเดินทาง 6 บท คุณลืมตาขึ้นเมื่อสองล้านปีก่อน แล้วเดินทางกลับมาหาปัจจุบันทีละยุค
+                    ภาพแต่ละชั้นในฉากเลื่อนด้วยความเร็วต่างกันตามการเลื่อนจอ (พารัลแลกซ์) และทุกบทจบด้วยของชิ้นหนึ่งในมือ
+                    ตั้งแต่สะเก็ดหินคมๆ ไปจนถึงโทรศัพท์มือถือในวันนี้</p>
+                <ol class="about-eras">
+                    <li><span class="n">1</span><span class="t">ยุคก่อนประวัติศาสตร์</span><span class="w">สองล้านปีก่อน</span></li>
+                    <li><span class="n">2</span><span class="t">ยุคอารยธรรมโบราณ</span><span class="w">ริมแม่น้ำไนล์ ราว 2,650 ปีก่อนคริสตกาล</span></li>
+                    <li><span class="n">3</span><span class="t">ยุคกลาง</span><span class="w">อารามทางเหนือของอังกฤษ ราว ค.ศ. 700</span></li>
+                    <li><span class="n">4</span><span class="t">ยุคปฏิวัติอุตสาหกรรม</span><span class="w">แมนเชสเตอร์ ค.ศ. 1835</span></li>
+                    <li><span class="n">5</span><span class="t">ยุคไฟฟ้าและอิเล็กทรอนิกส์</span><span class="w">เมนโลพาร์ก ค.ศ. 1879</span></li>
+                    <li><span class="n">6</span><span class="t">ยุคดิจิทัล</span><span class="w">เบลตช์ลีย์พาร์ก ค.ศ. 1940 จนถึงวันนี้</span></li>
+                </ol>
+            </section>
+
+            <section class="about-sec" aria-labelledby="about-how-title">
+                <h3 class="about-sec-title" id="about-how-title">วิธีใช้</h3>
+                <dl class="about-how">
+                    <dt>เลือกยุค</dt>
+                    <dd>บนหน้านี้ เลื่อนลงเพื่อดูทีละยุค แล้วกด "เข้าสู่เนื้อหา"</dd>
+                    <dt>เลื่อนหรือปัด</dt>
+                    <dd>เลื่อนล้อเมาส์หรือปัดนิ้วขึ้นลงเพื่อเดินทางต่อ บางหน้าต้องเลื่อนซ้ำอีกครั้งจึงจะไปหน้าถัดไป</dd>
+                    <dt>คลิก</dt>
+                    <dd>บางฉากมีสิ่งของที่คลิกได้ คลิกแล้วจะมีป้ายอธิบายขึ้นมา</dd>
+                    <dt>แถบปี</dt>
+                    <dd>แถบปีที่ขอบขวาของจอบอกว่าตอนนี้อยู่ปีไหน ลากแถบขึ้นลงเพื่อข้ามไปหน้าอื่น</dd>
+                    <dt>เสียง</dt>
+                    <dd>ทุกบทมีเพลงและเสียงประกอบ ปุ่มลำโพงบนแถบด้านบนใช้เปิดหรือปิดเสียง</dd>
+                    <dt>กลับ</dt>
+                    <dd>"Back to Eras" บนแถบด้านบนพากลับมาเลือกยุค ส่วนคำว่า CHRONOS พากลับหน้าแรก</dd>
+                </dl>
+            </section>
+
+            <section class="about-sec" aria-labelledby="about-team-title">
+                <h3 class="about-sec-title" id="about-team-title">ผู้จัดทำ</h3>
+                <p class="about-course">โครงงานวิชา 968-391 PROJECT IN COMPUTING 1</p>
+                <p class="about-project">สื่อเล่าเรื่องแบบพารัลแลกซ์เพื่อการเรียนรู้วิวัฒนาการของเทคโนโลยี</p>
+                <p class="about-project-en">Parallax Storytelling: The Evolution of Technology</p>
+                <dl class="about-people">
+                    <dt>ผู้จัดทำ</dt>
+                    <dd>นางสาวซาฟีนะห์ สะเตาะ<span class="id">6630611021</span><br>
+                        นางสาวรุสฟิตรี สะมะแอ<span class="id">6630611031</span></dd>
+                    <dt>อาจารย์ที่ปรึกษาโครงงาน</dt>
+                    <dd>ผศ.ดร.จักรพันธ์ เชาว์ปรีชา</dd>
+                </dl>
+                <p class="about-faint">โครงงานนี้เป็นส่วนหนึ่งของการศึกษาตามหลักสูตรวิทยาศาสตรบัณฑิต
+                    วิทยาลัยการคอมพิวเตอร์ มหาวิทยาลัยสงขลานครินทร์ วิทยาเขตภูเก็ต ปีการศึกษา 2568</p>
+            </section>
+
+            <section class="about-sec" aria-labelledby="about-credits-title">
+                <h3 class="about-sec-title" id="about-credits-title">แหล่งอ้างอิงและเครดิต</h3>
+
+                <h4>ข้อมูล</h4>
+                <p>ข้อเท็จจริงในเว็บอ้างอิงจาก Wikipedia เป็นหลัก ร่วมกับ Smithsonian Human Origins Program,
+                    Encyclopaedia Britannica, The Metropolitan Museum of Art, Musée du Louvre, Smithsonian Magazine, PNAS
+                    และ U.S. National Archives</p>
+
+                <h4>ภาพ</h4>
+                <ul class="about-credits">
+                    <li><b>Wikimedia Commons</b> <span class="about-faint">ภาพพิมพ์ ภาพวาด และภาพถ่าย ที่เป็นสาธารณสมบัติหรือ CC0</span></li>
+                    <li><b>The Metropolitan Museum of Art</b> <span class="about-faint">Open Access (CC0)</span></li>
+                    <li><b>Yale Center for British Art</b> <span class="about-faint">CC0</span></li>
+                    <li><b>Library of Congress</b> <span class="about-faint">สาธารณสมบัติ</span></li>
+                    <li><b>NASA</b> <span class="about-faint">สาธารณสมบัติ</span></li>
+                    <li><b>สิทธิบัตรของสหรัฐอเมริกา</b> <span class="about-faint">ภาพลายเส้นพื้นหลังบท 6 สาธารณสมบัติ</span></li>
+                    <li><b>PNGEgg</b> <span class="about-faint">ภาพตัดพื้นหลัง ใช้แบบไม่แสวงหากำไร ลิขสิทธิ์เป็นของเจ้าของภาพแต่ละชิ้น</span></li>
+                    <li><b>ภาพวาดมนุษย์โบราณและถ้ำในบท 1</b> <span class="about-faint">วาดโดยผู้จัดทำ</span></li>
+                </ul>
+
+                <h4>เสียง</h4>
+                <ul class="about-credits">
+                    <li><b>Freesound</b> <span class="about-faint">CC0</span></li>
+                    <li><b>Pixabay</b> <span class="about-faint">Pixabay Content License</span></li>
+                    <li><b>เพลงของ Chopin, Joplin และ Bach</b> <span class="about-faint">บันทึกเสียงจาก Musopen และ Wikimedia Commons สาธารณสมบัติ</span></li>
+                    <li><b>เสียงในบท 3</b> <span class="about-faint">สร้างด้วยโค้ดในเบราว์เซอร์</span></li>
+                </ul>
+
+                <h4>เครดิตเจ้าของผลงาน</h4>
+                <ul class="about-credits">
+                    <li><b>ฟอนต์หัวเรื่อง Samphan Condensed</b><br><span class="about-faint">ออกแบบโดย Nutchanon Satanyasuwan · CC BY</span></li>
+                    <li><b>ฟอนต์เนื้อความ FkLindo</b><br><span class="about-faint">ออกแบบโดย Kanchana Songphan (Kancha) · ใช้โดยได้รับอนุญาตจากผู้ออกแบบ</span></li>
+                    <li><b>ภาพพื้นหลังบท 3: โบสถ์เซนต์ปีเตอร์ มังก์เวียร์มัธ</b><br><span class="about-faint">Steve Daniels · Wikimedia Commons ·
+                        <a href="https://creativecommons.org/licenses/by-sa/2.0/" target="_blank" rel="noopener">CC BY-SA 2.0</a></span></li>
+                </ul>
+            </section>
+        </div>
     </div>
 
     <!-- JS Linking -->

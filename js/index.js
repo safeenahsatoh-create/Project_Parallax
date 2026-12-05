@@ -45,6 +45,7 @@
     let currentIndex = 0;
     let isScrolling = false; // Throttle flag to prevent rapid jumping
     let currentView = 'hero'; // 'hero' or 'main'
+    let aboutOpen = false; // the About panel is over the page (openAbout / closeAbout below)
 
     // Audio Configuration
     // Two music beds crossfade with the view: bgmHero on the landing screen, bgmEras on
@@ -299,6 +300,7 @@
 
     // Desktop: Mouse Wheel (Global)
     function handleWheel(e) {
+        if (aboutOpen) return; // the panel scrolls itself; the eras behind it stay put
         e.preventDefault(); // Stop default vertical page scrolling
         unlockAudio(); // first wheel is usually the page's first user gesture
         const delta = Math.sign(e.deltaY);
@@ -327,6 +329,67 @@
         scrollToMain();
     });
 
+    // About panel: one scrolling sheet over whichever view is showing. currentView is left
+    // alone, so closing it puts the visitor back exactly where they were.
+    const aboutPanel = document.getElementById('about');
+    const navAbout = document.getElementById('nav-about');
+    const navEras = document.getElementById('nav-eras');
+    const aboutCloseBtn = aboutPanel.querySelector('.about-close');
+    const ABOUT_FADE_MS = 300; // = .about's opacity transition in css/index.css
+    let aboutHideTimer = 0;
+    let erasWasActive = false;
+
+    function openAbout() {
+        // Not mid-flash: scrollToMain/scrollToHero set the navbar's active link when they land.
+        if (aboutOpen || isScrolling) return;
+        aboutOpen = true;
+        clearTimeout(aboutHideTimer);
+        playSfx('uiClick');
+        erasWasActive = navEras.classList.contains('active');
+        navEras.classList.remove('active');
+        navAbout.classList.add('active');
+        aboutPanel.scrollTop = 0;
+        aboutPanel.hidden = false;
+        // two frames, so the opacity/transform transitions start from the hidden state
+        requestAnimationFrame(() => requestAnimationFrame(() => aboutPanel.classList.add('is-open')));
+        aboutCloseBtn.focus({ preventScroll: true });
+    }
+
+    function closeAbout() {
+        if (!aboutOpen) return;
+        aboutOpen = false;
+        playSfx('uiClick');
+        aboutPanel.classList.remove('is-open');
+        navAbout.classList.remove('active');
+        if (erasWasActive) navEras.classList.add('active');
+        aboutHideTimer = setTimeout(() => { aboutPanel.hidden = true; }, ABOUT_FADE_MS);
+        navAbout.focus({ preventScroll: true });
+    }
+
+    navAbout.addEventListener('click', (e) => {
+        e.preventDefault();
+        openAbout();
+    });
+
+    // The backdrop and the × both carry data-close.
+    aboutPanel.addEventListener('click', (e) => {
+        if (e.target.closest('[data-close]')) closeAbout();
+    });
+
+    document.addEventListener('keydown', (e) => {
+        if (!aboutOpen) return;
+        if (e.key === 'Escape') {
+            closeAbout();
+        } else if (e.key === 'Tab') {
+            // keep keyboard focus inside the panel while it is open
+            const focusable = [...aboutPanel.querySelectorAll('button, a[href]')];
+            const first = focusable[0];
+            const last = focusable[focusable.length - 1];
+            if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+            else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+        }
+    });
+
     // Enter Chapter: hold the navigation back briefly so its sound is actually heard —
     // leaving the page mid-play would cut it off. Same 350ms as the navbar's light flash.
     eraLink.addEventListener('click', (e) => {
@@ -348,6 +411,7 @@
     }
 
     function handleTouchMove(e) {
+        if (aboutOpen) return; // same as the wheel: a swipe scrolls the panel, not the eras
         if (!startY) return;
         if (e.touches.length > 1) { startY = 0; return; }
 
