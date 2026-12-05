@@ -73,9 +73,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Only Scene 1's own art holds the light-up. The later scenes decode right after, in the background,
     // so their art isn't decoded in the very frames the track slides them in.
+    // ✏️ 2026-11-28: arriving through the hand-over from Chapter 4, the lamp waits until its cover has gone
+    // (js/next-chapter.js); otherwise NextChapter.ready has resolved already.
     const decodes = Array.from(scene1El.querySelectorAll('img'), (img) => img.decode().catch(() => {}));
-    Promise.all(decodes).then(startScene1Arrival);
-    setTimeout(startScene1Arrival, ARRIVAL_WAIT_MS);
+    NextChapter.ready.then(() => {
+        Promise.all(decodes).then(startScene1Arrival);
+        setTimeout(startScene1Arrival, ARRIVAL_WAIT_MS);
+    });
     [scene3El, flemingEl, scene4El].forEach((el) => el.querySelectorAll('img').forEach((img) => img.decode().catch(() => {})));
 
     /* ===================== Scene paging ===================== */
@@ -89,6 +93,33 @@ document.addEventListener('DOMContentLoaded', () => {
     let sceneLeaving = -1;   // the page sliding out, while sceneTransitioning
     let sceneTransitioning = false;
 
+    /* ===================== Recorded sound ===================== */
+    // ✏️ 2026-12-02: music and the sounds of the pages that had none, through the shared chapters 4-6 mixer
+    // (js/chapter-audio.js). The tuning and the ending keep their own synthesized sound (further down); the
+    // music only dips under them. Files, sources and licences: assets/audio/chapter5/README.txt. Music is at
+    // -20 LUFS, loops at -23, one-shots at a -2 dB peak.
+    ChapterAudio.mount({
+        dir: 'assets/audio/chapter5/',
+        music: [{ src: 'commons-joplin-solace-1909.mp3', volume: 0.4, pages: [0, 1, 2, 3, 4, 5] }],
+        ambience: {
+            hum: { src: 'freesound-chungus43a-mains-hum-733736.mp3', volume: 0.12, pages: [0] },
+            power: { src: 'freesound-logant547-transformer-buzz-677736.mp3', volume: 0.3, pages: [1] },
+            tube: { src: 'freesound-soundsofthemachine-vacuum-tube-hum-832951.mp3', volume: 0.32, pages: [2] },
+            night: { src: 'freesound-kyles-quiet-night-street-413949.mp3', volume: 0.28, pages: [4] },
+        },
+        sfx: {
+            arc: { src: 'freesound-follytowers-high-voltage-discharge-415962.mp3', volume: 0.3 },
+            filament: { src: 'freesound-fillsoko-light-switch-257958.mp3', volume: 0.5 },
+            audion: { src: 'freesound-bassmosphere-relay-click-384701.mp3', volume: 0.35 },
+            broadcast: { src: 'freesound-nobodyyouknowof-am-tuning-261873.mp3', volume: 0.35 },
+        },
+        duck: { 3: 0.35, 5: 0.5 },
+    });
+    // Buffalo's line is silent until the spark sets off, and Fleming's valve until its filament is lit.
+    ChapterAudio.setLevel('power', 0);
+    ChapterAudio.setLevel('tube', 0);
+    let scene3LastLight = 0;
+
     function goToScene(newIndex) {
         if (sceneTransitioning || newIndex < 0 || newIndex >= SCENE_COUNT || newIndex === sceneIndex) return;
         setEdisonCard(false);
@@ -99,13 +130,10 @@ document.addEventListener('DOMContentLoaded', () => {
         sceneTransitioning = true;
         sceneLeaving = sceneIndex;
         sceneIndex = newIndex;
+        ChapterAudio.setScene(sceneIndex);
         resetReadGate();
         trackEl.style.transform = `translateY(-${sceneIndex * 100}dvh)`;
         TimelineNav.setActive(sceneIndex);
-        const gesture = [['scene2-reveal', scene2Shown], ['scene3-power', scene3Shown],
-            ['fleming-beats', flemingBeat / FLEMING_BEATS], ['scene4-tuning', scene4Shown],
-            ['broadcast-beats', broadcastBeat / BROADCAST_BEATS], ['ending-beats', endingBeat / ENDING_BEATS]][sceneIndex];
-        updateScrollDebug(gesture[0], gesture[1], 1);
         syncAudioRunning();   // the radio's sound (tuning page, ending) wakes on the way in and sleeps on the way out
         // Election night's farm family and Conrad's garage, and the ending's intercept sheet, stay hidden until a
         // beat or a hotspot; decode them on the way in, so a large image isn't first decoded in the middle of a
@@ -230,7 +258,6 @@ document.addEventListener('DOMContentLoaded', () => {
         const t = scene2Shown * SCENE2_TIMELINE_MS;
         scene2Anims.forEach((a) => { a.currentTime = t; });
         scene1El.classList.toggle('is-scene2-ready', scene2Shown >= 1);
-        updateScrollDebug('scene2-reveal', scene2Shown, 1);
     }
 
     // Called every frame. While the wheel is turning, scene2Shown eases toward the target so the jumps
@@ -360,11 +387,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const light = clamp01((t - SCENE3_SPARK_END) / (1 - SCENE3_SPARK_END));
         buffaloNightEl.style.opacity = 1 - easeInOut(light);
+        // The line buzzes as the spark runs, and arcs as Buffalo comes on (on the way there, not back).
+        ChapterAudio.setLevel('power', clamp01(t / 0.08));
+        if (light > 0 && scene3LastLight === 0 && sceneIndex === 1) ChapterAudio.play('arc');
+        scene3LastLight = light;
         const glow = sputter(light);
         buffaloGlowEls.forEach((el) => { el.style.opacity = glow; });
 
         scene3El.classList.toggle('is-scene3-ready', t >= 1);
-        if (sceneIndex === 1) updateScrollDebug('scene3-power', t, 1);
     }
 
     // Scene 2's stepper, for Scene 3's numbers.
@@ -435,7 +465,7 @@ document.addEventListener('DOMContentLoaded', () => {
         for (let n = 1; n <= FLEMING_BEATS; n++) flemingEl.classList.toggle(`is-beat-${n}`, flemingBeat >= n);
         flemingEl.classList.toggle('is-fleming-ready', flemingBeat >= FLEMING_BEATS);
         if (flemingBeat < FLEMING_BEATS) setAudion(false);
-        updateScrollDebug('fleming-beats', flemingBeat, FLEMING_BEATS);
+        ChapterAudio.setLevel('tube', flemingBeat >= 2 ? 1 : 0);   // the valve hums while its filament is lit
     }
 
     // On the print's canvas (656 x 1464), in % across and down, measured on the print.
@@ -493,7 +523,6 @@ document.addEventListener('DOMContentLoaded', () => {
         for (let n = 1; n <= BROADCAST_BEATS; n++) broadcastEl.classList.toggle(`is-beat-${n}`, broadcastBeat >= n);
         broadcastEl.classList.toggle('is-conrad-ready', broadcastBeat >= 2);
         if (broadcastBeat < 2) setConrad(false);
-        updateScrollDebug('broadcast-beats', broadcastBeat, BROADCAST_BEATS);
     }
 
     // Everything drawn on the photo is in its own frame, the SVG's viewBox (1600 x 900), so it is built once
@@ -622,7 +651,28 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function applyEndingBeat() {
         for (let n = 1; n <= ENDING_BEATS; n++) endingEl.classList.toggle(`is-beat-${n}`, endingBeat >= n);
-        updateScrollDebug('ending-beats', endingBeat, ENDING_BEATS);
+    }
+
+    // ✏️ 2026-12-06: scrolling back from beat 1, the dial and its light come back on gently instead of all at once.
+    // Beat 1's dial-dies is a CSS animation, and dropping it starts no CSS transition (Chrome), so this fades them from
+    // wherever the animation had got to (read before the class comes off) up to their own opacity.
+    const endingDialEls = Array.from(endingEl.querySelectorAll('.ending-dial-glow, .ending-lamplight'));
+    const ENDING_DIAL_BACK_MS = 900;
+    let endingDialAnims = [];
+
+    function readEndingDial() {
+        return endingDialEls.map((el) => getComputedStyle(el).opacity);
+    }
+
+    function reviveEndingDial(from) {
+        endingDialAnims = endingDialEls.map((el, i) =>
+            el.animate([{ opacity: from[i] }, { opacity: getComputedStyle(el).opacity }], { duration: ENDING_DIAL_BACK_MS, easing: 'ease-out' }));
+    }
+
+    // A scroll down while it is still coming back: beat 1's flicker takes over (a script animation would sit over it).
+    function stopReviveEndingDial() {
+        endingDialAnims.forEach((a) => a.cancel());
+        endingDialAnims = [];
     }
 
     // The intercept sheet's typed words, row by row, as [left, top, width, height] in % of the sheet's canvas and
@@ -837,7 +887,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
         scene4El.classList.toggle('is-scene4-ready', t >= 1);
         if (t < 1) setMarconi(false);
-        if (sceneIndex === 3) updateScrollDebug('scene4-tuning', t, 1);
     }
 
     // Called every frame: the knob eases round to the tick it was clicked to.
@@ -1040,6 +1089,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // syncAudioRunning() put it back to sleep if Scene 4 isn't on screen.
     function unlockAudio() {
         audioUnlocked = true;
+        ChapterAudio.unlock();
         if (!audioCtx) buildScene4Audio();
         if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
         syncAudioRunning();
@@ -1325,6 +1375,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (open === audionOpen) return;
         audionOpen = open;
         if (open) placeAudionCard();
+        if (open) ChapterAudio.play('audion');
         flemingEl.classList.toggle('is-audion-open', open);
     }
 
@@ -1579,6 +1630,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         flemingBeat += dir;
         applyFlemingBeat();
+        if (dir > 0 && flemingBeat === 2) ChapterAudio.play('filament');
     }
 
     // Scene 4 clicks the knob one tick per scroll (SCENE4_STEP_LOCK_MS apart). Only a scroll-up with the knob
@@ -1620,10 +1672,12 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         broadcastBeat += dir;
         applyBroadcastBeat();
+        if (dir > 0 && broadcastBeat === 1) ChapterAudio.play('broadcast');   // the rings leave the aerial
     }
 
-    // The same for the ending. A scroll-up at 0 goes back to election night; a scroll-down at 2 does nothing:
-    // the chapter ends on the intercept sheet (the user's pick). Beat 2 starts the typewriter; leaving it stops it.
+    // The same for the ending. A scroll-up at 0 goes back to election night; a scroll-down at 2 does nothing here:
+    // the chapter ends on the intercept sheet (the user's pick), and js/next-chapter.js counts those scrolls for the
+    // hand-over to Chapter 6. Beat 2 starts the typewriter; leaving it stops it.
     function handleEndingBeats(e) {
         if (wheelGap <= ENDING_ROUND_GAP_MS) return;
         const dir = Math.sign(e.deltaY);
@@ -1632,9 +1686,12 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
         if (dir > 0 && endingBeat === ENDING_BEATS) return;
+        const dialFrom = dir < 0 && endingBeat === 1 ? readEndingDial() : null;
+        if (dir > 0) stopReviveEndingDial();
         endingBeat += dir;
         if (endingBeat === 2) randomizeEndingSheets();
         applyEndingBeat();
+        if (dialFrom) reviveEndingDial(dialFrom);
         if (endingBeat === 2) playEndingTypewriter();
         else stopEndingTypewriter();
     }
@@ -1679,9 +1736,6 @@ document.addEventListener('DOMContentLoaded', () => {
     window.addEventListener('touchmove', handleTouchMove, { passive: false });
     window.addEventListener('touchend', handleTouchEnd, { passive: true });
     window.addEventListener('touchcancel', handleTouchEnd, { passive: true });
-
-    // So the overlay names the live gesture from the first frame.
-    updateScrollDebug('scene2-reveal', 0, 1);
 
     /* ===================== Torch ===================== */
     // ✏️ 2026-11-26: a faint warm light follows the pointer over every page (.c5-torch in css/chapter5.css reads
@@ -1743,4 +1797,8 @@ document.addEventListener('DOMContentLoaded', () => {
         scrub: scrubTrack,
         jump: jumpToScene,
     });
+
+    // ✏️ 2026-11-28: the hand-over to Chapter 6 (js/next-chapter.js): its sign comes up once the ending's sheet has
+    // typed in and rested.
+    NextChapter.mount({ from: 5, atEnd: () => sceneIndex === 5 && endingBeat === ENDING_BEATS && !sceneTransitioning });
 });

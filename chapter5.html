@@ -10,16 +10,20 @@
     <link rel="stylesheet" href="css/global.css">
     <link rel="stylesheet" href="css/chapter5.css">
     <link rel="stylesheet" href="css/timeline-nav.css">
+    <link rel="stylesheet" href="css/next-chapter.css">
+    <!-- ✏️ Arriving through the hand-over from the chapter before (js/next-chapter.js): dark from the first paint. -->
+    <script>try { var h = JSON.parse(sessionStorage.getItem('chronos-handover')); if (h && h.page === 5 && Date.now() - h.t < 20000) document.documentElement.setAttribute('data-nx', ''); } catch (e) {}</script>
 </head>
 
 <body class="chapter5-page">
+    <!-- ✏️ The hand-over between chapters (js/next-chapter.js, css/next-chapter.css): the "scroll on" sign on the last page, and the cover from the chapter before.
+         Before the page's own script, which holds its opening on NextChapter.ready. -->
+    <script src="js/next-chapter.js"></script>
     <!-- Navbar. data-era is the 0-based era index the picker uses: chapter 5 = 4. -->
     <div id="navbar-root" data-era="4"></div>
     <script src="js/navbar.js"></script>
     <!-- The year ribbon on the right edge; drag it to scroll through the scenes. -->
     <script src="js/timeline-nav.js"></script>
-    <!-- Dev scroll readout. Required: applyScene2Reveal() calls updateScrollDebug() unguarded. -->
-    <script src="js/debug-overlay.js"></script>
 
     <div class="chapter5-track">
 
@@ -421,6 +425,8 @@
 
     <!-- Shared mute state (Scene 4 has sound). Must load before the page script. -->
     <script src="js/audio-settings.js"></script>
+    <!-- The recorded music and page sounds (files in assets/audio/chapter5/), beside the page's own synthesized ones. -->
+    <script src="js/chapter-audio.js"></script>
 
     <!-- JS -->
     <script src="js/chapter5.js"></script>
