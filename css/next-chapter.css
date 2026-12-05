@@ -1,0 +1,238 @@
+/* ===================== Hand-over to the next chapter (js/next-chapter.js) ===================== */
+/* ✏️ 2026-11-28, the user's pick from output/next-chapter/ (version B "ปีหมุน"; the same on every chapter, the user's
+   call). On a chapter's last page, once it has settled, a "scroll on" sign comes up bottom left. Its ring fills a half
+   per round of the wheel; the second round, or a click on it, plays the hand-over:
+   - A dark cover comes in from the right edge, where the year ribbon is.
+   - The year rolls like an odometer from this chapter's last year to the next one's first.
+   - The next chapter's name comes up, then the browser goes there.
+   The next chapter opens under the same cover, which goes off to the left. On Chapter 6, the last one, the sign says
+   "จบการเดินทาง" and opens the site's last screen instead (js/chapter6.js, "The end of the journey"; 2026-11-30). */
+
+:root {
+    --nx-ground: #0d0f11;
+    --nx-ink: #eaf4ff;
+    --nx-muted: rgba(234, 244, 255, 0.62);
+}
+
+/* ✏️ 2026-11-29: the sign and the cover set their digits and Latin in Samphan Condensed / FkLindo, not Andreas (first
+   in global.css's stacks): the user found Andreas's inline digits odd in the rolling year. */
+.nx-sign,
+.nx-cover {
+    --font-heading: 'Samphan Condensed', 'Krub', serif;
+    --font-body: 'FkLindo', 'Krub', sans-serif;
+}
+
+/* The rolling year's own face: the same Samphan Condensed file at its natural size. The site's face has
+   size-adjust 150%, which makes the digits taller than the counter's 1em cells (js rolls the strips in em), so
+   their tops were cut off and the next row's showed underneath. */
+@font-face {
+    font-family: 'Samphan Odometer';
+    src: url('../Font/Font_Thai/SamphanCondensed/SamphanCondensed.otf') format('opentype');
+    font-weight: 100 900;
+    font-display: swap;
+}
+
+/* ---------- the sign ---------- */
+/* Placement knobs: left, bottom. Its colours are its own (--nx-sign-*): pale on the dark pages, dark ink on the
+   light last page of Chapter 3 (the parchment). Chapter 4's last page is dark since its 2026-11-29 redesign. */
+.nx-sign {
+    --nx-sign-ink: var(--nx-ink);
+    --nx-sign-muted: var(--nx-muted);
+    --nx-sign-track: rgba(234, 244, 255, 0.25);
+    --nx-sign-track-hover: rgba(234, 244, 255, 0.55);
+    --nx-sign-shadow: rgba(0, 0, 0, 0.9);
+    position: fixed;
+    left: 5vw;
+    bottom: 6dvh;
+    z-index: 95;                /* over the pages and the year ribbon (90), under the navbar (100) */
+    display: flex;
+    align-items: center;
+    gap: 1.1vw;
+    padding: 0.6dvh 0.4vw;
+    border: 0;
+    background: none;
+    color: var(--nx-sign-ink);
+    text-align: left;
+    cursor: pointer;
+    opacity: 0;
+    translate: 0 1.5dvh;
+    pointer-events: none;
+    transition: opacity 500ms ease-in, translate 500ms ease-in;
+}
+.nx-sign.is-shown {
+    opacity: 1;
+    translate: 0 0;
+    pointer-events: auto;
+    transition: opacity 900ms ease-out, translate 900ms cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+.nx-ring {
+    position: relative;
+    flex: none;
+    width: max(3.2vw, 44px);
+    aspect-ratio: 1;
+}
+.nx-ring svg { position: absolute; inset: 0; width: 100%; height: 100%; rotate: -90deg; }
+.nx-ring circle { fill: none; stroke-width: 1.6; }
+.nx-ring-track { stroke: var(--nx-sign-track); }
+.nx-ring-fill {
+    stroke: var(--nx-sign-ink);
+    stroke-linecap: round;
+    stroke-dasharray: 100;
+    stroke-dashoffset: calc(100 - var(--nx-fill, 0) * 100);
+    transition: stroke-dashoffset 450ms cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+.nx-ring i {
+    position: absolute;
+    left: 50%;
+    top: 44%;
+    width: 26%;
+    aspect-ratio: 1;
+    border-right: 1.6px solid var(--nx-sign-ink);
+    border-bottom: 1.6px solid var(--nx-sign-ink);
+    translate: -50% -50%;
+    rotate: 45deg;
+    animation: nx-bob 1.6s ease-in-out infinite;
+}
+@keyframes nx-bob { 0%, 100% { top: 40%; } 50% { top: 52%; } }
+.nx-sign-text { display: grid; gap: 0.2dvh; }
+.nx-sign-text small {
+    font-family: var(--font-body);
+    font-size: max(0.95vw, 13px);
+    color: var(--nx-sign-muted);
+    text-shadow: 0 0 8px var(--nx-sign-shadow);
+}
+.nx-sign-text b {
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: max(1.7vw, 20px);
+    line-height: 1.1;
+    text-shadow: 0 0 10px var(--nx-sign-shadow);
+}
+.nx-sign:hover .nx-ring-track { stroke: var(--nx-sign-track-hover); }
+.nx-sign:focus-visible { outline: 1px dashed var(--nx-sign-muted); outline-offset: 6px; }
+
+/* ✏️ Dark ink on the light last page. */
+.chapter3-page .nx-sign {
+    --nx-sign-ink: #2b2219;
+    --nx-sign-muted: rgba(43, 34, 25, 0.72);
+    --nx-sign-track: rgba(43, 34, 25, 0.25);
+    --nx-sign-track-hover: rgba(43, 34, 25, 0.55);
+    --nx-sign-shadow: rgba(255, 250, 240, 0.7);
+}
+
+/* ✏️ On Chapter 6's Moon page the sign sits right of the Apollo 11 emblem (bottom left), not on it. */
+.chapter6-page .nx-sign { left: 21vw; }
+
+/* ---------- the cover ---------- */
+.nx-cover {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;             /* over everything, the navbar too */
+    overflow: hidden;
+    color: var(--nx-ink);
+    background: var(--nx-ground);
+}
+
+/* The year: "ค.ศ." / "ก่อน ค.ศ." over a counter of digit columns (each 0-9 then 0 again, one cell 1em high;
+   js rolls it). Leading zeros are dimmed while it rolls and fold away once it stops. */
+.nx-year {
+    position: absolute;
+    left: 50%;
+    top: 40%;
+    translate: -50% -50%;
+    display: grid;
+    justify-items: center;
+}
+.nx-era {
+    font-family: var(--font-body);
+    font-size: max(1.2vw, 15px);
+    letter-spacing: 0.04em;
+    color: var(--nx-muted);
+    transition: opacity 200ms ease;
+}
+.nx-era.is-swapping { opacity: 0; }
+.nx-odo {
+    display: flex;
+    height: 1em;
+    overflow: hidden;
+    font-family: 'Samphan Odometer', 'Krub', serif;
+    font-weight: 700;
+    /* ✏️ The year's size: 22vw, smaller when the counter is longer than a year (--nx-chars, set by the js: Chapter 1's
+       1,000,000), so it stays inside the screen. */
+    font-size: min(22vw, calc(86vw / (var(--nx-chars, 4) * 0.62)));
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    color: var(--nx-ink);
+}
+/* max-width is only there to fold a column to 0 (above any digit's width, so it never cuts one). */
+.nx-odo-col,
+.nx-odo-comma {
+    max-width: 1.5ch;
+    overflow: hidden;
+    transition: opacity 250ms ease, max-width 450ms ease;
+}
+.nx-odo-col { height: 1em; }
+.nx-odo-strip { display: flex; flex-direction: column; }
+.nx-odo-strip span { display: block; height: 1em; text-align: center; }
+.nx-odo .is-lead { opacity: 0.15; }
+.nx-odo .is-gone { opacity: 0; max-width: 0; }
+
+/* The next chapter: which one, its name, the line from the era picker, and the loading line. */
+.nx-card {
+    position: absolute;
+    left: 50%;
+    top: 76%;
+    width: min(86vw, 1100px);
+    translate: -50% -50%;
+    text-align: center;
+}
+.nx-kicker {
+    margin: 0 0 1dvh;
+    font-family: var(--font-body);
+    font-size: max(1.05vw, 14px);
+    letter-spacing: 0.04em;
+    color: var(--nx-muted);
+}
+.nx-title {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: 4.6vw;
+    line-height: 1.05;
+    color: var(--nx-ink);
+}
+.nx-bridge {
+    margin: 2.2dvh auto 0;
+    max-width: 46em;
+    font-family: var(--font-body);
+    font-size: max(1.25vw, 16px);
+    line-height: 1.6;
+    color: var(--nx-muted);
+}
+.nx-bar {
+    width: min(22vw, 260px);
+    height: 1px;
+    margin: 3.4dvh auto 0;
+    background: rgba(234, 244, 255, 0.18);
+}
+.nx-bar i { display: block; width: 100%; height: 100%; background: var(--nx-ink); transform-origin: left; scale: 0 1; }
+
+/* Arriving through a hand-over: the inline script in the head sets html[data-nx] before the first paint, so the page
+   is dark from the start, until js/next-chapter.js has put the real cover up (it takes the attribute off when the
+   cover has gone). .nx-holding pauses the page's own CSS animations under the cover, so its opening plays once the
+   cover is off; the chapters hold their scripted openings on NextChapter.ready. */
+html[data-nx]::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: var(--nx-ground);
+}
+html.nx-holding *:not(.nx-cover, .nx-cover *) {
+    animation-play-state: paused !important;
+}
+
+@media (max-width: 768px) and (orientation: portrait) {
+    .nx-odo { font-size: min(28vw, calc(92vw / (var(--nx-chars, 4) * 0.62))); }
+    .nx-title { font-size: 9vw; }
+}
