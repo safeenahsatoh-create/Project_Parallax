@@ -68,5 +68,62 @@
             },
             "additional_info": []
         }
+    ],
+    "quotes": [
+        {
+            "scene": 2,
+            "text": {
+                "th": "จากท่อโสโครกนี้ สายธารอุตสาหกรรมที่ยิ่งใหญ่ที่สุดของมนุษย์ไหลออกไปหล่อเลี้ยงทั้งโลก จากท่อระบายอันสกปรกนี้ ทองคำบริสุทธิ์ไหลออกมา"
+            },
+            "source": {
+                "th": "อาเลกซี เดอ ต็อกวีล บันทึกการเดินทาง แมนเชสเตอร์ · 2 กรกฎาคม 1835"
+            },
+            "original": "From this foul drain the greatest stream of human industry flows out to fertilize the whole world. From this filthy sewer pure gold flows.",
+            "checked_in": "Alexis de Tocqueville, Journeys to England and Ireland, tr. G. Lawrence & K. P. Mayer (1958), via https://sites.pitt.edu/~syd/toq.html"
+        },
+        {
+            "scene": 3,
+            "text": {
+                "th": "พวกเขาเบียดผ่านกันไปราวกับไม่มีอะไรเกี่ยวข้องกันเลย ข้อตกลงเดียวที่มีคือต่างคนต่างเดินชิดฝั่งของตัวเองบนทางเท้า และไม่มีใครคิดจะเหลียวมองใครแม้แต่แวบเดียว"
+            },
+            "source": {
+                "th": "ฟรีดริช เองเงิลส์ เขียนถึงถนนในลอนดอน ใน สภาพของชนชั้นแรงงานในอังกฤษ · 1845"
+            },
+            "original": "And still they crowd by one another as though they had nothing in common, nothing to do with one another, and their only agreement is the tacit one, that each keep to his own side of the pavement, so as not to delay the opposing streams of the crowd, while it occurs to no man to honour another with so much as a glance.",
+            "checked_in": "Friedrich Engels, The Condition of the Working Class in England (1845), tr. F. K. Wischnewetzky (1887), marxists.org"
+        },
+        {
+            "scene": 4,
+            "text": {
+                "th": "ให้คนคนเดียวควบคุม และเครื่องนี้จะปั่น ดึง และตีเกลียวด้ายได้ทีละสิบหกเส้นหรือมากกว่า ด้วยการหมุนของมือข้างหนึ่ง และการดึงของมืออีกข้าง"
+            },
+            "source": {
+                "th": "จากคำขอสิทธิบัตรเครื่องปั่นด้ายของเจมส์ ฮาร์กรีฟส์ · 1770"
+            },
+            "original": "…and to be managed by one person only, and that the wheel or engine will spin, draw, and twist sixteen or more threads at one time, by a turn or motion of one hand, and a draw of the other.",
+            "checked_in": "Hargreaves's patent of 1770, as quoted in Edward Baines, History of the Cotton Manufacture in Great Britain (1835), pp. 158-159"
+        },
+        {
+            "scene": 5,
+            "text": {
+                "th": "ที่นี่ผมขายสิ่งที่ทั้งโลกอยากได้ครับท่าน นั่นคือ “พลัง”"
+            },
+            "source": {
+                "th": "แมทธิว โบลตัน หุ้นส่วนของเจมส์ วัตต์ พูดกับเจมส์ บอสเวลล์ ที่โรงงานโซโห เบอร์มิงแฮม · มีนาคม 1776"
+            },
+            "original": "I sell here, Sir, what all the world desires to have — POWER.",
+            "checked_in": "James Boswell, Life of Samuel Johnson (1791)"
+        },
+        {
+            "scene": 6,
+            "text": {
+                "th": "คุณนึกไม่ออกหรอกว่ามันแปลกแค่ไหน ที่ได้เดินทางไปแบบนี้ โดยไม่เห็นอะไรพาเราไปเลย นอกจากเครื่องจักรวิเศษที่พ่นลมหายใจสีขาวปลิวไป และวิ่งเป็นจังหวะสม่ำเสมอไม่เปลี่ยน"
+            },
+            "source": {
+                "th": "แฟนนี เค็มเบิล นักแสดงวัย 20 นั่งหัวรถจักรไปกับจอร์จ สตีเฟนสัน · จดหมาย 26 สิงหาคม 1830"
+            },
+            "original": "You can't imagine how strange it seemed to be journeying on thus, without any visible cause of progress other than the magical machine, with its flying white breath and rhythmical, unvarying pace…",
+            "checked_in": "Fanny Kemble, Records of a Girlhood (1879)"
+        }
     ]
 }
