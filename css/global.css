@@ -5,16 +5,60 @@
     src: url('../Font/Font_Eng/ANDRT___.ttf') format('truetype');
 }
 
+/* FkLindo - Kanchana Songphan, used with the designer's permission (Font/Font_Thai/FkLindo/README.txt).
+   Its license forbids editing or renaming the font, so the .ttf files are served exactly as downloaded
+   (no woff2, no subsetting). Each file calls itself its own 400-weight family; the weight ranges put the
+   three back together as one. size-adjust 115% brings its Thai close to Krub's height (a line runs ~4%
+   wider than Krub Bold did); the overrides are Krub's ascent/descent divided by size-adjust, so every line sits
+   where Krub put it. Changing size-adjust? Recompute: ascent 100.7% / s, descent 29.3% / s. */
 @font-face {
-    font-family: 'TorsilpDeMak';
-    src: url('../Font/Font_Thai/TorsilpDeMak.ttf') format('truetype');
-    font-weight: normal;
+    font-family: 'FkLindo';
+    src: url('../Font/Font_Thai/FkLindo/FkLindoThin.ttf') format('truetype');
+    font-weight: 100 300;
+    font-display: swap;
+    size-adjust: 115%;
+    ascent-override: 87.6%;
+    descent-override: 25.5%;
+    line-gap-override: 0%;
 }
 
 @font-face {
-    font-family: 'TorsilpDeMak';
-    src: url('../Font/Font_Thai/TorsilpDeMakBold.ttf') format('truetype');
-    font-weight: bold;
+    font-family: 'FkLindo';
+    src: url('../Font/Font_Thai/FkLindo/FkLindoRegular.ttf') format('truetype');
+    font-weight: 400 500;
+    font-display: swap;
+    size-adjust: 115%;
+    ascent-override: 87.6%;
+    descent-override: 25.5%;
+    line-gap-override: 0%;
+}
+
+@font-face {
+    font-family: 'FkLindo';
+    src: url('../Font/Font_Thai/FkLindo/FkLindoBold.ttf') format('truetype');
+    font-weight: 600 900;
+    font-display: swap;
+    size-adjust: 115%;
+    ascent-override: 87.6%;
+    descent-override: 25.5%;
+    line-gap-override: 0%;
+}
+
+/* Samphan Condensed - Nutchanon Satanyasuwan, CC BY (credit: Font/Font_Thai/SamphanCondensed/README.txt).
+   One weight only: the 100-900 range lets every bold heading use it as-is, no faux bold.
+   size-adjust 150% gives the thin, narrow letters a heading's presence (the user wanted them bigger); up to
+   ~165% a heading still fits inside the box Krub used, both wide and tall. The overrides are Krub's
+   ascent/descent divided by size-adjust, so a heading's baseline sits exactly where Krub put it.
+   Changing size-adjust? Recompute: ascent 100.7% / s, descent 29.3% / s. */
+@font-face {
+    font-family: 'Samphan Condensed';
+    src: url('../Font/Font_Thai/SamphanCondensed/SamphanCondensed.otf') format('opentype');
+    font-weight: 100 900;
+    font-display: swap;
+    size-adjust: 150%;
+    ascent-override: 67.1%;
+    descent-override: 19.5%;
+    line-gap-override: 0%;
 }
 
 :root {
@@ -32,8 +76,9 @@
     --nav-bg: rgba(5, 5, 5, 0.9);
 
     /* Typography */
-    --font-heading: 'Andreas', 'Krub', 'TorsilpDeMak', serif;
-    --font-body: 'Andreas', 'Krub', 'TorsilpDeMak', sans-serif;
+    --font-heading: 'Andreas', 'Samphan Condensed', 'Krub', serif;
+    --font-body: 'Andreas', 'FkLindo', 'Krub', sans-serif;
+    --heading-stroke: 0.04em;   /* how much the headings are thickened - see the rule under :lang(th) */
 
     /* Layout */
     --nav-height: 80px;
@@ -43,6 +88,12 @@
     margin: 0;
     padding: 0;
     box-sizing: border-box;
+}
+
+/* Phones: a downward swipe at the top must not pull-to-refresh or rubber-band the page -- every
+   chapter turns swipes into scene changes itself. Vertical only, so desktop back/forward swipes stay. */
+html, body {
+    overscroll-behavior-y: none;
 }
 
 body {
@@ -62,6 +113,18 @@ body {
 /* Global Thai Typography override to be thin */
 :lang(th) {
     font-weight: bold;
+}
+
+/* Samphan Condensed has one thin weight (stems ~0.08em at size-adjust 150%; Krub Bold's were 0.15em), so the
+   headings get their weight from an outline in their own colour. The outline adds half its width to each side
+   of every stroke (into the counters too), so 0.04em makes strokes about 50% heavier; much past 0.08em the
+   narrow counters start to close. In em, so it grows with the heading. The Latin-only headings (.logo,
+   ch2's .scene4-subtitle "IMHOTEP") are Andreas: left out. */
+.scene-title-main,
+.scene2-title, .scene2-subtitle, .scene3-caption-title, .scene4-title, .scene5-title, .scene6-title,
+.scene7-title, .scene8-title, .scene9-title, .scene10-title,
+.hero-title, .era-title {
+    -webkit-text-stroke: var(--heading-stroke) currentColor;
 }
 
 /* Minimal Navbar */
@@ -100,7 +163,7 @@ body {
     gap: 3rem;
 }
 
-/* Navbar Controls (Theme, Lang) */
+/* Navbar Controls */
 .nav-right {
     display: flex;
     align-items: center;
@@ -124,14 +187,11 @@ body {
     letter-spacing: 1px;
 }
 
-#lang-toggle {
-    min-width: 50px;
-    /* Lock width for TH/EN switch */
-}
-
-.control-btn:hover {
-    border-color: var(--accent-color);
-    color: var(--accent-color);
+@media (hover: hover) {
+    .control-btn:hover {
+        border-color: var(--accent-color);
+        color: var(--accent-color);
+    }
 }
 
 .control-btn svg {
@@ -157,9 +217,14 @@ body {
     min-width: 80px;
 }
 
-.nav-links a:hover,
 .nav-links a.active {
     color: var(--accent-color);
+}
+
+@media (hover: hover) {
+    .nav-links a:hover {
+        color: var(--accent-color);
+    }
 }
 
 .nav-links a::after {
@@ -173,7 +238,40 @@ body {
     transition: width 0.3s ease;
 }
 
-.nav-links a:hover::after,
 .nav-links a.active::after {
     width: 100%;
+}
+
+@media (hover: hover) {
+    .nav-links a:hover::after {
+        width: 100%;
+    }
+}
+
+/* Phones (portrait up to 600px wide, or landscape up to 500px tall): a slimmer bar, so the scenes
+   below keep their room. Everything placed under the bar reads --nav-height, so it follows. */
+@media (max-width: 600px), (max-height: 500px) {
+    :root {
+        --nav-height: 56px;
+    }
+
+    .navbar {
+        padding: 0 16px;
+    }
+
+    .logo {
+        font-size: 1.1rem;
+        letter-spacing: 2px;
+    }
+
+    .nav-right,
+    .nav-links {
+        gap: 1.25rem;
+    }
+
+    .nav-links a {
+        min-width: 0;
+        font-size: 0.75rem;
+        letter-spacing: 1.5px;
+    }
 }

@@ -289,3 +289,18 @@ see DELETED above. Nothing that shipped needs their attribution any more.)
 Pixabay audio generally needs no attribution, but Freesound CC-BY clips DO.
 Check each clip's source and license, then add a credits list -- in this file at
 minimum, and ideally somewhere visible on the site.
+
+SEAMLESS LOOPS (2026-12-05)
+===========================
+The background beds below were re-cut so they never go quiet when they loop: the
+silent lead-in and the faded tail were cut off and the tail was crossfaded
+(equal-power) into the head, so the browser's plain el.loop is seamless. Levels
+were left as they were, so no volume in the page config moved. Any startAt/loopEnd
+values or measurements above for these files describe the OLD cut and no longer apply.
+Originals: git history before this change.
+
+  grumpynora-savanna-39-sec-edit-579889.mp3                     8.0-32.3s (the loud body only), 2s crossfade
+  freesound_community-sci-fi-survival-dreamscape-6319.mp3       1.8-191.1s, 3s crossfade
+  fronbondi_skegs-amb-triumphant-march-cinematic-ambient-background-track-462368.mp3 0.0-44.7s, 3s crossfade
+  freesound_community-cave-background-sound-49440.mp3           0.7-178.9s, 3s crossfade
+  capaholiczsfx-cave-with-water-dripping-402696.mp3             0.1-32.1s, 3s crossfade

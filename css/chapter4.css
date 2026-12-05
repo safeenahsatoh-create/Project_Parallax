@@ -2,22 +2,34 @@
 
 body.chapter4-page {
     overflow: hidden;
-    height: 100vh;
+    height: 100dvh;
 }
 
-/* Scenes stack as 100vh siblings inside one translated track, so the next scene is a
+/* Scenes stack as 100dvh siblings inside one translated track, so the next scene is a
    drop-in. Keep this duration in sync with SCENE_TRANSITION_MS in js/chapter4.js when
    a snapping commit lands. */
 .chapter4-track {
     transition: transform 700ms ease-in-out;
+    /* Promote the track to its own layer at load. Without this it has no transform until the
+       first goToScene(), so its layer -- and Scene 2's raster -- got built in the very first
+       frames of the Scene 1 -> 2 slide, which is where the crossing stuttered. */
+    will-change: transform;
+}
+
+/* ✏️ 2026-11-29: inside the scenes, Latin letters and digits use Samphan Condensed / FkLindo's own instead of
+   Andreas (first in global.css's stacks), as in the approved round-6 mock -- Andreas's inline digits read oddly at
+   the big years' size. The navbar and the year ribbon sit outside the track, so they keep Andreas like every chapter. */
+.chapter4-track {
+    --font-heading: 'Samphan Condensed', 'Krub', serif;
+    --font-body: 'FkLindo', 'Krub', sans-serif;
 }
 
 .scene-1 {
     position: relative;
     width: 100vw;
-    height: 100vh;
+    height: 100dvh;
     overflow: hidden;
-    background-color: #e9e7e3;
+    background-color: var(--c4-bg);
 }
 
 .layer {
@@ -40,6 +52,18 @@ body.chapter4-page {
    its resting #4a4a44. A darker gold keeps the era identity and still reads. */
 body.chapter4-page {
     --accent-color: #8a6d1f;
+}
+
+/* ✏️ 2026-11-29 round 6 (the user's pick from output/ch4-redesign/r6/): every scene is dark. The palette, as
+   tokens. ch4-dark-scene is now always on <body> (chapter4.html), so the dark navbar rules below always apply. */
+body.chapter4-page {
+    --c4-bg: #0e0c0a;          /* soot */
+    --c4-ink: #ece4d4;         /* cream */
+    --c4-muted: #a99f8f;
+    --c4-brass: #d6a35c;
+    --c4-line: rgba(236, 228, 212, 0.16);
+    --c4-scrim: 14, 12, 10;    /* the soot as r, g, b, for rgba() */
+    background: var(--c4-bg);
 }
 
 /* The three rules above tie with global.css's :hover rules on specificity (0,2,0) and win
@@ -82,224 +106,380 @@ body.chapter4-page.ch4-dark-scene .navbar .nav-links a:hover {
     color: var(--accent-color);
 }
 
-/* ===================== Chapter 4 - Scene 1 ===================== */
+/* ===================== Chapter 4 - Shared pieces ===================== */
 
-.layer-grunge-bg,
-.layer-skyline-bg {
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    z-index: 1;
-}
-
-/* Every cut-out PNG in this chapter is a 1920x1080 canvas with transparent padding, so each is
-   placed as one 16:9 "cover box" and nudged with a percentage transform. Percentages resolve
-   against the element's own box, so the composition holds on non-16:9 windows. */
-.layer-factory,
-.scene1-smoke-wrap,
-.layer-train,
-.layer-smog-ground,
-.scene2-cloud-wrap {
+/* Every cut-out in this chapter is a 1920x1080 canvas with transparent padding, so each is placed as one 16:9
+   "cover box" and nudged with a percentage transform. Percentages resolve against the element's own box, so the
+   composition holds on non-16:9 windows. The full-bleed paintings (.ch4-bleed) are 16:9 too and fill the box. */
+.ch4-bleed,
+.scene2-cloud-wrap,
+.scene4-jenny-wrap,
+.scene6-loco-wrap,
+.scene6-photo-wrap {
     top: 50%;
     left: 50%;
-    width: max(100vw, 177.78vh);
+    width: max(100vw, 177.78dvh);
     aspect-ratio: 16 / 9;
 }
 
-/* Storyboard board 1: the factory canvas sits +610px / +160px off centre (1920x1080
-   reference) = +31.8% / +14.8% of its own box, on top of the -50%/-50% centring. */
-.layer-factory {
-    transform: translate(-18.2%, -35.2%);
-    z-index: 3;
+.ch4-bleed {
+    transform: translate(-50%, -50%);
 }
 
-/* Plume at 0.76x with its canvas at +902px / -388px, i.e. mostly above the top edge so only
-   the lower plume shows over the chimney. The two terms are the position knobs: on X more
-   negative moves it left (1% ~= 19px on a 1920-wide window), on Y more negative moves it up
-   (1% ~= 11px on a 1080-tall one). */
-.scene1-smoke-wrap {
-    transform: translate(-15%, -98%) scale(0.76);
-    z-index: 4;
+.ch4-bleed > img {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+/* The scrim that darkens a painting toward its text; each scene sets the gradient. */
+.ch4-bleed::after {
+    content: '';
+    position: absolute;
+    inset: 0;
     pointer-events: none;
 }
 
-.scene1-smoke-wrap img {
-    width: 100%;
-    height: 100%;
-    animation: scene1-smoke-rise 18s linear infinite;
+/* The big year (after Shorodo), first thing in a scene's text column. */
+.scene-year {
+    margin-bottom: 2dvh;
+    font-family: var(--font-heading);
+    font-size: min(10vw, 18dvh);
+    line-height: 0.9;
+    letter-spacing: 0.01em;
+    color: var(--c4-ink);
 }
 
-/* The train is the only art JS transforms -- an inline transform replaces this resting one
-   outright, so applyScene1Train() reproduces the -50%/-50% centring itself.
-   Commit-fired, not scroll-linked: JS writes the end transform once per scroll and CSS
-   animates it. Keep this duration in sync with SCENE1_TRAIN_MS in js/chapter4.js.
-   The 0.9 is the resting pose only, and must match TRAIN_START_SCALE there: it is what shows
-   for the first frame, before applyScene1Train() pins the inline transform on load. */
-.layer-train {
-    transform: translate(-50%, -50%) scale(0.9);
-    transform-origin: center center;
-    transition: transform 900ms cubic-bezier(0.22, 0.61, 0.36, 1);
-    z-index: 5;
+/* A small spaced line above a title. */
+.scene-kicker {
+    font-family: var(--font-body);
+    font-size: max(13px, 0.95vw);
+    letter-spacing: 0.14em;
+    color: var(--c4-brass);
+}
+
+/* Real objects of the period (Met and Commons cut-outs), one per beat. */
+.ch4-prop {
+    position: absolute;
+    z-index: 9;
+    pointer-events: none;
+}
+
+.ch4-prop img {
+    display: block;
+    width: 100%;
+    height: auto;
+    filter: drop-shadow(0 0.6vw 1vw rgba(0, 0, 0, 0.6));
+}
+
+.ch4-prop-tag {
+    display: block;
+    margin-top: 0.8dvh;
+    font-family: var(--font-body);
+    font-size: max(11px, 0.78vw);
+    line-height: 1.4;
+    color: var(--c4-muted);
+}
+
+/* A piece a scroll beat brings in (js/chapter4.js setBeat): hidden until its beat, .is-on at rest, .is-play while
+   its entrance runs. */
+[data-beat] { opacity: 0; }
+[data-beat].is-on { opacity: 1; }
+
+/* The real quotes: a full-screen beat each, over the scene (after Claude on Mars). The button swaps in the
+   English original. */
+.scene-quote {
+    position: absolute;
+    inset: 0;
+    z-index: 30;
+    display: grid;
+    place-items: center;
+    padding: calc(var(--nav-height) + 4dvh) 8vw 6dvh;
+    background: radial-gradient(ellipse at 50% 45%, rgba(var(--c4-scrim), 0.9), rgba(var(--c4-scrim), 0.97) 75%);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 600ms ease, visibility 0s linear 600ms;
+}
+
+.scene-quote.is-q {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 700ms ease, visibility 0s;
+}
+
+.scene-quote figure {
+    margin: 0;
+    max-width: min(62rem, 72vw);
+    transform: translateY(2dvh);
+    transition: transform 900ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.scene-quote.is-q figure {
+    transform: none;
+}
+
+.scene-quote-mark {
+    display: block;
+    height: 0.52em;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: min(8vw, 14dvh);
+    line-height: 1;
+    color: var(--c4-brass);
+}
+
+.scene-quote-text {
+    margin: 0;
+    font-family: var(--font-body);
+    font-weight: 300;
+    font-size: clamp(20px, 2.35vw, 40px);
+    line-height: 1.55;
+    color: var(--c4-ink);
+    text-wrap: balance;
+}
+
+.scene-quote.is-en .scene-quote-text {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-style: italic;
+    font-weight: 400;
+}
+
+.scene-quote-by {
+    margin-top: 2.6dvh;
+    padding-top: 1.6dvh;
+    border-top: 1px solid var(--c4-line);
+    font-family: var(--font-body);
+    font-size: max(13px, 0.95vw);
+    line-height: 1.5;
+    color: var(--c4-muted);
+}
+
+.scene-quote-lang {
+    margin-top: 1.8dvh;
+    padding: 0.45em 1.1em;
+    border: 1px solid var(--c4-line);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--c4-ink);
+    font-family: var(--font-body);
+    font-size: max(12px, 0.85vw);
+    cursor: pointer;
+}
+
+.scene-quote-lang:hover {
+    border-color: var(--c4-brass);
+    color: var(--c4-brass);
+}
+
+/* Chapter 5's warm torch, screened over everything; --torch-x / --torch-y come from initChapter4Torch. */
+.ch4-torch {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    pointer-events: none;
+    mix-blend-mode: screen;
+    background: radial-gradient(circle at var(--torch-x, 50vw) var(--torch-y, 45vh),
+        rgba(255, 196, 120, 0.2), rgba(255, 196, 120, 0.055) 12vmax, transparent 21vmax);
+}
+
+/* ===================== Chapter 4 - Scene 1 ===================== */
+
+/* ✏️ The cover, after FUDO: a mosaic of the chapter's own period pictures, dimmed behind the title; the tiles fade
+   in one after another on arrival (--k in chapter4.html). Scrolling on, the Manchester tile grows into Scene 2
+   (.scene1-zoom). */
+.scene1-mosaic {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    gap: 3px;
+    background: var(--c4-bg);
+}
+
+.scene1-mosaic::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+        linear-gradient(90deg, rgba(var(--c4-scrim), 0.9) 0%, rgba(var(--c4-scrim), 0.55) 45%, rgba(var(--c4-scrim), 0.15) 80%),
+        linear-gradient(0deg, rgba(var(--c4-scrim), 0.7) 0%, transparent 45%);
+}
+
+.scene1-tile {
+    position: relative;
+    overflow: hidden;
+}
+
+.scene1-tile img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: brightness(0.55) saturate(0.8);
+    transform: scale(1.04);
+}
+
+.scene1-tile.is-play img {
+    animation: scene1-tile-in 1200ms cubic-bezier(0.2, 0.7, 0.2, 1) calc(150ms + var(--k) * 70ms) both;
 }
 
 .scene-title {
     position: absolute;
-    top: 11vh;
-    left: 5.5vw;
+    bottom: 11dvh;
+    left: 6vw;
     z-index: 10;
+}
+
+.scene-title .scene-kicker {
+    margin-bottom: 2dvh;
 }
 
 .scene-title-main {
     font-family: var(--font-heading);
-    font-size: 7.5vw;
-    line-height: 1.1;
-    color: #463f38;
+    font-size: min(8.6vw, 15dvh);
+    line-height: 1;
+    color: var(--c4-ink);
     margin: 0;
     white-space: nowrap;
 }
 
-/* "The Industrial Revolution" is far wider than the Thai line, so it gets its own size. That
-   smaller size is also why it needs the margin: .scene-title is anchored from its top edge, so the
-   shorter line box hangs the English glyph tops higher than the Thai ones. The 0.6vw closes that
-   gap -- in vw, not vh, because it is compensating for a font-size difference in vw and has to
-   track it at every window width. */
-.scene-title-main[data-lang="en"] {
-    font-size: 5.6vw;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    margin-top: 0.6vw;
+.scene1-years {
+    margin-top: 1.2dvh;
+    font-family: var(--font-heading);
+    font-size: min(3.6vw, 6.5dvh);
+    letter-spacing: 0.05em;
+    color: var(--c4-brass);
+}
+
+.scene1-years span {
+    color: var(--c4-muted);
+}
+
+/* The Manchester tile on its way to full screen (leaveCover in js/chapter4.js), over the sliding track. */
+.scene1-zoom {
+    position: fixed;
+    z-index: 60;
+    object-fit: cover;
+    pointer-events: none;
 }
 
 /* ===================== Chapter 4 - Scene 1 keyframes ===================== */
 
-/* Idle: factory smoke drifting slowly upward. Fading to 0 at both ends makes the loop
-   seamless, so it reads as a continuous rise rather than a bob. */
-@keyframes scene1-smoke-rise {
-    0% {
-        transform: translateY(6%) scale(0.96);
+@keyframes scene1-tile-in {
+    from {
         opacity: 0;
+        transform: scale(1.14);
     }
 
-    22% {
-        opacity: 0.9;
-    }
-
-    78% {
-        opacity: 0.9;
-    }
-
-    100% {
-        transform: translateY(-8%) scale(1.08);
-        opacity: 0;
+    to {
+        opacity: 1;
+        transform: scale(1.04);
     }
 }
 
 /* ===================== Chapter 4 - Scene 2 ===================== */
 
-/* Dark to match the smoky photo, so nothing flashes light before the 3.5MB background decodes.
-   This colour is also what the skyline blends into -- see .layer-skyline-bg below. */
+/* z-index: 1 creates a stacking context so the cloud z-indices (5) are scoped inside
+   .scene-2. Without it, the clouds participate in .chapter4-track's context and paint
+   above the other scenes. */
 .scene-2 {
     position: relative;
     width: 100vw;
-    height: 100vh;
+    height: 100dvh;
     overflow: hidden;
-    background-color: #2a2724;
+    background-color: var(--c4-bg);
+    z-index: 1;
 }
 
-/* Own rule, deliberately not folded into the .layer-grunge-bg group above: that group is shared
-   with Scene 1's backdrop, which must stay at full strength.
-   The PNG already carries a uniform 54% alpha of its own, so this multiplies down from there and
-   the refinery lands at ~0.32 effective over .scene-2's #2a2724. Because that backing colour is
-   *darker* than the photo (luminance 40 vs 97), lowering this makes the scene darker rather than
-   paler, and the result asymptotes to 40 -- so below about 0.5 the refinery just erases itself
-   without the scene changing much. Useful range is 0.5-0.8. .scene2-body is white to suit it. */
-.layer-skyline-bg {
-    opacity: 0.6;
-}
-
-/* The asset is a band floating in its canvas, not a solid bottom half: transparent above row ~42%,
-   densest (alpha ~215) at rows 75-85%, then transparent again below row 88%. So the placement has
-   to thread a needle -- far enough down that the transparent bottom edge clears the fold, not so
-   far that the dense rows go with it. At -36% on a 16:9 window the band fades in around 59% of
-   viewport height, peaks at 89%, and its cutoff lands just below the bottom edge. No opacity here
-   on purpose: the asset's own alpha tops out at 84% already, and dimming it a second time is what
-   made it read as vague haze rather than ground smog. */
-.layer-smog-ground {
-    transform: translate(-50%, -36%);
+/* ✏️ round 6, after The Moral Catch: Wyld's Manchester (1857) full-bleed, darkened toward the text column on the
+   left, with the clouds over it. */
+.scene2-bleed {
     z-index: 2;
     pointer-events: none;
 }
 
+.scene2-bleed > img {
+    filter: brightness(0.82) saturate(0.85);
+}
+
+.scene2-bleed::after {
+    background:
+        linear-gradient(90deg, rgba(var(--c4-scrim), 0.92) 0%, rgba(var(--c4-scrim), 0.6) 36%, rgba(var(--c4-scrim), 0.08) 68%),
+        linear-gradient(0deg, rgba(var(--c4-scrim), 0.5), transparent 40%);
+}
+
 /* z-index 3 puts this *below* the clouds (z 5) on purpose: the parting gesture is the reveal, so
-   the text needs no fade of its own. */
+   the text needs no fade of its own. It dims behind the quote. */
 .scene2-text {
     position: absolute;
     top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    width: 82vw;
-    text-align: center;
+    left: 6vw;
+    width: 34vw;
+    transform: translateY(-46%);
+    text-align: left;
     z-index: 3;
     pointer-events: none;
+    transition: opacity 500ms ease;
 }
 
-/* No text-shadow, deliberately -- this heading carries on colour alone. It used to wear a white
-   halo, which stopped earning its place once .layer-skyline-bg was faded to 0.6: the sky behind it
-   is now uniformly dark, so the gold has plenty of contrast without a glow. The caption below is
-   the opposite case and does still need its halo.
-   Also deliberately no white-space: nowrap, unlike .scene-title-main. That heading is three Thai
-   words; this one is a full clause whose English form runs to 46 characters, and .scene-2 clips
-   overflow, so nowrap would silently shear the ends off on a narrow window rather than wrap. */
+.scene-2.is-quoting .scene2-text {
+    opacity: 0.15;
+}
+
+/* No white-space: nowrap, unlike .scene-title-main: this heading is a full clause, and .scene-2 clips
+   overflow, so nowrap would silently shear the end off on a narrow window rather than wrap. */
 .scene2-title {
     font-family: var(--font-heading);
-    font-size: 4.6vw;
+    font-size: min(3.1vw, 5.6dvh);
     line-height: 1.15;
-    color: #edb045;
-    margin: 0 0 2.2vh;
+    color: var(--c4-brass);
+    margin: 0 0 2.4dvh;
 }
 
-/* Sized to wrap to two lines on purpose. The English clause is 46 characters, so on one line it
-   maxes out at 2.85vw -- far too small next to the Thai, which says the same thing in half the
-   width. Two lines at 4.8vw give the English glyphs a cap height close to the Thai's, at ~89% of
-   the container. Everything is in vw, so that ratio holds at every window width; the break point
-   itself shifts with the container, which is why the sizes above and below this one land at 95%
-   and 91% rather than scaling smoothly. */
-.scene2-title[data-lang="en"] {
-    font-size: 4.8vw;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-}
-
-/* White, with the halo inverted to match: the two go together, since a white glow behind white
-   glyphs does nothing but bloom them. The dark halo is what carries this over the pale clouds while
-   they are still closed -- against the sky at full part the colour alone is enough.
-   #f2efe9 rather than pure #fff so it sits with the gold heading and the sepia photo. */
 .scene2-body {
     font-family: var(--font-body);
-    font-size: 1.9vw;
-    line-height: 1.7;
-    color: #f2efe9;
-    margin: 0 auto;
-    max-width: 62vw;
+    font-size: max(15px, 1.12vw);
+    line-height: 1.75;
+    /* The opening is lines: each \n (&#10; in the HTML) is a line break. */
+    white-space: pre-line;
+    color: var(--c4-ink);
+    margin: 0;
     text-shadow: 0 0 8px rgba(0, 0, 0, 0.85), 0 0 20px rgba(0, 0, 0, 0.6);
 }
 
-/* Resting placement only: applyScene2Clouds() replaces these inline from the first frame, since an
-   inline transform wipes the CSS one out -- same trap as .layer-train. The numbers on the two
-   rules below are mirrored in CLOUD_REST in js/chapter4.js; keep the two in sync. */
+/* Resting placement only: renderScene2Clouds() replaces these inline from the first frame, since an
+   inline transform wipes the CSS one out. The numbers on the two rules below are mirrored in
+   CLOUD_REST in js/chapter4.js; keep the two in sync. */
 .scene2-cloud-wrap {
     z-index: 5;
     pointer-events: none;
 }
 
-.cloud-left {
-    transform: translate(-63.3%, -58.1%) scale(1.4);
+.cloud-bg-left {
+    transform: translate(-63.3%, -58.1%) scale(1.0);
 }
 
-.cloud-right {
-    transform: translate(-25.8%, -57.5%) scale(1.4);
+.cloud-bg-right {
+    transform: translate(-25.8%, -57.5%) scale(1.0);
+}
+
+/* No CSS filter here on purpose. These used to carry filter: blur(2px) brightness(0.9), but at
+   scale(1.25) each bank is bigger than the screen and its img drifts non-stop, so the GPU re-ran
+   the blur every frame -- on an Intel UHD that dropped ~30 frames as Scene 2 slid in (0 without
+   it). The blur + dim is now baked into cloud_1_fg.webp / cloud_2_fg.webp instead: premultiplied
+   PIL GaussianBlur(12) on the 1920x1080 art, RGB x0.9. r=12 (not the old 2px, which read as
+   sharp) is picked from a 5/8/12 side-by-side so the front banks sit visibly out of focus against
+   the sharp back ones. To retune the blur, regenerate those two files -- don't put a filter back. */
+.cloud-fg-left {
+    transform: translate(-70%, -50%) scale(1.25);
+    z-index: 10;
+}
+
+.cloud-fg-right {
+    transform: translate(-10%, -50%) scale(1.25);
+    z-index: 10;
 }
 
 .scene2-cloud-wrap img {
@@ -308,11 +488,11 @@ body.chapter4-page.ch4-dark-scene .navbar .nav-links a:hover {
 }
 
 /* Different durations so the two banks never visibly re-sync. */
-.cloud-left img {
+.cloud-bg-left img, .cloud-fg-left img {
     animation: scene2-cloud-drift 26s ease-in-out infinite;
 }
 
-.cloud-right img {
+.cloud-bg-right img, .cloud-fg-right img {
     animation: scene2-cloud-drift 31s ease-in-out infinite reverse;
 }
 
@@ -329,5 +509,1512 @@ body.chapter4-page.ch4-dark-scene .navbar .nav-links a:hover {
 
     50% {
         transform: translate(1.4%, -1.6%) scale(1.035);
+    }
+}
+
+/* ===================== Chapter 4 - Scene 3 ===================== */
+.scene-3 {
+    position: relative;
+    width: 100vw;
+    height: 100dvh;
+    overflow: hidden;
+    background-color: var(--c4-bg);
+}
+
+.scene3-text {
+    position: absolute;
+    top: 50%;
+    left: 6vw;
+    width: 30vw;
+    transform: translateY(-50%);
+    z-index: 10;
+    text-align: left;
+}
+
+.scene3-body {
+    font-family: var(--font-body);
+    font-size: max(15px, 1.1vw);
+    line-height: 1.75;
+    white-space: pre-line;
+    color: var(--c4-ink);
+    margin: 0;
+}
+
+/* ✏️ round 6, after The South by Locals: period photographs laid down one by one on the dark, tilted, on a paper
+   mount with their caption; the Chartists' notice lies loose. --r is each card's own tilt. Card 1 comes with the
+   page, card 2 on beat 1, cards 3 and 4 on beat 2 (data-beat), Engels's quote on beat 3. */
+.scene3-cards {
+    position: absolute;
+    inset: 0;
+    z-index: 6;
+    pointer-events: none;
+}
+
+.scene3-card {
+    position: absolute;
+    margin: 0;
+    padding: 0.65vw 0.65vw 0;
+    background: #ebe3d0;
+    box-shadow: 0 1.2vw 2.6vw rgba(0, 0, 0, 0.6);
+    transform: rotate(var(--r));
+}
+
+.scene3-card img {
+    display: block;
+    width: 100%;
+    height: auto;
+    filter: sepia(0.2) contrast(1.04);
+}
+
+.scene3-card figcaption {
+    padding: 0.6vw 0.15vw 0.75vw;
+    font-family: var(--font-body);
+    font-size: max(11px, 0.8vw);
+    line-height: 1.35;
+    color: #3b3229;
+}
+
+.scene3-card-bare {
+    padding: 0;
+    background: none;
+    box-shadow: none;
+}
+
+.scene3-card-bare img {
+    filter: drop-shadow(0 1vw 1.4vw rgba(0, 0, 0, 0.65));
+}
+
+/* ✏️ where each card lies */
+.scene3-card-1 { left: 41vw; top: 12dvh; width: 29vw; --r: -3.5deg; }
+.scene3-card-2 { left: 74vw; top: 9dvh; width: 12.5vw; --r: 5deg; }
+.scene3-card-3 { left: 61vw; top: 47dvh; width: 27vw; --r: 3deg; }
+.scene3-card-4 { left: 42.5vw; top: 53dvh; width: 18vw; --r: -6deg; }
+
+.scene3-card.is-play {
+    animation: scene3-lay 950ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+}
+
+.scene3-card-1.is-play { animation-delay: 650ms; }   /* after the slide in */
+.scene3-card-4.is-play { animation-delay: 200ms; }
+
+/* ===================== Chapter 4 - Scene 3 keyframes ===================== */
+
+/* Dropped from above right, overshooting its tilt a touch as it lands. */
+@keyframes scene3-lay {
+    0% {
+        opacity: 0;
+        transform: translate(12vw, -16dvh) rotate(calc(var(--r) + 16deg)) scale(1.18);
+    }
+
+    70% {
+        opacity: 1;
+        transform: translate(0, 0) rotate(calc(var(--r) - 1.2deg)) scale(0.99);
+    }
+
+    100% {
+        opacity: 1;
+        transform: rotate(var(--r));
+    }
+}
+
+/* ===================== Chapter 4 - Scene 4 ===================== */
+
+.scene-4 {
+    position: relative;
+    width: 100vw;
+    height: 100dvh;
+    overflow: hidden;
+    background-color: var(--c4-bg);
+}
+
+/* Spinning Jenny (the Penny Magazine drawing, 1836, as cream lines, placed where the old art sat in its
+   canvas). Storyboard: the sticker spans ~(253,440)-(880,915), 0.84x the asset. */
+.scene4-jenny-wrap {
+    transform: translate(-75.7%, -36.2%) scale(0.84);
+    z-index: 5;
+    pointer-events: none;
+}
+
+.scene4-jenny-img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    /* The machine's own centre in the canvas, so the hover lift grows it in place. */
+    transform-origin: 50.3% 48.7%;
+    transition: transform 300ms ease, filter 300ms ease;
+}
+
+/* The click target: the machine's bounds in the canvas (588-1343 x 246-806), as % of the box, so
+   it follows the wrapper's placement. Clicks on the rest of the cover box fall through. */
+.scene4-jenny-hitbox {
+    position: absolute;
+    left: 30.6%;
+    top: 22.8%;
+    width: 39.3%;
+    height: 51.9%;
+    cursor: pointer;
+    pointer-events: auto;
+}
+
+/* Mouse only: on a touch screen the lift would stick after the tap. */
+@media (hover: hover) {
+    .scene4-jenny-wrap:has(.scene4-jenny-hitbox:hover) .scene4-jenny-img {
+        transform: scale(1.03);
+        filter: drop-shadow(0 0 10px rgba(255, 220, 160, 0.35));
+    }
+}
+
+/* ✏️ round 6, after TRĂM MẶT: a giant 8 over the column. The column ends 170px short of the right edge, clear of
+   the year ribbon's tab. */
+.scene4-eight {
+    position: absolute;
+    left: 56vw;
+    top: calc(var(--nav-height) + 1dvh);
+    z-index: 10;
+    font-family: var(--font-heading);
+    font-size: min(15vw, 30dvh);
+    line-height: 0.9;
+    color: var(--c4-brass);
+}
+
+.scene4-title {
+    position: absolute;
+    top: 42dvh;
+    left: 56vw;
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: min(3.5vw, 6.2dvh);
+    line-height: 1.15;
+    color: var(--c4-ink);
+    white-space: nowrap;
+    z-index: 10;
+}
+
+/* One narrow left-aligned paragraph block. */
+.scene4-body {
+    position: absolute;
+    top: 52dvh;
+    left: 56vw;
+    width: calc(44vw - 170px);
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: max(1.2vw, 16px); /* the floor only kicks in below ~1330px wide */
+    line-height: 1.6;
+    color: var(--c4-ink);
+    z-index: 10;
+}
+
+/* Typed out by the Scene 4 typewriter in js/chapter4.js, under the column. The untyped rest is kept in the
+   layout as a hidden ghost, so lines stay put while the text types. */
+.scene4-hotspot-text {
+    position: absolute;
+    bottom: 5dvh;
+    left: 56vw;
+    width: calc(44vw - 170px);
+    margin: 0;
+    padding-top: 1.2dvh;
+    border-top: 1px solid var(--c4-line);
+    font-family: var(--font-body);
+    font-size: max(13px, 0.92vw);
+    line-height: 1.6;
+    color: var(--c4-ink);
+    text-align: left;
+    /* A museum label: name / year / facts on their own lines. The typewriter types the \n too. */
+    white-space: pre-line;
+    z-index: 10;
+    transition: opacity 400ms ease;
+}
+
+.scene4-hotspot-text:not(:has(*)) {
+    border-top: 0;
+}
+
+.scene4-hotspot-text.is-fading {
+    opacity: 0;
+}
+
+.scene4-ghost {
+    visibility: hidden;
+}
+
+/* The caret is an empty inline span drawing its bar with an absolute ::after. An inline-block
+   would add a line-break opportunity in unspaced Thai and make the lines jump as it moves. */
+.scene4-caret {
+    position: relative;
+}
+
+.scene4-caret::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.05em;
+    height: 1.2em;
+    border-left: 0.12em solid var(--c4-brass);
+    animation: scene4-caret-blink 0.9s steps(1, end) infinite;
+}
+
+/* ✏️ The real object: a printed cotton of about 1830 unrolls between the jenny and the column on beat 1, then
+   hangs, swaying. Warmed a little, since the print is black on cream. */
+.scene4-cloth {
+    left: 44vw;
+    top: calc(var(--nav-height) + 2dvh);
+    width: 10.5vw;
+    transform-origin: 50% 0;
+}
+
+.scene4-cloth img {
+    filter: sepia(0.45) brightness(1.12) drop-shadow(0 0.6vw 1vw rgba(0, 0, 0, 0.6));
+}
+
+.scene4-cloth.is-play {
+    animation: scene4-unroll 1500ms cubic-bezier(0.3, 0.6, 0.3, 1) both, scene4-hang 4.6s ease-in-out 1.6s infinite alternate;
+}
+
+/* ===================== Chapter 4 - Scene 4 keyframes ===================== */
+
+@keyframes scene4-caret-blink {
+    50% {
+        opacity: 0;
+    }
+}
+
+@keyframes scene4-unroll {
+    0% {
+        clip-path: inset(0 0 100% 0);
+        transform: rotate(-4deg);
+    }
+
+    100% {
+        clip-path: inset(0 0 0 0);
+        transform: rotate(0deg);
+    }
+}
+
+@keyframes scene4-hang {
+    0% { transform: rotate(-1.4deg); }
+    100% { transform: rotate(1.4deg); }
+}
+
+/* ===================== Chapter 4 - Scene 5 ===================== */
+
+/* ✏️ round 6, after The Great Apes: Lauder's "James Watt and the Steam Engine" (1855) full-bleed, the text a
+   small block in its dark lower-left corner, Boulton's 1797 penny on beat 1 and his quote on beat 2. */
+.scene-5 {
+    position: relative;
+    width: 100vw;
+    height: 100dvh;
+    overflow: hidden;
+    background-color: var(--c4-bg);
+}
+
+.scene5-bleed {
+    z-index: 2;
+}
+
+.scene5-bleed::after {
+    background:
+        linear-gradient(15deg, rgba(var(--c4-scrim), 0.94) 0%, rgba(var(--c4-scrim), 0.62) 30%, rgba(var(--c4-scrim), 0) 58%),
+        linear-gradient(0deg, rgba(var(--c4-scrim), 0.55), transparent 35%);
+}
+
+/* The click target, in % of the painting: the apparatus on the right. */
+.scene5-engine-hitbox {
+    position: absolute;
+    left: 67%;
+    top: 24%;
+    width: 28%;
+    height: 58%;
+    z-index: 3;
+    cursor: pointer;
+    pointer-events: auto;
+}
+
+.scene5-kicker {
+    position: absolute;
+    left: 6vw;
+    top: 51dvh;
+    z-index: 10;
+}
+
+.scene5-title {
+    position: absolute;
+    top: 55dvh;
+    left: 6vw;
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: min(3.5vw, 6.2dvh);
+    line-height: 1.15;
+    color: var(--c4-ink);
+    white-space: nowrap;
+    z-index: 10;
+}
+
+/* One narrow left-aligned paragraph block. */
+.scene5-body {
+    position: absolute;
+    top: 65dvh;
+    left: 6vw;
+    width: 31vw;
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: max(15px, 1.05vw);
+    line-height: 1.7;
+    color: var(--c4-ink);
+    z-index: 10;
+}
+
+/* The museum label, a dark panel over the top right of the painting. Condenses in: starts blurred, faded and
+   slightly large, and sharpens (the 350ms delay is only on the way in -- hiding starts at once). */
+.scene5-popup-text {
+    position: absolute;
+    top: calc(var(--nav-height) + 3dvh);
+    right: 4vw;
+    width: 27vw;
+    margin: 0;
+    padding: 1.2vw 1.4vw;
+    border-left: 2px solid var(--c4-brass);
+    background: rgba(var(--c4-scrim), 0.82);
+    font-family: var(--font-body);
+    font-size: max(1.15vw, 15px);
+    line-height: 1.7;
+    color: var(--c4-ink);
+    text-align: left;
+    /* A museum label: name / year / facts on their own lines. */
+    white-space: pre-line;
+    z-index: 10;
+    pointer-events: none;
+    opacity: 0;
+    filter: blur(14px);
+    transform: scale(1.06);
+    transition: opacity 900ms ease, filter 1100ms ease, transform 1100ms ease;
+}
+
+.scene5-popup-text.is-shown {
+    opacity: 1;
+    filter: blur(0);
+    transform: scale(1);
+    transition-delay: 350ms;
+}
+
+/* ✏️ The penny lands on the floor of the painting: flips in on beat 1 (and on a tap). */
+.scene5-coin {
+    left: 49vw;
+    bottom: 15dvh;
+    width: 6.4vw;
+    aspect-ratio: 1;
+    perspective: 60vw;
+    pointer-events: auto;
+    cursor: pointer;
+}
+
+.scene5-coin:not(.is-on) {
+    pointer-events: none;
+}
+
+.scene5-coin-spin {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+}
+
+.scene5-coin-spin img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    backface-visibility: hidden;
+    filter: brightness(1.3) drop-shadow(0 0 0.5vw rgba(255, 190, 110, 0.35)) drop-shadow(0 0.4vw 0.6vw rgba(0, 0, 0, 0.6));
+}
+
+.scene5-coin-b {
+    transform: rotateY(180deg);
+}
+
+.scene5-coin.is-flip .scene5-coin-spin {
+    animation: scene5-flip 1500ms cubic-bezier(0.25, 0.6, 0.35, 1) both;
+}
+
+.scene5-coin:focus-visible {
+    outline: 2px solid var(--c4-brass);
+    outline-offset: 4px;
+    border-radius: 50%;
+}
+
+.scene5-coin .ch4-prop-tag {
+    position: absolute;
+    top: 108%;
+    left: 50%;
+    width: 15vw;
+    transform: translateX(-50%);
+    text-align: center;
+}
+
+/* ===================== Chapter 4 - Scene 5 keyframes ===================== */
+
+@keyframes scene5-flip {
+    0% { transform: translateY(0) rotateY(0); }
+    45% { transform: translateY(-22dvh) rotateY(900deg); }
+    82% { transform: translateY(0) rotateY(1800deg); }
+    90% { transform: translateY(-1.5dvh) rotateY(1800deg); }
+    100% { transform: translateY(0) rotateY(1800deg); }
+}
+
+/* ===================== Chapter 4 - Scene 6 ===================== */
+
+.scene-6 {
+    position: relative;
+    width: 100vw;
+    height: 100dvh;
+    overflow: hidden;
+    background-color: var(--c4-bg);
+}
+
+/* Locomotive. Placement: same cover-box scheme as Scene 5 -- translate(-50% + offset) scale(s), fitted
+   to the storyboard on the 1920x1080 reference. On X more negative moves it left (1% ~= 19px), on Y more
+   negative moves it up (1% ~= 11px); scale changes size about the box centre, so retune the translate
+   after changing it. */
+.scene6-loco-wrap {
+    transform: translate(-75.77%, -40.57%) scale(0.861);
+    z-index: 5;
+    pointer-events: none;
+}
+
+/* ✏️ round 6: the Planet drawing (de Pambour 1840) is taller than the old locomotive (its chimney), so the
+   engine runs in lower and a little smaller, under the text. `translate` / `scale` add to the transform above. */
+.scene6-loco-wrap {
+    translate: 0 21.3dvh;
+    scale: 0.84;
+}
+
+/* Arrival: the engine runs in nose first from off the right edge, brakes past its mark with the nose
+   dipping, and rocks back into place. The pivot is the middle of the wheel line (engine 621-1364 x
+   359-740 in the canvas), so the dip rocks it on its wheels. */
+.scene6-loco-arrive {
+    position: absolute;
+    inset: 0;
+    transform-origin: 51.69% 68.52%;
+}
+
+.scene-6.is-arriving .scene6-loco-arrive {
+    animation: scene6-roll-in 1700ms 250ms both;
+}
+
+/* Three moves share the rig, each on its own property so they never overwrite each other: the idle chuff
+   on `translate`, the click lurch on `transform`, the hover lift on `scale`. transform-origin = the
+   body's centre, so the hover grows it in place. */
+.scene6-loco-rig {
+    position: absolute;
+    inset: 0;
+    transform-origin: 51.69% 50.88%;
+    animation: scene6-chuff 2.4s linear infinite;
+    transition: scale 300ms ease;
+}
+
+.scene6-loco-rig.is-charging {
+    animation: scene6-chuff 2.4s linear infinite, scene6-lurch 900ms ease-out;
+}
+
+/* Mouse only: on a touch screen the lift would stick after the tap. */
+@media (hover: hover) {
+    .scene6-loco-wrap:has(.scene6-loco-hitbox:hover) .scene6-loco-rig {
+        scale: 1.03;
+    }
+}
+
+.scene6-loco-body {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    transition: filter 300ms ease;
+}
+
+/* Mouse only: on a touch screen the lift would stick after the tap. */
+@media (hover: hover) {
+    .scene6-loco-wrap:has(.scene6-loco-hitbox:hover) .scene6-loco-body {
+        filter: drop-shadow(0 0 10px rgba(255, 220, 160, 0.35));
+    }
+}
+
+/* The engine's bounds in the canvas, as % of the box. Clicks on the rest of the cover box fall through. */
+.scene6-loco-hitbox {
+    position: absolute;
+    left: 32.34%;
+    top: 33.24%;
+    width: 38.7%;
+    height: 35.28%;
+    cursor: pointer;
+    pointer-events: auto;
+}
+
+/* Photos: three of T. T. Bury's plates of the line (1831), each on a cream mat. Each frame sits dead centre in its 1920x1080 canvas, so rotate() in the placement turns it about
+   its own middle. Placement is on the wrapper (same X/Y/scale rules as the locomotive). On arrival each one
+   comes in from off the right edge with its own move: --entry is which (scene6-photo-reverse = runs past
+   and backs into place, scene6-photo-spin = spins in, scene6-photo-flip = flips over like a dealt card) and
+   --entry-ms how long it takes -- swap the two lines between photos to swap their moves. --delay is when
+   it starts, --float-* its own slow bob so the three never move together. Back to front: franzburg,
+   field, polaroid. */
+.photo-franzburg {
+    transform: translate(-27.63%, -42.69%) scale(0.567);
+    z-index: 6;
+    pointer-events: none;
+    --entry: scene6-photo-reverse;
+    --entry-ms: 1400ms;
+    --delay: 1200ms;
+    --float-dur: 6.4s;
+    --float-delay: -1s;
+}
+
+.photo-field {
+    transform: translate(-14.8%, -67.21%) rotate(-10.8deg) scale(0.431);
+    z-index: 7;
+    pointer-events: none;
+    --entry: scene6-photo-spin;
+    --entry-ms: 1200ms;
+    --delay: 1700ms;
+    --float-dur: 7.2s;
+    --float-delay: -3.5s;
+}
+
+.photo-polaroid {
+    transform: translate(-13.11%, -24.97%) rotate(4.4deg) scale(0.563);
+    z-index: 8;
+    pointer-events: none;
+    --entry: scene6-photo-flip;
+    --entry-ms: 1300ms;
+    --delay: 2150ms;
+    --float-dur: 5.6s;
+    --float-delay: -2.2s;
+}
+
+.scene6-photo-enter {
+    width: 100%;
+    height: 100%;
+}
+
+.scene-6.is-arriving .scene6-photo-enter {
+    animation: var(--entry) var(--entry-ms) both;
+    animation-delay: var(--delay);
+}
+
+.scene6-photo-enter img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(0 0.8vw 1.4vw rgba(0, 0, 0, 0.6));
+    animation: scene6-photo-float var(--float-dur) ease-in-out var(--float-delay) infinite alternate;
+}
+
+/* ✏️ round 6, after Shorodo: the date, big, over the column. */
+.scene6-date {
+    position: absolute;
+    left: 5.35vw;
+    top: calc(var(--nav-height) + 2dvh);
+    z-index: 10;
+    font-family: var(--font-heading);
+    font-size: min(7vw, 12.5dvh);
+    line-height: 0.9;
+    letter-spacing: 0.01em;
+    color: var(--c4-brass);
+}
+
+.scene6-title {
+    position: absolute;
+    top: 24.5dvh;
+    left: 5.35vw;
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: min(3.3vw, 6dvh);
+    line-height: 1.15;
+    color: var(--c4-ink);
+    white-space: nowrap;
+    z-index: 10;
+}
+
+/* One narrow left-aligned paragraph block. */
+.scene6-body {
+    position: absolute;
+    top: 33dvh;
+    left: 4.8vw;
+    width: 38vw;
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: 15px;
+    line-height: 1.65;
+    text-indent: 1.05vw;
+    color: var(--c4-ink);
+    z-index: 10;
+}
+
+.scene6-highlight {
+    color: var(--c4-brass);
+    /* a span boundary confuses Chrome Thai line breaking; never split the name */
+    white-space: nowrap;
+}
+
+/* Hidden until the locomotive is clicked. splitScene6Lines() in js/chapter4.js then rebuilds it as one
+   block per line (the lines the browser itself broke it into), and --i is each line's place in the train.
+   A dark panel at the bottom, between the locomotive and the plates. */
+.scene6-hotspot-text {
+    position: absolute;
+    bottom: 4dvh;
+    left: 41vw;
+    width: 30vw;
+    margin: 0;
+    padding: 1vw 1.2vw;
+    border-left: 2px solid transparent;
+    font-family: var(--font-body);
+    font-size: max(1.15vw, 15px);
+    line-height: 1.6;
+    color: var(--c4-ink);
+    text-align: left;
+    /* A museum label: name / year / facts on their own lines. splitScene6Lines() keeps those breaks,
+       since it reads the lines back off the layout. */
+    white-space: pre-line;
+    z-index: 10;
+    pointer-events: none;
+    opacity: 0;
+}
+
+.scene6-hotspot-text.is-shown,
+.scene6-hotspot-text.is-leaving {
+    opacity: 1;
+}
+
+.scene6-hotspot-text.is-shown {
+    background: rgba(var(--c4-scrim), 0.86);
+    border-left-color: var(--c4-brass);
+}
+
+.scene6-line {
+    display: block;
+    white-space: nowrap;
+}
+
+/* Lines run in from the right one after another like carriages, blurred with speed, overshoot their
+   mark as they brake and settle. On the second click they pull out to the left, the head line first. */
+.scene6-hotspot-text.is-shown .scene6-line {
+    animation: scene6-line-in 1000ms both;
+    animation-delay: calc(var(--i) * 130ms + 250ms);
+}
+
+.scene6-hotspot-text.is-leaving .scene6-line {
+    animation: scene6-line-out 650ms cubic-bezier(0.55, 0, 0.9, 0.45) both;
+    animation-delay: calc(var(--i) * 90ms);
+}
+
+/* ✏️ The real object: a London pocket watch drops in on its bow and swings, with the railway-time label. */
+.scene6-watch {
+    left: 45vw;
+    top: 0;
+    width: 7.5vw;
+    transform-origin: 70% 0;
+    opacity: 0;
+}
+
+.scene6-watch.is-in {
+    opacity: 1;
+    animation: scene6-swing-in 2600ms ease-out both, scene6-tick 2.4s ease-in-out 2.6s infinite alternate;
+}
+
+/* ===================== Chapter 4 - Scene 6 keyframes ===================== */
+
+/* Fast from off the right edge, braking hard: past the mark with the nose dipped, back, and still. 115% of
+   the (pre-scale) box is what clears the right edge at the wrapper's 0.861 scale -- at 100% the buffers
+   would already show on the first frame. */
+@keyframes scene6-roll-in {
+    0% {
+        translate: 115% 0;
+        rotate: 0deg;
+        animation-timing-function: cubic-bezier(0.2, 0.6, 0.35, 1);
+    }
+
+    72% {
+        translate: -1.45% 0;
+        rotate: -0.8deg;
+        animation-timing-function: ease-in-out;
+    }
+
+    86% {
+        translate: 0.39% 0;
+        rotate: 0.3deg;
+        animation-timing-function: ease-in-out;
+    }
+
+    100% {
+        translate: 0 0;
+        rotate: 0deg;
+    }
+}
+
+/* A breathing shudder while it stands. */
+@keyframes scene6-chuff {
+    0% { translate: 0 0; }
+    4% { translate: 0 0.25%; }
+    9% { translate: 0 -0.15%; }
+    15%, 100% { translate: 0 0; }
+}
+
+/* Clicked: the engine jerks forward (left) as it pulls away, and settles back. */
+@keyframes scene6-lurch {
+    0% { transform: translateX(0); }
+    18% { transform: translateX(-1.55%); }
+    45% { transform: translateX(0.39%); }
+    70% { transform: translateX(-0.13%); }
+    100% { transform: translateX(0); }
+}
+
+/* The photo entrances. Each starts at translateX(120%) of its own cover box, which is off the right edge
+   on any window shape (the box is at least as wide as the viewport). The move runs along the photo's own
+   tilted axis, so the field photo comes in a touch from above and the polaroid a touch from below.
+   Rotations turn about the box centre, which is the frame's centre. */
+
+/* Runs in past its spot, stops for a beat, then backs into place. */
+@keyframes scene6-photo-reverse {
+    0% {
+        transform: translateX(120%);
+        animation-timing-function: cubic-bezier(0.2, 0.6, 0.35, 1);
+    }
+
+    48% {
+        transform: translateX(-9%);
+        animation-timing-function: linear;
+    }
+
+    60% {
+        transform: translateX(-9%);
+        animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
+    }
+
+    92% {
+        transform: translateX(0.6%);
+        animation-timing-function: ease-in-out;
+    }
+
+    100% {
+        transform: translateX(0);
+    }
+}
+
+/* Spins in about one and a half turns -- anticlockwise, like a wheel rolling left -- slowing down until
+   it stops, a hair past its own tilt and back. */
+@keyframes scene6-photo-spin {
+    0% {
+        transform: translateX(120%) rotate(540deg);
+        animation-timing-function: cubic-bezier(0.15, 0.55, 0.3, 1);
+    }
+
+    85% {
+        transform: translateX(-1.5%) rotate(-6deg);
+        animation-timing-function: ease-in-out;
+    }
+
+    100% {
+        transform: translateX(0) rotate(0deg);
+    }
+}
+
+/* Dealt like a card: slides in face down, then turns over on its vertical axis near its spot and lands
+   face up. The slide is on `translate` and the turn on `transform`, so the turn can lag behind the slide --
+   with one shared curve it happened almost entirely off-screen. The back isn't hidden, so face down shows
+   the photo mirrored, which reads as the flip. */
+@keyframes scene6-photo-flip {
+    0% {
+        translate: 120% 0;
+        transform: perspective(2400px) rotateY(-180deg);
+        animation-timing-function: cubic-bezier(0.2, 0.6, 0.35, 1);
+    }
+
+    40% {
+        translate: 6% 0;
+        transform: perspective(2400px) rotateY(-150deg);
+        animation-timing-function: ease-in-out;
+    }
+
+    85% {
+        translate: -1% 0;
+        transform: perspective(2400px) rotateY(10deg);
+        animation-timing-function: ease-in-out;
+    }
+
+    100% {
+        translate: 0 0;
+        transform: perspective(2400px) rotateY(0deg);
+    }
+}
+
+@keyframes scene6-photo-float {
+    from {
+        translate: 0 -1.2%;
+        rotate: -0.4deg;
+    }
+
+    to {
+        translate: 0 1.2%;
+        rotate: 0.4deg;
+    }
+}
+
+@keyframes scene6-line-in {
+    0% {
+        transform: translateX(60vw);
+        opacity: 0;
+        filter: blur(10px);
+        animation-timing-function: cubic-bezier(0.2, 0.7, 0.35, 1);
+    }
+
+    15% {
+        opacity: 1;
+    }
+
+    68% {
+        transform: translateX(-1.4vw);
+        filter: blur(0);
+        animation-timing-function: ease-in-out;
+    }
+
+    84% {
+        transform: translateX(0.4vw);
+        animation-timing-function: ease-in-out;
+    }
+
+    100% {
+        transform: translateX(0);
+        opacity: 1;
+        filter: blur(0);
+    }
+}
+
+@keyframes scene6-line-out {
+    0% {
+        transform: translateX(0);
+        opacity: 1;
+        filter: blur(0);
+    }
+
+    100% {
+        transform: translateX(-70vw);
+        opacity: 0;
+        filter: blur(10px);
+    }
+}
+
+@keyframes scene6-swing-in {
+    0% { transform: translateY(-60dvh) rotate(0); }
+    30% { transform: translateY(0) rotate(26deg); }
+    50% { transform: rotate(-16deg); }
+    68% { transform: rotate(9deg); }
+    84% { transform: rotate(-4deg); }
+    100% { transform: rotate(-2deg); }
+}
+
+@keyframes scene6-tick {
+    0% { transform: rotate(-2deg); }
+    100% { transform: rotate(2deg); }
+}
+
+/* ===================== Chapter 4 - Scene 7 ===================== */
+
+/* ✏️ round 6, after KINORIA: the closing lines come in word by word in the dark, and Edison's lamp (an 1883
+   engraving as cream lines) lights after the last word. The timing comes from js/chapter4.js as
+   --scene7-word-start / --scene7-word-ms / --scene7-lit; each word carries its place as --i. */
+.scene-7 {
+    position: relative;
+    width: 100vw;
+    height: 100dvh;
+    overflow: hidden;
+    background-color: var(--c4-bg);
+}
+
+.scene7-text {
+    position: absolute;
+    top: 66%;
+    left: 0;
+    width: 100%;
+    margin: 0;
+    transform: translateY(-50%);
+    font-family: var(--font-body);
+    font-size: max(17px, 1.75vw);
+    line-height: 1.7;
+    color: var(--c4-ink);
+    z-index: 10;
+}
+
+/* Each line is shrink-wrapped to its own text and centred, and stays one line. */
+.scene7-line {
+    position: relative;
+    display: flow-root;
+    width: fit-content;
+    margin: 0 auto;
+    white-space: nowrap;
+}
+
+.scene7-word {
+    display: inline-block;
+    opacity: 0;
+}
+
+.scene-7.is-arriving .scene7-word {
+    animation: scene7-word 750ms cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--scene7-word-start) + var(--i) * var(--scene7-word-ms)) both;
+}
+
+.scene-7.is-arriving .scene7-bulb {
+    animation: scene7-bulb 1800ms ease-out var(--scene7-lit) both;
+}
+
+.scene7-lamp {
+    position: absolute;
+    left: 50%;
+    top: calc(var(--nav-height) + 3dvh);
+    height: 42dvh;
+    z-index: 9;
+    transform: translateX(-50%);
+    opacity: 0.18;
+    pointer-events: none;
+}
+
+.scene7-lamp img {
+    display: block;
+    width: auto;
+    height: 100%;
+}
+
+.scene7-lamp-glow,
+.scene7-lamp-fil {
+    position: absolute;
+    left: 50%;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    mix-blend-mode: screen;
+    opacity: 0;
+}
+
+.scene7-lamp-glow {
+    top: 22%;
+    width: 170%;
+    aspect-ratio: 1;
+    background: radial-gradient(circle, rgba(255, 196, 110, 0.75), rgba(255, 150, 60, 0.22) 35%, transparent 65%);
+}
+
+.scene7-lamp-fil {
+    top: 17%;
+    width: 22%;
+    aspect-ratio: 0.6;
+    background: radial-gradient(ellipse, #fff7dc, rgba(255, 210, 120, 0.8) 40%, transparent 70%);
+}
+
+.scene7-roomlight {
+    position: absolute;
+    inset: 0;
+    z-index: 8;
+    background: radial-gradient(circle at 50% 22dvh, rgba(255, 196, 120, 0.26), rgba(255, 170, 90, 0.07) 35%, transparent 62%);
+    opacity: 0;
+    pointer-events: none;
+}
+
+.scene-7.is-arriving .scene7-lamp {
+    animation: scene7-lamp-on 1600ms ease-out var(--scene7-lit) both;
+}
+
+.scene-7.is-arriving .scene7-lamp-glow,
+.scene-7.is-arriving .scene7-lamp-fil,
+.scene-7.is-arriving .scene7-roomlight {
+    animation: scene7-light-on 1600ms ease-out var(--scene7-lit) both;
+}
+
+/* ===================== Chapter 4 - Scene 7 keyframes ===================== */
+
+@keyframes scene7-word {
+    from {
+        opacity: 0;
+        transform: translateY(0.35em);
+        filter: blur(6px);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+        filter: none;
+    }
+}
+
+/* "เริ่มเรืองแสง" warms up as the lamp comes on, and stays lit. */
+@keyframes scene7-bulb {
+    0% {
+        color: var(--c4-ink);
+        text-shadow: none;
+    }
+
+    25% {
+        color: #fff0c8;
+        text-shadow: 0 0 0.5em rgba(255, 196, 100, 0.95);
+    }
+
+    100% {
+        color: #ffd27a;
+        text-shadow: 0 0 0.35em rgba(255, 180, 80, 0.55);
+    }
+}
+
+/* The lamp flickers on (on, dim, on) and stays lit. */
+@keyframes scene7-lamp-on {
+    0% { opacity: 0.18; }
+    12% { opacity: 0.9; }
+    20% { opacity: 0.4; }
+    34%, 100% { opacity: 1; }
+}
+
+@keyframes scene7-light-on {
+    0% { opacity: 0; }
+    12% { opacity: 0.9; }
+    20% { opacity: 0.25; }
+    34%, 100% { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .scene1-tile.is-play img,
+    .scene3-card.is-play,
+    .scene4-cloth.is-play,
+    .scene6-watch.is-in,
+    .scene-7.is-arriving .scene7-word {
+        animation-duration: 1ms;
+        animation-delay: 0ms;
+    }
+}
+
+/* ===================== Chapter 4 - Phones held upright (portrait) ===================== */
+/* Every scene here is laid out for a wide screen. Held upright, the shared 16:9 cover box would be as tall as
+   the screen and show only its middle quarter, with the art and its click targets off the sides. So in portrait
+   each cover-box cut-out gets its own box size and position from three knobs:
+     --pw  the box's width (bigger = the art is bigger)
+     --px  how far the box moves right from centred (negative = left)
+     --py  how far it moves down from centred (negative = up)
+   The layer's own transform (its place in the 1920x1080 composition) is left alone, so a hitbox inside a
+   wrapper still sits on its art. Text leaves its side column for full-width blocks, one under another, sized
+   in vw so the stack holds on any phone. The museum labels open as dark panels over the bottom (Scene 5's
+   over the top, on its painting). The quotes stay full screen, with bigger type. */
+@media (orientation: portrait) {
+    .scene4-jenny-wrap,
+    .scene6-loco-wrap,
+    .scene6-photo-wrap {
+        width: var(--pw);
+        left: calc(50% + var(--px));
+        top: calc(50% + var(--py));
+    }
+
+    /* --- Shared text --- */
+    .scene4-title,
+    .scene5-title,
+    .scene6-title {
+        top: calc(var(--nav-height) + 2.5dvh);
+        left: 6vw;
+        right: 6vw;
+        font-size: 8.5vw;
+        white-space: normal;
+    }
+
+    /* --p-body / --p-label: the type sizes, as knobs (output/mobile/ch4-preview.html sets them live). */
+    .scene4-body,
+    .scene5-body,
+    .scene6-body {
+        left: 6vw;
+        right: 6vw;
+        width: auto;
+        font-size: max(14px, var(--p-body, 3.85vw));
+        line-height: 1.65;
+    }
+
+    /* The museum labels: a dark panel across the screen, shown only while the label is out. */
+    .scene4-hotspot-text,
+    .scene5-popup-text,
+    .scene6-hotspot-text {
+        left: 4vw;
+        right: 4vw;
+        width: auto;
+        top: auto;
+        bottom: 3dvh;
+        padding: 3.5vw 4vw;
+        border: 0;
+        border-radius: 10px;
+        background: none;
+        font-size: max(14px, var(--p-label, 3.7vw));
+        line-height: 1.6;
+    }
+
+    .scene4-hotspot-text:has(*),
+    .scene5-popup-text.is-shown,
+    .scene6-hotspot-text.is-shown {
+        border: 1px solid var(--c4-line);
+        background: rgba(var(--c4-scrim), 0.94);
+        box-shadow: 0 4px 18px rgba(0, 0, 0, 0.5);
+    }
+
+    /* --- The quotes --- */
+    .scene-quote { padding: calc(var(--nav-height) + 2dvh) 7vw 4dvh; }
+    .scene-quote figure { max-width: 86vw; }
+    .scene-quote-mark { font-size: 20vw; }
+    .scene-quote-text { font-size: max(17px, 5vw); }
+    .scene-quote-by,
+    .scene-quote-lang { font-size: max(12px, 3.3vw); }
+
+    /* --- Scene 1: the mosaic three across, the title at the bottom --- */
+    .scene1-mosaic {
+        grid-template-columns: repeat(3, 1fr);
+        grid-template-rows: repeat(4, 1fr);
+    }
+
+    .scene1-mosaic::after {
+        background: linear-gradient(0deg, rgba(var(--c4-scrim), 0.94) 0%, rgba(var(--c4-scrim), 0.6) 45%, rgba(var(--c4-scrim), 0.25) 100%);
+    }
+
+    .scene-title {
+        bottom: 9dvh;
+        left: 6vw;
+        width: 88vw;
+    }
+
+    .scene-title-main {
+        font-size: 13vw;
+        white-space: normal;
+    }
+
+    .scene1-years { font-size: 8vw; }
+
+    /* --- Scene 2: the painting fills the screen, the text at the bottom --- */
+    .scene2-bleed::after {
+        background: linear-gradient(0deg, rgba(var(--c4-scrim), 0.95) 0%, rgba(var(--c4-scrim), 0.7) 45%, rgba(var(--c4-scrim), 0.2) 100%);
+    }
+
+    .scene2-text {
+        top: auto;
+        bottom: 7dvh;
+        left: 6vw;
+        width: 88vw;
+        transform: none;
+    }
+
+    .scene2-title { font-size: 7.5vw; }
+
+    .scene2-body {
+        font-size: max(14px, 3.8vw);
+        line-height: 1.65;
+    }
+
+    .scene-year { font-size: 19vw; }
+
+    /* --- Scene 3: the text on top, the cards in the lower half --- */
+    .scene3-text {
+        top: calc(var(--nav-height) + 2dvh);
+        left: 6vw;
+        width: 88vw;
+        transform: none;
+    }
+
+    .scene3-body {
+        font-size: max(14px, 3.7vw);
+        line-height: 1.6;
+    }
+
+    .scene-3 .scene-year {
+        margin-bottom: 1dvh;
+        font-size: 15vw;
+    }
+
+    .scene3-card { padding: 1.6vw 1.6vw 0; }
+
+    .scene3-card figcaption {
+        padding: 1.4vw 0.4vw 1.8vw;
+        font-size: max(10px, 2.7vw);
+    }
+
+    .scene3-card-1 { left: 4vw; top: 52dvh; width: 58vw; }
+    .scene3-card-2 { left: 67vw; top: 49dvh; width: 27vw; }
+    .scene3-card-3 { left: 36vw; top: 68dvh; width: 58vw; }
+    .scene3-card-4 { left: 5vw; top: 73dvh; width: 36vw; }
+
+    /* --- Scene 4: title, the jenny, the paragraph, the label panel; no giant 8 (no room) --- */
+    .scene4-jenny-wrap {
+        --pw: 256vw;
+        --px: 65.25vw;
+        --py: calc(var(--nav-height) + 32.8vw - 50dvh);
+    }
+
+    .scene4-eight { display: none; }
+
+    /* This scene's year ribbon rides at mid-height, right over this paragraph's line ends: keep clear of it. */
+    .scene4-body {
+        top: calc(var(--nav-height) + 86vw);
+        right: 17vw;
+    }
+
+    .scene4-cloth {
+        left: auto;
+        right: 5vw;
+        top: calc(var(--nav-height) + 14vw);
+        width: 17vw;
+    }
+
+    /* --- Scene 5: the painting as a band under the navbar, wide enough to hold Watt and his apparatus; the
+       text under it --- */
+    .scene5-bleed {
+        top: calc(var(--nav-height) + 2dvh);
+        left: -70vw;
+        width: 185vw;
+        transform: none;
+    }
+
+    .scene5-bleed::after {
+        background: linear-gradient(0deg, var(--c4-bg) 0%, rgba(var(--c4-scrim), 0) 30%);
+    }
+
+    .scene5-kicker {
+        top: calc(var(--nav-height) + 2dvh + 106vw);
+        font-size: max(12px, 3.3vw);
+    }
+
+    .scene5-title {
+        top: calc(var(--nav-height) + 2dvh + 112vw);
+        font-size: 8vw;
+    }
+
+    .scene5-body {
+        top: calc(var(--nav-height) + 2dvh + 124vw);
+        font-size: max(14px, 3.7vw);
+        line-height: 1.6;
+    }
+
+    /* The label opens over the painting, at the top. */
+    .scene5-popup-text {
+        top: calc(var(--nav-height) + 2vw);
+        bottom: auto;
+    }
+
+    .scene5-coin {
+        left: 8vw;
+        bottom: auto;
+        top: calc(var(--nav-height) + 2dvh + 66vw);
+        width: 15vw;
+    }
+
+    .scene5-coin .ch4-prop-tag {
+        left: 0;
+        width: 40vw;
+        transform: none;
+        text-align: left;
+        font-size: max(10px, 2.7vw);
+    }
+
+    /* --- Scene 6: the date and title, the locomotive, the three plates, the paragraph, the label panel --- */
+    .scene6-date {
+        top: calc(var(--nav-height) + 1.5dvh);
+        left: 6vw;
+        font-size: 12vw;
+    }
+
+    .scene6-title {
+        top: calc(var(--nav-height) + 2.5dvh + 13vw);
+    }
+
+    .scene6-loco-wrap {
+        --pw: 272vw;
+        --px: 66.1vw;
+        --py: calc(var(--nav-height) + 25.8vw - 50dvh);
+        translate: 0 6vw;
+        scale: 0.9;
+    }
+
+    .photo-franzburg {
+        --pw: 155vw;
+        --px: -54.7vw;
+        --py: calc(var(--nav-height) + 71.6vw - 50dvh);
+    }
+
+    .photo-field {
+        --pw: 188vw;
+        --px: -48.2vw;
+        --py: calc(var(--nav-height) + 92.2vw - 50dvh);
+    }
+
+    .photo-polaroid {
+        --pw: 160vw;
+        --px: -57vw;
+        --py: calc(var(--nav-height) + 61.5vw - 50dvh);
+    }
+
+    /* The Planet's tall chimney pushes the plates and the paragraph down a little. */
+    .scene6-photo-wrap {
+        translate: 0 13vw;
+    }
+
+    .scene6-body {
+        top: calc(var(--nav-height) + 110vw);
+        font-size: max(14px, 3.7vw);
+        line-height: 1.6;
+        text-indent: 4vw;
+    }
+
+    .scene6-watch {
+        left: auto;
+        right: 4vw;
+        top: calc(var(--nav-height) + 58vw);
+        width: 16vw;
+    }
+
+    /* --- Scene 7: the closing lines as four (chapter4.html has the second copy), each still one line, sized so
+       the longest fits the width; the lamp a little smaller. --- */
+    .scene7-text:not(.scene7-text-portrait) {
+        display: none;
+    }
+
+    .scene-7 .scene7-text-portrait {
+        display: block;
+        top: 64%;
+        font-size: 4.7vw;        /* line 2b is 18.7em: 88vw */
+        line-height: 1.85;
+    }
+
+    .scene7-lamp { height: 34dvh; }
+}
+
+/* Scene 7's four-line copy is only for phones held upright (above). */
+.scene7-text-portrait {
+    display: none;
+}
+
+/* Touch screens have no hover to show that the jenny, the engine and the locomotive can be tapped, so each wears
+   a small pulsing dot while its label is away. The dot sits in its hitbox, so it follows the art. */
+@media (hover: none) {
+    .scene4-jenny-hitbox::after,
+    .scene5-engine-hitbox::after,
+    .scene6-loco-hitbox::after {
+        content: '';
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 16px;
+        height: 16px;
+        margin: -8px 0 0 -8px;
+        border-radius: 50%;
+        background: rgba(255, 246, 222, 0.95);
+        border: 2px solid rgba(141, 81, 25, 0.9);
+        animation: ch4-tap-hint 1.8s ease-out infinite;
+        pointer-events: none;
+    }
+
+    .scene-4:has(.scene4-hotspot-text *) .scene4-jenny-hitbox::after,
+    .scene-5:has(.scene5-popup-text.is-shown) .scene5-engine-hitbox::after,
+    .scene-6:has(.scene6-hotspot-text.is-shown) .scene6-loco-hitbox::after {
+        display: none;
+    }
+}
+
+@keyframes ch4-tap-hint {
+    0% { box-shadow: 0 0 0 0 rgba(141, 81, 25, 0.55); }
+    70% { box-shadow: 0 0 0 16px rgba(141, 81, 25, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(141, 81, 25, 0); }
+}
+
+/* ===================== Chapter 4 - Phones on their side (landscape, short) ===================== */
+/* A phone on its side is wider than 16:9 (about 2.16:1), so a cover box is taller than the screen and the art
+   comes out bigger next to the text than on a 16:9 window. Here the cut-outs' box is contained instead: as tall
+   as the screen, the composition exactly the 16:9 one, with the dark ground either side. The full-bleed paintings
+   and Scene 2's clouds keep covering. The type steps down from its 15-16px floors, which were what made the
+   paragraphs run into the art, and the museum labels open as panels on the right, over whatever is there. */
+@media (orientation: landscape) and (max-height: 500px) {
+    .scene4-jenny-wrap,
+    .scene6-loco-wrap,
+    .scene6-photo-wrap {
+        width: min(100vw, 177.78dvh);
+    }
+
+    .scene2-body,
+    .scene3-body,
+    .scene5-body {
+        font-size: 12.5px;
+        line-height: 1.6;
+    }
+
+    .scene4-body,
+    .scene6-body {
+        font-size: 12.5px;
+        line-height: 1.55;
+    }
+
+    .scene4-hotspot-text,
+    .scene5-popup-text,
+    .scene6-hotspot-text {
+        font-size: 12.5px;
+        line-height: 1.55;
+    }
+
+    .scene4-hotspot-text,
+    .scene6-hotspot-text {
+        left: 52vw;
+        right: 3vw;
+        width: auto;
+        top: auto;
+        bottom: 4dvh;
+        padding: 10px 14px;
+        border: 0;
+        border-radius: 10px;
+        background: none;
+    }
+
+    .scene4-hotspot-text:has(*),
+    .scene6-hotspot-text.is-shown {
+        border: 1px solid var(--c4-line);
+        background: rgba(var(--c4-scrim), 0.94);
+    }
+
+    .scene-quote-text {
+        font-size: 17px;
+        line-height: 1.5;
+    }
+
+    .scene-quote-by {
+        margin-top: 1.4dvh;
+        padding-top: 1dvh;
+        font-size: 12px;
+    }
+
+    .scene-quote-lang {
+        margin-top: 1.2dvh;
+        font-size: 12px;
+    }
+
+    .scene-quote-mark { font-size: 12dvh; }
+
+    .scene3-card figcaption,
+    .ch4-prop-tag { font-size: 10px; }
+
+    .scene7-text { font-size: 15px; }
+
+    /* Scene 4: a smaller 8, so the paragraph fits under it. */
+    .scene4-eight { font-size: 20dvh; }
+    .scene4-title { top: 33dvh; }
+    .scene4-body { top: 43dvh; }
+
+    /* Scene 5: the text block starts higher. */
+    .scene5-kicker {
+        top: 28dvh;
+        font-size: 11px;
+    }
+
+    .scene5-title { top: 33dvh; }
+
+    .scene5-body {
+        top: 45dvh;
+        width: 40vw;
+    }
+
+    /* Scene 6 */
+    .scene6-date { font-size: 10dvh; }
+    .scene6-title { top: 30dvh; }
+
+    .scene6-body {
+        top: 40dvh;
+        width: 44vw;
     }
 }

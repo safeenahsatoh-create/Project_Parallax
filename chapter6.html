@@ -1,1 +1,414 @@
-﻿# หน้าเนื้อหา Chapter 6 : ยุคดิจิทัล
+﻿<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CHRONOS - Chapter 6: Digital Age</title>
+
+    <!-- CSS (global.css @imports the fonts) -->
+    <link rel="stylesheet" href="css/global.css">
+    <link rel="stylesheet" href="css/chapter6.css">
+    <link rel="stylesheet" href="css/timeline-nav.css">
+    <link rel="stylesheet" href="css/next-chapter.css">
+    <!-- ✏️ Arriving through the hand-over from the chapter before (js/next-chapter.js): dark from the first paint. -->
+    <script>try { var h = JSON.parse(sessionStorage.getItem('chronos-handover')); if (h && h.page === 6 && Date.now() - h.t < 20000) document.documentElement.setAttribute('data-nx', ''); } catch (e) {}</script>
+</head>
+
+<body class="chapter6-page">
+    <!-- ✏️ The hand-over between chapters (js/next-chapter.js, css/next-chapter.css): the cover from Chapter 5's hand-over.
+         Before the page's own script, which holds its opening on NextChapter.ready. -->
+    <script src="js/next-chapter.js"></script>
+    <!-- Navbar. data-era is the 0-based era index the picker uses: chapter 6 = 5. -->
+    <div id="navbar-root" data-era="5"></div>
+    <script src="js/navbar.js"></script>
+    <!-- The year ribbon on the right edge; drag it to scroll through the scenes. -->
+    <script src="js/timeline-nav.js"></script>
+
+    <div class="chapter6-track">
+
+        <!-- ===================== The title: a blueprint ===================== -->
+        <!-- An engineer's blueprint (the user's pick, with D's depth): the era's machines -- real objects, cut out
+             -- are first drawn on it in white line, then fill in as themselves. Pictures only, no names or years
+             (the user's call). The pointer gives it depth: near objects shift more than far ones, the grid least.
+             The objects are built by js/chapter6.js (buildBlueprint) from BLUEPRINT; .is-drawing (once the art
+             has decoded) plays the drawing. Every image is credited in assets/img/chapter6/README.txt. -->
+        <div class="scene-blueprint" id="scene-blueprint">
+            <!-- ✏️ 2026-11-28: the torch, behind everything on the page (css/chapter6.css "Dark ground"). Every page
+                 starts with one; on pages 2-6 it also holds the faint patent drawing. -->
+            <div class="layer c6-backdrop" aria-hidden="true"></div>
+            <div class="layer blueprint-grid" id="blueprint-grid"></div>
+            <div class="layer blueprint-title" id="blueprint-title">
+                <h1 class="scene-title-main" data-th="ยุคดิจิทัล"></h1>
+            </div>
+            <div class="layer blueprint-items" id="blueprint-items"></div>
+        </div>
+
+        <!-- ===================== Bletchley Park (story 6.1) ===================== -->
+        <!-- Chapter 5 ended on an intercept sheet; this page opens on the same sheet, with more of the night's
+             traffic under it, in the same dark. A lens rides over the sheet with the pointer (a finger on touch
+             screens) and shows, under the cipher, a real Bletchley decrypt in the same place: the letters as
+             they read once broken. .is-arriving (js/chapter6.js, the first time the page is reached) plays the
+             entrance: the sheets slide in, the lens settles, the story's text and the team's photo come up. -->
+        <div class="scene-bletchley" id="scene-bletchley">
+            <div class="layer c6-backdrop" aria-hidden="true"></div>
+            <div class="layer bletchley-lamplight"></div>
+
+            <!-- The sheets. Their canvas is 1428 x 1920 (60px of shadow round the paper). The two under it are
+                 chapter 5's ending's own. The lens is inside the same box, so it lines up with the sheet at any
+                 size and turn; js/chapter6.js places it and the decrypt inside it. -->
+            <div class="layer bletchley-sheet-wrap" id="bletchley-sheet-wrap">
+                <img src="assets/img/chapter5/intercept_sheet_1940s_under2.webp" class="bletchley-sheet-under bletchley-sheet-under-2" alt="">
+                <img src="assets/img/chapter5/intercept_sheet_1940s_under1.webp" class="bletchley-sheet-under bletchley-sheet-under-1" alt="">
+                <img src="assets/img/chapter6/intercept_sheet_typed.webp" class="bletchley-sheet" alt="An intercept sheet of five-letter cipher groups">
+                <div class="bletchley-lens" id="bletchley-lens" aria-hidden="true">
+                    <div class="bletchley-lens-glass">
+                        <img src="assets/img/chapter6/decrypt_1945.webp" class="bletchley-lens-decrypt" id="bletchley-lens-decrypt" alt="">
+                    </div>
+                    <div class="bletchley-lens-rim"></div>
+                </div>
+            </div>
+
+            <!-- The story's text. "เครื่องเอนิกมา" opens the Enigma's label. -->
+            <div class="layer bletchley-text">
+                <!-- ✏️ Page titles (2026-11-27, the user's picks from output/ch6-redesign/titles-mock.html) -->
+                <h2 class="bletchley-title" data-th="เครื่องเอนิกมา"></h2>
+                <p class="bletchley-dateline" data-th="เบลตช์ลีย์พาร์ก อังกฤษ ปี 1940"></p>
+                <p class="bletchley-body">
+                    <span data-th="กระดาษแบบเดียวกับแผ่นนั้นกองอยู่เต็มโต๊ะ ทุกแผ่นดักฟังมาจากวิทยุของกองทัพเยอรมัน การตั้งค่า"></span><span class="bletchley-hotspot" id="bletchley-hotspot" role="button" tabindex="-1" data-th="เครื่อง&#x2060;เอ&#x2060;นิก&#x2060;มา"></span><span data-th="ที่ใช้เข้ารหัสจะเปลี่ยนใหม่ทุก 24&nbsp;ชั่วโมง ถ้า&#x2060;วัน&#x2060;นี้หาไม่เจอ พรุ่งนี้ก็ต้องเริ่มใหม่หมด"></span>
+                </p>
+            </div>
+
+            <!-- A Bletchley team at their desks. -->
+            <img src="assets/img/chapter6/sixta_team_1943_framed.webp" class="layer bletchley-team" alt="A Bletchley Park team at work">
+
+            <!-- The Enigma's label: the machine rises from the bottom edge, its museum label beside it. -->
+            <div class="layer bletchley-enigma" id="bletchley-enigma">
+                <img src="assets/img/chapter6/enigma_machine.webp" class="bletchley-enigma-img" alt="Enigma machine">
+                <div class="bletchley-enigma-card">
+                    <p class="bletchley-card-name" data-th="เครื่องเอนิกมา (Enigma)"></p>
+                    <p class="bletchley-card-years" data-th="กองทัพบกเยอรมันเริ่มใช้ปี 1928"></p>
+                    <p class="bletchley-card-facts"
+                        data-th="ทุกครั้งที่กดแป้น โรเตอร์ด้านในจะหมุนไปหนึ่งช่อง กดตัวอักษรเดิมซ้ำจึงมักได้ตัวที่ต่างไป ธันวาคม&nbsp;1932 มา&#x2060;เรียน เร&#x2060;เยฟ&#x2060;สกี นักคณิตศาสตร์ชาวโปแลนด์ ถอดรหัสเอนิกมาได้เป็นคนแรก และส่งต่อวิธีให้อังกฤษกับฝรั่งเศสในเดือนกรกฎาคม 1939">
+                    </p>
+                </div>
+            </div>
+
+            <!-- ✏️ 2026-11-28 arrival effect, plays by itself (css/chapter6.css "Arrival effects"): the month's key
+                 sheet slides in on the desk and today's row lights up -- the settings that change every 24 hours. -->
+            <div class="c6fx c6fx-p2" aria-hidden="true">
+                <div class="fx-obj keylist"><img src="assets/img/chapter6/fx_keylist.webp" alt=""><span class="fx-row"></span></div>
+            </div>
+        </div>
+
+        <!-- ===================== The Bombe (story 6.2) ===================== -->
+        <!-- The wartime Bombe as a print, its 108 drums live: js/chapter6.js lays a disc over each drum, cut from
+             the same print, and turns them the way the machine did. ✏️ 2026-11-28: it plays by itself (the crib you
+             dragged is gone, the user's pick): three real drums roll in under the text and spin with the print's
+             own, then everything stops together and the stop's slip shows. .is-arriving plays the entrance the first
+             time the page is reached, .is-ready makes Turing's name live, .is-stopped is the machine's stop. -->
+        <div class="scene-bombe" id="scene-bombe">
+            <div class="layer c6-backdrop" aria-hidden="true"></div>
+            <div class="layer bombe-lamplight"></div>
+
+            <!-- The print. Its canvas is 1430 x 1282; the drums, the stop's letters and the stop's slip (pinned on
+                 the machine's side panel) are placed in % of it, so they go wherever it goes. -->
+            <div class="layer bombe-print-wrap" id="bombe-print-wrap">
+                <img src="assets/img/chapter6/bombe_1945_print.webp" class="bombe-print" alt="A Bombe at Bletchley Park, 1945">
+                <div class="layer bombe-slip">
+                    <p class="bombe-slip-word">STOP</p>
+                    <p class="bombe-slip-letters" id="bombe-slip-letters"></p>
+                </div>
+            </div>
+
+            <!-- The story's text. "แอลัน ทัวริง" opens Turing's label. -->
+            <div class="layer bombe-text">
+                <h2 class="bombe-title" data-th="บอมบ์"></h2>
+                <p class="bombe-body">
+                    <span data-th="กลองโลหะ 108 อันในตู้เหล็กหมุนเสียงดังกึกๆ "></span><span class="bombe-hotspot" id="bombe-hotspot" role="button" tabindex="-1" data-th="แอลัน&nbsp;ทัวริง"></span><span data-th=" ยืนดูเครื่องที่เขาออกแบบ เครื่องนี้ลองตำแหน่งโรเตอร์ของเอ&#x2060;นิก&#x2060;มาทีละแบบ แล้วตัดแบบที่ขัดกับคำที่เดาไว้ว่าอยู่ใน&#x2060;ข้อ&#x2060;ความ&#x2060;ทิ้ง เครื่องนี้ชื่อบอมบ์ (Bombe) ต่อยอดจากเครื่องของนัก&#x2060;ถอด&#x2060;รหัส&#x2060;ชาวโปแลนด์"></span>
+                </p>
+            </div>
+
+            <!-- Turing's label: his print rises from the bottom edge, its card over the left of the Bombe with a
+                 machine's tape running along its top (js/chapter6.js, the tape). -->
+            <div class="layer bombe-turing" id="bombe-turing">
+                <img src="assets/img/chapter6/turing_1928_print.webp" class="bombe-turing-img" alt="Alan Turing aged 16">
+                <div class="bombe-turing-card">
+                    <div class="bombe-tape" id="bombe-tape">
+                        <div class="bombe-tape-cells" id="bombe-tape-cells"></div>
+                        <div class="bombe-tape-head" id="bombe-tape-head"></div>
+                    </div>
+                    <div class="bombe-turing-text">
+                        <p class="bombe-card-name" data-th="แอลัน ทัวริง (Alan Turing)"></p>
+                        <p class="bombe-card-years" data-th="1912–1954"></p>
+                        <p class="bombe-card-facts"
+                            data-th="ปี 1936 เขาเขียนบทความอธิบายเครื่องจักรสมมติที่อ่านคำ&#x2060;สั่งบนแถบกระดาษทีละช่อง และทำงานแทนเครื่องคำนวณแบบอื่นได้ทุกแบบ แนวคิดนี้กลายเป็นพื้นฐานของวิทยา&#x2060;การคอมพิวเตอร์ ปี 1952 เขาถูกดำเนินคดีเพราะมีความสัมพันธ์กับผู้ชาย และได้รับพระราชทานอภัยโทษในปี 2013 หลังเสีย&#x2060;ชีวิตไปแล้ว 59 ปี">
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ✏️ 2026-11-28 arrival effect, plays by itself (css/chapter6.css "Arrival effects"): three real Bombe
+                 drums roll in under the text, the first spins down, the next steps, the last steps once, and all stop
+                 with the print's drums (js/chapter6.js, startBombeArrival). -->
+            <div class="c6fx c6fx-p3" aria-hidden="true">
+                <div class="fx-obj drum d1"><img src="assets/img/chapter6/fx_drum_yellow.webp" alt=""></div>
+                <div class="fx-obj drum d2"><img src="assets/img/chapter6/fx_drum_yellow2.webp" alt=""></div>
+                <div class="fx-obj drum d3"><img src="assets/img/chapter6/fx_drum_red.webp" alt=""></div>
+                <!-- ✏️ 2026-12-03, the user's picks from output/ch6-bombe/bombe-mock.html: under each drum the real Enigma
+                     rotor it stands in for, turning with it, and a window whose letter stops on the stop's letters
+                     (js/chapter6.js fills it in). -->
+                <div class="fx-obj c6-rotor r0" style="--i:0"><img src="assets/img/chapter6/fx_enigma_rotor.webp" alt=""></div>
+                <div class="fx-obj c6-rotor r1" style="--i:1"><img src="assets/img/chapter6/fx_enigma_rotor.webp" alt=""></div>
+                <div class="fx-obj c6-rotor r2" style="--i:2"><img src="assets/img/chapter6/fx_enigma_rotor.webp" alt=""></div>
+                <span class="c6-rotor-tag" style="--i:0"></span>
+                <span class="c6-rotor-tag" style="--i:1"></span>
+                <span class="c6-rotor-tag" style="--i:2"></span>
+                <p class="c6-rotor-cap">โรเตอร์ของเอนิกมาของจริง กลองหนึ่งอันในบอมบ์ทำหน้าที่แทนโรเตอร์หนึ่งตัว</p>
+                <!-- ...and under the print, the guessed word slid along a row of cipher text on a strip of intercept paper
+                     (js/chapter6.js writes the letters and steps it). -->
+                <div class="c6-crib">
+                    <div class="c6-crib-paper">
+                        <div class="c6-crib-row"></div>
+                        <div class="c6-crib-track"><div class="c6-crib-slip"></div></div>
+                    </div>
+                    <p class="c6-crib-cap">สาธิตวิธีที่ใช้จริง: คำว่า <b>WETTERVORHERSAGE</b> (พยากรณ์อากาศ) มักอยู่ในรายงานอากาศที่ส่งทุกเช้า เลื่อนเทียบกับรหัสทีละช่อง ช่องไหนตัวอักษรตรงกันใช้ไม่ได้ เพราะเอนิกมาไม่เคยเข้ารหัสตัวอักษรเป็นตัวมันเอง</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===================== ENIAC (story 6.3) ===================== -->
+        <!-- ENIAC as a print, dark: the machine isn't running. Every tube top on the print has its own glow,
+             drawn by js/chapter6.js on the canvas over it. ✏️ 2026-11-28: it plays by itself (the tube in your hand
+             is gone, the user's pick): three real tubes rise bottom left and warm up, the middle one flickers out,
+             and the machine comes on from the empty socket outward. Then tubes blow on their own, smoking, and each
+             is replaced by itself a moment later. .is-arriving plays the entrance the first time the page is
+             reached, .is-ready makes the word "โคลอสซัส" live, .is-on is the machine running. -->
+        <div class="scene-eniac is-dark" id="scene-eniac">
+            <div class="layer c6-backdrop" aria-hidden="true"></div>
+            <div class="layer eniac-lamplight"></div>
+
+            <!-- The story's text. "โคลอสซัส" opens Colossus's label. -->
+            <div class="layer eniac-text">
+                <h2 class="eniac-title" data-th="คอมพิวเตอร์ 27 ตัน"></h2>
+                <p class="eniac-dateline" data-th="ฟิลาเดลเฟีย สหรัฐอเมริกา ปี 1946"></p>
+                <p class="eniac-body">
+                    <span data-th="คอมพิวเตอร์ ENIAC หนักกว่า 27 ตัน ตู้ของมันเรียงเต็ม&#x2060;ห้อง และใช้หลอดสุญญากาศแบบเดียวกับใน&#x2060;มือ&#x2060;คุณราว 18,000 หลอด แทบทุกวันจะมีหลอดขาดหลาย&#x2060;หลอด ช่วง&#x2060;แรกเครื่องจึงใช้งานได้แค่ราวครึ่งเวลา ตอน&#x2060;นั้นคนนอกไม่มีใครรู้ว่า ที่เบลตช์&#x2060;ลีย์&#x2060;พาร์ก เครื่อง"></span><span class="eniac-hotspot" id="eniac-hotspot" role="button" tabindex="-1" data-th="โคลอสซัส"></span><span data-th="ใช้หลอดแบบเดียวกันถอดรหัสมาตั้งแต่ปี 1944"></span>
+                </p>
+            </div>
+
+            <!-- The print. Its canvas is 1723 x 1350; the glow canvas covers it exactly, so the tube points
+                 (ENIAC_TUBES, in print px) land on their tubes at any size. The shade darkens the print while
+                 the machine is off. -->
+            <div class="layer eniac-print-wrap" id="eniac-print-wrap">
+                <img src="assets/img/chapter6/eniac_1946_print.webp" class="eniac-print" alt="ENIAC, a technician changing a tube">
+                <div class="eniac-shade"></div>
+                <canvas class="eniac-glow" id="eniac-glow"></canvas>
+            </div>
+
+            <!-- Colossus's label: the card in the empty space under the text, Colossus's print rising beside it. -->
+            <div class="layer eniac-colossus" id="eniac-colossus">
+                <img src="assets/img/chapter6/colossus_1944_print.webp" class="eniac-colossus-img" alt="Colossus Mark 2 at Bletchley Park">
+                <div class="eniac-colossus-card">
+                    <p class="eniac-card-name" data-th="โคลอสซัส (Colossus)"></p>
+                    <p class="eniac-card-years" data-th="1944"></p>
+                    <p class="eniac-card-facts"
+                        data-th="ทอมมี ฟลาวเวอร์ส วิศวกรของไปรษณีย์อังกฤษ สร้างเครื่องแรกด้วยหลอดสุญญากาศ 1,600 หลอด และใช้ถอดข้อความรหัสลอเรนซ์ของกองบัญชาการสูงสุดเยอรมันได้เป็นครั้งแรกเมื่อ 5&nbsp;กุมภาพันธ์ 1944 เขาเชื่อว่าหลอดมักขาดตอนเปิดเครื่อง จึงเปิดเครื่องทิ้งไว้ตลอด หลังสงครามเครื่องเกือบทั้งหมดถูกรื้อ และเรื่องนี้เป็นความลับอยู่ราว 30 ปี">
+                    </p>
+                </div>
+            </div>
+
+            <!-- ✏️ 2026-11-28 arrival effect, plays by itself (css/chapter6.css "Arrival effects"): three real
+                 vacuum tubes rise bottom left, their filaments warm one by one, the middle one flickers out. -->
+            <div class="c6fx c6fx-p4" aria-hidden="true">
+                <div class="fx-obj tube t1"><img src="assets/img/chapter6/fx_tube_rca808.webp" alt=""><span class="fx-glow"></span></div>
+                <div class="fx-obj tube t2"><img src="assets/img/chapter6/fx_tube_rca808.webp" alt=""><span class="fx-glow"></span></div>
+                <div class="fx-obj tube t3"><img src="assets/img/chapter6/fx_tube_rca808.webp" alt=""><span class="fx-glow"></span></div>
+            </div>
+        </div>
+
+        <!-- ===================== The transistor radio (story 6.4) ===================== -->
+        <!-- A Bush TR82 (the real one, cut out). ✏️ 2026-11-28: it plays by itself (opening its front is gone, the
+             user's pick): the radio comes on, and along the bottom left a real vacuum tube shrinks away, a card of
+             real germanium transistors comes up where it stood, a chip appears and flies into the Apollo Guidance
+             Computer (the real one), and the radio's tune dies away. .is-arriving plays the entrance the first time
+             the page is reached, .is-ready makes the word "ชิป" live. -->
+        <div class="scene-radio" id="scene-radio">
+            <div class="layer c6-backdrop" aria-hidden="true"></div>
+            <div class="layer radio-lamplight"></div>
+
+            <!-- The story's text. "ชิป" opens the chip's label. -->
+            <div class="layer radio-text">
+                <h2 class="radio-title" data-th="ทรานซิสเตอร์"></h2>
+                <p class="radio-dateline" data-th="ห้องทดลองเบลล์ นิวเจอร์ซีย์ ปี 1947"></p>
+                <p class="radio-body">
+                    <span data-th="บนผลึกเจอร์เมเนียมมีขั้วทองคำสองขั้วกดอยู่ ห่างกันแคบกว่าเส้น&#x2060;ผม มันขยายเสียงพูดได้เหมือนหลอดใน&#x2060;มือ&#x2060;คุณ โดยไม่ต้องรอให้ไส้หลอดร้อนและไม่เรือง&#x2060;แสง ปี 1959 วิทยุหิ้วรุ่นใหม่ของบุชในอังกฤษใช้กล่องแบบเดียวกับรุ่นที่ใช้หลอด แต่ข้างในเป็นทรานซิสเตอร์ 7&nbsp;ตัวกับแบตเตอรี่ก้อนเดียว ช่วงเดียวกันนั้น ในสหรัฐฯ มีคนคิดวิธีรวมทรานซิสเตอร์หลายตัวไว้บน"></span><span class="radio-hotspot" id="radio-hotspot" role="button" tabindex="-1" data-th="ชิป"></span><span data-th="แผ่นเดียว ปี 1969 ยานอะพอลโล 11 พาคอมพิวเตอร์ที่สร้างจากชิปแบบนี้ขึ้นไปด้วยสองเครื่อง หนักเครื่องละ 32&nbsp;กิโลกรัม"></span>
+                </p>
+            </div>
+
+            <!-- The radio. Its canvas is 1000 x 770. -->
+            <div class="layer radio-wrap" id="radio-wrap">
+                <div class="radio-door" id="radio-door">
+                    <img src="assets/img/chapter6/obj_radio.webp" class="radio-door-face" alt="วิทยุบุช TR82 ปี 1959">
+                </div>
+            </div>
+
+            <!-- The chip's label: a museum card in the empty space under the text. -->
+            <div class="layer radio-ic" id="radio-ic">
+                <p class="radio-card-name" data-th="วงจรรวม (Integrated circuit)"></p>
+                <p class="radio-card-years" data-th="1958–1959"></p>
+                <p class="radio-card-facts"
+                    data-th="แจ็ก คิลบี ที่เท็กซัสอินสทรูเมนต์ส และโรเบิร์ต นอยซ์ ที่แฟร์ไชลด์ ต่างคนต่างคิดวิธีรวมทรานซิสเตอร์และชิ้นส่วนอื่นไว้บนแผ่นสารกึ่งตัวนำแผ่นเดียว คอมพิวเตอร์นำร่องของยานอะพอลโลรุ่นที่บินไปดวงจันทร์ใช้ชิปราว 2,800&nbsp;ตัว">
+                </p>
+            </div>
+
+            <!-- ✏️ 2026-11-28 arrival effect, plays by itself (css/chapter6.css "Arrival effects"): a vacuum tube
+                 shrinks away, the card of germanium transistors comes up where it stood, the chip appears and flies
+                 into the Apollo Guidance Computer. -->
+            <div class="c6fx c6fx-p5" aria-hidden="true">
+                <div class="fx-obj oldtube"><img src="assets/img/chapter6/fx_tube_rca808.webp" alt=""></div>
+                <div class="fx-obj strip"><img src="assets/img/chapter6/fx_p416.webp" alt=""></div>
+                <div class="fx-obj chip"><img src="assets/img/chapter6/ic_flatpack.webp" alt=""></div>
+                <div class="fx-obj dsky"><img src="assets/img/chapter6/obj_dsky.webp" alt=""></div>
+            </div>
+        </div>
+
+        <!-- ===================== The Moon, and back to the present (story 6.5) ===================== -->
+        <!-- The end of the site. A real living room at night (Seattle, about 1966), in July 1969: a black-and-white
+             set (a Toshiba 14KD, the real one, cut out) shows the first step on the Moon. ✏️ 2026-11-28: it all plays by
+             itself (no clicks, the user's pick). The set goes off as such sets did -- the picture folds to a line, the
+             line to a dot -- but the dot stays. The room stays dark (the user's call): the old set fades out, the
+             dateline counts on to tonight, and the real Moon is up there in the dark, where the picture came from. The
+             dot opens out into a phone with a message, which goes by itself: a light runs to the Moon in 1.3 seconds
+             (light's real time) and back. The Apollo 11 emblem floats bottom left. Nothing follows: the site ends there.
+             .is-arriving plays the entrance the first time the page is reached, .is-off is the set off, .is-now
+             tonight. -->
+        <div class="scene-moon" id="scene-moon">
+            <div class="layer c6-backdrop" aria-hidden="true"></div>
+            <!-- The set's light on the dark room. -->
+            <div class="layer moon-spill" id="moon-spill"></div>
+
+            <!-- The Moon in the dark, once the set has gone (NASA's LRO). -->
+            <img src="assets/img/chapter6/moon_lro_nearside.webp" class="layer moon-sky" id="moon-sky" alt="ดวงจันทร์ ภาพจากยาน LRO ของ NASA">
+
+            <!-- The story's text: the dateline (js/chapter6.js turns it to tonight), the first line, then the four
+                 that come after: two with the Moon and the phone, two with the first message sent. -->
+            <div class="layer moon-text">
+                <h2 class="moon-title" data-th="ก้าวบนดวงจันทร์"></h2>
+                <p class="moon-dateline" id="moon-dateline" data-th="ห้องนั่งเล่นหลังหนึ่ง กรกฎาคม 1969"></p>
+                <p class="moon-body" data-th="บนจอโทรทัศน์ขาวดำ ชายในชุดอวกาศค่อยๆ ก้าวลงบนดวง&#x2060;จันทร์"></p>
+                <p class="moon-body moon-line" data-th="ดวงจันทร์ยังอยู่ตรงนั้น ที่ที่ภาพเมื่อครู่ส่งมา"></p>
+                <p class="moon-body moon-line" data-th="โทรศัพท์บนโต๊ะสว่างขึ้น"></p>
+                <p class="moon-body moon-line" data-th="แสงจากโลกใช้เวลาราว 1.3&nbsp;วินาทีกว่าจะถึงดวง&#x2060;จันทร์"></p>
+                <p class="moon-body moon-line" data-th="ชิปในเครื่องนี้มีทรานซิสเตอร์หลายพันล้าน&#x2060;ตัว"></p>
+            </div>
+
+            <!-- The set. Its canvas is 1400 x 859; the glass box is the picture tube's face, clipped to its
+                 shape by js/chapter6.js. -->
+            <div class="layer moon-tv" id="moon-tv">
+                <img src="assets/img/chapter6/tv_14kd_1962.webp" class="moon-tv-img" alt="โทรทัศน์ขาวดำโตชิบา 14KD ปี 1962">
+                <div class="moon-glass" id="moon-glass">
+                    <div class="moon-picture" id="moon-picture">
+                        <img src="assets/img/chapter6/moon_1969_tv.webp" class="moon-picture-img" alt="ภาพทางโทรทัศน์ของนีล อาร์มสตรอง ก้าวลงจากบันไดยานลงดวงจันทร์ 20 กรกฎาคม 1969">
+                        <div class="moon-picture-tint"></div>
+                        <div class="moon-picture-lines"></div>
+                        <div class="moon-picture-roll"></div>
+                        <canvas class="moon-snow" id="moon-snow" width="120" height="90"></canvas>
+                    </div>
+                    <div class="moon-sheen"></div>
+                </div>
+            </div>
+
+            <!-- The dot the picture folds to. Outside the set, so it stays while the set fades out of the room. -->
+            <div class="layer moon-dot" id="moon-dot"></div>
+
+            <!-- The phone the dot opens out into, standing where the set was (drawn in CSS). Its lock screen shows
+                 the viewer's own date and time, and the message that goes to the Moon (the send button is kept,
+                 hidden, as where the light starts). -->
+            <div class="layer moon-phone" id="moon-phone">
+                <div class="moon-phone-glow"></div>
+                <div class="moon-phone-screen">
+                    <div class="moon-screen-date" id="moon-screen-date"></div>
+                    <div class="moon-screen-clock" id="moon-screen-clock"></div>
+                    <div class="moon-msg">
+                        <p class="moon-bubble" data-th="สวัสดี ดวงจันทร์"></p>
+                        <button type="button" class="moon-send" id="moon-send" data-th="ส่ง"></button>
+                        <p class="moon-timer" id="moon-timer"></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- The light on its way to the Moon and back, and its trail (js/chapter6.js places them). -->
+            <div class="layer moon-trail" id="moon-trail"></div>
+            <div class="layer moon-pulse" id="moon-pulse"></div>
+
+            <!-- ✏️ 2026-11-28 arrival effect, plays by itself (css/chapter6.css "Arrival effects"): the Apollo 11
+                 emblem rises, turns upright and floats. -->
+            <div class="c6fx c6fx-p6" aria-hidden="true">
+                <div class="fx-obj insignia"><img src="assets/img/chapter6/fx_apollo11_insignia.webp" alt=""></div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ✏️ 2026-11-30 the end of the journey (the user's pick from output/ch6-ending/): once the Moon page has played
+         out, the "จบการเดินทาง" sign (js/next-chapter.js) brings this last screen up over the pages. The year rolls back
+         to two million years ago, then the six things you held, one from each chapter, come up in a row, the year
+         stepping forward to each one's data-year ("now" = this year), and the closing lines and the way on come last.
+         js/chapter6.js ("The end of the journey") plays it; css/chapter6.css has the layout. The labels give each
+         object's year in the story; three of the pictures are stand-ins (assets/img/chapter6/README.txt). -->
+    <div class="c6end" id="journey-end" hidden>
+        <div class="c6end-row">
+            <figure class="c6end-obj c6end-flake" data-year="-2000000">
+                <div class="c6end-pic"><img src="assets/img/chapter6/end_flake.webp" alt="สะเก็ดหิน"></div>
+                <figcaption><b data-th="สะเก็ดหิน"></b><small data-th="2 ล้านปีก่อน"></small></figcaption>
+            </figure>
+            <figure class="c6end-obj c6end-papyrus" data-year="-2560">
+                <div class="c6end-pic"><img src="assets/img/chapter2/papyrus_hieratic_scroll_crop.webp" alt="ปาปิรุส"></div>
+                <figcaption><b data-th="ปาปิรุส"></b><small data-th="ก่อน ค.ศ. 2560"></small></figcaption>
+            </figure>
+            <figure class="c6end-obj c6end-type" data-year="1450">
+                <div class="c6end-pic"><img src="assets/img/chapter6/end_stick.webp" alt="ตัวพิมพ์ตะกั่ว"></div>
+                <figcaption><b data-th="ตัวพิมพ์ตะกั่ว"></b><small data-th="ราว ค.ศ. 1450"></small></figcaption>
+            </figure>
+            <figure class="c6end-obj c6end-ticket" data-year="1830">
+                <div class="c6end-pic"><img src="assets/img/chapter6/end_ticket.webp" alt="ตั๋วรถไฟ"></div>
+                <figcaption><b data-th="ตั๋วรถไฟ"></b><small data-th="ค.ศ. 1830"></small></figcaption>
+            </figure>
+            <figure class="c6end-obj c6end-tube" data-year="1920">
+                <div class="c6end-pic"><img src="assets/img/chapter6/fx_tube_rca808.webp" alt="หลอดสุญญากาศ"></div>
+                <figcaption><b data-th="หลอดสุญญากาศ"></b><small data-th="ค.ศ. 1920"></small></figcaption>
+            </figure>
+            <!-- The phone is drawn, as on the Moon page; js/chapter6.js puts tonight's date and time on its screen. -->
+            <figure class="c6end-obj c6end-phone" data-year="now">
+                <div class="c6end-pic">
+                    <div class="c6end-handset">
+                        <div class="c6end-handset-screen">
+                            <div class="c6end-handset-date" id="journey-phone-date"></div>
+                            <div class="c6end-handset-clock" id="journey-phone-clock"></div>
+                        </div>
+                    </div>
+                </div>
+                <figcaption><b data-th="โทรศัพท์มือถือ"></b><small data-th="ในวันนี้"></small></figcaption>
+            </figure>
+        </div>
+        <div class="c6end-lines">
+            <p data-th="ทั้งหกชิ้นเคยอยู่ในมือคุณ"></p>
+            <p data-th="จากสะเก็ดหินเมื่อสองล้านปีก่อน ถึงโทรศัพท์มือถือในวันนี้"></p>
+        </div>
+        <div class="c6end-actions">
+            <a href="index.html?era=5" data-th="กลับไปเลือกยุค"></a>
+            <a href="chapter1.html" data-th="เริ่มใหม่ที่บท 1"></a>
+        </div>
+    </div>
+
+    <!-- Shared mute state (the Bombe, ENIAC, the radio and the set have sound). Must load before the page script. -->
+    <script src="js/audio-settings.js"></script>
+    <!-- The recorded music and page sounds (files in assets/audio/chapter6/), beside the page's own synthesized ones. -->
+    <script src="js/chapter-audio.js"></script>
+
+    <!-- JS -->
+    <script src="js/chapter6.js"></script>
+</body>
+
+</html>

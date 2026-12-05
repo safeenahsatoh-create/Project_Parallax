@@ -1,0 +1,144 @@
+/* The year ribbon on the right edge of a chapter page (js/timeline-nav.js). A short bar and the ribbon beside
+   it ride the full height of the screen in opposite directions: the bar sits at the top on the first scene
+   and the bottom on the last, the ribbon the other way round. */
+.year-rail {
+    position: fixed;
+    right: 0;
+    top: calc(var(--nav-height, 80px) + 30px);  /* clear of the navbar */
+    bottom: 30px;
+    width: 0;
+    z-index: 90;                /* above the scenes, under the navbar (100) */
+    --s: 1.6;                   /* ribbon size */
+    --bleed: 14px;              /* how far the paper runs on past the screen's right edge, so the edge doesn't cut it flat */
+}
+
+/* Takes on the opposite of whatever is behind it: dark grey on a light wall, light grey on a dark scene. */
+.year-rail-bar {
+    position: absolute;
+    right: 2px;
+    top: 0;
+    z-index: 1;                 /* in front of the ribbon, which slides behind it */
+    width: 6px;
+    height: 48px;
+    transform: translateY(-50%);
+    border-radius: 999px;
+    cursor: grab;
+    touch-action: none;
+    -webkit-backdrop-filter: blur(1px) grayscale(1) invert(1) contrast(.75);
+    backdrop-filter: blur(1px) grayscale(1) invert(1) contrast(.75);
+}
+
+.year-rail-bar::after {         /* a wider hit area than the 6px it shows */
+    content: '';
+    position: absolute;
+    inset: -6px -2px -6px -14px;
+}
+
+.year-rail-handle {
+    position: absolute;
+    right: calc(var(--bleed) * -1);   /* past the edge by --bleed, behind the bar */
+    top: 100%;
+    width: calc(74px * var(--s) + var(--bleed));
+    height: calc(30px * var(--s));
+    transform: translateY(-50%);
+    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .45));   /* here, not on the paper: its mask would cut it off */
+    user-select: none;          /* only shows the year; the bar is what you drag */
+    -webkit-user-select: none;
+}
+
+/* Old paper whose colour is its age: js/timeline-nav.js sets --paper from the year, deep yellow-brown for
+   the 1760s to near white by 1970. The real torn paper (its fibres and torn left edge) is multiplied over
+   that colour and cut to its own outline, with grain, stains and darkened edges on top. */
+.year-rail-paper {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: calc(4px * var(--s));
+    padding: calc(5px * var(--s)) calc(10px + var(--bleed)) 0 calc(10px * var(--s));   /* the right keeps the year clear of the bar (and of the bleed) */
+    background: url('../assets/img/timeline/ribbon_paper.webp') 0 0 / 100% 100%, var(--paper, #cfa86b);
+    background-blend-mode: multiply;
+    -webkit-mask: url('../assets/img/timeline/ribbon_paper.webp') 0 0 / 100% 100%;
+    mask: url('../assets/img/timeline/ribbon_paper.webp') 0 0 / 100% 100%;
+    box-shadow: inset 0 0 10px 1px rgba(70, 38, 10, .55);
+    color: #3a2414;
+    line-height: 1;
+    transition: background-color .45s ease;
+}
+
+.year-rail-paper::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    mix-blend-mode: multiply;
+    opacity: .55;
+    background:
+        url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .3  0 0 0 0 .15  0 0 0 -1.4 1.25'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>"),
+        url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='120'><filter id='b'><feTurbulence type='fractalNoise' baseFrequency='.02 .05' numOctaves='2' seed='4'/><feColorMatrix values='0 0 0 0 .5  0 0 0 0 .32  0 0 0 0 .12  0 0 0 -2 1.15'/></filter><rect width='100%25' height='100%25' filter='url(%23b)'/></svg>") 0 0 / 100% 100%;
+}
+
+.year-rail-bar,
+.year-rail-handle {
+    transition: top .45s ease;
+}
+
+.year-rail.is-dragging .year-rail-bar {
+    cursor: grabbing;
+}
+
+.year-rail.is-dragging .year-rail-bar,
+.year-rail.is-dragging .year-rail-handle {
+    transition: none;
+}
+
+.year-rail.is-dragging .year-rail-paper {
+    transition: none;           /* the colour follows the drag directly */
+}
+
+.year-rail-handle:focus-visible {
+    outline: none;
+    filter: drop-shadow(0 0 3px #f6ecd6) drop-shadow(0 2px 3px rgba(0, 0, 0, .45));
+}
+
+.year-rail-era {
+    position: relative;         /* above the grain */
+    font-family: var(--font-body);
+    font-size: calc(11px * var(--s));
+}
+
+/* "ก่อน ค.ศ." is longer than "ค.ศ.": the paper widens for it (js/timeline-nav.js sets .is-bce) and the label never wraps. */
+.year-rail-era {
+    white-space: nowrap;
+}
+
+.year-rail.is-bce .year-rail-handle {
+    width: calc(108px * var(--s) + var(--bleed));
+}
+
+/* A label ('ล้านปีก่อน|2.4') is the era word plus a number, set exactly like "ก่อน ค.ศ. 2650": same type sizes, same paper. */
+.year-rail.is-label .year-rail-handle {
+    width: calc(108px * var(--s) + var(--bleed));
+}
+
+.year-rail-year {
+    position: relative;
+    display: inline-block;      /* so the roll-in's transform applies */
+    font-family: 'Andreas', 'Krub', serif;
+    font-size: calc(18px * var(--s));
+}
+
+.year-rail-year.is-rolling {
+    animation: year-rail-roll .5s ease;
+}
+
+@keyframes year-rail-roll {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: none; }
+}
+
+/* Phones (upright, or on their side): a smaller ribbon, since it rides over the text at the right edge. */
+@media (max-width: 600px), (max-height: 500px) {
+    .year-rail { --s: 0.95; }
+}

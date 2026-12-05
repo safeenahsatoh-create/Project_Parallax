@@ -1,7 +1,7 @@
 ﻿/* App Container for Global Translate */
 .app-container {
     width: 100vw;
-    height: 100vh;
+    height: 100dvh;
     will-change: transform;
     transition: transform 1s cubic-bezier(0.645, 0.045, 0.355, 1);
 }
@@ -9,17 +9,24 @@
 /* Hero Section */
 .hero-section {
     width: 100vw;
-    height: 100vh;
+    height: 100dvh;
     position: relative;
     display: flex;
     justify-content: flex-start;
     align-items: flex-end;
     padding-left: 8%;
-    padding-bottom: 23vh;
-    background-image: url('../assets/img/hero/earth1.png');
+    padding-bottom: 23dvh;
+    background-image: url('../assets/img/hero/earth1.webp');
     background-size: cover;
     background-position: center right;
     background-attachment: fixed;
+}
+
+/* iOS draws a fixed background wrongly (blurry, zoomed to the whole page); the hero fills the screen anyway. */
+@media (hover: none) {
+    .hero-section {
+        background-attachment: scroll;
+    }
 }
 
 .hero-overlay {
@@ -73,13 +80,15 @@
 .hero-section.light-transition .light-layer {
     transform: translate(50%, -50%) scale(40);
     opacity: 1;
+    /* Growing in is faster than the 2s shrink back (base rule above). */
+    transition: transform 1.2s cubic-bezier(0.4, 0, 0.2, 1), opacity 1.2s ease-in;
 }
 
 /* Return Transition from Chapter (Seamless) */
 html.returning body::after {
     content: '';
     position: fixed;
-    top: 0; left: 0; width: 100vw; height: 100vh;
+    top: 0; left: 0; width: 100vw; height: 100dvh;
     background: #ffffff;
     z-index: 10000;
     transition: opacity 1.5s ease-in 0.5s; /* Same timing as hero flash */
@@ -119,6 +128,8 @@ html.returning.loaded .light-layer {
 
 .hero-section.light-transition::after {
     opacity: 1;
+    /* Whiting out is faster than the fade back (base rule above). */
+    transition: opacity 0.9s ease-in 0.3s;
 }
 
 .hero-title {
@@ -146,12 +157,24 @@ html.returning.loaded .light-layer {
 
 
 /* Main Split Layout Container */
+@property --portal-glow {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: #d1a75f;
+}
+
 .split-layout {
-    display: flex;
+    --portal-glow: #d1a75f;
+    --portal-ink: #f0e9db;
+    --portal-faint: #a69d8d;
     width: 100vw;
-    height: 100vh;
-    overflow-y: hidden;
+    height: 100dvh;
+    overflow: hidden;
     position: relative;
+    background: #090b0d;
+    color: var(--portal-ink);
+    font-family: var(--font-body);
+    transition: --portal-glow 900ms ease;
 }
 
 /* White flash overlay for split-layout */
@@ -166,7 +189,7 @@ html.returning.loaded .light-layer {
     opacity: 0;
     pointer-events: none;
     z-index: 100;
-    transition: opacity 2s ease-out;
+    transition: opacity 1.2s ease-out;
 }
 
 .split-layout.flash-active::after {
@@ -179,58 +202,106 @@ html.returning.loaded .light-layer {
     transition: opacity 1.5s ease-in;
 }
 
-/* Left Content - Text & Information */
+/* Time Portal exhibit: proportions follow the approved soft-light preview.
+   The navbar keeps the hero page's own style (global.css) - no overrides here. */
+.era-scene {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    background: radial-gradient(ellipse at 73% 50%, color-mix(in srgb, var(--portal-glow) 9%, transparent), transparent 60%);
+}
 .content-left {
+    position: relative;
     width: 50%;
     height: 100%;
     display: flex;
     align-items: center;
     padding: 0 10%;
-    position: relative;
-    z-index: 10;
+    z-index: 3;
 }
-
-/* Text Container */
-.text-container {
-    width: 100%;
-    max-width: 600px;
-    position: relative;
-}
-
-/* Typography Specifics */
+.text-container { width: 100%; max-width: 600px; }
 .era-category {
-    font-size: 0.9rem;
-    color: var(--accent-color);
-    text-transform: uppercase;
-    letter-spacing: 4px;
-    margin-bottom: 1rem;
-    font-weight: 600;
+    font: 400 clamp(12px, 1.5vw, 17px) 'Andreas', serif;
+    letter-spacing: 2px;
+    color: var(--portal-glow);
+    margin-bottom: 25px;
 }
-
 .era-title {
-    font-family: var(--font-heading);
-    font-size: clamp(2.5rem, 5vw, 4.5rem);
-    /* Responsive font size */
-    line-height: 1.1;
-    margin-bottom: 1.5rem;
-    font-weight: 700;
-    letter-spacing: 1px;
-    text-shadow: 2px 4px 15px rgba(0, 0, 0, 0.6);
-    white-space: nowrap;
+    font: 400 clamp(34px, 4.4vw, 60px)/1.3 var(--font-heading);
+    letter-spacing: -1px;
+    margin-bottom: 16px;
+    overflow-wrap: anywhere;
+    text-shadow: 0 2px 24px #0008;
 }
-
-.era-description {
-    font-size: 1.1rem;
-    color: var(--text-secondary);
-    margin-bottom: 3.5rem;
-    font-weight: 300;
-    max-width: 90%;
-}
-
 :lang(th) .era-description {
-    font-weight: bold;
+    font: 400 clamp(16px, 1.8vw, 21px)/1.7 var(--font-body);
+    color: var(--portal-faint);
+    margin-bottom: 3.5rem;
 }
-
+.content-right {
+    position: absolute;
+    left: 51%;
+    width: 46%;
+    top: 16.85%;
+    height: 66.3%;
+    cursor: grab;
+}
+.content-right:active { cursor: grabbing; }
+.slider-track { position: relative; width: 100%; height: 100%; z-index: 2; }
+.slide {
+    position: absolute;
+    inset: 0;
+    visibility: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.slide.active { visibility: visible; }
+.slide img {
+    width: 90%;
+    height: 90%;
+    object-fit: contain;
+    object-position: center;
+    transform: scale(1);
+    filter: drop-shadow(0 12px 20px #0009);
+    pointer-events: none;
+}
+/* Enlarge the first era by 25%, keeping its portal animation independent. */
+.slide img.era-first-cover {
+    width: 112.5%;
+    height: 112.5%;
+    flex-shrink: 0;
+}
+.portal-light, .portal-bloom {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    z-index: 1;
+}
+.portal-light {
+    width: 108%;
+    height: 110%;
+    background: radial-gradient(ellipse at 48% 48%, color-mix(in srgb, var(--portal-glow) 26%, transparent) 0%, color-mix(in srgb, var(--portal-glow) 12%, transparent) 30%, transparent 68%);
+    filter: blur(36px);
+    opacity: .72;
+}
+.portal-bloom {
+    width: 95%;
+    height: 105%;
+    background: radial-gradient(ellipse, color-mix(in srgb, var(--portal-glow) 48%, transparent), color-mix(in srgb, var(--portal-glow) 16%, transparent) 32%, transparent 68%);
+    filter: blur(40px);
+    opacity: 0;
+}
+.portal-specks { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+.portal-specks i {
+    position: absolute;
+    width: 2px;
+    height: 2px;
+    background: var(--portal-glow);
+    opacity: .3;
+}
 /* Call to Action Button */
 .btn-primary {
     display: inline-flex;
@@ -242,6 +313,7 @@ html.returning.loaded .light-layer {
     text-decoration: none;
     border: 1px solid rgba(255, 255, 255, 0.2);
     border-radius: 2px;
+    font-family: var(--font-body);
     font-size: 0.85rem;
     text-transform: uppercase;
     letter-spacing: 2px;
@@ -280,104 +352,36 @@ html.returning.loaded .light-layer {
 }
 
 
-/* Right Content - Vertical Image Slider */
-.content-right {
-    width: 50%;
-    height: 100%;
-    overflow: hidden;
-    position: relative;
-    cursor: grab;
+.btn-primary:focus-visible { outline: 2px solid var(--portal-glow); outline-offset: 5px; }
+@media (max-width: 600px) {
+    .era-scene { inset: 75px 0 20px; }
+    .content-left { position: absolute; left: 7%; top: 46%; width: 86%; height: auto; padding: 0; text-align: center; }
+    .era-category { font-size: 12px; margin-bottom: 12px; }
+    .era-title { font-size: clamp(28px, 7.7vw, 34px); margin-bottom: 10px; }
+    :lang(th) .era-description { font-size: 16px; line-height: 1.5; margin-bottom: 20px; }
+    .content-right { left: 10%; width: 80%; top: 0; height: 44%; }
+}
+@media (max-height: 600px) and (min-width: 601px) {
+    .era-category { margin-bottom: 12px; }
+    .era-title { font-size: 34px; margin-bottom: 10px; }
+    :lang(th) .era-description { margin-bottom: 24px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .split-layout { transition: none; }
+    .portal-bloom { display: none; }
 }
 
-.content-right:active {
-    cursor: grabbing;
-}
-
-/* Gradient overlay to blend left and right sections smoothly */
-.content-right::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 25%;
-    height: 100%;
-    /* background: linear-gradient(to right, var(--bg-color), transparent); */
-    /* Removed shadow per user request */
-    z-index: 5;
-    pointer-events: none;
-}
-
-.slider-track {
-    display: flex;
-    flex-direction: column;
-    /* Changed to vertical stack */
-    width: 100%;
-    height: fit-content;
-    will-change: transform;
-    transition: transform 1s cubic-bezier(0.645, 0.045, 0.355, 1);
-}
-
-.slide {
-    width: 100%;
-    /* Take full width of content-right */
-    height: 100vh;
-    /* Each slide takes exactly viewport height */
-    position: relative;
-    overflow: hidden;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.slide img {
-    width: 100%;
-    height: 66%;
-    object-fit: cover;
-    object-position: center;
-    transform: scale(1.15);
-    /* Start slightly zoomed in */
-    transition: transform 1.5s cubic-bezier(0.25, 1, 0.5, 1);
-    filter: brightness(0.6);
-}
-
-/* Parallax zoom-out effect when active */
-.slide.active img {
-    transform: scale(1);
-    filter: brightness(0.9);
-}
-
-/* Chapter 2 cover is a padded illustration, not a full-bleed photo: fit instead of crop */
-.era-cover-contain {
-    object-fit: contain;
-    object-position: center;
-    box-sizing: border-box;
-}
-
-/* Vignette overlay for images */
-.slide::after {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    /* background: radial-gradient(circle at center, transparent 40%, rgba(0, 0, 0, 0.6) 100%); */
-    /* Removed vignette shadow */
-    pointer-events: none;
-}
 /* =========================================
    AUDIO MUTE BUTTON
    Duplicated from chapter1.css rather than shared: the chapters each keep their own copy
    (see the same note in chapter2.css), so a page's stylesheet stays self-contained.
    ========================================= */
 
-/* Lives inside .nav-right, so the navbar's flex layout places it — this only needs to
-   match #lang-toggle's footprint so the two controls read as a pair. Icon sizing comes
-   from global.css (.control-btn svg). The negative margin pulls the pair closer than
-   .nav-right's 3rem gap, so they group as one cluster. */
+/* Lives inside .nav-right, so the navbar's flex layout places it — this only sets a
+   footprint wide enough for the icon to read as a button. Icon sizing comes from
+   global.css (.control-btn svg). */
 .audio-toggle {
     min-width: 50px;
-    margin-right: -1.5rem;
 }
 
 /* Fallback only: used if the navbar isn't present, so the button never disappears. */
@@ -389,4 +393,168 @@ html.returning.loaded .light-layer {
     margin-right: 0;
     background: rgba(0, 0, 0, 0.5);
     backdrop-filter: blur(4px);
+}
+
+/* =========================================
+   ABOUT PANEL
+   The navbar's เกี่ยวกับ opens one scrolling sheet over the page (layout A from
+   output/about-mock/, the user's pick 2026-12-05). The panel itself is the scroller;
+   js/index.js stops turning the wheel/swipes into era changes while it is open.
+   ========================================= */
+.about {
+    --about-dim: .88;          /* ✏️ how dark the page behind gets */
+    --about-gold: #d1a75f;     /* = --portal-glow on the era picker */
+    --about-ink: #f0e9db;      /* = --portal-ink */
+    --about-faint: #a69d8d;    /* = --portal-faint */
+    --about-rule: rgb(209 167 95 / .22);
+    position: fixed;
+    inset: 0;
+    z-index: 200;              /* over the navbar (100) */
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    color: var(--about-ink);
+    /* Andreas left out: names, student IDs and URLs read in plain digits and Latin */
+    font-family: 'FkLindo', 'Krub', sans-serif;
+    font-size: 17px;           /* ✏️ text size; everything inside is in em */
+    line-height: 1.75;
+    opacity: 0;
+    transition: opacity .3s ease;   /* ABOUT_FADE_MS in js/index.js waits for this */
+}
+.about.is-open { opacity: 1; }
+.about[hidden] { display: none; }
+
+.about-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgb(5 5 5 / var(--about-dim));
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+}
+.about-sheet {
+    position: relative;
+    max-width: 720px;
+    margin: 0 auto;
+    padding: calc(var(--nav-height) + 4dvh) 24px 14dvh;
+    transform: translateY(14px);
+    transition: transform .45s cubic-bezier(.2, .8, .2, 1);
+}
+.about.is-open .about-sheet { transform: none; }
+
+.about-close {
+    position: fixed;
+    top: calc(var(--nav-height) / 2 - 22px);   /* in the navbar's row */
+    right: 5%;                                  /* = the navbar's side padding */
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    border: 1px solid rgb(255 255 255 / .25);
+    background: rgb(5 5 5 / .4);
+    color: var(--about-ink);
+    cursor: pointer;
+    z-index: 3;
+    transition: border-color .3s ease, color .3s ease;
+}
+.about-close svg { width: 16px; height: 16px; }
+.about-close:focus-visible { outline: 2px solid var(--about-gold); outline-offset: 4px; }
+@media (hover: hover) {
+    .about-close:hover { border-color: var(--about-gold); color: var(--about-gold); }
+}
+
+.about-head { margin-bottom: 2.6em; }
+.about-kicker {
+    font: 400 .8em 'Andreas', serif;
+    letter-spacing: 3px;
+    color: var(--about-gold);
+    margin-bottom: .4em;
+}
+.about-title {
+    font: 400 clamp(34px, 4.4vw, 56px)/1.2 var(--font-heading);
+    -webkit-text-stroke: var(--heading-stroke) currentColor;
+    margin-bottom: .2em;
+}
+.about-sec + .about-sec {
+    margin-top: 3em;
+    padding-top: 2.4em;
+    border-top: 1px solid var(--about-rule);
+}
+.about-sec-title {
+    font: 400 1.9em/1.25 var(--font-heading);
+    -webkit-text-stroke: var(--heading-stroke) currentColor;
+    color: var(--about-gold);
+    margin-bottom: .6em;
+}
+.about-sec h4 {
+    font: 400 1.25em/1.3 var(--font-heading);
+    -webkit-text-stroke: var(--heading-stroke) currentColor;
+    color: var(--about-gold);
+    margin: 1.6em 0 .5em;
+}
+.about-sec p + p { margin-top: .9em; }
+.about-faint { color: var(--about-faint); }
+.about a { color: var(--about-gold); text-underline-offset: 3px; }
+
+/* the six eras */
+.about-eras { list-style: none; margin-top: 1.4em; border-top: 1px solid var(--about-rule); }
+.about-eras li {
+    display: grid;
+    grid-template-columns: 2.2em 1fr;
+    column-gap: .6em;
+    padding: .55em 0;
+    border-bottom: 1px solid var(--about-rule);
+}
+.about-eras .n { font: 400 1.1em 'Andreas', serif; color: var(--about-gold); grid-row: span 2; padding-top: .1em; }
+.about-eras .t { font-weight: 700; }
+.about-eras .w { color: var(--about-faint); font-size: .9em; line-height: 1.5; }
+
+/* how to */
+.about-how { display: grid; grid-template-columns: 7.5em 1fr; gap: .7em 1.2em; }
+.about-how dt { color: var(--about-gold); font-weight: 700; }
+.about-how dd { margin: 0; }
+
+/* team */
+.about-course { color: var(--about-faint); font-size: .9em; letter-spacing: .5px; }
+.about-project {
+    font: 400 1.45em/1.4 var(--font-heading);
+    -webkit-text-stroke: var(--heading-stroke) currentColor;
+    margin: .3em 0 .1em;
+}
+.about-project-en { color: var(--about-faint); font-style: italic; }
+.about-people {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: .5em 1.2em;
+    margin: 1.4em 0;
+    padding: 1.1em 0;
+    border-block: 1px solid var(--about-rule);
+}
+.about-people dt { color: var(--about-gold); font-weight: 700; }
+.about-people dd { margin: 0; }
+.about-people .id { color: var(--about-faint); font-variant-numeric: tabular-nums; margin-left: .6em; white-space: nowrap; }
+
+/* credits */
+.about-credits { list-style: none; }
+.about-credits li { padding: .35em 0 .35em 1.1em; position: relative; }
+.about-credits li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 1.05em;
+    width: .4em;
+    height: 1px;
+    background: var(--about-gold);
+}
+.about-credits b { font-weight: 700; }
+
+@media (max-width: 600px) {
+    .about { font-size: 16px; }
+    .about-sheet { padding: calc(var(--nav-height) + 3dvh) 16px 12dvh; }
+    .about-close { right: 16px; }   /* = the phone navbar's side padding */
+    .about-how, .about-people { grid-template-columns: 1fr; gap: .1em; }
+    .about-how dd, .about-people dd { margin-bottom: .7em; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .about, .about-sheet { transition: none; }
+    .about-sheet { transform: none; }
 }

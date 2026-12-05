@@ -1,1 +1,366 @@
-﻿# หน้าเนื้อหา Chapter 3: ยุคกลาง
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CHRONOS - Chapter 3: Middle Ages</title>
+
+    <!-- CSS (global.css @imports the fonts) -->
+    <link rel="stylesheet" href="css/global.css">
+    <link rel="stylesheet" href="css/chapter3.css">
+    <link rel="stylesheet" href="css/timeline-nav.css">
+    <link rel="stylesheet" href="css/next-chapter.css">
+    <!-- ✏️ Arriving through the hand-over from the chapter before (js/next-chapter.js): dark from the first paint. -->
+    <script>try { var h = JSON.parse(sessionStorage.getItem('chronos-handover')); if (h && h.page === 3 && Date.now() - h.t < 20000) document.documentElement.setAttribute('data-nx', ''); } catch (e) {}</script>
+</head>
+
+<body class="chapter3-page">
+    <!-- ✏️ The hand-over between chapters (js/next-chapter.js, css/next-chapter.css): the "scroll on" sign at the end
+         of the page, and the cover from the chapter before. Before the page's own script. -->
+    <script src="js/next-chapter.js"></script>
+    <!-- Navbar. data-era is the 0-based era index the picker uses: chapter 3 = 2. -->
+    <div id="navbar-root" data-era="2"></div>
+    <script src="js/navbar.js"></script>
+    <!-- The year ribbon on the right edge; drag it to scroll through the scenes (js/chapter3.js mounts it). -->
+    <script src="js/timeline-nav.js"></script>
+
+    <!-- ✏️ 2026-12-05: Chapter 3 is a teammate's work (the user's friend), brought in from their standalone page.
+         One long page that scrolls freely (the user's pick), not the two-scroll paging of the other chapters.
+         Their own nav (sound + TH/EN), progress bar, dots and footer are left out: the site's navbar, year ribbon,
+         mute button and next-chapter sign do those jobs. Thai only. Images are .webp copies of theirs, credited in
+         assets/img/chapter3/README.txt. The scripts below are theirs too (js/chapter3*.js). -->
+    <main class="ch3">
+    <div id="pageLight" aria-hidden="true"><div class="v"></div><div class="g"></div></div>
+    <!-- ============ 00 HERO — คำโปรยหน้าแรก ============ -->
+    <div id="heroWrap">
+    <header id="top" data-theme="dark">
+      <div class="bg a pl" data-speed="0.12"></div>
+      <div class="bg b pl" data-speed="0.3"></div>
+      <div class="fade"></div>
+      <div class="sky"></div>
+      <svg class="skyline far" viewBox="0 0 1600 360" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+        <path fill="#2a1d14" d="M0 360V250c120-30 220-60 340-40s200 50 320 30 180-70 300-60 220 40 320 20 220-50 320-30V360z"></path>
+        <g fill="#241810">
+          <path d="M980 250v-70h14v-22l16-16 16 16v22h14v70zM1040 250v-50h50v50z"></path>
+          <path d="M1100 250v-90l26-40 26 40v90z"></path>
+          <path d="M150 250v-60h12v-18l14-14 14 14v18h12v60zM210 250v-40h40v40z"></path>
+        </g>
+      </svg>
+      <svg class="skyline" viewBox="0 0 1600 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+        <g fill="#120c08">
+          <path d="M120 420V250h20v-14h20v14h20v-14h20v14h20v-14h20v14h20v-14h20v14h20v-14h20v14h20v-14h20v14h20v-14h20v14h20V420z"></path>
+          <path d="M90 420V150h20v-20h14v20h14v-20h14v20h14v-20h14v20h20v270z"></path>
+          <path d="M86 150l62-92 62 92z"></path>
+          <path d="M470 420V190h16v-18h14v18h14v-18h14v18h16v-18h14v18h16V420z"></path>
+          <path d="M458 190l70-96 70 96z"></path>
+          <path d="M1000 420V230l34-40 34 40V420zM1220 420V230l34-40 34 40V420z"></path>
+          <path d="M1034 190l-6-86 6-24 6 24z"></path>
+          <path d="M1254 190l-6-86 6-24 6 24z"></path>
+          <path d="M1068 420V250h152V420z"></path>
+          <path d="M1100 250l46-110 46 110z"></path>
+          <path d="M1146 140v-60M1134 98h24" stroke="#120c08" stroke-width="5" fill="none"></path>
+          <path d="M1450 420l14-150h44l14 150z"></path>
+          <path d="M1448 270l16-24h44l16 24z"></path>
+          <g stroke="#120c08" stroke-width="7" stroke-linecap="round"><path d="M1486 262L1420 196M1486 262L1552 196M1486 262L1420 328M1486 262L1552 328"></path></g>
+          <path d="M0 420V372c150-22 260-12 360 6s240 10 340-4 220 12 330 4 190-18 300-4 200 8 270-6V420z"></path>
+        </g>
+        <g>
+          <rect class="win" x="107" y="205" width="9" height="20" rx="4"></rect>
+          <rect class="win" x="487" y="240" width="9" height="20" rx="4"></rect>
+          <rect class="win" x="1022" y="300" width="9" height="22" rx="4"></rect>
+          <rect class="win" x="1242" y="300" width="9" height="22" rx="4"></rect>
+          <rect class="win" x="1140" y="300" width="12" height="40" rx="6"></rect>
+          <rect class="win" x="1100" y="320" width="8" height="18" rx="4"></rect>
+          <rect class="win" x="1190" y="320" width="8" height="18" rx="4"></rect>
+          <rect class="win" x="1475" y="330" width="9" height="16" rx="4"></rect>
+          <rect class="win" x="300" y="340" width="8" height="14" rx="4"></rect>
+        </g>
+      </svg>
+      <svg class="banner l" viewBox="0 0 60 170" aria-hidden="true"><rect x="0" y="0" width="60" height="5" fill="#3a2a1a"></rect><path d="M4 5h52v132l-26 24-26-24z" fill="#7d2c22"></path><path d="M4 5h52v132l-26 24-26-24z" fill="none" stroke="#d9a93f" stroke-width="2.5"></path><path d="M30 38v70M16 56h28" stroke="#f4e2b8" stroke-width="7"></path></svg>
+      <svg class="banner r" viewBox="0 0 60 170" aria-hidden="true"><rect x="0" y="0" width="60" height="5" fill="#3a2a1a"></rect><path d="M4 5h52v132l-26 24-26-24z" fill="#7d2c22"></path><path d="M4 5h52v132l-26 24-26-24z" fill="none" stroke="#d9a93f" stroke-width="2.5"></path><path d="M30 38v70M16 56h28" stroke="#f4e2b8" stroke-width="7"></path></svg>
+      <div class="shade"></div>
+      <div class="glow"></div>
+      <div class="embers" id="embers" aria-hidden="true"></div>
+      <div class="glow soft"></div>
+      <img class="abs knight pl" data-speed="0.08" src="assets/img/chapter3/crusader_knight.webp" alt="">
+      <div class="ghostyear" aria-hidden="true">1500</div>
+      <div class="abs note n1 pl" data-speed="0.05"><img src="assets/img/chapter3/bible.webp" alt="หนังสือคัดลอกด้วยมือ"></div>
+      <div class="abs note n2 pl" data-speed="-0.05"><img src="assets/img/chapter3/font.webp" alt="ตัวพิมพ์โลหะ"></div>
+      <div class="abs bow pl" data-speed="0.1"><img class="bowimg" src="assets/img/chapter3/bow.webp" alt="ธนู"><img class="arrow" src="assets/img/chapter3/arrow.webp" alt="ลูกธนู"></div>
+      <div class="title" id="heroTitle">
+        <h1><span data-lang="th">ยุคกลาง</span></h1>
+        <span class="sub">MIDDLE AGES</span>
+        <p class="teaser" data-lang="th"><b>อารามทางเหนือของอังกฤษ ราวปี ค.ศ. 700</b>นักบวชคนหนึ่งเขียนอักษรละตินลงบนแผ่นหนังลูกวัวใต้แสงเทียน ทีละตัว ทีละบรรทัด</p>
+      </div>
+      <div class="bigyear" aria-hidden="true">700</div>
+      <div class="scrollhint"><span data-lang="th">เลื่อนลง ↓</span></div>
+    </header>
+    </div>
+    <!-- ============ ซีน 3.1 — อาราม ============ -->
+    <section id="s1" class="scene" data-theme="dark">
+      <div class="bignum pl" data-speed="0.25">700</div>
+      <div class="wrap">
+        <div class="grid depth">
+          <div class="story">
+            <p class="kicker rv"><b>3.1</b> — <span data-lang="th">อารามทางเหนือของอังกฤษ · ราว ค.ศ. 700</span></p>
+            <h2 class="rv d1"><span data-lang="th">ทีละตัว ทีละบรรทัด</span></h2>
+            <p class="place rv d1" data-lang="th">อารามแห่งหนึ่งทางเหนือของอังกฤษ ราวปี ค.ศ. 700</p>
+            <p class="rv d2" data-lang="th">ขนนกด้ามนั้นเป็นของนักบวชที่นั่งอยู่ตรงหน้าคุณ เขาเขียนอักษรละตินลงบนแผ่นหนังลูกวัว ทีละตัว ทีละบรรทัด</p>
+            <p class="rv d3" data-lang="th">จักรวรรดิโรมันฝั่งตะวันตกล่มสลายไปกว่าสองร้อยปีแล้ว หนังสือในยุคนี้ส่วนใหญ่คัดลอกกันในอารามแบบนี้</p>
+          </div>
+          <div class="desk rv r d2">
+            <div class="glow"></div>
+            <div class="pframe gal" data-r="-2" role="group" aria-roledescription="carousel" aria-label="ภาพต้นฉบับหนังสือยุคกลาง">
+            <div class="gal-view">
+              <div class="gal-track">
+                <div class="gal-slide">
+                  <button class="obj" type="button" aria-expanded="false" aria-controls="lb-codex" style="--x:56%;--y:36%">
+                    <img src="assets/img/chapter3/bible.webp" alt="หนังสือไบเบิลคัดลอกด้วยมือบนแผ่นหนัง" loading="lazy">
+                    <span class="ring" aria-hidden="true"></span>
+                    <span class="hint"><span data-lang="th">แตะเพื่อดูรายละเอียด</span></span>
+                  </button>
+                </div>
+                <div class="gal-slide">
+                  <button class="obj" type="button" aria-expanded="false" aria-controls="lb-ezra" style="--x:27%;--y:40%">
+                    <img src="assets/img/chapter3/ezra-amiatinus.webp" alt="ภาพเอสราผู้คัดลอกหนังสือ จากโคเด็กซ์ อะมีอาตีนุส" loading="lazy">
+                    <span class="ring" aria-hidden="true"></span>
+                    <span class="hint"><span data-lang="th">แตะเพื่อดูรายละเอียด</span></span>
+                  </button>
+                </div>
+                <div class="gal-slide">
+                  <button class="obj" type="button" aria-expanded="false" aria-controls="lb-lindis" style="--x:24%;--y:30%">
+                    <img src="assets/img/chapter3/lindisfarne-matthew.webp" alt="หน้าเปิดพระวรสารนักบุญมัทธิว จากพระวรสารลินดิสฟาร์น" loading="lazy">
+                    <span class="ring" aria-hidden="true"></span>
+                    <span class="hint"><span data-lang="th">แตะเพื่อดูรายละเอียด</span></span>
+                  </button>
+                </div>
+                <div class="gal-slide">
+                  <button class="obj" type="button" aria-expanded="false" aria-controls="lb-carpet" style="--x:50%;--y:38%">
+                    <img src="assets/img/chapter3/lindisfarne-carpet.webp" alt="หน้าลายพรมจากพระวรสารลินดิสฟาร์น" loading="lazy">
+                    <span class="ring" aria-hidden="true"></span>
+                    <span class="hint"><span data-lang="th">แตะเพื่อดูรายละเอียด</span></span>
+                  </button>
+                </div>
+              </div>
+              <button class="sl-btn prev" type="button" aria-label="ภาพก่อนหน้า"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
+              <button class="sl-btn next" type="button" aria-label="ภาพถัดไป"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
+            </div>
+            </div>
+            <div class="gal-foot">
+              <div class="gal-dots" role="tablist" aria-label="เลือกภาพ"><button type="button" aria-label="1"></button><button type="button" aria-label="2"></button><button type="button" aria-label="3"></button><button type="button" aria-label="4"></button></div>
+              <div class="gal-caps" aria-live="polite">
+                <p class="cap"><span data-lang="th">ไบเบิลคัดลอกด้วยมือ · อารามมังก์เวียร์มัธ–จาร์โรว์</span></p>
+                <p class="cap"><span data-lang="th">เอสราผู้คัดลอกพระคัมภีร์ · โคเด็กซ์ อะมีอาตีนุส ก่อน ค.ศ. 716</span></p>
+                <p class="cap"><span data-lang="th">หน้าเปิดพระวรสารนักบุญมัทธิว · ลินดิสฟาร์น ราว ค.ศ. 715–720</span></p>
+                <p class="cap"><span data-lang="th">หน้าลายพรม · ลินดิสฟาร์น ราว ค.ศ. 715–720</span></p>
+              </div>
+            </div>
+            <p class="scribe" data-text="In principio creavit Deus caelum et terram" aria-label="In principio creavit Deus caelum et terram"><span class="ink"></span></p>
+          </div>
+        </div>
+      </div>
+      <p class="credit s1credit"><span data-lang="th">ภาพพื้นหลัง: โบสถ์เซนต์ปีเตอร์ มังก์เวียร์มัธ · Steve Daniels · <a href="https://creativecommons.org/licenses/by-sa/2.0/" target="_blank" rel="noopener">CC BY-SA 2.0</a> · Wikimedia Commons</span></p>
+    </section>
+    <!-- ============ ซีน 3.2 — ดวงดาวและนาฬิกา ============ -->
+    <section id="s2" class="scene" data-theme="dark">
+      <div class="stars" id="stars"></div>
+      <div class="cloud pl" data-speed="0.15" style="left:-10vw;top:12%"></div>
+      <div class="cloud c2 pl" data-speed="0.3" style="right:-20vw;top:46%"></div>
+      <div class="bignum pl" data-speed="0.35">1386</div>
+      <div class="wrap depth">
+        <div class="grid">
+          <div class="story">
+            <p class="kicker rv"><b>3.2</b> — <span data-lang="th">ฤดูหนาว หลังเที่ยงคืน · หลายร้อยปีต่อมา</span></p>
+            <h2 class="rv d1"><span data-lang="th">เวลาที่อ่านจากดวงดาว</span></h2>
+            <p class="rv d1" data-lang="th">หลายร้อยปีต่อมา ในฤดูหนาว กฎของนักบุญเบเนดิกต์ยังให้นักบวชลุกขึ้นมาสวดมนต์หลังเที่ยงคืน</p>
+            <p class="rv d2" data-lang="th">คนที่มีหน้าที่ปลุกทุกคนไม่มีนาฬิกา เขาต้องออกไปยืนดูดาวแล้วกะเวลาจากตำแหน่งของมัน คืนไหนเมฆครึ้มก็ได้แต่เดา</p>
+            <p class="rv d3" data-lang="th">ปลายศตวรรษที่ 13 ยุโรปเริ่มมีนาฬิกาที่ใช้ตุ้มถ่วงดึงให้ฟันเฟืองหมุน แล้วเคาะระฆังบอกเวลาเอง ไม่มีใครจดไว้ว่าใครเป็นคนคิด</p>
+          </div>
+          <div class="clockbox rv r d2">
+            <div class="pframe" data-r="2">
+            <button class="obj" type="button" aria-expanded="false" aria-controls="lb-clock" style="--x:46%;--y:50%">
+              <img src="assets/img/chapter3/clock-salisbury.webp" alt="กลไกนาฬิกาอาสนวิหารซอลส์บรี ราวปี ค.ศ. 1386" loading="lazy">
+              <span class="ring" aria-hidden="true"></span>
+              <span class="hint"><span data-lang="th">แตะเพื่อดูรายละเอียด</span></span>
+            </button>
+            </div>
+            <p class="credit"><span data-lang="th">ภาพ: Immanuel Giel / Wikimedia Commons · สาธารณสมบัติ</span></p>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- ============ ซีน 3.3 — กูเทนแบร์ก ============ -->
+    <section id="s3" class="scene" data-theme="dark">
+      <div class="bignum pl" data-speed="0.25">1450</div>
+      <div class="deco l pl" data-speed="0.06" aria-hidden="true"><svg viewBox="0 0 120 800" preserveAspectRatio="xMidYMid meet" focusable="false"><g stroke="#2a1e12" stroke-width="2.4" stroke-linejoin="round">
+    <path d="M60 12L70 40V176H50V40Z" fill="#dfe3e8"></path><path d="M60 40V170" stroke="#a3abb4" stroke-width="2" fill="none"></path><path d="M60 12L70 40H60Z" fill="#f4f6f8" stroke="none"></path>
+    <rect x="22" y="176" width="76" height="12" rx="5" fill="#b8923f"></rect><rect x="54" y="188" width="12" height="40" fill="#5c3a1e"></rect>
+    <path d="M54 198h12M54 208h12M54 218h12" stroke="#2a1e12" stroke-width="1.6" fill="none"></path><circle cx="60" cy="238" r="11" fill="#b8923f"></circle></g><g stroke="#2a1e12" stroke-width="2.4" stroke-linejoin="round">
+    <path d="M18 282H102V350Q102 400 60 432Q18 400 18 350Z" fill="#8f949c"></path><path d="M18 282H60V432Q18 400 18 350Z" fill="rgba(255,255,255,.14)" stroke="none"></path>
+    <rect x="54" y="296" width="12" height="110" fill="#c62828" stroke-width="1.8"></rect><rect x="34" y="332" width="52" height="12" fill="#c62828" stroke-width="1.8"></rect>
+    <path d="M26 292H94" stroke="#d9dde3" stroke-width="1.6" fill="none" opacity=".6"></path></g><g stroke="#2a1e12" stroke-width="2.4" stroke-linejoin="round">
+    <rect x="55" y="470" width="10" height="176" rx="3" fill="#6b4426"></rect><path d="M60 646l-4 14h8z" fill="#9aa0a8"></path>
+    <path d="M65 480Q116 468 110 524Q106 558 65 550Q84 515 65 480Z" fill="#b9bdc6"></path><path d="M104 490Q112 520 102 546" stroke="#f4f6f8" stroke-width="2.2" fill="none" opacity=".7"></path>
+    <rect x="53" y="486" width="14" height="6" fill="#b8923f"></rect><rect x="53" y="536" width="14" height="6" fill="#b8923f"></rect><rect x="53" y="600" width="14" height="6" fill="#b8923f"></rect></g><g transform="translate(18 676) rotate(-24 40 60)"><path d="M70 4C40 8 18 38 10 96C34 78 64 56 78 20Z" fill="#f0e6cc" stroke="#2a1e12" stroke-width="2"></path><path d="M10 96L8 112" stroke="#2a1e12" stroke-width="2.4" stroke-linecap="round"></path><path d="M70 4C52 30 30 62 12 94" fill="none" stroke="#b8a77a" stroke-width="1.6"></path></g><path d="M30 770h58l-6-26H36z" fill="#1c1510" stroke="#2a1e12" stroke-width="2"></path><rect x="44" y="732" width="30" height="14" rx="3" fill="#2f2419" stroke="#2a1e12" stroke-width="2"></rect><ellipse cx="59" cy="772" rx="34" ry="5" fill="rgba(0,0,0,.35)"></ellipse></svg></div>
+      <div class="deco r pl" data-speed="-0.05" aria-hidden="true"><svg viewBox="0 0 120 800" preserveAspectRatio="xMidYMid meet" focusable="false"><g transform="translate(0 24) rotate(-3 60 90)" stroke="#2a1e12" stroke-width="2.4" stroke-linejoin="round"><path d="M28 20L40 6H104L92 20Z" fill="#c9ced5"></path><rect x="28" y="20" width="64" height="152" rx="2" fill="#8d939c"></rect><path d="M92 20L104 6V158L92 172Z" fill="#6f757d"></path><g transform="translate(120 0) scale(-1 1)"><text x="60" y="104" text-anchor="middle" font-family="Georgia,'Times New Roman',serif" font-weight="700" font-size="62" fill="#eceff3" stroke="#4a4f56" stroke-width="1.4">A</text></g><path d="M36 156H84" stroke="#5c6168" stroke-width="2.4" fill="none"></path></g><g transform="translate(0 236) rotate(3 60 90)" stroke="#2a1e12" stroke-width="2.4" stroke-linejoin="round"><path d="M28 20L40 6H104L92 20Z" fill="#c9ced5"></path><rect x="28" y="20" width="64" height="152" rx="2" fill="#8d939c"></rect><path d="M92 20L104 6V158L92 172Z" fill="#6f757d"></path><g transform="translate(120 0) scale(-1 1)"><text x="60" y="104" text-anchor="middle" font-family="Georgia,'Times New Roman',serif" font-weight="700" font-size="62" fill="#eceff3" stroke="#4a4f56" stroke-width="1.4">B</text></g><path d="M36 156H84" stroke="#5c6168" stroke-width="2.4" fill="none"></path></g><g transform="translate(0 448) rotate(-2 60 90)" stroke="#2a1e12" stroke-width="2.4" stroke-linejoin="round"><path d="M28 20L40 6H104L92 20Z" fill="#c9ced5"></path><rect x="28" y="20" width="64" height="152" rx="2" fill="#8d939c"></rect><path d="M92 20L104 6V158L92 172Z" fill="#6f757d"></path><g transform="translate(120 0) scale(-1 1)"><text x="60" y="104" text-anchor="middle" font-family="Georgia,'Times New Roman',serif" font-weight="700" font-size="62" fill="#eceff3" stroke="#4a4f56" stroke-width="1.4">C</text></g><path d="M36 156H84" stroke="#5c6168" stroke-width="2.4" fill="none"></path></g><ellipse cx="62" cy="780" rx="40" ry="5" fill="rgba(0,0,0,.35)"></ellipse></svg></div>
+      <div class="wrap">
+        <div class="grid depth">
+          <div class="story">
+            <p class="kicker rv"><b>3.3</b> — <span data-lang="th">เมืองไมนซ์ เยอรมนี · ราว ค.ศ. 1450</span></p>
+            <h2 class="rv d1"><span data-lang="th">ตัวอักษรที่หล่อจากโลหะ</span></h2>
+            <p class="rv d1" data-lang="th">เมืองไมนซ์ เยอรมนี ราวปี ค.ศ. 1450 โยฮันเนส กูเทนแบร์ก เทตะกั่วผสมดีบุกที่หลอมเหลวลงในแม่พิมพ์ที่ถือไว้ในมือ พอเย็นก็แกะออกมาได้ตัวอักษรหนึ่งตัว</p>
+            <p class="rv d2" data-lang="th">เขาหล่อตัวอักษรแบบนี้นับพันตัว เรียงเป็นคำ เป็นหน้า ทาหมึก แล้วหมุนแท่นอัดแบบเกลียว แบบเดียวกับที่ชาวไร่ใช้บีบองุ่น ให้กดกระดาษลงบนตัวอักษร</p>
+          </div>
+          <div class="collage">
+            <div class="c1 pl rv l" data-speed="0.08"><div class="pframe" data-r="-3">
+              <button class="obj" type="button" aria-expanded="false" aria-controls="lb-gutenberg" style="--x:30%;--y:74%">
+                <img src="assets/img/chapter3/yohannes.webp" alt="ภาพวาดโยฮันเนส กูเทนแบร์ก">
+                <span class="ring" aria-hidden="true"></span>
+                <span class="hint"><span data-lang="th">แตะเพื่อดูประวัติ</span></span>
+              </button>
+            </div></div>
+            <div class="c3 pl rv d1" data-speed="-0.06"><div class="pframe" data-r="3"><img src="assets/img/chapter3/font.webp" alt="ตัวพิมพ์โลหะ"></div></div>
+            <div class="press rv r d2"><div class="pframe" data-r="2">
+              <button class="obj" type="button" aria-expanded="false" aria-controls="lb-press" style="--x:50%;--y:40%">
+                <img src="assets/img/chapter3/printer.webp" alt="แท่นพิมพ์แบบเกลียว">
+                <span class="ring" aria-hidden="true"></span>
+                <span class="hint"><span data-lang="th">แตะเพื่อดูรายละเอียด</span></span>
+              </button>
+            </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="credit s3credit"><span data-lang="th">ภาพพื้นหลัง: ภาพแกะทิวทัศน์เมืองไมนซ์ริมแม่น้ำไรน์ ปี ค.ศ. 1633 (Merian) · Wikimedia Commons · สาธารณสมบัติ</span></p>
+    </section>
+    <!-- ============ ซีน 3.4 — ค.ศ. 1500 ============ -->
+    <section id="s4" class="scene" data-theme="dark">
+      <img class="coin pl" data-speed="0.35" style="left:5%;top:9%" src="assets/img/chapter3/coin1.webp" alt="">
+      <img class="coin pl" data-speed="-0.3" style="right:7%;top:15%" src="assets/img/chapter3/coin1.webp" alt="">
+      <img class="coin pl" data-speed="-0.4" style="right:12%;bottom:6%" src="assets/img/chapter3/coin1.webp" alt="">
+      <img class="fall" style="left:4%;--w:78px;--d:17.3s;--dl:-12.1s;--sw:-57px;--rot:349deg;--o:0.79;--bl:0px" src="assets/img/chapter3/coin1.webp" alt="" aria-hidden="true">
+      <img class="fall" style="left:17%;--w:46px;--d:23.9s;--dl:-7.2s;--sw:65px;--rot:-334deg;--o:0.59;--bl:1.6px" src="assets/img/chapter3/coin1.webp" alt="" aria-hidden="true">
+      <img class="fall" style="left:29%;--w:62px;--d:26.8s;--dl:-9.6s;--sw:63px;--rot:-282deg;--o:0.72;--bl:0px" src="assets/img/chapter3/coin1.webp" alt="" aria-hidden="true">
+      <img class="fall" style="left:43%;--w:38px;--d:24.0s;--dl:-4.0s;--sw:-47px;--rot:214deg;--o:0.53;--bl:1.6px" src="assets/img/chapter3/coin1.webp" alt="" aria-hidden="true">
+      <img class="fall" style="left:57%;--w:86px;--d:18.5s;--dl:-18.0s;--sw:77px;--rot:511deg;--o:0.54;--bl:0px" src="assets/img/chapter3/coin1.webp" alt="" aria-hidden="true">
+      <img class="fall" style="left:70%;--w:50px;--d:23.7s;--dl:-21.0s;--sw:51px;--rot:-449deg;--o:0.71;--bl:0px" src="assets/img/chapter3/coin1.webp" alt="" aria-hidden="true">
+      <img class="fall" style="left:82%;--w:68px;--d:18.3s;--dl:-8.3s;--sw:-71px;--rot:456deg;--o:0.6;--bl:0px" src="assets/img/chapter3/coin1.webp" alt="" aria-hidden="true">
+      <img class="fall" style="left:93%;--w:42px;--d:17.5s;--dl:-17.4s;--sw:57px;--rot:-214deg;--o:0.56;--bl:1.6px" src="assets/img/chapter3/coin1.webp" alt="" aria-hidden="true">
+      <div class="wrap depth">
+        <p class="kicker rv"><b>3.4</b> — <span data-lang="th">ยุโรป · ราว ค.ศ. 1500</span></p>
+        <h2 class="rv d1"><span data-lang="th">กว่ายี่สิบล้านฉบับ</span></h2>
+        <div class="story"><p class="rv d1" data-lang="th">ราวปี ค.ศ. 1500 มีโรงพิมพ์ในเมืองต่างๆ ทั่วยุโรปราว 270 เมือง พิมพ์หนังสือออกมาแล้วกว่า 20 ล้านฉบับ</p>
+        </div>
+        <div class="stats">
+          <div class="stat rv d1"><b data-count="270">0</b><span><span data-lang="th">เมืองที่มีโรงพิมพ์</span></span></div>
+          <div class="stat rv d2"><b data-count="20" data-suffix="M+">0</b><span><span data-lang="th">ฉบับที่พิมพ์ออกมา</span></span></div>
+        </div>
+        <div class="pick">
+          <div class="rv l">
+            <button class="sortbox" type="button" aria-pressed="false" aria-label="ตัวพิมพ์ตะกั่ว — แตะเพื่อกดลงบนกระดาษ">
+              <span class="sort" aria-hidden="true"><span class="face" style="display:grid"><span>R</span></span><span class="shank" style="display:block"></span></span>
+              <span class="imprint" aria-hidden="true"><span>R</span></span>
+            </button>
+            <span class="sortcap"><span data-lang="th">แตะเพื่อกดลงบนกระดาษ</span></span>
+          </div>
+          <div class="story">
+            <p class="rv d1" data-lang="th">ตัวพิมพ์ตะกั่วชิ้นหนึ่งตกอยู่บนพื้น เมื่อหยิบขึ้นมาพิจารณา จะพบว่าตัวอักษรบนตัวพิมพ์มีลักษณะกลับด้าน คล้ายภาพสะท้อนในกระจก</p>
+          </div>
+        </div>
+      </div>
+      <p class="credit s4credit"><span data-lang="th">ภาพพื้นหลัง: ภาพแกะไม้เมืองนูเรมเบิร์ก จาก Nuremberg Chronicle (ค.ศ. 1493) · Wikimedia Commons · สาธารณสมบัติ</span></p>
+    </section>
+    <!-- ============ ควันถ่านหิน → บทที่ 4 ============ -->
+    <section id="smoke" data-theme="dark">
+      <div class="window pl" data-speed="0.12"></div>
+      <div class="puff" style="left:8%;top:40%;width:50vw;height:50vw;animation-delay:-2s"></div>
+      <div class="puff" style="left:40%;top:55%;width:60vw;height:60vw;animation-delay:-8s"></div>
+      <div class="puff" style="left:-10%;top:70%;width:45vw;height:45vw;animation-delay:-13s"></div>
+      <div class="puff" style="left:60%;top:30%;width:40vw;height:40vw;animation-delay:-5s"></div>
+      <div class="wrap depth">
+        <p class="rv" data-lang="th">ลมที่พัดเข้ามาทางหน้าต่าง<br>เริ่มมีกลิ่นควันถ่านหิน<br>และฉุนขึ้นเรื่อยๆ</p>
+      </div>
+    </section>
+    <!-- ============ ป้ายวัตถุ (museum labels) ============ -->
+    <aside class="plaque" id="lb-codex" role="dialog" aria-modal="false" aria-labelledby="lb-codex-h">
+      <button class="x" type="button" aria-label="ปิด">×</button>
+      <p class="pk"><span data-lang="th">รายละเอียด</span></p>
+      <h3 id="lb-codex-h"><span data-lang="th">โคเด็กซ์ อะมีอาตีนุส</span></h3>
+      <span class="alt" data-lang="th">Codex Amiatinus</span>
+      <p class="meta"><span data-lang="th">ราวปี ค.ศ. 700 · อารามมังก์เวียร์มัธ–จาร์โรว์ อังกฤษ</span></p>
+      <p data-lang="th">ไบเบิลภาษาละตินครบชุดในเล่มเดียวที่เก่าที่สุดที่ยังเหลืออยู่ มีกว่า 1,000 แผ่น</p>
+      <p data-lang="th">ใช้หนังวัวราว 515 ตัว และหนักกว่า 34 กิโลกรัม</p>
+    </aside>
+    <aside class="plaque" id="lb-ezra" role="dialog" aria-modal="false" aria-labelledby="lb-ezra-h">
+      <button class="x" type="button" aria-label="ปิด">×</button>
+      <p class="pk"><span data-lang="th">รายละเอียด</span></p>
+      <h3 id="lb-ezra-h"><span data-lang="th">เอสราผู้คัดลอกพระคัมภีร์</span></h3>
+      <span class="alt" data-lang="th">Codex Amiatinus, fol. 5r</span>
+      <p class="meta"><span data-lang="th">ก่อนปี ค.ศ. 716 · อารามมังก์เวียร์มัธ–จาร์โรว์ อังกฤษ</span></p>
+      <p data-lang="th">นักบวชนั่งเขียนหนังสืออยู่หน้าตู้ที่เต็มไปด้วยหนังสือ คือภาพเอสราผู้คัดลอกพระคัมภีร์ ที่หน้าต้นของโคเด็กซ์ อะมีอาตีนุส</p>
+      <p data-lang="th">อธิการเซโอลฟริธสั่งทำพระคัมภีร์เล่มยักษ์สามเล่มที่อารามนี้ เล่มหนึ่งถูกนำไปถวายสันตะปาปาที่กรุงโรมในปี 716</p>
+      <p class="src"><span data-lang="th">ภาพ: Wikimedia Commons · สาธารณสมบัติ</span></p>
+    </aside>
+    <aside class="plaque" id="lb-lindis" role="dialog" aria-modal="false" aria-labelledby="lb-lindis-h">
+      <button class="x" type="button" aria-label="ปิด">×</button>
+      <p class="pk"><span data-lang="th">รายละเอียด</span></p>
+      <h3 id="lb-lindis-h"><span data-lang="th">หน้าเปิดพระวรสารนักบุญมัทธิว</span></h3>
+      <span class="alt" data-lang="th">Lindisfarne Gospels, fol. 27r</span>
+      <p class="meta"><span data-lang="th">ราวปี ค.ศ. 715–720 · เกาะลินดิสฟาร์น อังกฤษ</span></p>
+      <p data-lang="th">หน้านี้เริ่มด้วยคำละติน "Liber generationis" อักษรตัวแรกถูกตกแต่งใหญ่จนเกือบเต็มหน้า ด้วยลายเส้นถักและลวดลายสัตว์</p>
+      <p data-lang="th">เชื่อกันว่าเอดฟริธ ผู้เป็นบิชอปแห่งลินดิสฟาร์นในเวลาต่อมา เป็นผู้เขียนและตกแต่งเล่มนี้ ปัจจุบันเก็บที่หอสมุดบริติช</p>
+      <p class="src"><span data-lang="th">ภาพ: Wikimedia Commons · สาธารณสมบัติ</span></p>
+    </aside>
+    <aside class="plaque" id="lb-carpet" role="dialog" aria-modal="false" aria-labelledby="lb-carpet-h">
+      <button class="x" type="button" aria-label="ปิด">×</button>
+      <p class="pk"><span data-lang="th">รายละเอียด</span></p>
+      <h3 id="lb-carpet-h"><span data-lang="th">หน้าลายพรม</span></h3>
+      <span class="alt" data-lang="th">Lindisfarne Gospels, fol. 26v</span>
+      <p class="meta"><span data-lang="th">ราวปี ค.ศ. 715–720 · เกาะลินดิสฟาร์น อังกฤษ</span></p>
+      <p data-lang="th">หน้านี้ไม่มีตัวอักษรเลย มีแต่ลวดลายถักเป็นรูปกางเขนเต็มหน้า เรียกว่า "หน้าลายพรม" วางไว้ก่อนเปิดพระวรสารแต่ละเล่ม</p>
+      <p class="src"><span data-lang="th">ภาพ: Wikimedia Commons · สาธารณสมบัติ</span></p>
+    </aside>
+    <aside class="plaque" id="lb-clock" role="dialog" aria-modal="false" aria-labelledby="lb-clock-h">
+      <button class="x" type="button" aria-label="ปิด">×</button>
+      <p class="pk"><span data-lang="th">รายละเอียด</span></p>
+      <h3 id="lb-clock-h"><span data-lang="th">นาฬิกาอาสนวิหารซอลส์บรี</span></h3>
+      <span class="alt" data-lang="th">Salisbury Cathedral clock</span>
+      <p class="meta"><span data-lang="th">ราวปี ค.ศ. 1386 · อังกฤษ</span></p>
+      <p data-lang="th">ไม่มีหน้าปัดและไม่มีเข็ม ใช้ตุ้มหินสองก้อนถ่วงให้ฟันเฟืองหมุน แล้วตีระฆังทุกชั่วโมง</p>
+      <p data-lang="th">เชื่อกันว่าเป็นนาฬิกาที่เก่าที่สุดในโลกที่ยังเดินอยู่ แต่นาฬิกาในฝรั่งเศสและอิตาลีก็มีคนอ้างแบบเดียวกัน</p>
+    </aside>
+    <aside class="plaque" id="lb-gutenberg" role="dialog" aria-modal="false" aria-labelledby="lb-gutenberg-h">
+      <button class="x" type="button" aria-label="ปิด">×</button>
+      <p class="pk"><span data-lang="th">ประวัติ</span></p>
+      <h3 id="lb-gutenberg-h"><span data-lang="th">โยฮันเนส กูเทนแบร์ก</span></h3>
+      <span class="alt" data-lang="th">Johannes Gensfleisch zur Laden zum Gutenberg</span>
+      <p class="meta"><span data-lang="th">ราว ค.ศ. 1400 – 1468 · เมืองไมนซ์ เยอรมนี</span></p>
+      <p data-lang="th">เกิดที่เมืองไมนซ์ ในครอบครัวที่มีฐานะ ฝึกงานเป็นช่างทอง จึงชำนาญการหล่อและตีโลหะ ช่วงทศวรรษ 1430 เขาไปอยู่เมืองสทราสบูร์ก ก่อนกลับมาไมนซ์ราวปี 1448</p>
+      <p data-lang="th">เขากู้เงินจากโยฮันน์ ฟุสท์ พ่อค้าผู้มั่งคั่ง มาทำเครื่องพิมพ์ ตัวพิมพ์โลหะ และหมึกน้ำมัน ไบเบิลของเขาพิมพ์เสร็จราวปี 1455 แต่ปีนั้นเองฟุสท์ฟ้องทวงหนี้และชนะคดี จึงได้โรงพิมพ์ไป</p>
+      <p data-lang="th">กูเทนแบร์กเสียชีวิตที่ไมนซ์ในปี 1468 ภาพนี้เป็นภาพที่วาดขึ้นตามจินตนาการภายหลัง เพราะไม่มีภาพเหมือนของเขาที่วาดในสมัยที่เขายังมีชีวิตเหลืออยู่</p>
+    </aside>
+    <aside class="plaque" id="lb-press" role="dialog" aria-modal="false" aria-labelledby="lb-press-h">
+      <button class="x" type="button" aria-label="ปิด">×</button>
+      <p class="pk"><span data-lang="th">รายละเอียด</span></p>
+      <h3 id="lb-press-h"><span data-lang="th">แท่นพิมพ์ของกูเทนแบร์ก</span></h3>
+      <span class="alt" data-lang="th">Gutenberg press</span>
+      <p class="meta"><span data-lang="th">ราวปี ค.ศ. 1440 · เมืองไมนซ์</span></p>
+      <p data-lang="th">งานใหญ่ชิ้นแรกคือไบเบิลราว 160–185 เล่ม พิมพ์เสร็จราวปี 1455 ปัจจุบันเหลือ 49 เล่ม</p>
+      <p data-lang="th">ส่วนตัวพิมพ์โลหะมีมาก่อนแล้วในเกาหลี วัดฮึงด็อกพิมพ์หนังสือ "จิกจี" ด้วยตัวพิมพ์โลหะตั้งแต่ปี 1377</p>
+    </aside>
+    </main>
+
+    <!-- Shared mute state; js/chapter3-audio.js puts its button in the navbar. Before the page scripts. -->
+    <script src="js/audio-settings.js"></script>
+
+    <!-- JS: the page (reveals, parallax, hero, labels, ribbon, hand-over), then the friend's add-ons:
+         the 3.1 gallery, the walking knight, the text that types itself, and the generated sound. -->
+    <script src="js/chapter3.js"></script>
+    <script src="js/chapter3-gallery.js"></script>
+    <script src="js/chapter3-guide.js"></script>
+    <script src="js/chapter3-typing.js"></script>
+    <script src="js/chapter3-audio.js"></script>
+</body>
+
+</html>

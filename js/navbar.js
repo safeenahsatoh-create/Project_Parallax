@@ -14,22 +14,14 @@
                 <ul class="nav-links">
                     <li><a href="index.html?era=${era}" id="nav-back">Back to Eras</a></li>
                 </ul>
-                <!-- Language Switcher -->
-                <button id="lang-toggle" class="control-btn" aria-label="Toggle Language">
-                    <span id="lang-text">TH</span>
-                </button>
             </div>
         </nav>
     `;
 
-    const langTextSpan = document.getElementById('lang-text');
-    let currentLang = localStorage.getItem('lang') || 'th';
-    langTextSpan.textContent = currentLang === 'th' ? 'EN' : 'TH';
-
     // Same flash-of-light effect as the Chapter 1 prototype, shared by every navbar control.
     function flash(onFlashed) {
         const lightImg = document.createElement('img');
-        lightImg.src = 'assets/img/hero/Light.png';
+        lightImg.src = 'assets/img/hero/Light.webp';
         lightImg.style.position = 'fixed';
         lightImg.style.top = '25%';
         lightImg.style.right = '27%';
@@ -65,12 +57,5 @@
     document.getElementById('nav-back').addEventListener('click', (e) => {
         e.preventDefault();
         window.location.href = `index.html?era=${era}`;
-    });
-
-    document.getElementById('lang-toggle').addEventListener('click', () => {
-        currentLang = currentLang === 'th' ? 'en' : 'th';
-        localStorage.setItem('lang', currentLang);
-        langTextSpan.textContent = currentLang === 'th' ? 'EN' : 'TH';
-        window.dispatchEvent(new CustomEvent('langchange', { detail: { lang: currentLang } }));
     });
 })();

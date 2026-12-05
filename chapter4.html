@@ -9,64 +9,319 @@
     <!-- CSS (global.css @imports the fonts) -->
     <link rel="stylesheet" href="css/global.css">
     <link rel="stylesheet" href="css/chapter4.css">
+    <link rel="stylesheet" href="css/timeline-nav.css">
+    <link rel="stylesheet" href="css/next-chapter.css">
+    <!-- ✏️ Arriving through the hand-over from the chapter before (js/next-chapter.js): dark from the first paint. -->
+    <script>try { var h = JSON.parse(sessionStorage.getItem('chronos-handover')); if (h && h.page === 4 && Date.now() - h.t < 20000) document.documentElement.setAttribute('data-nx', ''); } catch (e) {}</script>
 </head>
 
-<body class="chapter4-page">
+<!-- ✏️ 2026-11-29 round-6 redesign (the user's pick from output/ch4-redesign/r6/): every scene is dark, one idea per
+     screen. Each page takes its look from one reference site (output/ch4-redesign/refs/): the cover is a mosaic of the
+     chapter's period pictures, scenes are full-bleed period paintings, machines are period engravings as cream lines,
+     real objects come in one per scroll beat, and each sourced quote is a full-screen beat of its own. Picture credits:
+     assets/img/chapter4/CREDITS.md. -->
+<body class="chapter4-page ch4-dark-scene">
+    <!-- ✏️ The hand-over between chapters (js/next-chapter.js, css/next-chapter.css): the "scroll on" sign on the last page, and the cover from the chapter before.
+         Before the page's own script, which holds its opening on NextChapter.ready. -->
+    <script src="js/next-chapter.js"></script>
     <!-- Navbar. data-era is the 0-based era index the picker uses: chapter 4 = 3. -->
     <div id="navbar-root" data-era="3"></div>
     <script src="js/navbar.js"></script>
-    <!-- Dev scroll readout. Required: the apply* functions call updateScrollDebug() unguarded. -->
-    <script src="js/debug-overlay.js"></script>
+    <!-- The year ribbon on the right edge; drag it to scroll through the scenes. -->
+    <script src="js/timeline-nav.js"></script>
 
     <div class="chapter4-track">
 
         <!-- ===================== Scene 1 ===================== -->
+        <!-- The cover (after FUDO): a mosaic of the chapter's own period pictures behind the title; the tiles fade in
+             with the page (data-beat="0", --k staggers them). Scrolling on, the Manchester tile grows to fill the
+             screen and becomes Scene 2 (leaveCover in js/chapter4.js). -->
         <div class="scene-1">
-            <img src="assets/img/chapter4/grunge_texture_overlay.png" class="layer layer-grunge-bg" alt="">
-
-            <img src="assets/img/chapter4/factory_tower.png" class="layer layer-factory" alt="Factory Tower">
-
-            <!-- Wrapper holds the static placement, the inner img carries the drift loop,
-                 so the two transforms never fight. -->
-            <div class="layer scene1-smoke-wrap">
-                <img src="assets/img/chapter4/smoke_plume.png" alt="Smoke Plume">
+            <div class="scene1-mosaic" aria-hidden="true">
+                <div data-beat="0" class="scene1-tile" style="--k: 0"><img src="assets/img/chapter4/cover_tile_turner.webp" alt=""></div>
+                <div data-beat="0" class="scene1-tile scene1-tile-manchester" style="--k: 1"><img src="assets/img/chapter4/cover_tile_wyld.webp" alt=""></div>
+                <div data-beat="0" class="scene1-tile" style="--k: 2"><img src="assets/img/chapter4/cover_tile_derby.webp" alt=""></div>
+                <div data-beat="0" class="scene1-tile" style="--k: 3"><img src="assets/img/chapter4/cover_tile_kennington.webp" alt=""></div>
+                <div data-beat="0" class="scene1-tile" style="--k: 4"><img src="assets/img/chapter4/cover_tile_prior1851.webp" alt=""></div>
+                <div data-beat="0" class="scene1-tile" style="--k: 5"><img src="assets/img/chapter4/cover_tile_talbot_e.webp" alt=""></div>
+                <div data-beat="0" class="scene1-tile" style="--k: 6"><img src="assets/img/chapter4/cover_tile_penny_jenny.webp" alt=""></div>
+                <div data-beat="0" class="scene1-tile" style="--k: 7"><img src="assets/img/chapter4/cover_tile_lauder.webp" alt=""></div>
+                <div data-beat="0" class="scene1-tile" style="--k: 8"><img src="assets/img/chapter4/cover_tile_bury_arch.webp" alt=""></div>
+                <div data-beat="0" class="scene1-tile" style="--k: 9"><img src="assets/img/chapter4/cover_tile_bury_sankey.webp" alt=""></div>
+                <div data-beat="0" class="scene1-tile" style="--k: 10"><img src="assets/img/chapter4/cover_tile_bury_parkside.webp" alt=""></div>
+                <div data-beat="0" class="scene1-tile" style="--k: 11"><img src="assets/img/chapter4/cover_tile_talbot_s.webp" alt=""></div>
             </div>
 
-            <img src="assets/img/chapter4/steam_train.png" class="layer layer-train" id="layer-train" alt="Steam Train">
-
             <div class="scene-title">
-                <h1 class="scene-title-main" data-th="ยุคปฏิวัติอุตสาหกรรม" data-en="The Industrial Revolution"></h1>
+                <div class="scene-kicker">บทที่ 4</div>
+                <h1 class="scene-title-main" data-th="ยุคปฏิวัติอุตสาหกรรม"></h1>
+                <div class="scene1-years">1764 <span>—</span> 1879</div>
             </div>
         </div>
 
         <!-- ===================== Scene 2 ===================== -->
+        <!-- Wyld's Manchester full-bleed (after The Moral Catch), under the parting clouds. -->
         <div class="scene-2">
-            <img src="assets/img/chapter4/factory_skyline_bg.png" class="layer layer-skyline-bg" alt="">
-
-            <img src="assets/img/chapter4/smog_ground_silhouette.png" class="layer layer-smog-ground" alt="">
+            <div class="layer ch4-bleed scene2-bleed" aria-hidden="true">
+                <img src="assets/img/chapter4/wyld_manchester_1857.webp" alt="">
+            </div>
 
             <!-- Sits at a lower z-index than the clouds on purpose: the parting gesture is what
                  reveals it, so it needs no fade of its own. -->
             <div class="scene2-text">
-                <h2 class="scene2-title" data-th="การอพยพครั้งใหญ่สู่เมืองควันดำ"
-                    data-en="The Great Migration to the City of Black Smoke"></h2>
+                <div class="scene-year">1835</div>
+                <h2 class="scene2-title"
+                    data-th="การอพยพครั้งใหญ่สู่เมืองควันดำ"></h2>
+                <!-- &#10; = line break (.scene2-body is pre-line): the opening comes in as centred lines. -->
                 <p class="scene2-body"
-                    data-th="โลกไม่ได้หมุนด้วยความเร็วเท่าเดิมอีกต่อไป... ในอังกฤษช่วงปี 1760 ถึง 1850 ท้องฟ้าสีครามเริ่มถูกแทนที่ด้วยกลุ่มควันสีเทา"
-                    data-en="The world no longer spun at the same speed... In England between 1760 and 1850, the blue sky began to be replaced by grey smoke clouds."></p>
+                    data-th="แมนเชสเตอร์ อังกฤษ ปี 1835&#10;เขม่าถ่านหินร่วงลงบนแขนเสื้อคุณเป็นจุดดำ&#10;ควันจากปล่องโรงงานคลุมทั้งเมืองไว้&#10;ดวงอาทิตย์ที่มองผ่านควันเหลือแค่วงกลมซีดๆ ไม่มีแสงแผ่ออกมา">
+                </p>
             </div>
 
-            <!-- Same wrapper/child split as .scene1-smoke-wrap: the wrapper carries the placement
+            <!-- Same wrapper/child split as the other cover-box layers: the wrapper carries the placement
                  plus the JS-driven parting, the inner img carries the idle drift loop, so the two
                  transforms never fight. -->
-            <div class="layer scene2-cloud-wrap cloud-left" id="cloud-left">
-                <img src="assets/img/chapter4/cloud_2.png" alt="">
+            <!-- Background / Midground Clouds (Move slower) -->
+            <div class="layer scene2-cloud-wrap cloud-bg-left" id="cloud-bg-left">
+                <img src="assets/img/chapter4/cloud_2.webp" alt="">
             </div>
-            <div class="layer scene2-cloud-wrap cloud-right" id="cloud-right">
-                <img src="assets/img/chapter4/cloud_1.png" alt="">
+            <div class="layer scene2-cloud-wrap cloud-bg-right" id="cloud-bg-right">
+                <img src="assets/img/chapter4/cloud_1.webp" alt="">
+            </div>
+            <!-- Foreground Clouds (Move faster, blurred, 3D effect). The *_fg.png files are
+                 cloud_1/2 with a Gaussian blur (r=12) and brightness 0.9 baked in -- see .cloud-fg-left in css. -->
+            <div class="layer scene2-cloud-wrap cloud-fg-left" id="cloud-fg-left">
+                <img src="assets/img/chapter4/cloud_2_fg.webp" alt="">
+            </div>
+            <div class="layer scene2-cloud-wrap cloud-fg-right" id="cloud-fg-right">
+                <img src="assets/img/chapter4/cloud_1_fg.webp" alt="">
+            </div>
+
+            <!-- The real quotes: a full-screen beat each (sources in assets/img/chapter4/CREDITS.md). The Thai is
+                 shown; data-en is the original, which the button swaps in. This one comes up on the round held
+                 at the open clouds. -->
+            <div class="scene-quote" aria-hidden="true">
+                <figure>
+                    <span class="scene-quote-mark" aria-hidden="true">“</span>
+                    <blockquote class="scene-quote-text" data-en="From this foul drain the greatest stream of human industry flows out to fertilize the whole world. From this filthy sewer pure gold flows.">จากท่อโสโครกนี้ สายธารอุตสาหกรรมที่ยิ่งใหญ่ที่สุดของมนุษย์ไหลออกไปหล่อเลี้ยงทั้งโลก จากท่อระบายอันสกปรกนี้ ทองคำบริสุทธิ์ไหลออกมา</blockquote>
+                    <figcaption class="scene-quote-by">อาเลกซี เดอ ต็อกวีล บันทึกการเดินทาง แมนเชสเตอร์ · 2 กรกฎาคม 1835</figcaption>
+                    <button type="button" class="scene-quote-lang">ต้นฉบับภาษาอังกฤษ</button>
+                </figure>
             </div>
         </div>
 
+        <!-- ===================== Scene 3 ===================== -->
+        <!-- Period photographs laid down one by one on the dark, each with its caption (after The South by Locals).
+             data-beat = the scroll beat that brings a card in (0 = with the page). -->
+        <div class="scene-3">
+            <div class="scene3-text">
+                <div class="scene-year">1851</div>
+                <p class="scene3-body"
+                    data-th="ถนนแน่นไปด้วยครอบครัวที่เพิ่งทิ้งไร่นามา ข้าวของทั้งบ้านอยู่บนหลัง&#10;ที่นี่ งานเริ่มและเลิกตามเสียงระฆังโรงงาน และเด็กหลายคนก็ทำงานด้วย&#10;ถึงปี 1851 สำมะโนประชากรนับได้ว่าคนในเมืองกับคนในชนบทมีพอๆ กัน ฝั่งละราวสิบล้านคน">
+                </p>
+            </div>
+
+            <div class="scene3-cards">
+                <figure class="scene3-card scene3-card-1" data-beat="0">
+                    <img src="assets/img/chapter4/kennington_chartists_1848.webp" alt="ภาพถ่ายการชุมนุมของกลุ่มชาร์ทิสต์ที่เคนนิงตันคอมมอน ลอนดอน 10 เมษายน 1848">
+                    <figcaption>10 เม.ย. 1848 · ชุมนุมชาร์ทิสต์ เคนนิงตัน ลอนดอน</figcaption>
+                </figure>
+                <figure class="scene3-card scene3-card-2 scene3-card-bare" data-beat="1">
+                    <img src="assets/img/chapter4/chartist_notice_1848.webp" alt="ใบประกาศนัดชุมนุมของกลุ่มชาร์ทิสต์ 10 เมษายน 1848">
+                </figure>
+                <figure class="scene3-card scene3-card-3" data-beat="2">
+                    <img src="assets/img/chapter4/talbot_exhibition_1851.webp" alt="ห้องโถงงานแสดงสินค้าครั้งใหญ่ ลอนดอน 1851">
+                    <figcaption>1851 · งานแสดงสินค้าครั้งใหญ่ ลอนดอน</figcaption>
+                </figure>
+                <figure class="scene3-card scene3-card-4" data-beat="2">
+                    <img src="assets/img/chapter4/frith_derby_day.webp" alt="ภาพวาดฝูงชนวันแข่งม้าดาร์บี โดยวิลเลียม พาวเวลล์ ฟริท">
+                    <figcaption>1858 · ฝูงชนวันดาร์บี (ภาพวาดของฟริท)</figcaption>
+                </figure>
+            </div>
+
+            <div class="scene-quote" aria-hidden="true">
+                <figure>
+                    <span class="scene-quote-mark" aria-hidden="true">“</span>
+                    <blockquote class="scene-quote-text" data-en="And still they crowd by one another as though they had nothing in common, nothing to do with one another, and their only agreement is the tacit one, that each keep to his own side of the pavement, so as not to delay the opposing streams of the crowd, while it occurs to no man to honour another with so much as a glance.">พวกเขาเบียดผ่านกันไปราวกับไม่มีอะไรเกี่ยวข้องกันเลย ข้อตกลงเดียวที่มีคือต่างคนต่างเดินชิดฝั่งของตัวเองบนทางเท้า และไม่มีใครคิดจะเหลียวมองใครแม้แต่แวบเดียว</blockquote>
+                    <figcaption class="scene-quote-by">ฟรีดริช เองเงิลส์ เขียนถึงถนนในลอนดอน ใน สภาพของชนชั้นแรงงานในอังกฤษ · 1845</figcaption>
+                    <button type="button" class="scene-quote-lang">ต้นฉบับภาษาอังกฤษ</button>
+                </figure>
+            </div>
+        </div>
+
+        <!-- ===================== Scene 4 ===================== -->
+        <!-- The Penny Magazine's jenny (1836) as cream lines, a giant 8, and a real printed cotton of the time that
+             comes in on the first beat (after Tracing Art). -->
+        <div class="scene-4">
+            <!-- The wrapper is a full cover box, so it ignores the pointer; only the hitbox (sized to the
+                 machine's own bounds) takes the click. The drawing sits where the old jenny art sat in its
+                 1920x1080 canvas, so the hitbox still fits it. -->
+            <div class="layer scene4-jenny-wrap">
+                <img src="assets/img/chapter4/jenny_penny_magazine_lines.webp" class="scene4-jenny-img" alt="Spinning Jenny จาก The Penny Magazine ปี 1836">
+                <div class="scene4-jenny-hitbox" id="scene4-jenny-hitbox"></div>
+            </div>
+
+            <div class="scene4-eight" aria-hidden="true">8</div>
+            <h2 class="scene4-title" data-th="ด้ายแปดเส้น"></h2>
+            <p class="scene4-body"
+                data-th="ย้อนไปราวปี 1764 ในบ้านหลังหนึ่งที่แลงคาเชียร์ เจมส์ ฮาร์กรีฟส์ หมุนกงล้อของเครื่องไม้ที่เขาต่อขึ้นเอง แกนปั่นด้ายแปดแกนหมุนพร้อมกัน บ้านข้างๆ ยังนั่งปั่นด้ายทีละเส้นด้วยล้อปั่นแบบเก่า แต่คนคนเดียวกับเครื่อง สปินนิง เจนนี (Spinning Jenny) ปั่นได้ที&#x2060;ละแปดเส้น">
+            </p>
+
+            <!-- Typed out by JS when the jenny is clicked. data-typewriter (not data-th) so the
+                 language loader leaves it empty. A museum label: name / year / facts, one per line
+                 (&#10;, and the paragraph is pre-line). -->
+            <p class="scene4-hotspot-text" id="scene4-hotspot-text"
+                data-typewriter="สปินนิง เจนนี (Spinning Jenny)&#10;ราวปี 1764 จดสิทธิบัตรปี 1770&#10;รุ่นแรกมี 8 แกนปั่น รุ่นหลังเพิ่มเป็น 120 แกน ด้ายจึงราคาถูกลง คน&#x2060;ปั่น&#x2060;ด้ายในแบล็กเบิร์นกลัวตกงาน จึงบุกเข้าบ้านฮาร์กรีฟส์และทุบเครื่องของเขา ปี 1768 เขาย้ายไปนอตทิงแฮม">
+            </p>
+
+            <div class="ch4-prop scene4-cloth" data-beat="1">
+                <img src="assets/img/chapter4/printed_cotton_1830.webp" alt="ผ้าฝ้ายพิมพ์ลาย อังกฤษ ราวปี 1830 (พิพิธภัณฑ์เมโทรโพลิแทน)">
+                <span class="ch4-prop-tag">ผ้าฝ้ายพิมพ์ลาย ราวปี 1830</span>
+            </div>
+
+            <div class="scene-quote" aria-hidden="true">
+                <figure>
+                    <span class="scene-quote-mark" aria-hidden="true">“</span>
+                    <blockquote class="scene-quote-text" data-en="…and to be managed by one person only, and that the wheel or engine will spin, draw, and twist sixteen or more threads at one time, by a turn or motion of one hand, and a draw of the other.">ให้คนคนเดียวควบคุม และเครื่องนี้จะปั่น ดึง และตีเกลียวด้ายได้ทีละสิบหกเส้นหรือมากกว่า ด้วยการหมุนของมือข้างหนึ่ง และการดึงของมืออีกข้าง</blockquote>
+                    <figcaption class="scene-quote-by">จากคำขอสิทธิบัตรเครื่องปั่นด้ายของเจมส์ ฮาร์กรีฟส์ · 1770</figcaption>
+                    <button type="button" class="scene-quote-lang">ต้นฉบับภาษาอังกฤษ</button>
+                </figure>
+            </div>
+        </div>
+
+        <!-- ===================== Scene 5 ===================== -->
+        <!-- Lauder's "James Watt and the Steam Engine" (1855) full-bleed (after The Great Apes), a small text block
+             in its dark corner, and Boulton's steam-struck penny of 1797 on the first beat. -->
+        <div class="scene-5" id="scene-5">
+            <!-- The painting fills the same 16:9 cover box the chapter's art uses, so the hitbox is placed in % of
+                 the painting: it is the apparatus on the right. -->
+            <div class="layer ch4-bleed scene5-bleed">
+                <img src="assets/img/chapter4/lauder_watt_1855.webp" alt="ภาพวาด เจมส์ วัตต์ กับเครื่องจักรไอน้ำ โดยเจมส์ เอกฟอร์ด ลอเดอร์ 1855">
+                <div class="scene5-engine-hitbox" id="scene5-engine-hitbox"></div>
+            </div>
+
+            <div class="scene-kicker scene5-kicker">1785 · นอตทิงแฮมเชียร์</div>
+            <h2 class="scene5-title" data-th="ไอน้ำแทนแม่น้ำ"></h2>
+            <p class="scene5-body"
+                data-th="โรงปั่นฝ้ายรุ่นแรกต้องตั้งอยู่ริมแม่น้ำ ใช้กังหันน้ำหมุนเครื่องจักร ปีไหนน้ำน้อย เครื่องก็หยุด ปี 1785 โรงปั่นฝ้ายของตระกูลโรบินสันในนอตทิงแฮมเชียร์ซึ่งกำลังขาดน้ำ ซื้อเครื่องจักรไอน้ำที่ เจมส์ วัตต์ ออกแบบมาติดตั้ง ถ่านหินในเตาต้มน้ำจนเป็นไอ ไอ&#x2060;น้ำดันลูกสูบ แล้วเพลาก็หมุนเครื่องปั่นด้ายต่อไปได้ทั้งวัน">
+            </p>
+
+            <!-- Hidden until the apparatus is clicked, then it condenses in. A museum label:
+                 name / year / facts, one per line (&#10;, and the paragraph is pre-line). -->
+            <p class="scene5-popup-text" id="scene5-popup-text"
+                data-th="เครื่องจักรไอน้ำของวัตต์ (Watt steam engine)&#10;จดสิทธิบัตรปี 1769&#10;วัตต์แยกห้องควบแน่นไอน้ำออกจากกระบอกสูบ เครื่องรุ่นสมบูรณ์ใช้เชื้อเพลิงน้อยกว่าเครื่องของนิวโคเมนราว 75% ปี&nbsp;1781 เขาเพิ่มชุดเฟืองที่เปลี่ยนการขยับขึ้นลงของลูกสูบเป็นการ&#x2060;หมุน">
+            </p>
+
+            <!-- Flips in on the first beat; a tap flips it again. -->
+            <div class="ch4-prop scene5-coin" id="scene5-coin" data-beat="1" role="button" tabindex="0" aria-label="เหรียญเพนนีปี 1797 แตะเพื่อดีด">
+                <div class="scene5-coin-spin">
+                    <img class="scene5-coin-a" src="assets/img/chapter4/cartwheel_penny_1797_obverse.webp" alt="">
+                    <img class="scene5-coin-b" src="assets/img/chapter4/cartwheel_penny_1797_reverse.webp" alt="">
+                </div>
+                <span class="ch4-prop-tag">เพนนี 1797 ปั๊มด้วยเครื่องจักรไอน้ำที่โรงกษาปณ์โซโหของโบลตัน</span>
+            </div>
+
+            <div class="scene-quote" aria-hidden="true">
+                <figure>
+                    <span class="scene-quote-mark" aria-hidden="true">“</span>
+                    <blockquote class="scene-quote-text" data-en="I sell here, Sir, what all the world desires to have — POWER.">ที่นี่ผมขายสิ่งที่ทั้งโลกอยากได้ครับท่าน นั่นคือ “พลัง”</blockquote>
+                    <figcaption class="scene-quote-by">แมทธิว โบลตัน หุ้นส่วนของเจมส์ วัตต์ พูดกับเจมส์ บอสเวลล์ ที่โรงงานโซโห เบอร์มิงแฮม · มีนาคม 1776</figcaption>
+                    <button type="button" class="scene-quote-lang">ต้นฉบับภาษาอังกฤษ</button>
+                </figure>
+            </div>
+        </div>
+
+        <!-- ===================== Scene 6 ===================== -->
+        <!-- A big date (after Shorodo), the Planet locomotive (de Pambour 1840) as cream lines running in, and three
+             of Bury's 1831 plates of the line. .is-arriving (added by enterScene6Forward) plays the arrival: the
+             locomotive runs in from the right and brakes, then the plates come in one by one, each with its own
+             move. Without it everything sits at rest. -->
+        <div class="scene-6" id="scene-6">
+            <!-- The locomotive. One job per layer: the wrapper places it, -arrive runs it in, -rig chuffs / lurches
+                 on click / lifts on hover. Only the hitbox (the engine's own bounds) takes the click. -->
+            <div class="layer scene6-loco-wrap" id="scene6-loco-wrap">
+                <div class="scene6-loco-arrive">
+                    <div class="scene6-loco-rig" id="scene6-loco-rig">
+                        <img src="assets/img/chapter4/planet_de_pambour_lines.webp" class="scene6-loco-body" alt="หัวรถจักรแบบ Planet จากตำราของ เดอ ปองบูร์ ปี 1840">
+                    </div>
+                </div>
+                <div class="scene6-loco-hitbox" id="scene6-loco-hitbox"></div>
+            </div>
+
+            <!-- Bury's plates, back to front, each on a cream mat in its own 1920x1080 canvas. The wrapper places
+                 each one, -enter plays its entrance (which one is set by --entry in each plate's CSS rule), the
+                 img floats. -->
+            <div class="layer scene6-photo-wrap photo-franzburg">
+                <div class="scene6-photo-enter"><img src="assets/img/chapter4/bury_sankey_viaduct_mat.webp" alt="สะพานข้ามหุบเขาแซงคีย์ ภาพพิมพ์ของ T. T. Bury ปี 1831"></div>
+            </div>
+            <div class="layer scene6-photo-wrap photo-field">
+                <div class="scene6-photo-enter"><img src="assets/img/chapter4/bury_moorish_arch_mat.webp" alt="ซุ้มประตูมัวร์ที่ลิเวอร์พูล ภาพพิมพ์ของ T. T. Bury ปี 1831"></div>
+            </div>
+            <div class="layer scene6-photo-wrap photo-polaroid">
+                <div class="scene6-photo-enter"><img src="assets/img/chapter4/bury_coaches_mat.webp" alt="ตู้โดยสารของทางรถไฟลิเวอร์พูลกับแมนเชสเตอร์ ภาพพิมพ์ของ T. T. Bury ปี 1831"></div>
+            </div>
+
+            <div class="scene6-date">15.9.1830</div>
+            <h2 class="scene6-title" data-th="สองชั่วโมงถึงแมนเชสเตอร์"></h2>
+            <!-- Written out here rather than in data-th because of the highlight spans (data-th goes in as plain text). -->
+            <p class="scene6-body">15 กันยายน 1830 ผู้คนยืนเบียดกันสองข้างทางรถไฟสายใหม่จากลิเวอร์พูลไปแมนเชสเตอร์ หัวรถจักรที่ <span class="scene6-highlight">จอร์จ สตีเฟนสัน</span> กับลูกชายสร้าง พ่นไอน้ำแล้วลากตู้โดยสารออกไป ทางสายนี้ใช้ <span class="scene6-highlight">รถไฟไอน้ำ</span> ล้วนๆ ไม่มีม้าลากเลย การ&#x2060;เดิน&#x2060;ทางระหว่างสองเมืองเหลือราวสอง&#x2060;ชั่วโมง ไม่นานบริษัทรถม้าโดยสารบนเส้น&#x2060;ทางนี้ก็ทยอยปิด&#x2060;ตัว</p>
+
+            <!-- Hidden until the locomotive is clicked. JS then splits it into its lines (splitScene6Lines) and they
+                 run in one after another like carriages; the pocket watch swings in with it. A museum label: name /
+                 year / facts, one per line (&#10;, and the paragraph is pre-line). -->
+            <p class="scene6-hotspot-text" id="scene6-hotspot-text"
+                data-th="เวลารถไฟ (Railway time)&#10;พฤศจิกายน 1840&#10;ก่อนมีรถไฟ แต่ละเมืองตั้งนาฬิกาตามดวงอาทิตย์ของตัวเอง บริสตอลช้า&#x2060;กว่าลอนดอน 10 นาที บริษัทรถไฟเกรตเวสเทิร์นจึงให้ทุกสถานีใช้เวลาลอนดอนเดียวกัน">
+            </p>
+
+            <div class="ch4-prop scene6-watch" id="scene6-watch">
+                <img src="assets/img/chapter4/pocket_watch_london.webp" alt="นาฬิกาพก ลอนดอน (พิพิธภัณฑ์เมโทรโพลิแทน)">
+            </div>
+
+            <div class="scene-quote" aria-hidden="true">
+                <figure>
+                    <span class="scene-quote-mark" aria-hidden="true">“</span>
+                    <blockquote class="scene-quote-text" data-en="You can't imagine how strange it seemed to be journeying on thus, without any visible cause of progress other than the magical machine, with its flying white breath and rhythmical, unvarying pace…">คุณนึกไม่ออกหรอกว่ามันแปลกแค่ไหน ที่ได้เดินทางไปแบบนี้ โดยไม่เห็นอะไรพาเราไปเลย นอกจากเครื่องจักรวิเศษที่พ่นลมหายใจสีขาวปลิวไป และวิ่งเป็นจังหวะสม่ำเสมอไม่เปลี่ยน</blockquote>
+                    <figcaption class="scene-quote-by">แฟนนี เค็มเบิล นักแสดงวัย 20 นั่งหัวรถจักรไปกับจอร์จ สตีเฟนสัน · จดหมาย 26 สิงหาคม 1830</figcaption>
+                    <button type="button" class="scene-quote-lang">ต้นฉบับภาษาอังกฤษ</button>
+                </figure>
+            </div>
+        </div>
+
+        <!-- ===================== Scene 7 ===================== -->
+        <!-- The closing lines word by word in the dark (after KINORIA); Edison's lamp (an 1883 engraving as cream
+             lines) lights on the last word. .is-arriving (added by enterScene7Forward) plays it; JS wraps each word. -->
+        <div class="scene-7" id="scene-7">
+            <div class="scene7-lamp" aria-hidden="true">
+                <span class="scene7-lamp-glow"></span>
+                <img src="assets/img/chapter4/edison_lamp_1883_lines.webp" alt="">
+                <span class="scene7-lamp-fil"></span>
+            </div>
+            <span class="scene7-roomlight" aria-hidden="true"></span>
+
+            <!-- Written out here rather than in data-th because of the spans (data-th goes in as plain text). The bulb
+                 has to stay at the very end of line 2: it lights after the last word. -->
+            <p class="scene7-text">
+                <span class="scene7-line line-1"><span class="scene7-ink">ตั๋วรถไฟในมือคุณมีรอยนิ้วดำของเขม่าถ่านหิน</span></span>
+                <span class="scene7-line line-2"><span class="scene7-ink">ในห้องมืดข้างหน้า ไส้หลอดในกระเปาะแก้วใบหนึ่ง<span class="scene7-bulb">เริ่มเรืองแสง</span></span></span>
+            </p>
+            <!-- The same two lines as four, for a phone held upright: across it they don't fit at a readable size.
+                 Only one of the two copies is ever shown (css/chapter4.css). -->
+            <p class="scene7-text scene7-text-portrait">
+                <span class="scene7-line line-1a"><span class="scene7-ink">ตั๋วรถไฟในมือคุณ</span></span>
+                <span class="scene7-line line-1b"><span class="scene7-ink">มีรอยนิ้วดำของเขม่าถ่านหิน</span></span>
+                <span class="scene7-line line-2a"><span class="scene7-ink">ในห้องมืดข้างหน้า</span></span>
+                <span class="scene7-line line-2b"><span class="scene7-ink">ไส้หลอดในกระเปาะแก้วใบหนึ่ง<span class="scene7-bulb">เริ่มเรืองแสง</span></span></span>
+            </p>
+        </div>
+
     </div>
+
+    <!-- Chapter 5's warm torch, following the pointer (initChapter4Torch in js/chapter4.js). -->
+    <div class="ch4-torch" aria-hidden="true"></div>
+
+    <!-- Sound: the shared mute state, then the chapters 4-6 mixer (files in assets/audio/chapter4/). Before the page script. -->
+    <script src="js/audio-settings.js"></script>
+    <script src="js/chapter-audio.js"></script>
 
     <!-- JS -->
     <script src="js/chapter4.js"></script>

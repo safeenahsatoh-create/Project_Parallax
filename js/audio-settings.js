@@ -9,7 +9,7 @@
    muting the index and then opening a chapter played it at full level.
 
    What lives here:
-     - mute state, under ONE key shared by every page (like 'lang' already is)
+     - mute state, under ONE key shared by every page
      - the navbar mute button
      - gain(), which every engine runs its levels through
 
@@ -85,16 +85,16 @@
             notify();
         },
 
-        /* Builds the mute button into .nav-right, just left of the language toggle,
-           so the navbar's own flex layout positions it — no fixed offsets to break
-           at other widths. index.html has its navbar as static markup; the chapters
-           build theirs in js/navbar.js. Either way it is in the DOM by the time a
-           page script runs.
+        /* Builds the mute button into .nav-right, so the navbar's own flex layout
+           positions it — no fixed offsets to break at other widths. It appends, so it
+           lands after the nav links as the navbar's last control. index.html has its
+           navbar as static markup; the chapters build theirs in js/navbar.js. Either
+           way it is in the DOM by the time a page script runs.
 
            `onUnmute` is the page's hook for the one thing that cannot live here: an
            unmute click is itself a user gesture, so it is the page's chance to mark
            its audio unlocked and play its click sound. */
-        mountControls(langToggleBtn, onUnmute) {
+        mountControls(onUnmute) {
             const btn = document.createElement('button');
             btn.id = 'audio-toggle';
             btn.className = 'control-btn audio-toggle';
@@ -107,8 +107,8 @@
             paint();
 
             const navRight = document.querySelector('.nav-right');
-            if (navRight && langToggleBtn) {
-                navRight.insertBefore(btn, langToggleBtn);
+            if (navRight) {
+                navRight.appendChild(btn);
             } else {
                 // Navbar missing — fall back to the corner so the button never vanishes.
                 document.body.appendChild(btn);

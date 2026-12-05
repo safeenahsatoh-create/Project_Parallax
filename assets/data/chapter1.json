@@ -5,16 +5,10 @@
             "scene_id": "1.1",
             "main_text": {
                 "th": [
-                    "ลองจินตนาการถึงโลกที่ไม่มีเทคโนโลยี",
-                    "ไม่มีไฟฟ้า",
-                    "ไม่มีแม้แต่เสื้อผ้าที่คุณสวมใส่",
-                    "นี่คือโลกเมื่อสองล้านปีก่อน..."
-                ],
-                "en": [
-                    "Imagine a world without technology",
-                    "No electricity",
-                    "Not even the clothes you wear",
-                    "This was the world two million years ago..."
+                    "ไฟในห้องดับลง",
+                    "เสียงรถข้างนอกเงียบไป",
+                    "เสื้อผ้าบนตัวก็หายไปด้วย",
+                    "แล้วคุณก็ลืมตาขึ้น เมื่อสองล้านปีก่อน"
                 ]
             },
             "additional_info": []
@@ -23,10 +17,7 @@
             "scene_id": "1.2",
             "main_text": {
                 "th": [
-                    "บนทุ่งหญ้าแอฟริกาที่ร้อนระอุ\nสัตว์ใหญ่เอาชนะด้วยพละกำลัง\nสัตว์เล็กเอาชีวิตรอดด้วยความเร็ว"
-                ],
-                "en": [
-                    "On the scorching African savanna,\nlarge animals conquered with sheer strength,\nwhile smaller ones survived with speed."
+                    "แดดแอฟริการ้อนจนอากาศสั่นไหว\nสิงโตยืนกลางที่โล่ง ไม่ต้องหลบใคร\nกวางกินหญ้าไปเงยหน้าไป พร้อมวิ่งทุกเมื่อ"
                 ]
             },
             "additional_info": []
@@ -34,24 +25,21 @@
         {
             "scene_id": "1.3",
             "main_text": {
-                "th": "แต่มีสิ่งมีชีวิตสายพันธุ์หนึ่ง...\nที่ไร้เขี้ยวเล็บแหลมคม ไม่ได้วิ่งเร็วและไม่มีขนหนาคอยกันหนาว\nพวกเขาดูเหมือนจะสูญพันธุ์ได้ง่ายๆ...\nถ้าไม่ใช่เพราะสิ่งเดียวที่ซ่อนอยู่ในกะโหลกศีรษะ\n\" ความคิด \"",
-                "en": "But there was one species...\nwithout sharp fangs or claws, they couldn't run fast,\nand lacked thick fur.\nThey seemed destined for extinction...\nIf not for the one thing hidden in their skulls\n\" Thought \""
+                "th": "ไกลออกไปในหญ้า มีบางอย่างเดินสองขา\nไม่มีเขี้ยวเล็บ วิ่งหนีสิงโตไม่ทัน ขนก็ไม่หนาพอจะกันหนาว\nถ้าวัดกันที่ร่างกาย พวกเขาควรสูญพันธุ์ไปนานแล้ว\nแต่คนหนึ่งกำลังนั่งยองๆ จ้องก้อนหินในมืออยู่นาน\nเขากำลังคิด"
             },
             "additional_info": [
                 {
                     "trigger": "ตัวละครมนุษย์ยุคแรกตัวแรก",
                     "type": "popup",
                     "text": {
-                        "th": "โฮโม ฮาบิลิส (Homo Habilis)\nบรรพบุรุษนักประดิษฐ์\nที่แปลว่า\"มนุษย์ผู้ชำนาญ\" พวกเขาคือกลุ่มแรกๆที่เริ่มเอาก้อนหินมากะเทาะทำเป็นมีด",
-                        "en": "The Inventor Ancestors: Meet Homo Habilis, meaning \"Handy Man\". They were among the first to chip stones to make knives."
+                        "th": "โฮโม ฮาบิลิส (Homo habilis)\nราว 2.4–1.4 ล้านปีก่อน\nแปลว่า \"มนุษย์ผู้ชำนาญ\" ตั้งในปี 1964 โดยเชื่อว่าเป็นผู้ทำเครื่องมือหินที่พบในโอลดูไวกอร์จ แทนซาเนีย"
                     }
                 },
                 {
                     "trigger": "ตัวละครมนุษย์ยุคแรกตัวที่ 2",
                     "type": "popup",
                     "text": {
-                        "th": "โฮโม อีเร็กตัส (Homo Erectus)\n มนุษย์กลุ่มแรกที่ยืนตัวตรง ทำให้สองมือว่างพอที่จะเริ่มหยิบจับและสร้างเครื่องมือ",
-                        "en": "Homo Erectus, the first group of humans to stand upright, freeing their hands to grasp and create tools"
+                        "th": "โฮโม อีเร็กตัส (Homo erectus)\nราว 1.9 ล้าน–110,000 ปีก่อน\nกลุ่มแรกที่เดินออกจากแอฟริกาสู่เอเชีย กองไฟเก่าแก่ที่สุดที่พบก็อยู่ในยุคนี้"
                     }
                 }
             ]
@@ -59,24 +47,21 @@
         {
             "scene_id": "1.4",
             "main_text": {
-                "th": "เมื่อมือประสานกับสมอง เวทมนตร์บทแรกของมนุษย์ก็เริ่มขึ้น \nลับหินให้แหลมคมเพื่อชำแหละเนื้อ ขัดสีไม้จนเกิดเปลวไฟเพื่อขับไล่ความมืด\nเอาหนังสัตว์และกิ่งไม้มาทำที่พักพิง นี่ไม่ใช่แค่การเอาชีวิตรอด\nแต่นี่คือ \"เทคโนโลยี\" ชิ้นแรกของมนุษยชาติ",
-                "en": "When hands coordinated with the brain, humanity's first magic began. Sharpening stones to butcher meat, rubbing wood to spark fire against the dark, and using animal hides and branches for shelter. This wasn't just survival; it was humanity's first \"Technology.\""
+                "th": "กลางคืน ที่ปากถ้ำ มีเสียงหินกระทบหินดังเป็นจังหวะ\nสะเก็ดหินหลุดออกมา คมพอจะเฉือนเนื้อออกจากกระดูก\nอีกมุมหนึ่ง ควันลอยขึ้นจากกิ่งไม้แห้ง แล้วเปลวไฟเล็กๆ ก็ติด\nคุณกำลังดูเทคโนโลยีชิ้นแรกของมนุษย์ ก่อนจะมีใครตั้งชื่อให้มัน"
             },
             "additional_info": [
                 {
                     "trigger": "ก้อนหิน",
                     "type": "hotspot",
                     "text": {
-                        "th": "มีดเล่มแรกของโลก: เครื่องมือยุคหินเก่า (Oldowan) ไม่ได้ซับซ้อนเลย แค่เอาก้อนหินสองก้อนมากระแทกกันให้เกิดรอยแตกที่แหลมคม แต่นวัตกรรมง่ายๆ นี้แหละที่เปลี่ยนมนุษย์ให้กลายเป็นนักล่าอันดับหนึ่ง",
-                        "en": "The World's First Knife: Oldowan stone tools weren't complex. Just striking two stones together to create a sharp edge. But this simple innovation turned humans into apex predators."
+                        "th": "เครื่องมือหินแบบโอลดูวัน (Oldowan)\nกว่า 2.6 ล้านปีก่อน\nชิ้นที่เก่าที่สุดพบในแอฟริกาตะวันออก ทำโดยใช้หินก้อนหนึ่งทุบอีกก้อนให้สะเก็ดคมหลุดออกมา ใช้เฉือนเนื้อและทุบกระดูกสัตว์เอาไขกระดูก"
                     }
                 },
                 {
                     "trigger": "เปลวไฟ",
                     "type": "hotspot",
                     "text": {
-                        "th": "การทำเนื้อให้สุกด้วยไฟ ทำให้โปรตีนย่อยง่ายขึ้นมาก ผลคือร่างกายดูดซึมสารอาหารได้ดีสุดๆ จนส่งผลให้ \"สมอง\" ของมนุษย์ยุคแรกขยายขนาดขึ้นอย่างก้าวกระโดด",
-                        "en": "Cooking meat with fire made proteins much easier to digest. As a result, the body absorbed nutrients incredibly well, leading to a massive leap in the brain size of early humans."
+                        "th": "การใช้ไฟ\nราว 1 ล้านปีก่อน\nพบเถ้าพืชและกระดูกไหม้ในถ้ำวันเดอร์เวิร์ก แอฟริกาใต้ ลึกจากปากถ้ำ 30 เมตร ไกลเกินกว่าไฟป่าจะลามถึง\nอาหารสุกย่อยง่ายกว่าของดิบ บางทฤษฎีเชื่อว่าช่วยให้สมองมนุษย์ใหญ่ขึ้น"
                     }
                 }
             ]
@@ -84,8 +69,7 @@
         {
             "scene_id": "1.5",
             "main_text": {
-                "th": "รอบกองไฟนั้น พวกเขาเริ่มรวมเผ่าพันธุ์และถ่ายทอดความรู้\nมนุษย์เอาชนะธรรมชาติป่าเถื่อนมาได้ด้วยก้อนหินและเปลวไฟ \nแต่ถ้าเราหยุดอยู่แค่นี้…\nเราคงไม่มีพีระมิดตั้งตระหง่านบนผืนทราย",
-                "en": "Around that campfire, they began to unite as a species and pass on knowledge. Humans conquered wild nature with stones and flames. But if we stopped there... we wouldn't have pyramids towering over the sand."
+                "th": "รอบกองไฟ ผู้ใหญ่ทุบหินให้เด็กดู แล้วเด็กก็ลองทำตาม\nคนหนึ่งในนั้นยื่นสะเก็ดหินคมๆ มาให้คุณ\nกำมันไว้ในมือ ขณะไฟค่อยๆ มอดลง\nแล้วจากที่ไกลออกไป มีเสียงคนนับพันลากหินผ่านผืนทราย"
             },
             "additional_info": []
         }

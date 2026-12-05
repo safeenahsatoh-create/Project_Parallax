@@ -1,7 +1,6 @@
 ﻿document.addEventListener('DOMContentLoaded', () => {
     // 1. Data Management
     let erasData = [];
-    let currentLang = localStorage.getItem('lang') || 'th';
 
     // Handle Return Transition
     if (document.documentElement.classList.contains('returning')) {
@@ -10,37 +9,43 @@
         }, 50);
     }
 
-    // Static Image URLs mapping
+    // Local covers; sources and reuse rights for eras 3–6: assets/img/eras/README.md.
     const eraImages = [
-        "assets/img/hero/Homo habilis.PNG", // 1
-        "assets/img/chapter2/mayan_pyramid.png", // 2
-        "https://images.unsplash.com/photo-1505501861961-d6f78fcd4703?q=80&w=2000&auto=format&fit=crop", // 3
-        "https://images.unsplash.com/photo-1599839619722-39751411ea63?q=80&w=2000&auto=format&fit=crop", // 4
-        "https://images.unsplash.com/photo-1533230488583-36cb926cb17c?q=80&w=2000&auto=format&fit=crop", // 5
-        "https://images.unsplash.com/photo-1515630278258-407f66498911?q=80&w=2000&auto=format&fit=crop"  // 6
+        "assets/img/hero/Homo habilis.webp", // 1
+        "assets/img/chapter2/mayan_pyramid.webp", // 2
+        "assets/img/eras/astrolabe-cutout.webp", // 3
+        "assets/img/eras/trevithick-steam-engine-cutout.webp", // 4
+        "assets/img/chapter5/edison_lamp_1879.webp", // 5
+        "assets/img/chapter6/obj_hp9100.webp"  // 6
     ];
+    const eraImageDescriptions = [
+        null,
+        null,
+        "แอสโทรเลบ ค.ศ. 1462 เครื่องมือคำนวณตำแหน่งดวงดาวและบอกเวลาในยุคกลาง",
+        "แบบจำลองเครื่องจักรไอน้ำเทรวิธิก ตัวเครื่องทองเหลืองและล้อหมุนบนฐานไม้",
+        "หลอดไฟไส้คาร์บอนของเอดิสัน ค.ศ. 1879 บนฐานไม้",
+        "เครื่องคำนวณตั้งโต๊ะแบบโปรแกรมได้ HP 9100A ค.ศ. 1968"
+    ];
+
+    const eraGlowColors = ['#d1a75f', '#d1a75f', '#d1a75f', '#ce9256', '#edc377', '#89bdb0'];
 
     // DOM Elements Cache
     const sliderTrack = document.getElementById('slider-track');
-    const textContainer = document.getElementById('text-container');
     const eraCategory = document.getElementById('era-category');
     const eraTitle = document.getElementById('era-title');
     const eraDescription = document.getElementById('era-description');
     const eraLink = document.getElementById('era-link');
     const sliderContainer = document.getElementById('slider-container');
-    const langToggleBtn = document.getElementById('lang-toggle');
-    const langText = document.getElementById('lang-text');
-
-    // Hero Data for translation
-    const heroContent = {
-        th: { title: "วิวัฒนาการของเทคโนโลยี", subtitle: "การเดินทางข้ามกาลเวลา", navEras: "ยุคสมัย", navAbout: "เกี่ยวกับ" },
-        en: { title: "The Evolution of Technology", subtitle: "A Journey Through Time", navEras: "Eras", navAbout: "About" }
-    };
+    const portalLight = sliderContainer.querySelector('.portal-light');
+    const portalBloom = sliderContainer.querySelector('.portal-bloom');
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const ERA_TRANSITION_MS = 1100;
 
     // State Variables
     let currentIndex = 0;
     let isScrolling = false; // Throttle flag to prevent rapid jumping
     let currentView = 'hero'; // 'hero' or 'main'
+    let aboutOpen = false; // the About panel is over the page (openAbout / closeAbout below)
 
     // Audio Configuration
     // Two music beds crossfade with the view: bgmHero on the landing screen, bgmEras on
@@ -90,6 +95,10 @@
     // scrollToMain/scrollToHero, so the swap finishes exactly as the screen clears.
     const BED_CROSSFADE_MS = 1500;
 
+    // Entering the era picker uses a quicker flash (0.6x) than going back to the hero.
+    // Matches the faster .light-transition rules in css/index.css.
+    const ENTER_FLASH_MS = 900;
+
     // Delay before the Enter Chapter link navigates, so its sound is audible first.
     // Same 350ms the navbar's light flash uses in js/navbar.js.
     const ENTER_CHAPTER_DELAY_MS = 350;
@@ -117,15 +126,25 @@
 
     // 2. Initialize Slider Images dynamically
     function initSlider() {
+        const specks = document.querySelector('.portal-specks');
+        for (let i = 0; i < 26; i++) {
+            const dot = document.createElement('i');
+            dot.style.left = ((i * 37 + 13) % 97) + '%';
+            dot.style.top = ((i * 29 + 9) % 94) + '%';
+            specks.appendChild(dot);
+        }
         erasData.forEach((era, index) => {
             const slide = document.createElement('div');
             slide.classList.add('slide');
             if (index === 0) slide.classList.add('active'); // First slide is active initially
+            slide.setAttribute('aria-hidden', String(index !== 0));
 
             const img = document.createElement('img');
             img.src = eraImages[index] || eraImages[0];
-            img.alt = era[currentLang].title;
+            img.alt = eraImageDescriptions[index] || era.th.title;
+            if (index === 0) img.classList.add('era-first-cover');
             if (index === 1) img.classList.add('era-cover-contain');
+            if (index >= 2) img.classList.add('era-technology-cover');
 
             slide.appendChild(img);
             sliderTrack.appendChild(slide);
@@ -135,39 +154,28 @@
         updateTextContent(0);
     }
 
-    // 3. Sync Logic: Instant Text Update with Language Support
+    // 3. Sync Logic: Instant Text Update
     function updateTextContent(index) {
         if (!erasData || erasData.length === 0) return;
 
         const data = erasData[index];
-        const langData = data[currentLang];
+        const langData = data.th;
 
         // Update DOM Elements with new data immediately
         eraCategory.textContent = langData.subtitle;
         eraTitle.textContent = langData.title;
         eraDescription.textContent = langData.description;
-
-        const btnSpan = eraLink.querySelector('span');
-        if (btnSpan) btnSpan.textContent = langData.button;
-
+        eraLink.querySelector('span').textContent = langData.button;
+        document.querySelector('.split-layout').style.setProperty('--portal-glow', eraGlowColors[index]);
         eraLink.href = data.link;
     }
 
-    // 4. Logic to Update Slider Position (Vertical)
+    // 4. All covers share the same position; only the current era is visible.
     function updateSliderPosition() {
-        // Each slide height equals the viewport height
-        const slideHeight = window.innerHeight;
-        // Move track by multiplying index by negative slideHeight (Translate Y)
-        sliderTrack.style.transform = `translateY(-${currentIndex * slideHeight}px)`;
-
-        // Update active class for nested zoom effects
-        const slides = document.querySelectorAll('.slide');
+        const slides = sliderTrack.querySelectorAll('.slide');
         slides.forEach((slide, index) => {
-            if (index === currentIndex) {
-                slide.classList.add('active');
-            } else {
-                slide.classList.remove('active');
-            }
+            slide.classList.toggle('active', index === currentIndex);
+            slide.setAttribute('aria-hidden', String(index !== currentIndex));
         });
     }
 
@@ -206,9 +214,9 @@
         isScrolling = true;
 
         // Audio rides the flash: the whoosh hits as the white starts, and the beds swap
-        // over the same 1.5s so the new track is fully in when the screen clears.
+        // over the same span so the new track is fully in when the screen clears.
         playSfx('viewTransition');
-        crossfadeBedsTo('main', BED_CROSSFADE_MS);
+        crossfadeBedsTo('main', ENTER_FLASH_MS);
 
         // Trigger Light Effect (White out)
         document.getElementById('hero').classList.add('light-transition');
@@ -220,11 +228,12 @@
         // Wait for white flash to fill screen before translating layout
         setTimeout(() => {
             currentView = 'main';
+            document.body.classList.add('era-picker-open');
             const appContainer = document.getElementById('app-container');
 
             // Disable transition for an instant cut
             appContainer.style.transition = 'none';
-            appContainer.style.transform = `translateY(-100vh)`;
+            appContainer.style.transform = `translateY(-100dvh)`;
 
             // Force reflow
             void appContainer.offsetHeight;
@@ -240,7 +249,7 @@
             }, 50);
 
             setTimeout(() => { isScrolling = false; }, 1200); // Cooldown for translating
-        }, 1500); // Wait for the light flash
+        }, ENTER_FLASH_MS); // Wait for the light flash
     }
 
     function scrollToHero() {
@@ -262,6 +271,7 @@
         // Wait for both to turn solid white
         setTimeout(() => {
             currentView = 'hero';
+            document.body.classList.remove('era-picker-open');
             const appContainer = document.getElementById('app-container');
             
             // Snap to hero section instantly
@@ -290,6 +300,7 @@
 
     // Desktop: Mouse Wheel (Global)
     function handleWheel(e) {
+        if (aboutOpen) return; // the panel scrolls itself; the eras behind it stay put
         e.preventDefault(); // Stop default vertical page scrolling
         unlockAudio(); // first wheel is usually the page's first user gesture
         const delta = Math.sign(e.deltaY);
@@ -318,6 +329,67 @@
         scrollToMain();
     });
 
+    // About panel: one scrolling sheet over whichever view is showing. currentView is left
+    // alone, so closing it puts the visitor back exactly where they were.
+    const aboutPanel = document.getElementById('about');
+    const navAbout = document.getElementById('nav-about');
+    const navEras = document.getElementById('nav-eras');
+    const aboutCloseBtn = aboutPanel.querySelector('.about-close');
+    const ABOUT_FADE_MS = 300; // = .about's opacity transition in css/index.css
+    let aboutHideTimer = 0;
+    let erasWasActive = false;
+
+    function openAbout() {
+        // Not mid-flash: scrollToMain/scrollToHero set the navbar's active link when they land.
+        if (aboutOpen || isScrolling) return;
+        aboutOpen = true;
+        clearTimeout(aboutHideTimer);
+        playSfx('uiClick');
+        erasWasActive = navEras.classList.contains('active');
+        navEras.classList.remove('active');
+        navAbout.classList.add('active');
+        aboutPanel.scrollTop = 0;
+        aboutPanel.hidden = false;
+        // two frames, so the opacity/transform transitions start from the hidden state
+        requestAnimationFrame(() => requestAnimationFrame(() => aboutPanel.classList.add('is-open')));
+        aboutCloseBtn.focus({ preventScroll: true });
+    }
+
+    function closeAbout() {
+        if (!aboutOpen) return;
+        aboutOpen = false;
+        playSfx('uiClick');
+        aboutPanel.classList.remove('is-open');
+        navAbout.classList.remove('active');
+        if (erasWasActive) navEras.classList.add('active');
+        aboutHideTimer = setTimeout(() => { aboutPanel.hidden = true; }, ABOUT_FADE_MS);
+        navAbout.focus({ preventScroll: true });
+    }
+
+    navAbout.addEventListener('click', (e) => {
+        e.preventDefault();
+        openAbout();
+    });
+
+    // The backdrop and the × both carry data-close.
+    aboutPanel.addEventListener('click', (e) => {
+        if (e.target.closest('[data-close]')) closeAbout();
+    });
+
+    document.addEventListener('keydown', (e) => {
+        if (!aboutOpen) return;
+        if (e.key === 'Escape') {
+            closeAbout();
+        } else if (e.key === 'Tab') {
+            // keep keyboard focus inside the panel while it is open
+            const focusable = [...aboutPanel.querySelectorAll('button, a[href]')];
+            const first = focusable[0];
+            const last = focusable[focusable.length - 1];
+            if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+            else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+        }
+    });
+
     // Enter Chapter: hold the navigation back briefly so its sound is actually heard —
     // leaving the page mid-play would cut it off. Same 350ms as the navbar's light flash.
     eraLink.addEventListener('click', (e) => {
@@ -329,46 +401,84 @@
         setTimeout(() => { window.location.href = href; }, ENTER_CHAPTER_DELAY_MS);
     });
 
-    // Tablet/iPad: Touch Swipe
+    // Phones/tablets: Touch Swipe. One step per swipe; a second finger (a pinch) is not a swipe.
     let startY = 0;
     const touchSensitivity = 40; // Minimum distance to register as a swipe
+    const touchBlockPx = 10;     // past this it's a swipe, not a tap: keep the browser's own gestures out
 
     function handleTouchStart(e) {
-        unlockAudio(); // touch equivalent of the wheel gesture above
-        startY = e.touches[0].clientY;
+        startY = e.touches.length === 1 ? e.touches[0].clientY : 0;
     }
 
     function handleTouchMove(e) {
-        if (isScrolling || !startY) return;
+        if (aboutOpen) return; // same as the wheel: a swipe scrolls the panel, not the eras
+        if (!startY) return;
+        if (e.touches.length > 1) { startY = 0; return; }
 
         const currentY = e.touches[0].clientY;
         const diffY = startY - currentY; // Positive = Swipe Up (Scroll Down)
+        if (Math.abs(diffY) > touchBlockPx && e.cancelable) e.preventDefault();
+        if (isScrolling) return;
 
         if (Math.abs(diffY) > touchSensitivity) {
-            e.preventDefault(); // Prevent native scroll
             const delta = Math.sign(diffY);
             processScroll(delta);
             startY = 0; // Reset after trigger
         }
     }
 
+    // Phones only let sound start from a touchend (or a click), not a touchstart.
     function handleTouchEnd() {
         startY = 0;
+        unlockAudio();
     }
 
-    function triggerUpdate() {
+    async function triggerUpdate() {
         isScrolling = true;
-
         playSfx('slideChange');
+        sliderContainer.setAttribute('aria-busy', 'true');
+        const animations = [];
+        try {
+            if (!reducedMotion.matches) {
+                animations.push(portalLight.animate([
+                    { transform: 'translate(-50%, -50%) scale(1)', opacity: 0.72 },
+                    { transform: 'translate(-50%, -50%) scale(.92)', opacity: 0.9 },
+                    { transform: 'translate(-50%, -50%) scale(1)', opacity: 0.72 }
+                ], { duration: ERA_TRANSITION_MS, easing: 'ease-in-out' }));
+                // One continuous soft pulse spans both sides of the object swap.
+                animations.push(portalBloom.animate([
+                    { transform: 'translate(-50%, -50%) scale(.85)', opacity: 0, offset: 0 },
+                    { transform: 'translate(-50%, -50%) scale(1)', opacity: 0.55, offset: 0.4 },
+                    { transform: 'translate(-50%, -50%) scale(1.08)', opacity: 0.4, offset: 0.65 },
+                    { transform: 'translate(-50%, -50%) scale(1.15)', opacity: 0, offset: 1 }
+                ], { duration: ERA_TRANSITION_MS, easing: 'ease-in-out' }));
+                const outgoing = sliderTrack.querySelector('.slide.active img');
+                const shrink = outgoing.animate([
+                    { transform: 'scale(1)', opacity: 1, filter: 'drop-shadow(0 12px 20px #0009) blur(0px)' },
+                    { transform: 'scale(.12) rotate(6deg)', opacity: 0, filter: 'drop-shadow(0 12px 20px #0009) blur(8px)' }
+                ], { duration: ERA_TRANSITION_MS * 0.4, easing: 'ease-in', fill: 'forwards' });
+                animations.push(shrink);
+                await shrink.finished;
+            }
 
-        // Sync both visuals and text
-        updateSliderPosition();
-        updateTextContent(currentIndex);
+            // Swap the title and link with the object. Text styling stays unchanged.
+            updateSliderPosition();
+            updateTextContent(currentIndex);
 
-        // Throttle matching the CSS transition duration
-        setTimeout(() => {
+            if (!reducedMotion.matches) {
+                const incoming = sliderTrack.querySelector('.slide.active img');
+                const expand = incoming.animate([
+                    { transform: 'scale(.15) rotate(-4deg)', opacity: 0, filter: 'drop-shadow(0 12px 20px #0009) blur(8px)' },
+                    { transform: 'scale(1)', opacity: 1, filter: 'drop-shadow(0 12px 20px #0009) blur(0px)' }
+                ], { duration: ERA_TRANSITION_MS * 0.6, easing: 'cubic-bezier(.1, .8, .2, 1)' });
+                animations.push(expand);
+                await expand.finished;
+            }
+        } finally {
+            animations.forEach(animation => animation.cancel());
+            sliderContainer.removeAttribute('aria-busy');
             isScrolling = false;
-        }, 1200); // 1.2s cooldown provides a natural pace
+        }
     }
 
     // Removed transition overlays and typewriter functions per user request
@@ -378,35 +488,9 @@
     window.addEventListener('touchstart', handleTouchStart, { passive: true });
     window.addEventListener('touchmove', handleTouchMove, { passive: false });
     window.addEventListener('touchend', handleTouchEnd, { passive: true });
+    window.addEventListener('touchcancel', () => { startY = 0; }, { passive: true });
 
-    // 6. Language Switcher Logic
-    function applyLang(lang) {
-        document.documentElement.lang = lang;
-        if (lang === 'th') {
-            langText.textContent = 'EN';
-        } else {
-            langText.textContent = 'TH';
-        }
-
-        // Update Hero and Nav text
-        document.getElementById('hero-title').textContent = heroContent[lang].title;
-        document.getElementById('hero-subtitle').textContent = heroContent[lang].subtitle;
-        document.getElementById('nav-eras').textContent = heroContent[lang].navEras;
-        document.getElementById('nav-about').textContent = heroContent[lang].navAbout;
-
-        if (erasData.length > 0) {
-            updateTextContent(currentIndex);
-        }
-    }
-
-    langToggleBtn.addEventListener('click', () => {
-        playSfx('uiClick');
-        currentLang = currentLang === 'th' ? 'en' : 'th';
-        localStorage.setItem('lang', currentLang);
-        applyLang(currentLang);
-    });
-
-    // 7. Audio System
+    // 6. Audio System
     // Starts the bed that matches the view we're actually on — landing on ?era=N opens
     // straight into the era picker, so it must be bgmEras there, not bgmHero.
     //
@@ -440,15 +524,17 @@
     // Ramps one bed toward `target` over `ms`. `target` is an ELEMENT volume, already
     // through AudioSettings.gain() — the ramp reads `from` off el.volume, so both ends
     // are on the same scale.
-    // A bed that reaches 0 keeps playing silently
-    // instead of pausing, so sliding back to the other view resumes mid-loop rather than
-    // restarting the track. The timer lives on the element so a new fade cancels the old
+    // A bed that reaches 0 is paused, not left playing silently: iOS ignores el.volume, so a
+    // silent bed there would still play at full over the other one (and mute would do nothing).
+    // play() resumes a paused bed mid-loop, so sliding back still doesn't restart the track.
+    // The timer lives on the element so a new fade cancels the old
     // one — otherwise a fast hero/eras flip leaves two fades fighting over the volume.
     function fadeBed(el, target, ms) {
         clearInterval(el.indexFadeTimer);
 
         if (isMuted() || !audioUnlocked) {
             el.volume = 0;
+            if (!el.paused) el.pause();
             return;
         }
         if (target > 0 && el.paused) el.play().catch(() => {});
@@ -460,7 +546,10 @@
         el.indexFadeTimer = setInterval(() => {
             step++;
             el.volume = Math.max(0, Math.min(1, from + (target - from) * (step / steps)));
-            if (step >= steps) clearInterval(el.indexFadeTimer);
+            if (step >= steps) {
+                clearInterval(el.indexFadeTimer);
+                if (target <= 0) el.pause();
+            }
         }, stepMs);
     }
 
@@ -522,7 +611,7 @@
     // it and wires the two things the shared module cannot know: that an unmute click
     // is itself this page's unlocking gesture, and which mixer to re-run on a change.
     function createAudioControls() {
-        AudioSettings.mountControls(langToggleBtn, () => {
+        AudioSettings.mountControls(() => {
             audioUnlocked = true; // this click itself counts as the unlocking gesture
             playSfx('uiClick');
         });
@@ -536,9 +625,6 @@
 
     // Startup Initialization
     async function initApp() {
-        // Initialize Lang
-        applyLang(currentLang);
-
         // Audio mute toggle
         createAudioControls();
 
@@ -570,8 +656,9 @@
 
                     // Instantly snap to main layout
                     currentView = 'main';
+                    document.body.classList.add('era-picker-open');
                     document.getElementById('app-container').style.transition = 'none';
-                    document.getElementById('app-container').style.transform = `translateY(-100vh)`;
+                    document.getElementById('app-container').style.transform = `translateY(-100dvh)`;
                     document.getElementById('nav-eras').classList.add('active');
 
                     // Re-enable transition after a short delay
