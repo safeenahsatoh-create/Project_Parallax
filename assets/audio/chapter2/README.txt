@@ -659,3 +659,18 @@ outstanding.
 
 Once every row has an answer, any clip marked "attrib? yes" needs a credits list
 -- in this file at minimum, and ideally somewhere visible on the site.
+
+SEAMLESS LOOPS (2026-12-05)
+===========================
+The background beds below were re-cut so they never go quiet when they loop: the
+silent lead-in and the faded tail were cut off and the tail was crossfaded
+(equal-power) into the head, so the browser's plain el.loop is seamless. Levels
+were left as they were, so no volume in the page config moved. Any startAt/loopEnd
+values or measurements above for these files describe the OLD cut and no longer apply.
+Originals: git history before this change.
+
+  freesound_community-mystical-music-54294.mp3                  1.9-61.6s, 3s crossfade (mWonder, mLaw)
+  universfield-dramatic-flute-for-documentaries-165986.mp3      3.9-61.1s, 3s crossfade (mEgypt)
+  starostin-documentary-sad-sorrowful-music-479773.mp3          9.0-36.6s (the loud body only), 2s crossfade (mChaos)
+  maciejm1992-your-adventure-has-come-to-an-end-477982.mp3      0.0-26.8s, 2s crossfade (mCollapse)
+  universfield-apocalypse-153277.mp3                            1.9-20.9s, 2s crossfade (aRuin)

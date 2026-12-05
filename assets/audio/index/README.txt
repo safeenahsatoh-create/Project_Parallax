@@ -190,3 +190,15 @@ BEHAVIOUR NOTES
   is still set by the numbers here.
 - Every .play() is followed by .catch(() => {}), so a missing file leaves a console
   error but never breaks the page.
+
+SEAMLESS LOOPS (2026-12-05)
+===========================
+The background beds below were re-cut so they never go quiet when they loop: the
+silent lead-in and the faded tail were cut off and the tail was crossfaded
+(equal-power) into the head, so the browser's plain el.loop is seamless. Levels
+were left as they were, so no volume in the page config moved. Any startAt/loopEnd
+values or measurements above for these files describe the OLD cut and no longer apply.
+Originals: git history before this change.
+
+  mfcc-ambient-ambient-music-479762.mp3                         0.0-45.3s, 3s crossfade
+  samuelfjohanns-ancient-99556.mp3                              2.0-19.6s, 2s crossfade
