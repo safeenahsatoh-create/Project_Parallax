@@ -89,6 +89,9 @@ body.chapter6-page {
    canvas, turned together (--turn). */
 .bp-item {
     position: absolute;
+    left: var(--bp-left);     /* each object's place, from BLUEPRINT in js/chapter6.js */
+    top: var(--bp-top);
+    width: var(--bp-width);
     will-change: translate;
 }
 
@@ -2269,4 +2272,266 @@ body.chapter6-page {
     .c6end-lines { top: 72dvh; }
     .c6end-actions { gap: 3vw; }
     .c6end-actions a { padding: 1dvh 4vw; }
+}
+
+/* =====================================================================
+   📱 Phones, upright (2026-12-06)
+   The same pages laid out for a phone held upright: the text goes full width at the top of each page, the pictures
+   under it. Desktop is untouched: every rule is in here (and in the tall-phone block after it). The year ribbon's
+   tag sits on the right edge at y = 86 + (1 - (page - 1) / 5) x (screen height - 116) px (page 1 at the bottom,
+   page 6 under the navbar). ✏️ marks the knobs.
+   ===================================================================== */
+@media (max-width: 700px) {
+    body.chapter6-page {
+        --c6-title-size: max(28px, 8vw);   /* ✏️ every page title */
+    }
+
+    /* ---------- Page 1: the blueprint ---------- */
+    .blueprint-title {
+        left: 7vw;
+    }
+
+    .scene-title-main {
+        font-size: 15vw;   /* ✏️ */
+    }
+
+    /* The eight objects in two loose columns under the title (left, top, width; the height follows the picture). */
+    .bp-sputnik   { left: 60vw; top: 8dvh;  width: 34vw; }
+    .bp-punchcard { left: 6vw;  top: 26dvh; width: 52vw; }
+    .bp-core      { left: 64vw; top: 27dvh; width: 30vw; }
+    .bp-enigma    { left: 6vw;  top: 42dvh; width: 26vw; }
+    .bp-hp9100    { left: 40vw; top: 43dvh; width: 52vw; }
+    .bp-radio     { left: 42vw; top: 64dvh; width: 34vw; }
+    .bp-curta     { left: 8vw;  top: 70dvh; width: 28vw; }
+    .bp-dsky      { left: 48vw; top: 80dvh; width: 48vw; }
+
+    /* ---------- Page 2: Bletchley Park ---------- */
+    .bletchley-text {
+        top: calc(var(--nav-height) + 3dvh);
+        left: 7vw;
+        width: 86vw;
+    }
+
+    /* The sheet in the lower half only: a drag that starts on it moves the lens, so the top half is left for the
+       swipe to the next page. */
+    .bletchley-sheet-wrap {
+        right: 4vw;
+        top: 47dvh;            /* ✏️ */
+        height: 107.6vw;       /* = 80vw wide (1428 x 1920) */
+    }
+
+    .bletchley-lens {
+        --lens-d: 30vw;        /* ✏️ */
+    }
+
+    .bletchley-team {
+        left: 3vw;
+        top: auto;
+        bottom: 5dvh;
+        width: 46vw;
+        z-index: 2;            /* over the sheet */
+    }
+
+    .c6fx-p2 .keylist {
+        width: 34vw;
+        left: auto;
+        right: 2vw;
+        bottom: -4dvh;
+    }
+
+    .bletchley-enigma-img {
+        left: 52vw;
+        bottom: -10dvh;
+        height: 48dvh;
+    }
+
+    .bletchley-enigma-card {
+        left: 7vw;
+        top: calc(var(--nav-height) + 2dvh);
+        width: 86vw;
+        padding: 2dvh 4vw 2.2dvh;
+    }
+
+    /* ---------- Page 3: the Bombe ---------- */
+    .bombe-text {
+        top: calc(var(--nav-height) + 3dvh);
+        right: auto;
+        left: 7vw;
+        width: 86vw;
+    }
+
+    .bombe-print-wrap {
+        left: 9vw;
+        top: auto;
+        bottom: 4dvh;
+        height: 73vw;          /* ✏️ = 82vw wide (1430 x 1282) */
+    }
+
+    /* The three drums in a row just above the print, at the right. */
+    .c6fx-p3 .drum {
+        width: 11vw;
+        top: auto;
+        bottom: calc(4dvh + 73vw + 1.5dvh);
+    }
+    .c6fx-p3 .d1 { left: 52vw; }
+    .c6fx-p3 .d2 { left: 65vw; }
+    .c6fx-p3 .d3 { left: 78vw; }
+
+    /* Card and photo centred on the room left of the ribbon's tag (7vw to 100vw - 76px). */
+    .bombe-turing-img {
+        left: calc(53.5vw - 38px);
+        top: calc(var(--nav-height) + 1dvh);
+        height: 19dvh;
+    }
+
+    .bombe-turing-card {
+        left: calc(53.5vw - 38px);
+        top: calc(var(--nav-height) + 22dvh);
+        width: calc(93vw - 76px);   /* clear of the ribbon's tag at the right edge */
+    }
+
+    .bombe-tape {
+        --tape-cell: 6.5vw;
+    }
+
+    .bombe-turing-text {
+        padding: 2dvh 4vw 2.2dvh;
+    }
+
+    /* ---------- Page 4: ENIAC ---------- */
+    .eniac-text {
+        top: calc(var(--nav-height) + 3dvh);
+        left: 7vw;
+        width: calc(93vw - 76px);   /* clear of the ribbon's tag at the right edge */
+    }
+
+    .eniac-print-wrap {
+        right: 6vw;
+        top: auto;
+        bottom: 3dvh;
+        width: 76vw;           /* ✏️ (larger on a tall phone, below) */
+    }
+
+    .c6fx-p4 .tube { height: 13dvh; bottom: 2dvh; }
+    .c6fx-p4 .t1 { left: 3vw; }
+    .c6fx-p4 .t2 { left: 13vw; }
+    .c6fx-p4 .t3 { left: 23vw; }
+
+    .eniac-colossus-img {
+        left: 22vw;
+        bottom: 4dvh;
+        width: 62vw;
+    }
+
+    .eniac-colossus-card {
+        left: 7vw;
+        top: calc(var(--nav-height) + 2dvh);
+        bottom: auto;
+        width: calc(93vw - 76px);   /* clear of the ribbon's tag at the right edge */
+        padding: 2dvh 4vw 2.2dvh;
+    }
+
+    /* ---------- Page 5: the transistor radio ---------- */
+    .radio-text {
+        top: calc(var(--nav-height) + 3dvh);
+        left: 7vw;
+        width: calc(93vw - 76px);   /* the ribbon's tag sits at the right edge, level with the text */
+    }
+
+    .radio-wrap {
+        right: 5vw;
+        top: auto;
+        bottom: 4dvh;
+        width: 52vw;           /* ✏️ */
+    }
+
+    /* The tube, the transistors, the chip and the Apollo computer along the bottom left, beside the radio. */
+    .c6fx-p5 .oldtube { height: 12dvh; left: 5vw; bottom: 3dvh; }
+    .c6fx-p5 .strip { width: 22vw; left: 3vw; bottom: 3dvh; }
+    .c6fx-p5 .chip { width: 6vw; left: 25vw; bottom: 5dvh; }
+    .c6fx-p5 .dsky { width: 20vw; left: 30vw; bottom: 12dvh; }
+
+    .radio-ic {
+        left: 7vw;
+        bottom: auto;
+        top: calc(var(--nav-height) + 2dvh);
+        width: calc(93vw - 76px);   /* clear of the ribbon's tag at the right edge */
+        padding: 2dvh 4vw 2.2dvh;
+    }
+
+    /* ---------- Page 6: the Moon ---------- */
+    .moon-text {
+        top: 124px;            /* under the ribbon's tag, which is at the top on the last page */
+        left: 7vw;
+        width: 86vw;
+    }
+
+    /* The set across the bottom, standing above the "จบการเดินทาง" sign; the phone stands where its glass was
+       (js/chapter6.js measures both). */
+    .moon-tv {
+        left: 8vw;
+        top: 84dvh;            /* ✏️ its bottom edge */
+        width: 84vw;           /* ✏️ */
+    }
+
+    .moon-spill {
+        left: 50vw;
+        top: 66dvh;
+        width: 170vw;
+        height: 80dvh;
+    }
+
+    .moon-dot {
+        width: 3vw;
+    }
+
+    .moon-pulse {
+        width: 3vw;
+        box-shadow: 0 0 6vw 2vw rgba(150, 185, 255, 0.45);
+    }
+
+    /* The phone is drawn in vw for a desktop screen; here it is the same drawing, scaled up from its bottom. */
+    .moon-phone {
+        left: calc(8vw + 84vw * 0.5059);
+        top: 84dvh;            /* = the set's bottom */
+        transform-origin: 50% 100%;
+        scale: 2.3;            /* ✏️ */
+    }
+
+    .moon-sky {
+        left: 80vw;
+        top: 70dvh;            /* beside the phone, under the last line */
+        width: 22vw;
+    }
+
+    .c6fx-p6 .insignia {
+        width: 18vw;
+        left: 3vw;
+        bottom: 2dvh;
+    }
+}
+
+/* 📱 Short phones (iPhone SE and the like): the Moon page's last lines reach further down; a smaller phone fits
+   between them and the sign. */
+@media (max-width: 700px) and (max-height: 759px) {
+    .moon-phone {
+        scale: 1.75;           /* ✏️ */
+    }
+
+    /* The end of the journey: the two rows higher and closer, the names on one line, so the closing lines clear
+       the second row and still sit above the buttons. */
+    .c6end-row { top: 15dvh; row-gap: 3dvh; }   /* ✏️ */
+    .c6end-obj figcaption b { white-space: nowrap; }
+    .c6end-lines { top: 66dvh; }                 /* ✏️ */
+}
+
+/* 📱 Tall phones (most of today's): bigger pictures where there is room under the text. */
+@media (max-width: 700px) and (min-height: 760px) {
+    .eniac-print-wrap {
+        width: 88vw;           /* ✏️ */
+    }
+
+    .radio-wrap {
+        width: 60vw;           /* ✏️ */
+    }
 }
