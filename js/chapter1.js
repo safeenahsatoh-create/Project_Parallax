@@ -461,7 +461,9 @@
     const TOUCH_THRESHOLD = 40;
     let touchY = null;
     let touchFresh = false;
+    let touchSwipe = false;   // this touch has moved past 10px
     window.addEventListener('touchstart', (e) => {
+        touchSwipe = false;
         if (e.touches.length > 1) { touchY = null; return; }
         touchY = e.touches[0].clientY;
         touchFresh = true;
@@ -469,7 +471,11 @@
     window.addEventListener('touchmove', (e) => {
         if (touchY === null || e.touches.length > 1) { touchY = null; return; }
         const diff = touchY - e.touches[0].clientY;
-        if (Math.abs(diff) > 10 && e.cancelable) e.preventDefault();
+        // ✏️ 2026-12-07: past 10px the whole touch is a swipe and is held from the browser to its end. Each chunk below
+        // starts diff again from 0, and a small move let through after one handed the rest of the touch to the browser
+        // (and the next tap with it): on a phone most swipes lost the tap that followed.
+        if (Math.abs(diff) > 10) touchSwipe = true;
+        if (touchSwipe && e.cancelable) e.preventDefault();
         if (Math.abs(diff) < TOUCH_THRESHOLD) return;
         handleWheel({ deltaY: diff * 3, gap: touchFresh ? Infinity : 0, preventDefault() {} });
         touchFresh = false;
