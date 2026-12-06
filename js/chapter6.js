@@ -89,8 +89,10 @@ document.addEventListener('DOMContentLoaded', () => {
     function buildBlueprint() {
         BLUEPRINT.forEach(([name, alt, place, turn, depth], i) => {
             const item = document.createElement('div');
-            item.className = 'bp-item';
-            Object.assign(item.style, place);
+            item.className = `bp-item bp-${name}`;
+            // The place goes in as custom properties that .bp-item reads (css/chapter6.css), so a media query can
+            // re-place each object (.bp-<name>) on a phone; the values here are the desktop's.
+            Object.entries(place).forEach(([k, v]) => item.style.setProperty(`--bp-${k}`, v));
             item.style.setProperty('--i', i);
             item.style.zIndex = Math.round(depth * 10);
             item.innerHTML = `<div class="bp-art" style="--turn: ${turn}deg">`
@@ -1896,22 +1898,29 @@ document.addEventListener('DOMContentLoaded', () => {
     // One swipe is one round of the wheel: its first chunk comes as a new round (gap: Infinity), the rest as the
     // same round (gap: 0), so the holds count swipes, not how fast the finger moved. A swipe that changes the
     // page stops there, and a second finger (a pinch) is not a swipe.
+    // ✏️ 2026-12-06: the rest of a page-changing swipe is still held from the browser (touchSpent). Let go, the
+    // browser took it over as a scroll of its own, and then ate the next tap as "stop scrolling" -- the first
+    // tap on a page's hotspot after swiping to it did nothing on a phone.
     const TOUCH_THRESHOLD = 40;
     const TOUCH_BLOCK_PX = 10;  // past this it's a swipe, not a tap: keep the browser's own gestures out
     let touchStartY = null;
     let touchFresh = false;
     let touchScene = 0;
+    let touchSpent = false;
 
     window.addEventListener('touchstart', (e) => {
+        touchSpent = false;
         if (e.touches.length > 1) { touchStartY = null; return; }
         touchStartY = e.touches[0].clientY;
         touchFresh = true;
         touchScene = sceneIndex;
     }, { passive: true });
     window.addEventListener('touchmove', (e) => {
+        if (touchSpent && e.touches.length === 1) { if (e.cancelable) e.preventDefault(); return; }
         if (touchStartY === null) return;
         if (lensDragging) { e.preventDefault(); return; }
-        if (e.touches.length > 1 || sceneIndex !== touchScene) { touchStartY = null; return; }
+        if (e.touches.length > 1) { touchStartY = null; return; }
+        if (sceneIndex !== touchScene) { touchStartY = null; touchSpent = true; if (e.cancelable) e.preventDefault(); return; }
         const diffY = touchStartY - e.touches[0].clientY;
         if (Math.abs(diffY) > TOUCH_BLOCK_PX && e.cancelable) e.preventDefault();
         if (Math.abs(diffY) > TOUCH_THRESHOLD) {
