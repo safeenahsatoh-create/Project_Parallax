@@ -653,14 +653,19 @@ document.addEventListener('DOMContentLoaded', () => {
     //   rest as the same round (gap: 0), so the beats and holds count swipes, not how fast the finger moved.
     // - TOUCH_GAIN: the clouds want ~1200px of travel; a finger gives a third of it.
     // - A swipe that changes the page stops there, and a second finger (a pinch) is not a swipe.
+    // ✏️ 2026-12-06: the rest of a page-changing swipe is still held from the browser (touchSpent). Let go, the
+    // browser took it over as a scroll of its own, and then ate the next tap as "stop scrolling" -- the first
+    // tap after swiping to a page did nothing on a phone (same fix as js/chapter6.js).
     const TOUCH_THRESHOLD = 40;
     const TOUCH_BLOCK_PX = 10;  // past this it's a swipe, not a tap: keep the browser's own gestures out
     const TOUCH_GAIN = 3;
     let touchStartY = null;
     let touchFresh = false;
     let touchScene = 0;
+    let touchSpent = false;
 
     function handleTouchStart(e) {
+        touchSpent = false;
         if (e.touches.length > 1) { touchStartY = null; return; }
         touchStartY = e.touches[0].clientY;
         touchFresh = true;
@@ -668,8 +673,10 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function handleTouchMove(e) {
+        if (touchSpent && e.touches.length === 1) { if (e.cancelable) e.preventDefault(); return; }
         if (touchStartY === null) return;
-        if (e.touches.length > 1 || sceneIndex !== touchScene) { touchStartY = null; return; }
+        if (e.touches.length > 1) { touchStartY = null; return; }
+        if (sceneIndex !== touchScene) { touchStartY = null; touchSpent = true; if (e.cancelable) e.preventDefault(); return; }
         const diffY = touchStartY - e.touches[0].clientY;
         if (Math.abs(diffY) > TOUCH_BLOCK_PX && e.cancelable) e.preventDefault();
         if (Math.abs(diffY) > TOUCH_THRESHOLD) {
