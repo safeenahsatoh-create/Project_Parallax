@@ -169,6 +169,20 @@ body.chapter5-page {
     text-shadow: 0 0 18px rgba(255, 170, 80, 0.25);
 }
 
+/* ✏️ 2026-12-06 (the user): "บทที่ 5" above the cover title, as on ch1/ch4's covers; rides the title's fades. */
+.scene-title .scene-kicker {
+    position: absolute;
+    left: 0;
+    bottom: 100%;
+    margin-bottom: 1.5dvh;
+    font-family: var(--font-body);
+    font-size: max(13px, 0.95vw);
+    letter-spacing: 0.14em;
+    color: #efe2c6;
+    opacity: 0.75;
+    white-space: nowrap;
+}
+
 /* ===================== Chapter 5 - Scene 1 arrival ===================== */
 
 /* About 3 s from dark to the title:
@@ -2484,4 +2498,368 @@ body.chapter5-page {
 .scene-ending.is-beat-1 .ending-title {
     opacity: 1;
     transition: opacity 900ms ease-out 200ms;
+}
+
+/* ===================== Real quotes ===================== */
+/* ✏️ 2026-12-06 (the user, after chapter 2's: "ทำบท5"): one real quote from the period per page, pages 1-5, in a
+   full-screen window over the page as in chapters 2 and 4 (css/chapter4.css .scene-quote). Hidden until the first
+   scroll after the page has played to its end brings it up (.is-q, js/chapter5.js "The quotes"); the next scroll
+   leaves the page. Sources: "quotes" in assets/data/chapter5.json. The torch (z 50, screen) still glows over it. */
+.scene-quote {
+    position: absolute;
+    inset: 0;
+    z-index: 40;
+    display: grid;
+    place-items: center;
+    padding: calc(var(--nav-height) + 4dvh) 8vw 6dvh;
+    background: radial-gradient(ellipse at 50% 45%, rgba(14, 10, 6, 0.97), rgba(10, 7, 4, 0.993) 75%);
+    color: #efe2c6; /* ✏️ cream text */
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 600ms ease, visibility 0s linear 600ms;
+}
+
+.scene-quote.is-q {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 700ms ease, visibility 0s;
+}
+
+.scene-quote figure {
+    margin: 0;
+    max-width: min(62rem, 72vw);
+    transform: translateY(2dvh);
+    transition: transform 900ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.scene-quote.is-q figure {
+    transform: none;
+}
+
+.scene-quote-mark {
+    display: block;
+    height: 0.52em;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: min(8vw, 14dvh);
+    line-height: 1;
+    color: var(--c5-title-color); /* amber, as the titles */
+}
+
+.scene-quote-text {
+    margin: 0;
+    font-family: var(--font-body);
+    font-weight: 300;
+    font-size: clamp(20px, 2.35vw, 40px);
+    line-height: 1.55;
+    text-wrap: balance;
+}
+
+.scene-quote-by {
+    display: block;
+    margin-top: 2.6dvh;
+    padding-top: 1.6dvh;
+    border-top: 1px solid rgba(239, 226, 198, 0.18);
+    font-family: var(--font-body);
+    font-size: max(13px, 0.95vw);
+    line-height: 1.5;
+    color: rgba(239, 226, 198, 0.62); /* ✏️ the source line, quieter */
+}
+
+@media (max-width: 700px) {
+    /* the right side clears the year ribbon's tag (about 70px wide), which can sit at any height */
+    .scene-quote { padding: calc(var(--nav-height) + 2dvh) max(7vw, 80px) 4dvh 7vw; }
+    .scene-quote figure { max-width: 100%; }
+    .scene-quote-mark { font-size: 20vw; }
+    .scene-quote-text { font-size: max(17px, 5vw); }
+    .scene-quote-by { font-size: max(12px, 3.3vw); }
+}
+
+/* =====================================================================
+   📱 Phones, upright (2026-12-06)
+   The same pages laid out for a phone held upright: the text block goes full width at the top of each page (the
+   year in the middle of the screen), the pictures stack under it. Desktop is untouched: every rule is in here.
+   The year ribbon's tag sits on the right edge at y = 86 + (1 - (page - 1) / 5) x (screen height - 116) px (page 1
+   at the bottom, page 6 under the navbar), so on each page the text keeps the right edge clear at that height.
+   ✏️ marks the knobs.
+   ===================================================================== */
+@media (max-width: 700px) {
+    body.chapter5-page {
+        --c5-title-size: max(28px, 8vw);   /* ✏️ every page title */
+    }
+
+    /* ---------- Page 1: the lamp (cover) ---------- */
+    .scene-title {
+        top: 17dvh;
+        left: 7vw;
+    }
+
+    .scene-title-main {
+        font-size: 11vw;   /* ✏️ one line: the title is ~7.5em long, so 11vw is ~83% of the width */
+    }
+
+    /* Page 1's second state (the old Scene 2): the camera pans right AND down, and the lamp shrinks about its glass,
+       so it ends at the bottom right; Edison stands at the bottom left; the text is up top. The pan distances are
+       read once by buildScene2Timeline (js/chapter5.js); keep the room's equal to the lamp's or it leaves its light.
+       The room's shadow strips fill what the pan uncovers on the left and at the top. */
+    .layer-room {
+        --scene2-pan: 22vw 22dvh;   /* ✏️ = the lamp's */
+        box-shadow: -40vw 0 0 0 rgb(4, 3, 1), 0 -40dvh 0 0 rgb(4, 3, 1), -40vw -40dvh 0 0 rgb(4, 3, 1);
+    }
+
+    .scene1-bulb-wrap {
+        --scene2-pan: 22vw 22dvh;   /* ✏️ where the lamp goes */
+        --scene2-scale: 0.72;       /* ✏️ and how small */
+    }
+
+    .scene1-glass-woulfe,
+    .scene1-glass-round,
+    .scene1-glass-jar {
+        --scene2-pan: 16vw 14dvh;
+    }
+
+    .scene2-text {
+        top: calc(var(--nav-height) + 3dvh);
+        left: 7vw;
+        width: 86vw;
+    }
+
+    /* Edison: bottom left. Clicked, the photo is pushed right, over the lamp and a little past the screen's edge, and
+       the card behind it shows; the card is wider than the photo, so it grows rightward, and up from the photo's
+       bottom (from its top it ran off the bottom of a short phone). */
+    .scene2-edison-wrap {
+        right: auto;
+        left: 7vw;
+        top: auto;
+        bottom: 7dvh;
+        height: 32dvh;   /* ✏️ */
+        --tilt-x: 155%;
+        --tilt-y: -4%;
+        --tilt-rotate: 8deg;
+    }
+
+    .scene2-edison-card {
+        top: auto;
+        bottom: 3%;
+        right: auto;
+        left: 3%;
+        width: max(94%, 58vw);
+        padding: 1.4dvh 3.5vw 1.6dvh;
+    }
+
+    /* ---------- Page 2: Niagara to Buffalo ---------- */
+    .scene3-text {
+        top: calc(var(--nav-height) + 3dvh);
+        left: 7vw;
+        width: 86vw;
+    }
+
+    /* The line along the bottom: the falls and the generator at the left, Buffalo at the right, the wire between
+       (layoutScene3Wire draws it from where they sit). Tesla is pinned above Buffalo. */
+    .scene3-falls {
+        left: 1vw;
+        top: auto;
+        bottom: 19dvh;
+        height: 12dvh;
+    }
+
+    .scene3-generator {
+        left: 4vw;
+        top: auto;
+        bottom: 5dvh;
+        height: 17dvh;
+    }
+
+    .scene3-buffalo-wrap {
+        right: 3vw;
+        top: auto;
+        bottom: 7dvh;
+        height: 18dvh;
+    }
+
+    .scene3-tesla-wrap {
+        right: 6vw;
+        top: auto;
+        bottom: 27dvh;
+        height: 17dvh;
+        --tilt-x: -70vw;   /* left of its card, which is 66vw wide */
+        --tilt-y: -4%;
+        --tilt-rotate: -8deg;
+    }
+
+    /* Up from the photo's bottom, as Edison's: from its top, its corner ran under the ribbon's tag. */
+    .scene3-tesla-card {
+        top: auto;
+        bottom: 3%;
+        width: max(94%, 66vw);
+        padding: 1.4dvh 3.5vw 1.6dvh;
+    }
+
+    /* ---------- Page 3: Fleming's valve ---------- */
+    /* The bulb (50.6% / 41% of the canvas, which is 0.448 x its height wide) centred at 50vw, 70dvh. */
+    .fleming-valve-wrap {
+        height: 100dvh;                      /* ✏️ */
+        left: calc(50vw - 22.67dvh);         /* = 50vw - 0.506 x the width */
+        top: 29dvh;                          /* = 70dvh - 41% of the height */
+    }
+
+    .fleming-text {
+        top: calc(var(--nav-height) + 3dvh);
+        left: 7vw;
+        width: 86vw;
+    }
+
+    .fleming-audion-card {
+        left: 7vw;
+        width: 86vw;
+        padding: 1.4dvh 3.5vw 1.6dvh;
+    }
+
+    /* ---------- Page 4: the wireless room ---------- */
+    /* Top to bottom: the operator's snapshot, the receiver, the text. The receiver is built in dvh (66 x 40), so on a
+       phone it is scaled as a whole; the aerial wire is drawn from where its post lands (layoutScene4Aerial). */
+    .scene4-map {
+        left: -12vw;
+        top: 14dvh;
+        width: 124vw;
+    }
+
+    .scene4-operator-wrap {
+        right: 7vw;
+        top: calc(var(--nav-height) + 2dvh);
+        height: 17dvh;
+    }
+
+    .scene4-radio {
+        left: 3vw;
+        top: 28dvh;            /* ✏️ */
+        transform-origin: 0 0;
+        scale: 0.56;           /* ✏️ 66dvh x 0.56 fits the width of any phone held upright */
+    }
+
+    .scene4-insulator-1 {
+        left: calc(3vw + 2.9dvh);   /* over the post: the radio's left + 7% of its width, scaled */
+        top: 22dvh;
+    }
+
+    .scene4-insulator-2 {
+        left: 2vw;
+        top: 23dvh;
+    }
+
+    .scene4-text {
+        left: 7vw;
+        top: auto;
+        bottom: 4dvh;
+        width: 86vw;
+    }
+
+    /* Marconi opens over the receiver, above the text (placeMarconi keeps it there); the photo then tilts down to
+       show the card. */
+    .scene4-marconi-wrap {
+        right: 8vw;
+        top: 14dvh;
+        width: 84vw;
+        --tilt-x: 4%;
+        --tilt-y: 118%;    /* under the card, which is taller than the photo */
+        --tilt-rotate: 6deg;
+        --tilt-scale: 0.62;
+    }
+
+    .scene4-marconi-card {
+        padding: 1.4dvh 3.5vw 1.6dvh;
+    }
+
+    /* ---------- Page 5: election night ---------- */
+    /* The night photo at the bottom, whole enough to show the works and their aerial (x 520 of 1600) and Conrad's
+       garage (x 1379): 130vw wide, its middle (x 875) at the screen's middle. The sky above it is the scene's own
+       colour. layoutBroadcastWaves reads where it lands. */
+    .broadcast-bg {
+        left: -21.1vw;         /* = 50vw - 875/1600 x the width */
+        width: 130vw;          /* ✏️ */
+        height: 73.125vw;      /* x 9/16 */
+        translate: 0 0;
+    }
+
+    .broadcast-text {
+        top: calc(var(--nav-height) + 3dvh);
+        right: auto;
+        left: 7vw;
+        width: calc(93vw - 76px);   /* ✏️ clear of the ribbon's tag, which sits at the height of this text */
+    }
+
+    /* The studio, then the farm family, in the sky above the works, under the text (the farm comes with the third
+       paragraph, so it sits lower). Taller on a tall phone, below. */
+    .broadcast-studio {
+        left: 5vw;
+        top: auto;
+        bottom: calc(73.125vw * 0.55);
+        height: 19dvh;   /* ✏️ */
+    }
+
+    .broadcast-farm {
+        left: 5vw;
+        top: auto;
+        bottom: calc(73.125vw * 0.42);
+        height: 17dvh;   /* ✏️ */
+    }
+
+    .broadcast-ten {
+        bottom: 3dvh;
+        gap: 2vw;
+    }
+
+    .broadcast-ten-house {
+        width: 6vw;
+        height: 5dvh;
+    }
+
+    /* Conrad's photo rises out of his garage to the top of the page, then tilts down under the card. */
+    .broadcast-conrad-wrap {
+        left: 10vw;
+        top: calc(var(--nav-height) + 1.5dvh);
+        width: 76vw;
+        z-index: 12;   /* over the text, which it covers here */
+    }
+
+    .broadcast-conrad-card {
+        width: 94%;
+        padding: 1.4dvh 3.5vw 1.6dvh;
+    }
+
+    /* ---------- Page 6: the ending ---------- */
+    /* Centred lines under the ribbon's tag (here at the top, 86-114px), the radio in the middle, the sheet sliding in
+       over it from the right. */
+    .ending-text {
+        top: 124px;
+        width: 86vw;
+    }
+
+    .ending-radio-wrap {
+        left: calc(50vw - 18.3dvh);   /* centred: half of 46dvh x 1274/1600 */
+        top: 37dvh;
+        height: 46dvh;                /* ✏️ */
+    }
+
+    .ending-lamplight {
+        background: radial-gradient(ellipse 52vw 30dvh at 50vw 63.5dvh, rgba(255, 170, 90, 0.22) 0%, rgba(255, 150, 70, 0.07) 45%, rgba(255, 140, 60, 0) 100%);
+    }
+
+    .ending-sheet-wrap {
+        right: auto;
+        left: 4vw;
+        top: 46dvh;
+        height: 123.7vw;   /* = 92vw wide (1428 x 1920) */
+        translate: 100vw 20dvh;   /* out of frame to the right until beat 2 */
+    }
+}
+
+/* 📱 Tall phones (most of today's): more room under the text for page 5's pictures. */
+@media (max-width: 700px) and (min-height: 760px) {
+    .broadcast-studio {
+        height: 21dvh;   /* ✏️ */
+    }
+
+    .broadcast-farm {
+        height: 25dvh;   /* ✏️ */
+    }
 }
