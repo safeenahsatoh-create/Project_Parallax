@@ -298,7 +298,8 @@ document.addEventListener('DOMContentLoaded', () => {
     // box (undoing the turn about its centre), and the lens follows it there with a little lag. Inside the
     // lens is the decrypt on the same canvas as the sheet, LENS_ZOOM times larger and moved the other way, so
     // the glass shows the decrypt at the very spot it covers. A mouse moves it by hovering over the sheet; a
-    // finger by dragging on the sheet (which then doesn't count as a swipe). It rests at LENS_REST until moved.
+    // finger by tapping a spot on the sheet (✏️ 2026-12-06, the user's pick: dragging on the sheet used to move it,
+    // so a swipe that started there couldn't turn the page). It rests at LENS_REST until moved.
     const LENS_ZOOM = 1.4;
     const LENS_FOLLOW = 0.22;                       // share of the way to the pointer per frame
     const LENS_REST = { x: 0.46, y: 0.42 };         // of the sheet box: over the rows of cipher groups
@@ -310,7 +311,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let lensY = 0;
     let lensTargetX = 0;
     let lensTargetY = 0;
-    let lensDragging = false;
+    let lensTap = null;   // where a finger went down on the sheet
 
     function layoutLens() {
         const keepX = boxW ? lensTargetX / boxW : LENS_REST.x;
@@ -356,15 +357,19 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     window.addEventListener('pointermove', (e) => {
-        if (e.pointerType === 'mouse' || lensDragging) aimLens(e.clientX, e.clientY);
+        if (e.pointerType === 'mouse') aimLens(e.clientX, e.clientY);
     }, { passive: true });
-    sheetWrapEl.addEventListener('pointerdown', (e) => {
-        if (e.pointerType === 'mouse') return;
-        lensDragging = true;
-        aimLens(e.clientX, e.clientY);
+    // A tap (the finger lifts about where it went down) sends the lens there; a swipe is left to turn the page.
+    // Heard on the whole page, not just the sheet: on a phone the team photo lies over a corner of it, and a tap
+    // there still reaches the paper (toSheet leaves the lens where it is for a tap far from the paper).
+    bletchleyEl.addEventListener('pointerdown', (e) => {
+        if (e.pointerType !== 'mouse') lensTap = { x: e.clientX, y: e.clientY };
     });
-    window.addEventListener('pointerup', () => { lensDragging = false; });
-    window.addEventListener('pointercancel', () => { lensDragging = false; });
+    window.addEventListener('pointerup', (e) => {
+        if (lensTap && Math.hypot(e.clientX - lensTap.x, e.clientY - lensTap.y) < 12) aimLens(e.clientX, e.clientY);
+        lensTap = null;
+    });
+    window.addEventListener('pointercancel', () => { lensTap = null; });
 
     function stepLens() {
         const dx = lensTargetX - lensX;
@@ -1893,8 +1898,8 @@ document.addEventListener('DOMContentLoaded', () => {
         if (window.scrollX || window.scrollY) window.scrollTo(0, 0);
     }, { passive: true });
 
-    // Touch devices never fire 'wheel' events, so a swipe is routed through the same logic -- except a drag
-    // that started on the sheet, which moves the lens instead, or on the crib, which moves the crib.
+    // Touch devices never fire 'wheel' events, so a swipe is routed through the same logic (on the sheet too:
+    // there a tap moves the lens, see above).
     // One swipe is one round of the wheel: its first chunk comes as a new round (gap: Infinity), the rest as the
     // same round (gap: 0), so the holds count swipes, not how fast the finger moved. A swipe that changes the
     // page stops there, and a second finger (a pinch) is not a swipe.
@@ -1918,7 +1923,6 @@ document.addEventListener('DOMContentLoaded', () => {
     window.addEventListener('touchmove', (e) => {
         if (touchSpent && e.touches.length === 1) { if (e.cancelable) e.preventDefault(); return; }
         if (touchStartY === null) return;
-        if (lensDragging) { e.preventDefault(); return; }
         if (e.touches.length > 1) { touchStartY = null; return; }
         if (sceneIndex !== touchScene) { touchStartY = null; touchSpent = true; if (e.cancelable) e.preventDefault(); return; }
         const diffY = touchStartY - e.touches[0].clientY;

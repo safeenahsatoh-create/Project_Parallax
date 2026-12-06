@@ -2312,8 +2312,7 @@ body.chapter6-page {
         width: 86vw;
     }
 
-    /* The sheet in the lower half only: a drag that starts on it moves the lens, so the top half is left for the
-       swipe to the next page. */
+    /* The sheet in the lower half, under the text (a tap on it moves the lens; a swipe on it turns the page). */
     .bletchley-sheet-wrap {
         right: 4vw;
         top: 47dvh;            /* ✏️ */
