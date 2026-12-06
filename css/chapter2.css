@@ -2547,28 +2547,23 @@ Audio Toggle (Chapter 2)
     /* the digits centred on the title's letters (0.76 of its size below its top), the small line under them */
     .scene1-year-num { --year-size: 46vw; top: calc(24% + 3.9rem - 0.5035 * var(--year-size)); }
     .scene1-year-era { top: calc(24% + 5rem); font-size: 0.78rem; }
-    /* ✏️ 2026-12-07 the user: both statues upright, standing on one ground line 9dvh above the bottom (no tilt, and
-       their rise in has none either). Each picture has clear space under its base (the Greek one 11.6% of its height,
-       the Mayan one 2.2%), so each bottom is the ground line less that. left puts each statue's middle at 28vw and
-       72vw (the Greek statue's middle is 50.3% across its 1.779:1 canvas, the Mayan one's 41% across its 0.628:1). */
+    /* ✏️ 2026-12-07 the user: the pair centred on the screen, with their desktop tilt (-22deg and 13deg) kept.
+       --s1-statue is the Greek statue's height (the Mayan one is 0.8 of it), at most 70vw so the pair fits across a
+       narrow phone. The lefts put the two figures' visible parts, as tilted, side by side 2vw apart and centred on
+       50vw, worked out from where each figure sits in its picture (the Greek one fills 37.6-63% across and 10.4-88.4%
+       down its 1.779:1 canvas, the Mayan one 0-82% and 6.4-97.8% of its 0.628:1 canvas). Their lowest points stand
+       on one line 8dvh up. */
+    .scene-1 { --s1-statue: min(38dvh, 70vw); } /* ✏️ */
     .layer-greek-statue {
-        bottom: calc(9dvh - 38dvh * 0.116);
-        left: calc(28vw - 38dvh * 1.779 * 0.503);
-        height: 38dvh; /* ✏️ */
-        transform: none;
-        animation-name: scene1-statue-rise-upright;
+        height: var(--s1-statue);
+        left: calc(49vw - var(--s1-statue) * 1.1757);
+        bottom: calc(8dvh - var(--s1-statue) * 0.0613);
     }
     .layer-mayan-statue {
-        bottom: calc(9dvh - 30dvh * 0.022);
+        height: calc(var(--s1-statue) * 0.8);
         right: auto;
-        left: calc(72vw - 30dvh * 0.628 * 0.41);
-        height: 30dvh; /* ✏️ */
-        transform: none;
-        animation-name: scene1-statue-rise-upright;
-    }
-    @keyframes scene1-statue-rise-upright {
-        from { transform: translateY(70px); opacity: 0; }
-        to { transform: none; opacity: 1; }
+        left: calc(51vw + var(--s1-statue) * 0.1517);
+        bottom: calc(8dvh + var(--s1-statue) * 0.8 * 0.0113);
     }
     .layer-mayan-coin { top: 44%; width: 22vw; } /* ✏️ clear of the statues' heads on a short phone */
     .layer-mayan-coin-1 { left: 23%; }
