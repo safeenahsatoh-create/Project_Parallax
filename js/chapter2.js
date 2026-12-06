@@ -2070,9 +2070,9 @@ document.addEventListener('DOMContentLoaded', async () => {
             scene7TiltBusyUntil = performance.now() + SCENE7_TILT_MS;
         }
 
-        /* ===================== Scene 8: a cylinder seal rolls along the clay under the quote ===================== */
+        /* ===================== Scene 8: a cylinder seal rolls along the clay under the text ===================== */
         // ✏️ 2026-11-22, the user's pick F from output/ch2-redesign/s8-props-mock.html (strip height 9.5dvh, in
-        // css/chapter2.css). A real seal (Met 323995) rolls across a strip of clay once the quote is in, and its
+        // css/chapter2.css). A real seal (Met 323995) rolls across a strip of clay once the strip is in, and its
         // impression appears behind it. The seal shows the side whose carving it is pressing at that moment: its
         // four photographed sides are crossfaded by how far it has turned. It rolls once with the page's arrival;
         // a click on the strip rolls it again. Reduced motion shows it already rolled. No sound yet.
@@ -2082,7 +2082,9 @@ document.addEventListener('DOMContentLoaded', async () => {
         const scene8SealEl = sceneEls[7].querySelector('.scene8-seal');
         const scene8SealSideEls = Array.from(scene8SealEl.querySelectorAll('img'));
         const scene8SealCaptionEl = sceneEls[7].querySelector('.scene8-seal-caption');
-        const SCENE8_SEAL_AFTER_MS = 2500; // the quote's own arrival (1500ms delay + 900ms fade) before it rolls
+        // ✏️ 2026-12-06: was 2500, the quote's arrival, when the strip sat under the quote; now the strip's own
+        // (1100ms delay + 900ms fade, chapter2.html) before it rolls
+        const SCENE8_SEAL_AFTER_MS = 2000;
         // Where each photographed side's carving sits in one turn of the impression (0..1, left to right): the
         // inscription, the goddess with raised hands, the worshipper, the seated figure under the crescent.
         const SCENE8_SEAL_SIDE_PHASE = [0.18, 0.39, 0.58, 0.83];
@@ -2119,7 +2121,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             scene8SealEl.getAnimations().forEach((a) => a.cancel());
             scene8SealCaptionEl.classList.remove('is-shown');
             const stripW = scene8StripEl.clientWidth;
-            if (!stripW) return; // hidden with the quote (phones)
+            if (!stripW) return; // hidden (phones)
             scene8SealTurns = stripW / (scene8StripEl.clientHeight * SCENE8_SEAL_TURN_OF_BAND);
             scene8SealEl.style.opacity = '1';
             const lift = () => scene8SealEl.animate([{ transform: 'none' }, { transform: 'translate(6%, -14%) rotate(4deg)' }],
@@ -2621,7 +2623,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         const dustCandleEl = dustEl.querySelector('.scene11-candle');
         const dustFeatherEl = dustEl.querySelector('.scene11-feather');
         const dustHintEl = dustEl.querySelector('.scene11-dust-hint');
-        const scene11QuoteEl = scene11El.querySelector('.scene-quote');
         const FEATHER_ASPECT = 454 / 540; // red_feather_crop.webp
         const DUST_CELL_PX = 4;
         const DUST_MAX_SPECKS = 2600;
@@ -2635,9 +2636,10 @@ document.addEventListener('DOMContentLoaded', async () => {
         let dustRafId = null;
         let dustLastFrame = 0;
 
-        // Everything sits in the band between the quote and the closing lines: about 260px at 1440x900 but
-        // about 150px at 1280x720 or on a phone, so it is measured. offsetTop ignores the text's rise, so the
-        // text's top is worked out for where applyScene11Text leaves it.
+        // Everything sits in the band between the top of the page and the closing lines, so it is measured.
+        // offsetTop ignores the text's rise, so the text's top is worked out for where applyScene11Text leaves it.
+        // ✏️ 2026-12-06: the band started under the quote; the quote is a window over the page now, so it starts
+        // 12% down, under the navbar.
         function layoutScene11Dust() {
             const w = dustCanvas.clientWidth || window.innerWidth;
             const h = dustCanvas.clientHeight || window.innerHeight;
@@ -2646,7 +2648,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             dustCanvas.height = Math.round(h * dustDpr);
             if (!dustPapyrus.naturalWidth) return;
             const narrow = w < 700;
-            const bandTopRaw = scene11QuoteEl ? scene11QuoteEl.offsetTop + scene11QuoteEl.offsetHeight : h * 0.12;
+            const bandTopRaw = h * 0.12;
             const bandBotRaw = scene11TextEl.offsetTop - scene11TextEl.offsetHeight / 2 + SCENE11_TEXT_TO_PX;
             const gap = Math.max(8, h * 0.02);
             const bandTop = bandTopRaw + gap;
@@ -2910,6 +2912,66 @@ document.addEventListener('DOMContentLoaded', async () => {
             return true;
         }
 
+        /* ===================== The quotes ===================== */
+        // ✏️ 2026-12-06 (the user: the quotes were hard to read where they sat on the pictures): each is a full-screen
+        // window over its page, as in chapter 4, brought up by a scroll of its own. Scenes 4 and 9 bring it up after
+        // their scrub (the feather has written, you have walked up to the stones); Scene 11 before its dust, and the
+        // scroll after takes it away and starts the dust; Scenes 8 and 10, which have nothing else to play, on the
+        // first scroll -- the one that used to do nothing -- so they still take two. A scroll back takes a quote away
+        // first. It counts as the first of the two scrolls like any beat (countEffectAsFirst).
+        // after = after the page's scrub, before = before it, only = the page has no scrub.
+        const QUOTE_PAGES = { 3: 'after', 7: 'only', 8: 'after', 9: 'only', 10: 'before' };
+        const quoteEls = {};
+        Object.keys(QUOTE_PAGES).forEach((i) => { quoteEls[i] = sceneEls[i].querySelector('.scene-quote'); });
+        let quoteRoundAt = NaN; // the round that brought a quote up or took it away: its other events are spent
+
+        function isQuoteOn(i) {
+            return quoteEls[i].classList.contains('is-q');
+        }
+
+        // instant: no fade (a page arriving afresh, which comes in clean)
+        function setQuote(i, on, instant) {
+            const el = quoteEls[i];
+            if (!el || isQuoteOn(i) === on) return;
+            if (instant) {
+                el.style.transition = 'none';
+                el.querySelector('figure').style.transition = 'none';
+            }
+            el.classList.toggle('is-q', on);
+            el.setAttribute('aria-hidden', String(!on));
+            if (instant) {
+                void el.offsetWidth; // let the change land before the transitions come back
+                el.style.transition = '';
+                el.querySelector('figure').style.transition = '';
+            }
+        }
+
+        // One new round on a quote page. Returns true when the round went to the quote.
+        function quoteStep(i, dir) {
+            const kind = QUOTE_PAGES[i];
+            const on = isQuoteOn(i);
+            if (dir > 0) {
+                if (on) {
+                    // Scene 11: the scroll after the quote takes it away and goes on into the dust (false: the
+                    // same event then drives the scrub)
+                    if (kind === 'before') setQuote(i, false);
+                    return false;
+                }
+                const t = scrubs[i] ? scrubs[i].target : 0;
+                const due = kind === 'only' || (kind === 'after' && t >= 1) || (kind === 'before' && t <= 0);
+                if (!due) return false;
+                setQuote(i, true);
+                quoteRoundAt = roundStartAt;
+                countEffectAsFirst(kind === 'before' ? 0 : 1);
+                return true;
+            }
+            if (!on) return false;
+            setQuote(i, false);
+            quoteRoundAt = roundStartAt;
+            countEffectAsFirst(kind === 'after' ? 0 : -1); // after: the scrub plays back next
+            return true;
+        }
+
         /* ===================== Page changes ===================== */
         // The flourish a page change plays on the way out. Returns how long to wait before the slide
         // starts, so a door can open before the page moves.
@@ -2918,7 +2980,10 @@ document.addEventListener('DOMContentLoaded', async () => {
                 glyphTween.go(1, 1400, ease.inCubic);
                 return 150;
             }
-            if (from === 8 && to === 9) return playScene9Exit();
+            if (from === 8 && to === 9) {
+                setQuote(8, false); // or the window would hide the frames falling
+                return playScene9Exit();
+            }
             return 0;
         }
 
@@ -2970,6 +3035,9 @@ document.addEventListener('DOMContentLoaded', async () => {
             sceneIndex = newIndex;
             resetHold();
             scene6PopupSledgeEl.classList.remove('show');
+            // A page arrived at going on comes in clean, its quote still to come; going back, a quote that was up
+            // is still up, at rest (nothing replays on the way back).
+            if (newIndex > from && QUOTE_PAGES[newIndex]) setQuote(newIndex, false, true);
             const leadMs = playExitFlourish(from, newIndex);
             if (leadMs > 0) setTimeout(() => slideTo(newIndex), leadMs);
             else slideTo(newIndex);
@@ -3030,6 +3098,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         function scrollScene(dir, newRound, deltaY) {
             if (sceneTransitioning) return;
             const i = sceneIndex;
+            if (roundStartAt === quoteRoundAt) return; // the rest of the round that moved a quote
+            if (QUOTE_PAGES[i] && newRound && quoteStep(i, dir)) return;
             if (scrubs[i]) {
                 // A gesture that began before this page settled -- a trackpad still gliding from the last page --
                 // doesn't drive its scrub; the next one does.
@@ -3150,6 +3220,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             if (beats[newIndex]) beats[newIndex].reset();
             if (scrubs[newIndex]) resetScrub(newIndex);
             if (newIndex === 8) resetScene9Chisel(); // arrive(8) cuts the label again
+            if (QUOTE_PAGES[newIndex]) setQuote(newIndex, false, true);
             sceneTransitioning = true;
             sceneIndex = newIndex;
             resetHold();

@@ -33,6 +33,7 @@
         <div class="layer-engraving" aria-hidden="true"></div>
 
         <div class="scene-title">
+            <div class="scene-kicker">บทที่ 2</div>
             <h1 class="scene-title-main">ยุคอารยธรรมโบราณ</h1>
         </div>
 
@@ -119,12 +120,16 @@
 
         <img src="assets/img/chapter2/egyptian_sphinx.webp" class="layer-sphinx" alt="Sphinx">
 
-        <!-- Real quotes: the text and its source come from "quotes" in chapter2.json, by page number -->
-        <figure class="scene-quote" data-arrive="fade" style="--d:1400ms">
-            <span class="scene-quote-mark" aria-hidden="true">“</span>
-            <blockquote class="scene-quote-text"></blockquote>
-            <figcaption class="scene-quote-by"></figcaption>
-        </figure>
+        <!-- Real quotes: the text and its source come from "quotes" in chapter2.json, by page number.
+             ✏️ 2026-12-06 (the user: they were hard to read on the pictures): each is a full-screen window, as in
+             chapter 4, that its own scroll brings up (js/chapter2.js, "The quotes"). -->
+        <div class="scene-quote" aria-hidden="true">
+            <figure>
+                <span class="scene-quote-mark" aria-hidden="true">“</span>
+                <blockquote class="scene-quote-text"></blockquote>
+                <figcaption class="scene-quote-by"></figcaption>
+            </figure>
+        </div>
     </div>
 
     <!-- Scene 5 -->
@@ -232,25 +237,29 @@
             <img src="assets/img/chapter2/akkadian_bronze_head_nostroke.webp" class="scene8-bronze" alt="Bronze Head of the King of Akkad">
         </div>
 
-        <figure class="scene-quote" data-arrive="fade" style="--d:1500ms">
-            <span class="scene-quote-mark" aria-hidden="true">“</span>
-            <blockquote class="scene-quote-text"></blockquote>
-            <figcaption class="scene-quote-by"></figcaption>
-            <!-- ✏️ The cylinder seal that rolls along the clay (2026-11-22, F in output/ch2-redesign/s8-props-mock.html).
-                 Real seal, Met 323995 (CC0); js/chapter2.js rolls it once the quote is in, and a click rolls it again. -->
-            <div class="scene8-seal-roll">
-                <div class="scene8-seal-strip" title="คลิกเพื่อเล่นใหม่">
-                    <div class="scene8-seal-band"></div>
-                    <div class="scene8-seal">
-                        <img src="assets/img/chapter2/cylinder_seal_side_1.webp" alt="">
-                        <img src="assets/img/chapter2/cylinder_seal_side_2.webp" alt="">
-                        <img src="assets/img/chapter2/cylinder_seal_side_3.webp" alt="">
-                        <img src="assets/img/chapter2/cylinder_seal_side_4.webp" alt="">
-                    </div>
+        <!-- ✏️ The cylinder seal that rolls along the clay (2026-11-22, F in output/ch2-redesign/s8-props-mock.html).
+             Real seal, Met 323995 (CC0); js/chapter2.js rolls it once the page is in, and a click rolls it again.
+             It sat under the quote until the quote became a window (2026-12-06); it keeps the quote's old spot. -->
+        <div class="scene8-seal-roll" data-arrive="fade" style="--d:1100ms">
+            <div class="scene8-seal-strip" title="คลิกเพื่อเล่นใหม่">
+                <div class="scene8-seal-band"></div>
+                <div class="scene8-seal">
+                    <img src="assets/img/chapter2/cylinder_seal_side_1.webp" alt="">
+                    <img src="assets/img/chapter2/cylinder_seal_side_2.webp" alt="">
+                    <img src="assets/img/chapter2/cylinder_seal_side_3.webp" alt="">
+                    <img src="assets/img/chapter2/cylinder_seal_side_4.webp" alt="">
                 </div>
-                <p class="scene8-seal-caption"><span class="scene8-seal-caption-head">ตราประทับทรงกระบอก · ราว 2,000–1,750 ปีก่อนคริสตกาล</span>หินเฮมาไทต์ยาว 2.3 ซม. กลิ้งบนดินเหนียวแทนการลงชื่อ</p>
             </div>
-        </figure>
+            <p class="scene8-seal-caption"><span class="scene8-seal-caption-head">ตราประทับทรงกระบอก · ราว 2,000–1,750 ปีก่อนคริสตกาล</span>หินเฮมาไทต์ยาว 2.3 ซม. กลิ้งบนดินเหนียวแทนการลงชื่อ</p>
+        </div>
+
+        <div class="scene-quote" aria-hidden="true">
+            <figure>
+                <span class="scene-quote-mark" aria-hidden="true">“</span>
+                <blockquote class="scene-quote-text"></blockquote>
+                <figcaption class="scene-quote-by"></figcaption>
+            </figure>
+        </div>
     </div>
 
     <!-- Scene 9 -->
@@ -273,17 +282,19 @@
             <span class="scene9-scroll-text"></span>
         </div>
 
-        <!-- ✏️ Scene 9's effects (2026-11-22, js/chapter2.js): a dark wash that comes up under the quote as you walk
-             up to the stones, the walk's hint, and what a frame says when you try to lift it -->
-        <div class="scene9-veil" aria-hidden="true"></div>
+        <!-- ✏️ Scene 9's effects (2026-11-22, js/chapter2.js): the walk's hint, and what a frame says when you try to
+             lift it. (The dark wash that came up under the quote went with the quote's move into a window, 2026-12-06:
+             you walk up to the stones, and the next scroll brings up their words.) -->
         <p class="scene9-walk-hint">เลื่อนลงเพื่อเดินเข้าไปอ่าน</p>
         <p class="scene9-heavy-note" aria-hidden="true">หนักเกินกว่าจะยกไปไหน</p>
 
-        <figure class="scene-quote" data-arrive="fade" style="--d:1700ms">
-            <span class="scene-quote-mark" aria-hidden="true">“</span>
-            <blockquote class="scene-quote-text"></blockquote>
-            <figcaption class="scene-quote-by"></figcaption>
-        </figure>
+        <div class="scene-quote" aria-hidden="true">
+            <figure>
+                <span class="scene-quote-mark" aria-hidden="true">“</span>
+                <blockquote class="scene-quote-text"></blockquote>
+                <figcaption class="scene-quote-by"></figcaption>
+            </figure>
+        </div>
     </div>
 
     <!-- Scene 10 -->
@@ -311,22 +322,27 @@
             <img src="assets/img/chapter2/papyrus_umbel_bruce.webp" class="scene10-plant" alt="Papyrus sedge flower head, watercolour by James Bruce, about 1770">
         </div>
 
-        <figure class="scene-quote" data-arrive="fade" style="--d:1300ms">
-            <span class="scene-quote-mark" aria-hidden="true">“</span>
-            <blockquote class="scene-quote-text"></blockquote>
-            <figcaption class="scene-quote-by"></figcaption>
-        </figure>
+        <div class="scene-quote" aria-hidden="true">
+            <figure>
+                <span class="scene-quote-mark" aria-hidden="true">“</span>
+                <blockquote class="scene-quote-text"></blockquote>
+                <figcaption class="scene-quote-by"></figcaption>
+            </figure>
+        </div>
     </div>
 
     <!-- Scene 11 -->
     <div class="scene-11">
         <div class="layer-engraving" aria-hidden="true"></div>
 
-        <figure class="scene-quote" data-arrive="fade" style="--d:600ms">
-            <span class="scene-quote-mark" aria-hidden="true">“</span>
-            <blockquote class="scene-quote-text"></blockquote>
-            <figcaption class="scene-quote-by"></figcaption>
-        </figure>
+        <!-- The quote comes first here: the first scroll brings it up, the next takes it away and starts the dust -->
+        <div class="scene-quote" aria-hidden="true">
+            <figure>
+                <span class="scene-quote-mark" aria-hidden="true">“</span>
+                <blockquote class="scene-quote-text"></blockquote>
+                <figcaption class="scene-quote-by"></figcaption>
+            </figure>
+        </div>
 
         <!-- The papyrus crumbles to dust with the scroll (a scrub in js/chapter2.js draws it on the canvas),
              leaving the candle and the feather of the closing lines -->
