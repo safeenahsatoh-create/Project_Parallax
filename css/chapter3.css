@@ -77,8 +77,7 @@ html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 #top .ghostyear{position:absolute;z-index:4;left:63%;top:50%;font:400 clamp(4.5rem,11vw,9.5rem)/1 var(--en);color:rgba(226,180,95,.16);white-space:nowrap;pointer-events:none;user-select:none}
 /* ✏️ 2026-12-05: the friend's "บทที่ 3 · ค.ศ. 700" tag in the bottom-right corner is gone (the user: the year ribbon
    already says it). */
-@media(max-width:700px){#top .note{width:42vw}#top .note.n1{left:5%}#top .note.n2{left:53%}#top .ghostyear{display:none}#top .knight{height:40vh;opacity:.6}#top .bow{height:32vh;opacity:.6}
-  #top .bigyear{top:auto;bottom:calc(6% + 30vw + 1rem)}}
+/* Phones: see the 📱 block at the end. */
 @media(max-height:700px) and (min-width:701px){#top .bigyear,#top .ghostyear{display:none}}
 .scrollhint{position:absolute;z-index:5;bottom:1.4rem;left:50%;translate:-50% 0;font-size:.8rem;letter-spacing:.25em;opacity:.7;animation:bob 2s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(8px)}}
@@ -116,7 +115,6 @@ html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 #top .embers{position:absolute;inset:0;z-index:7;pointer-events:none;overflow:hidden}
 #top .embers i{position:absolute;bottom:-10px;width:var(--s);height:var(--s);border-radius:50%;background:#ffc46b;box-shadow:0 0 8px 2px rgba(255,160,60,.8);opacity:0;animation:rise var(--d) linear var(--w) infinite}
 @keyframes rise{0%{opacity:0;transform:translate(0,0)}10%{opacity:.9}100%{opacity:0;transform:translate(var(--dx),-105vh)}}
-@media(max-width:700px){#top .banner{display:none}#top .skyline{height:45%}}
 @media(prefers-reduced-motion:reduce){#top .glow,#top .banner,#top .skyline .win,#top .embers i{animation:none}}
 
 /* ---------- page-wide candle light (every scene) ---------- */
@@ -299,4 +297,53 @@ html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
   .rv{opacity:1;filter:none;transform:none;transition:none}
   .depth,.pframe{scale:none!important;rotate:none!important;opacity:1!important;translate:none!important}
   .scrollhint,#s1 .glow,#s2 .stars i,#s2 .cloud,#smoke .puff,.obj .ring::after{animation:none}
+}
+
+/* ===================== 📱 Phones, upright =====================
+   2026-12-06. Every scene stacks into one column on a phone, so each scene is several screens tall. Desktop is
+   untouched: everything here is inside this query. The hero's rules are the friend's own phone rules, moved here. */
+@media (max-width: 700px) {
+  body.chapter3-page {
+    --c3-ribbon-gap: 64px;   /* ✏️ text keeps this much extra room on the right, clear of the year ribbon's tag */
+    --c3-nav-fade: 26px;     /* ✏️ how far the dark band under the navbar fades out */
+  }
+
+  /* The text scrolls up under the navbar, which has no background: a dark band behind it, under the ribbon (90). */
+  body.chapter3-page::before {
+    content: ""; position: fixed; left: 0; right: 0; top: 0; z-index: 89; pointer-events: none;
+    height: calc(var(--nav-height) + var(--c3-nav-fade));
+    background: linear-gradient(180deg, var(--ink) 0%, rgba(22,17,13,.92) calc(100% - var(--c3-nav-fade)), rgba(22,17,13,0) 100%);
+  }
+
+  /* ---------- hero (the friend's) ---------- */
+  #top .note { width: 42vw; }
+  #top .note.n1 { left: 5%; }
+  #top .note.n2 { left: 53%; }
+  #top .ghostyear { display: none; }
+  #top .knight { height: 40vh; opacity: .6; }
+  #top .bow { height: 32vh; opacity: .6; }
+  #top .bigyear { top: auto; bottom: calc(6% + 30vw + 1rem); }
+  #top .banner { display: none; }
+  #top .skyline { height: 45%; }
+
+  /* ---------- text clear of the year ribbon ----------
+     The page scrolls freely, so the ribbon's tag slides from the bottom of the screen to the top through the whole
+     page: every line of text keeps clear of the right edge. Pictures may sit under it. */
+  .ch3 .story, .ch3 .kicker, .ch3 h2 { padding-right: var(--c3-ribbon-gap); }
+  .ch3 h2 { white-space: normal; }
+  #s4 .pick .story { padding-right: 0; margin-right: var(--c3-ribbon-gap); }
+
+  /* ---------- the drawn scenery behind each scene ----------
+     The drawings are 16:9 and "slice" into their box. On a phone the box is the whole scene, several screens tall
+     and narrow, so a drawing grew seven times over and its hills and towers became giant blocks. Here each drawing
+     is one screen tall and stands on the bottom of its scene; the depth shrink is centred there, so it stays on the
+     ground. The photos behind keep their own boxes. */
+  .bgstack { perspective-origin: 50% 100%; }
+  .bgstack svg.bgl { top: auto; bottom: -15svh; height: 115svh; }
+
+  /* ---------- 3.3 collage: more room, so the three pictures overlap less ---------- */
+  #s3 .collage { height: clamp(460px, 132vw, 620px); }   /* ✏️ */
+  #s3 .collage .c1 { width: 62%; }
+  #s3 .collage .press { top: 30%; bottom: auto; width: 56%; }
+  #s3 .collage .c3 { left: 2%; bottom: 0; width: 56%; }
 }

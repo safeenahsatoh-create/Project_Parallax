@@ -295,7 +295,10 @@
         const p = prog(r), base = parseFloat(f.dataset.r || 0);
         f.style.rotate = (base + p * 4).toFixed(2) + 'deg';
         f.style.scale = (1 - Math.abs(p) * .06).toFixed(4);
-        disF[i]((Math.abs(p) - .35) / .55);
+        // Phones stack a collage's pieces one under another, so each piece timed on its own never let them all be
+        // whole at once: there the pieces dissolve and come together as one, timed on the whole collage.
+        const set = small.matches && f.closest('.collage');
+        disF[i]((Math.abs(set ? prog(set.getBoundingClientRect()) : p) - .35) / .55);
         const own = !f.parentElement.classList.contains('pl');
         f.style.translate = `${own ? ((mx - .5) * (small.matches ? 0 : 14)).toFixed(1) : 0}px ${own ? (p * 16 + (my - .5) * 8).toFixed(1) : 0}px ${(110 * k).toFixed(0)}px`;
       });
