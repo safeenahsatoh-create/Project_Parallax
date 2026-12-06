@@ -333,13 +333,16 @@ html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
   .ch3 h2 { white-space: normal; }
   #s4 .pick .story { padding-right: 0; margin-right: var(--c3-ribbon-gap); }
 
-  /* ---------- the drawn scenery behind each scene ----------
-     The drawings are 16:9 and "slice" into their box. On a phone the box is the whole scene, several screens tall
-     and narrow, so a drawing grew seven times over and its hills and towers became giant blocks. Here each drawing
-     is one screen tall and stands on the bottom of its scene; the depth shrink is centred there, so it stays on the
-     ground. The photos behind keep their own boxes. */
-  .bgstack { perspective-origin: 50% 100%; }
-  .bgstack svg.bgl { top: auto; bottom: -15svh; height: 115svh; }
+  /* ---------- the backdrops behind each scene: one screen, painted flat ----------
+     On a phone each scene is several screens tall. The backdrop box was the whole scene, and every drawn or photo
+     layer in it was its own GPU layer (they move in 3D): about 1-1.5 GB at the iPhone's 3x, so Safari killed the
+     page ("a problem repeatedly occurred"). Here the backdrop is one screen tall and rides along the scene (sticky),
+     and its layers stand still, painted into it as one picture; the stars the same. */
+  .ch3 section { overflow: clip; }
+  .bgstack { position: sticky; inset: auto; top: 0; height: 100svh; margin-bottom: -100svh; }
+  .bgl { will-change: auto; translate: none !important; }
+  #s2 .stars { inset: 0; translate: none !important; }
+  .depth, .pframe, .pl { will-change: auto; }
 
   /* ---------- 3.3 collage: more room, so the three pictures overlap less ---------- */
   #s3 .collage { height: clamp(460px, 132vw, 620px); }   /* ✏️ */
