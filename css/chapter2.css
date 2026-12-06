@@ -1165,43 +1165,7 @@ body.chapter2-page {
     clip-path: polygon(0 0, 100% 0, 50% 100%);
 }
 
-/* phones: the text spans the width on top, the copy under it, the sledge at the bottom */
-@media (max-width: 700px) {
-    .scene-6 {
-        --s6-sledge: 68vw;
-        --s6-rig-y: 7dvh;
-    }
-
-    .scene6-col {
-        left: 6vw;
-        top: 9dvh;
-        width: 86vw;
-    }
-
-    .scene6-title {
-        margin-bottom: 1.4dvh;
-        font-size: 2.4rem;
-    }
-
-    .scene6-text {
-        font-size: 1.1rem;
-    }
-
-    .scene6-plate {
-        left: 3vw;
-        right: auto;
-        top: 42dvh;
-        width: 94vw;
-    }
-
-    .scene6-rig {
-        left: 6vw;
-    }
-
-    .scene6-sledge-cap {
-        display: none;
-    }
-}
+/* phones: see "Phones, upright" at the end of this file */
 
 /* ===================== Chapter 2 - Scene 7 ===================== */
 
@@ -1891,11 +1855,7 @@ body.chapter2-page {
     transform-origin: 50% 50%;
 }
 
-@media (max-width: 700px) {
-    .scene9-veil { background: linear-gradient(to top, rgba(8, 9, 10, 0.9) 0%, rgba(8, 9, 10, 0.6) 42%, rgba(8, 9, 10, 0) 70%); }
-    .scene-9 .scene-quote { transform-origin: 0 0; }
-    .scene9-walk-hint { right: auto; left: 6vw; bottom: 4%; }
-}
+/* phones: see "Phones, upright" at the end of this file */
 
 /* Reduced motion: the label is simply there (JS skips the chisel), the hint stops breathing. JS also skips the
    lift and the fall; the walk stays, since it only moves as far as you scroll. */
@@ -2502,60 +2462,7 @@ Audio Toggle (Chapter 2)
     opacity: 0;
 }
 
-@media (max-width: 700px) {
-    .scene-quote-mark { font-size: 3rem; }
-    .scene-quote-text { font-size: 0.95rem; line-height: 1.55; }
-    .scene-quote-by { font-size: 0.75rem; }
-    .scene-4 .scene-quote { top: auto; bottom: 2%; width: 62vw; }
-    .scene-4 .scene-quote-text { font-size: 0.95rem; }
-    .scene-9 .scene-quote { top: 63%; bottom: auto; right: auto; left: 6vw; width: 88vw; }
-    .scene-9 .scene-quote-text { font-size: 0.95rem; }
-    .scene-11 .scene-quote { top: 9%; width: 88vw; }
-    /* no free space on a phone in Scenes 8 and 10: their own text already fills the screen */
-    .scene-8 .scene-quote,
-    .scene-10 .scene-quote { display: none; }
-
-    /* ✏️ Scene 10 on a phone (2026-11-22): the open book's two pages don't fit side by side, so the text spans the
-       width on top and the four pictures share the band under it, the papyri left and the watercolours right.
-       The caption goes with the quote it was there for. --u is the width here, so the formulas on .scene-10 still
-       size every picture. */
-    .scene-10 { --u: 1vw; --lc: 30vw; --sheets-top: 50%; }
-    .scene-10::after,
-    .scene10-caption { display: none; }
-    .scene10-title { top: 9%; left: 7vw; width: 86vw; font-size: 2.4rem; }
-    /* starts under the year ribbon's tag, which sits about 17-22% down on this page */
-    .scene10-text { top: 23%; left: 7vw; width: 86vw; font-size: 0.95rem; }
-    .scene10-scroll-wrap { top: var(--sheets-top); }
-    .scene10-scroll-wrap-2 { top: calc(var(--sheets-top) + var(--ph) * 0.42); }
-    .scene10-plant-wrap { top: calc(92% - var(--fh1)); left: 53vw; }
-    .scene10-plant-wrap-2 { top: calc(92% - var(--fh2) + 2%); left: calc(53vw + var(--fw1) * 0.82); }
-
-    /* ✏️ Scene 8 on a phone (2026-11-20): layout C's left column is too narrow here, so the text spans the
-       width on top and the stele stands centred under it, the tablets and the head against its edges. */
-    .scene8-title { top: 10%; left: 7vw; }
-    .scene8-text { top: calc(10% + 6.6rem); width: 86vw; font-size: 1rem; }
-    .scene8-portrait-wrap { top: 46%; left: 50%; height: min(30dvh, 62vw); }
-    .scene8-portrait-caption { top: calc(46% + min(30dvh, 62vw) + 1%); left: 50%; width: 80vw; font-size: 0.8rem; }
-    .scene8-tablet-wrap { top: 62%; left: 4vw; height: 10dvh; }
-    .scene8-tablet-wrap-2 { top: 56%; left: 13vw; height: 10dvh; }
-    .scene8-tablet { height: 17.2dvh; } /* 1.7195x the wrapper */
-    .scene8-bronze-wrap { top: 53%; left: 70vw; height: 14dvh; }
-    .scene8-bronze { height: 25.82dvh; } /* 1.8443x the wrapper */
-
-    /* the pyramid goes under the (long, wrapped) text; the counter back under its base */
-    .scene2-pyramid { top: 76%; width: 58vw; }
-    .scene2-pyramid-meta {
-        position: static;
-        display: flex;
-        justify-content: space-between;
-        margin-top: 0.6dvh;
-        font-size: 0.7rem;
-    }
-    .scene2-pyramid-tiers,
-    .scene2-pyramid-height { position: static; margin: 0; }
-    .scene2-pyramid-meta b { font-size: 1.1rem; }
-    .scene2-pyramid-hint { display: none; }
-}
+/* phones: see "Phones, upright" at the end of this file */
 
 @media (prefers-reduced-motion: reduce) {
     .scene1-year-num,
@@ -2619,4 +2526,189 @@ Audio Toggle (Chapter 2)
         scale: none;
         rotate: none;
     }
+}
+
+/* ===================== 📱 Phones, upright (2026-12-06) ===================== */
+/* Every phone rule of this chapter, page by page (the Scene 2, 6, 8, 9 and 10 ones that were spread through the
+   file moved here). Worked out at 390 x 844 and checked at 375 x 667 and 430 x 932. Widths are vw, heights dvh or %.
+   The year ribbon's tag sits at the right edge at a different height on every page (page 1 at the bottom, rising a
+   tenth of the screen a page, to page 11 under the navbar), so each page keeps the right edge clear at that height.
+   Cut-out pictures in cropping wrappers: a wrapper's height and its picture's height go together (the ratio is in
+   each comment), as on the desktop rules. */
+@media (max-width: 700px) {
+    /* --- every page: the quotes --- */
+    .scene-quote-mark { font-size: 3rem; }
+    .scene-quote-text { font-size: 0.95rem; line-height: 1.55; }
+    .scene-quote-by { font-size: 0.75rem; }
+
+    /* --- Scene 1: the title on one line, the year behind it, the statues and coins under it --- */
+    .scene-title { top: 24%; } /* ✏️ */
+    .scene-title-main { font-size: 3.1rem; } /* ✏️ */
+    /* the digits centred on the title's letters (0.76 of its size below its top), the small line under them */
+    .scene1-year-num { --year-size: 46vw; top: calc(24% + 3.9rem - 0.5035 * var(--year-size)); }
+    .scene1-year-era { top: calc(24% + 5rem); font-size: 0.78rem; }
+    /* ✏️ 2026-12-07 the user: the pair centred on the screen, with their desktop tilt (-22deg and 13deg) kept.
+       --s1-statue is the Greek statue's height (the Mayan one is 0.8 of it), at most 70vw so the pair fits across a
+       narrow phone. The lefts put the two figures' visible parts, as tilted, side by side 2vw apart and centred on
+       50vw, worked out from where each figure sits in its picture (the Greek one fills 37.6-63% across and 10.4-88.4%
+       down its 1.779:1 canvas, the Mayan one 0-82% and 6.4-97.8% of its 0.628:1 canvas). Their lowest points stand
+       on one line 8dvh up. */
+    .scene-1 { --s1-statue: min(38dvh, 70vw); } /* ✏️ */
+    .layer-greek-statue {
+        height: var(--s1-statue);
+        left: calc(49vw - var(--s1-statue) * 1.1757);
+        bottom: calc(8dvh - var(--s1-statue) * 0.0613);
+    }
+    .layer-mayan-statue {
+        height: calc(var(--s1-statue) * 0.8);
+        right: auto;
+        left: calc(51vw + var(--s1-statue) * 0.1517);
+        bottom: calc(8dvh + var(--s1-statue) * 0.8 * 0.0113);
+    }
+    .layer-mayan-coin { top: 44%; width: 22vw; } /* ✏️ clear of the statues' heads on a short phone */
+    .layer-mayan-coin-1 { left: 23%; }
+    .layer-mayan-coin-2 { left: 55%; }
+
+    /* --- Scene 2: the text smaller, so the pyramid has room under it; its counter back under its base --- */
+    .scene2-text { top: 7%; width: 88vw; } /* ✏️ */
+    .scene2-title { font-size: 2.7rem; transform: translateY(3.4rem); } /* ✏️ */
+    .scene2-subtitle { font-size: 1.2rem; margin: 3em 0 0.5em; }
+    .scene2-body { font-size: 0.98rem; line-height: 1.7; } /* ✏️ */
+    .scene2-pyramid { top: 76%; width: 58vw; }
+    .scene2-pyramid-meta {
+        position: static;
+        display: flex;
+        justify-content: space-between;
+        margin-top: 0.6dvh;
+        font-size: 0.7rem;
+    }
+    .scene2-pyramid-tiers,
+    .scene2-pyramid-height { position: static; margin: 0; }
+    .scene2-pyramid-meta b { font-size: 1.1rem; }
+    .scene2-pyramid-hint { display: none; }
+
+    /* --- Scene 3: Giza top right, El Castillo slides in under it on the left; each caption under its picture --- */
+    .scene3-fig-giza { left: 30vw; top: 10%; width: 64vw; height: 28dvh; } /* ✏️ */
+    .scene3-fig-giza figcaption { text-align: right; }
+    .scene3-fig-castillo { left: 6vw; top: 49%; width: 64vw; height: 28dvh; } /* ✏️ */
+    .scene3-fig-castillo figcaption { text-align: left; }
+    .scene3-fig figcaption { font-size: 0.8rem; }
+    .scene3-fig-title { font-size: 1.15rem; }
+
+    /* --- Scene 4: the title, the name and the text on top; Imhotep under them, the sphinx lower, the quote last --- */
+    .scene4-title { top: 9%; left: 7vw; font-size: 3.3rem; } /* ✏️ */
+    .scene4-subtitle { top: calc(9% + 4rem); left: 7vw; font-size: 1.35rem; } /* ✏️ */
+    .scene4-body { top: calc(9% + 6.6rem); left: 7vw; width: 86vw; font-size: 0.98rem; } /* ✏️ */
+    /* the feather rests beside the title (top/left are its quill tip) */
+    .layer-feather { top: calc(11% + 2.12vw); left: calc(80% - 3.61vw); width: 11vw; } /* ✏️ */
+    /* starts under the text once the feather has written all of it (about 9.4rem tall), not centred on a %:
+       on a short phone the centred one ran into the text's last lines */
+    .scene4-portrait-wrap { top: calc(9% + 17rem); transform: none; right: auto; left: 14vw; width: min(48vw, 24dvh); } /* ✏️ */
+    .layer-sphinx { top: 75%; left: 70%; width: 24vw; } /* ✏️ */
+    .scene-4 .scene-quote { top: auto; bottom: 2.5%; right: auto; left: 6vw; width: 88vw; text-align: left; }
+    .scene-4 .scene-quote-text { font-size: 0.92rem; }
+    .scene-4 .scene-quote-by { text-align: left; }
+
+    /* --- Scene 5: the title and the question on top, the coins hanging under the navbar on the right --- */
+    .scene5-title { top: 10%; left: 7vw; width: 56vw; font-size: 2.6rem; } /* ✏️ */
+    .scene5-subtitle { top: 21%; left: 7vw; width: 86vw; font-size: 1rem; } /* ✏️ */
+    .layer-pendant { top: var(--nav-height, 56px); height: 13dvh; } /* ✏️ how far they hang */
+    .layer-pendant-1 { left: 66%; }
+    .layer-pendant-1 img { height: 25.34dvh; } /* 1.9495x the wrapper */
+    .layer-pendant-2 { left: 80%; }
+    .layer-pendant-2 img { height: 21.37dvh; } /* 1.644x the wrapper */
+    /* the four pharaohs in two columns round the rock pile (the user, 2026-12-06): top left and bottom left, top
+       right and bottom right. The khepresh pair is the top row and comes with the page; the nemes pair is the
+       bottom row and slides in from the edges on the beat. The gap between the rows is where the ribbon's tag
+       sits on this page (about 62% down), so it never covers a figure. */
+    .layer-pharaoh-left-1 { bottom: 42%; left: 10vw; height: 25dvh; } /* ✏️ top left */
+    .layer-pharaoh-left-1 img { height: 35.02dvh; } /* 1.4009x the wrapper */
+    .layer-pharaoh-left-2 { bottom: 7%; left: 3vw; height: 25dvh; } /* ✏️ bottom left */
+    .layer-pharaoh-left-2 img { height: 35.16dvh; } /* 1.4062x the wrapper */
+    .layer-pharaoh-right-1 { bottom: 42%; right: 10vw; height: 25dvh; } /* ✏️ top right */
+    .layer-pharaoh-right-1 img { height: 35.02dvh; }
+    .layer-pharaoh-right-2 { bottom: 7%; right: 3vw; height: 25dvh; } /* ✏️ bottom right */
+    .layer-pharaoh-right-2 img { height: 35.16dvh; }
+    .layer-rock-pile { bottom: 26%; height: 22dvh; } /* ✏️ */
+    .layer-rock-pile img { height: 46.33dvh; } /* 2.1057x the wrapper */
+
+    /* --- Scene 6: the text across the top, the copy under it, the sledge at the bottom --- */
+    .scene-6 {
+        --s6-sledge: 68vw;
+        --s6-rig-y: 7dvh;
+    }
+    .scene6-col { left: 6vw; top: 9dvh; width: 86vw; }
+    .scene6-title { margin-bottom: 1.4dvh; font-size: 2.4rem; }
+    .scene6-text { font-size: 1.05rem; }
+    /* ✏️ 2026-12-07 raised closer to the text (the user; it was 42dvh). 34dvh (clear of the text's last line on a short
+       phone), or lower where needed so the ribbon's tag (centred at 50dvh + 28px on this page) falls on the picture
+       (about 45vw tall) and not on the caption */
+    .scene6-plate { left: 3vw; right: auto; top: max(34dvh, calc(50dvh + 42px - 45vw)); width: 94vw; }
+    .scene6-rig { left: 6vw; }
+    .scene6-sledge-cap { display: none; }
+
+    /* --- Scene 7: the title on two lines (the second one tips over), the text under it, the statues and the
+       oval portrait at the bottom --- */
+    .scene7-title { top: 9%; left: 6vw; font-size: 2.5rem; line-height: 1.15; } /* ✏️ */
+    .scene7-title-word2 { display: block; }
+    /* starts low enough that the second line, tipped over 15deg, clears it; narrow, as the ribbon's tag sits
+       beside its lower lines */
+    .scene7-text { top: calc(9% + 8.8rem); left: 6vw; width: 66vw; font-size: 0.98rem; line-height: 1.6; } /* ✏️ */
+    .layer-king-scribe-wrap { top: auto; bottom: 6%; right: 4vw; height: 31dvh; } /* ✏️ */
+    .layer-king-scribe-portrait,
+    .layer-king-scribe-frame { height: 43.42dvh; } /* 1.4006x the wrapper */
+    .layer-worshippers-wrap { bottom: 9%; left: 5vw; height: 23dvh; } /* ✏️ */
+    .layer-worshippers-wrap img { height: 34.16dvh; } /* 1.4853x the wrapper */
+    .scene7-statue-caption { bottom: 4.5%; left: 6vw; font-size: 0.72rem; }
+
+    /* --- Scene 8: the text across the top, the stele centred under it with the tablets and the head against
+       its edges; no room for the quote and its seal --- */
+    .scene8-title { top: 9%; left: 7vw; font-size: 2.8rem; } /* ✏️ */
+    .scene8-text { top: calc(9% + 4.6rem); width: 86vw; font-size: 0.95rem; line-height: 1.65; } /* ✏️ */
+    .scene8-portrait-wrap { top: 50%; left: 50%; height: min(29dvh, 60vw); } /* ✏️ */
+    .scene8-portrait-caption { top: calc(50% + min(29dvh, 60vw) + 1%); left: 50%; width: 80vw; font-size: 0.78rem; }
+    .scene8-tablet-wrap { top: 65%; left: 4vw; height: 10dvh; }
+    .scene8-tablet-wrap-2 { top: 59%; left: 13vw; height: 10dvh; }
+    .scene8-tablet { height: 17.2dvh; } /* 1.7195x the wrapper */
+    .scene8-bronze-wrap { top: 57%; left: 70vw; height: 14dvh; }
+    .scene8-bronze { height: 25.82dvh; } /* 1.8443x the wrapper */
+    .scene-8 .scene-quote { display: none; }
+
+    /* --- Scene 9: the text on top, the stones larger across the middle, the quote over them --- */
+    /* narrower than the other pages: the ribbon's tag sits beside the text's last lines here */
+    .scene9-content { top: 4%; left: 7vw; width: 66vw; } /* ✏️ */
+    .scene9-title { font-size: 2.6rem; margin-bottom: 4dvh; }
+    .scene9-text { font-size: 0.95rem; }
+    .scene9-gallery { bottom: 24dvh; height: 46dvh; } /* ✏️ */
+    .scene9-frame.frame-1 { width: 66vw; left: -6vw; } /* ✏️ */
+    .scene9-frame.frame-2 { width: 74vw; left: 8vw; }
+    .scene9-frame.frame-3 { width: 74vw; left: 24vw; }
+    .scene9-frame.frame-4 { width: 66vw; left: 42vw; }
+    .scene9-scroll-wrap { left: 50vw; width: 80vw; }
+    .scene9-scroll-text { font-size: 1.6rem; }
+    /* 82vw: the walk scales it up 8% from its top-left corner, and it must still end inside the screen */
+    .scene-9 .scene-quote { top: 63%; bottom: auto; right: auto; left: 6vw; width: 82vw; transform-origin: 0 0; }
+    .scene-9 .scene-quote-text { font-size: 0.95rem; }
+    .scene9-veil { background: linear-gradient(to top, rgba(8, 9, 10, 0.9) 0%, rgba(8, 9, 10, 0.6) 42%, rgba(8, 9, 10, 0) 70%); }
+    .scene9-walk-hint { right: auto; left: 6vw; bottom: 4%; }
+
+    /* --- Scene 10 (2026-11-22): the open book's two pages don't fit side by side, so the text spans the width on
+       top and the four pictures share the band under it, the papyri left and the watercolours right. The caption
+       goes with the quote it was there for. --u is the width here, so the formulas on .scene-10 still size every
+       picture. --- */
+    .scene-10 { --u: 1vw; --lc: 30vw; --sheets-top: 50%; }
+    .scene-10::after,
+    .scene10-caption { display: none; }
+    .scene10-title { top: 8%; left: 7vw; width: 86vw; font-size: 2.4rem; }
+    /* starts under the year ribbon's tag, which sits about 17-23% down on this page */
+    .scene10-text { top: 25%; left: 7vw; width: 86vw; font-size: 0.95rem; }
+    .scene10-scroll-wrap { top: var(--sheets-top); }
+    .scene10-scroll-wrap-2 { top: calc(var(--sheets-top) + var(--ph) * 0.42); }
+    .scene10-plant-wrap { top: calc(92% - var(--fh1)); left: 53vw; }
+    .scene10-plant-wrap-2 { top: calc(92% - var(--fh2) + 2%); left: calc(53vw + var(--fw1) * 0.82); }
+    .scene-10 .scene-quote { display: none; }
+
+    /* --- Scene 11: the quote under the ribbon's tag, the papyrus in the middle, the closing lines over the sign --- */
+    .scene-11 .scene-quote { top: 15%; width: 88vw; } /* ✏️ */
+    .scene-11 .scene11-text { top: 70%; width: 90vw; font-size: 1.02rem; line-height: 1.75; } /* ✏️ */
 }

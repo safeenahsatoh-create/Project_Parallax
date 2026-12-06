@@ -1371,14 +1371,19 @@ document.addEventListener('DOMContentLoaded', async () => {
             if (!glyph.offsetHeight) return; // its image hasn't loaded yet; its load calls this again
             const narrow = window.innerWidth <= 700;
             const textBottom = scene2TextEl.offsetTop + scene2TextEl.offsetHeight;
-            const discTop = glyph.offsetTop + glyph.offsetHeight * GLYPH_TOP_PAD;
+            // on a phone the band also stops above the year ribbon's tag, which sits about 88% down on this page
+            const discTop = Math.min(glyph.offsetTop + glyph.offsetHeight * GLYPH_TOP_PAD,
+                narrow ? window.innerHeight * 0.83 : Infinity);
             const gap = Math.max(10, window.innerHeight * 0.025);
             const metaH = narrow ? scene2PyramidMetaEl.offsetHeight + 6 : 0; // phones keep the counter under the base
             // the tiers fill y 24..314 of the 600x330 viewBox
             const fitW = (discTop - textBottom - 2 * gap - metaH) / (290 / 600);
-            const w = Math.max(90, Math.min(window.innerWidth * (narrow ? 0.62 : 0.4), fitW));
+            // ✏️ 2026-12-06: a phone lets it grow to 0.84 of the width (0.62 left it small over a long empty band),
+            // and centres it in the band between the text and the discs
+            const w = Math.max(90, Math.min(window.innerWidth * (narrow ? 0.84 : 0.4), fitW));
+            const spare = narrow ? Math.max(0, (fitW - w) * (290 / 600) / 2) : 0;
             scene2PyramidEl.style.width = `${w.toFixed(1)}px`;
-            scene2PyramidEl.style.top = `${(textBottom + gap - w * 24 / 600).toFixed(1)}px`;
+            scene2PyramidEl.style.top = `${(textBottom + gap + spare - w * 24 / 600).toFixed(1)}px`;
         }
         window.addEventListener('resize', fitScene2Pyramid);
         if (document.fonts) document.fonts.ready.then(fitScene2Pyramid);
