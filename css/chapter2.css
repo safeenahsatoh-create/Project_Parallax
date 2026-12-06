@@ -2624,7 +2624,10 @@ Audio Toggle (Chapter 2)
     .scene6-col { left: 6vw; top: 9dvh; width: 86vw; }
     .scene6-title { margin-bottom: 1.4dvh; font-size: 2.4rem; }
     .scene6-text { font-size: 1.05rem; }
-    .scene6-plate { left: 3vw; right: auto; top: 42dvh; width: 94vw; }
+    /* ✏️ 2026-12-07 raised closer to the text (the user; it was 42dvh). 34dvh (clear of the text's last line on a short
+       phone), or lower where needed so the ribbon's tag (centred at 50dvh + 28px on this page) falls on the picture
+       (about 45vw tall) and not on the caption */
+    .scene6-plate { left: 3vw; right: auto; top: max(34dvh, calc(50dvh + 42px - 45vw)); width: 94vw; }
     .scene6-rig { left: 6vw; }
     .scene6-sledge-cap { display: none; }
 
