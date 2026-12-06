@@ -85,5 +85,62 @@
             },
             "additional_info": []
         }
+    ],
+    "quotes": [
+        {
+            "scene": 1,
+            "text": {
+                "th": "เมื่อเครื่องปั่นไฟเครื่องเดียวทำไฟได้สิบดวง คนก็ถือกันว่าเป็นชัยชนะยิ่งใหญ่ของวิทยาศาสตร์แล้ว ด้วยวิธีที่ผมเพิ่งค้นพบ ผมทำได้เป็นพัน ไม่สิ เป็นหมื่น จากเครื่องเดียว ที่จริงจะบอกว่านับไม่ถ้วนเลยก็ยังได้"
+            },
+            "source": {
+                "th": "โทมัส เอดิสัน ให้สัมภาษณ์หนังสือพิมพ์ The Sun แห่งนิวยอร์ก · 16 กันยายน 1878"
+            },
+            "original": "When ten lights have been produced by a single electric machine, it has been thought to be a great triumph of scientific skill. With the process I have just discovered, I can produce a thousand—aye, ten thousand—from one machine. Indeed, the number may be said to be infinite.",
+            "checked_in": "The Sun (New York), 16 Sept 1878, in the Thomas A. Edison Papers (Rutgers): https://edison.sas.rutgers.edu/images/archive/innovations/TAEBdocs/Doc1439_NYSun_9-16-78_linked.pdf"
+        },
+        {
+            "scene": 2,
+            "text": {
+                "th": "เรามีอนุสรณ์ของยุคก่อนๆ อยู่มากมาย มีทั้งพระราชวังและพีระมิด วิหารของชาวกรีก และมหาวิหารของชาวคริสต์ … ที่นี่คืออนุสรณ์ที่คู่ควรกับยุควิทยาศาสตร์ของเรา เป็นอนุสรณ์แห่งความรู้แจ้งและสันติภาพอย่างแท้จริง"
+            },
+            "source": {
+                "th": "นิโคลา เทสลา กล่าวในงานเลี้ยงฉลองไฟฟ้าจากน้ำตกไนแองการา ที่เมืองบัฟฟาโล · 12 มกราคม 1897"
+            },
+            "original": "We have many a monument of past ages; we have the palaces and pyramids, the temples of the Greek and the cathedrals of Christendom. … It is a monument worthy of our scientific age, a true monument of enlightenment and of peace.",
+            "checked_in": "Tesla's speech at the Ellicott Club banquet, Buffalo, 12 Jan 1897: https://teslauniverse.com/nikola-tesla/articles/age-electricity"
+        },
+        {
+            "scene": 3,
+            "text": {
+                "th": "ผมรับสัญญาณจากเสาอากาศได้แล้ว โดยไม่มีอะไรเลยนอกจากกัลวานอมิเตอร์ (เครื่องวัดกระแสไฟฟ้า) กับอุปกรณ์ของผม"
+            },
+            "source": {
+                "th": "จอห์น แอมโบรส เฟลมมิง เขียนจดหมายถึงกูกลิเอลโม มาร์โคนี · ปลายปี 1904"
+            },
+            "original": "I have been receiving signals on an aerial with nothing but a mirror galvanometer and my device",
+            "checked_in": "Quoted (no exact date, about November 1904) in K. Atherton, 'John Ambrose Fleming (1849-1945)', Wireless World, Aug 1990: r-type.org/articles/art-092a.htm. Second-hand; the letter itself was not seen."
+        },
+        {
+            "scene": 4,
+            "text": {
+                "th": "…เพื่อเจาะเข้าไปในความคิดและความเคลื่อนไหวของเยอรมนี"
+            },
+            "source": {
+                "th": "บันทึกสั่งการของวินสตัน เชอร์ชิลล์ รัฐมนตรีทหารเรือ ให้หน่วยถอดรหัส “ห้อง 40” ศึกษาข่าวของเยอรมนีที่ถอดรหัสได้อย่างต่อเนื่อง · 8 พฤศจิกายน 1914"
+            },
+            "original": "to penetrate the German mind & movements",
+            "checked_in": "Churchill's minute of 8 Nov 1914 (the 'charter of Room 40'); a fragment only. https://powerbase.info/index.php/Room_40 and https://winstonchurchill.org/publications/finest-hour/finest-hour-141/pioneer-of-secret-intelligence"
+        },
+        {
+            "scene": 5,
+            "text": {
+                "th": "เพลงนั้นมาจากเครื่องเล่นแผ่นเสียงในบ้านของแฟรงก์ คอนราด คุณคอนราดเป็นคนรักวิทยุ และเปิดคอนเสิร์ตทางอากาศแบบนี้เป็นระยะ ให้คนในย่านนี้ที่มีเครื่องรับได้ฟังกัน … เครื่องรับวิทยุสมัครเล่นมีขายที่นี่ ราคา 10 ดอลลาร์ขึ้นไป"
+            },
+            "source": {
+                "th": "โฆษณาของห้างโจเซฟ ฮอร์น ในหนังสือพิมพ์ Pittsburgh Sun · 29 กันยายน 1920"
+            },
+            "original": "The music was from a Victrola in the home of Frank Conrad. Mr. Conrad is a wireless enthusiast and puts on these wireless concerts periodically for the entertainment of many people in this district who have wireless sets. … Amateur wireless sets are on sale here $10 and up.",
+            "checked_in": "Transcribed in https://gizmodo.com/the-commercial-radio-revolution-switched-on-90-years-ag-5650419 (the ad itself not seen)"
+        }
     ]
 }

@@ -127,6 +127,7 @@ document.addEventListener('DOMContentLoaded', () => {
         setAudion(false);
         setMarconi(false);
         setConrad(false);
+        if (newIndex > sceneIndex) setQuote(newIndex, false, true);   // on into a page: its quote comes with a scroll
         sceneTransitioning = true;
         sceneLeaving = sceneIndex;
         sceneIndex = newIndex;
@@ -166,6 +167,7 @@ document.addEventListener('DOMContentLoaded', () => {
             stopEndingTypewriter();
         }
         goToScene(newIndex);
+        setQuote(newIndex, false, true);   // a jump starts the page from its first state, quote down
         if (newIndex === 0) {
             scene2Target = 0;
             scene2Shown = 0;
@@ -1550,6 +1552,53 @@ document.addEventListener('DOMContentLoaded', () => {
         return ++backRounds >= LEAVE_ROUNDS;
     }
 
+    /* ===================== The quotes ===================== */
+    // ✏️ 2026-12-06 (the user, after chapter 2's): pages 1-5 each have a real quote in a full-screen window
+    // (.scene-quote in chapter5.html, css/chapter5.css "Real quotes"). At a page's last state the first of its two
+    // leaving scrolls brings the quote up instead of doing nothing, and the second goes on, so it costs no extra
+    // scroll. A scroll-up takes it away first. Going on into a page shows it without one; coming back into a page
+    // finds it still up (nothing plays again on the way back). The ending has none: it hands over to Chapter 6.
+    const quoteEls = [scene1El, scene3El, flemingEl, scene4El, broadcastEl].map((el) => el.querySelector('.scene-quote'));
+    let swallowRound = false;   // the rest of the round that brought a quote up or took it away does nothing else
+
+    function isQuoteOn(i) {
+        return !!quoteEls[i] && quoteEls[i].classList.contains('is-q');
+    }
+
+    function setQuote(i, on, instant) {
+        const el = quoteEls[i];
+        if (!el) return;
+        const fig = el.querySelector('figure');
+        if (instant) {
+            el.style.transition = 'none';
+            fig.style.transition = 'none';
+        }
+        el.classList.toggle('is-q', on);
+        el.setAttribute('aria-hidden', on ? 'false' : 'true');
+        if (instant) {
+            void el.offsetWidth;
+            el.style.transition = '';
+            fig.style.transition = '';
+        }
+    }
+
+    // Each page's scroll-down at its last state, in place of `if (readGateOpen()) goToScene(next)`.
+    function leaveForward(next) {
+        if (quoteEls[sceneIndex] && !isQuoteOn(sceneIndex)) {
+            if (wheelGap <= LEAVE_ROUND_GAP_MS) return;
+            setEdisonCard(false);
+            setTeslaCard(false);
+            setAudion(false);
+            setMarconi(false);
+            setConrad(false);
+            setQuote(sceneIndex, true);
+            leaveRounds = 1;    // it was the first of the two
+            swallowRound = true;
+            return;
+        }
+        if (readGateOpen()) goToScene(next);
+    }
+
     /* ===================== Input ===================== */
     const WHEEL_DEADZONE = 10; // px; swallows trackpad micro-deltas before any gesture sees them
     // Time since the wheel event before this one -- every event, during a slide or in the dead zone too, so
@@ -1563,8 +1612,19 @@ document.addEventListener('DOMContentLoaded', () => {
         // A swipe says itself whether it's a new round (e.gap, see the touch handlers); the wheel is timed.
         wheelGap = e.gap !== undefined ? e.gap : now - lastWheelAt;
         lastWheelAt = now;
+        if (wheelGap > LEAVE_ROUND_GAP_MS) swallowRound = false;
         if (!scene1Ready || sceneTransitioning) return;
         if (Math.abs(e.deltaY) < WHEEL_DEADZONE) return;
+        if (swallowRound) return;
+        // A scroll-up with the quote up takes it away, and nothing else (see "The quotes").
+        if (e.deltaY < 0 && isQuoteOn(sceneIndex)) {
+            if (wheelGap > LEAVE_ROUND_GAP_MS) {
+                setQuote(sceneIndex, false);
+                leaveRounds = 0;
+                swallowRound = true;
+            }
+            return;
+        }
         if (sceneIndex === 0) { handleScene2Reveal(e); return; }
         if (sceneIndex === 1) { handleScene3Power(e); return; }
         if (sceneIndex === 2) { handleFlemingBeats(e); return; }
@@ -1578,7 +1638,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // fully back does nothing.
     function handleScene2Reveal(e) {
         if (scene2Shown >= 1 && scene2Target >= 1 && e.deltaY > 0) {
-            if (readGateOpen()) goToScene(1);
+            leaveForward(1);
             return;
         }
         if (e.deltaY < 0 && edisonCardOpen) setEdisonCard(false);
@@ -1601,7 +1661,7 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
         if (scene3Shown >= 1 && scene3Target >= 1 && e.deltaY > 0) {
-            if (readGateOpen()) goToScene(2);
+            leaveForward(2);
             return;
         }
         if (e.deltaY < 0 && teslaCardOpen) setTeslaCard(false);
@@ -1625,7 +1685,7 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
         if (dir > 0 && flemingBeat === FLEMING_BEATS) {
-            if (readGateOpen()) goToScene(3);
+            leaveForward(3);
             return;
         }
         flemingBeat += dir;
@@ -1643,7 +1703,7 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
         if (scene4Step === SCENE4_STEPS && scene4Shown >= 1 && e.deltaY > 0) {
-            if (wheelGap > BROADCAST_ROUND_GAP_MS && readGateOpen()) goToScene(4);
+            if (wheelGap > BROADCAST_ROUND_GAP_MS) leaveForward(4);
             return;
         }
         if (e.deltaY < 0) setMarconi(false);
@@ -1667,7 +1727,7 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
         if (dir > 0 && broadcastBeat === BROADCAST_BEATS) {
-            if (readGateOpen()) goToScene(5);
+            leaveForward(5);
             return;
         }
         broadcastBeat += dir;
