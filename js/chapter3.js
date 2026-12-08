@@ -204,7 +204,7 @@
     const ART = {
       // 3.1 monastery · c. 700 — real photo far back, mist, bare trees, grass, drifting dust
       s1: [
-        '<img class="bgl bgl-photo" src="assets/img/chapter3/monkwearmouth.webp" alt="" loading="lazy" decoding="async">',
+        '<img class="bgl bgl-photo" src="assets/img/chapter3/monkwearmouth.webp" alt="" decoding="async">',
         fog(470, 420, '#e0b070', .16),
         ridge(1, 800, 50, '#1a110a', 'hill', .6),
         trees(1, '#0b0806', [70, 210], [1530, 190]),
@@ -225,12 +225,12 @@
       ],
       // 3.3 Mainz · the engraved view of the city, kept clear, with a few drifting sparks in front
       s3: [
-        '<img class="bgl bgl-strip" src="assets/img/chapter3/mainz-1633.webp" alt="" loading="lazy" decoding="async">',
+        '<img class="bgl bgl-strip" src="assets/img/chapter3/mainz-1633.webp" alt="" decoding="async">',
         motes(3, 18, '#ffb85a', 3)
       ],
       // 3.4 Europe · 1500 — real woodcut far back, steeples, haze, stacked books, gold dust
       s4: [
-        '<img class="bgl bgl-photo" src="assets/img/chapter3/nuremberg-1493.webp" alt="" loading="lazy" decoding="async">',
+        '<img class="bgl bgl-photo" src="assets/img/chapter3/nuremberg-1493.webp" alt="" decoding="async">',
         fog(500, 400, '#d9a93f', .12),
         svg(`<g fill="#241810"><path d="M0 900V680h120V560l40-90 40 90v120h140V620h120V900z"/><path d="M520 900V640h100V520l38-100 38 100v120h120V560h120V900z"/><path d="M1060 900V620h120V500l40-96 40 96v120h140V660h200V900z"/></g>`),
         fog(640, 260, '#b07a3a', .16),
