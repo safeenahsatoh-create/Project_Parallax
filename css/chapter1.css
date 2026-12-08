@@ -935,6 +935,10 @@ img.c1n-ob { object-fit: cover; object-position: 62% 50%; }
     .c1n-lion { left: 18vw; width: 40vw; bottom: 30dvh; }
     .c1n-gazelle { left: 70vw; width: 17vw; bottom: 34dvh; }
     .c1n-figs { left: 2vw; width: 68vw; bottom: 12dvh; }   /* clear of the ribbon's paper at the right edge */
+    /* ✏️ 2026-12-07 page 3: on a phone the figures are small and stood inside the near grass (the grass is as tall, in
+       screen heights, as on a computer), so on that page the grass sinks a little, as if the camera looked up */
+    .c1n-near { transition: filter var(--c1n-light-ms) ease, opacity 1200ms ease, transform var(--c1n-cam-ms) var(--c1n-ease), translate var(--c1n-cam-ms) var(--c1n-ease); }
+    .c1n[data-page="3"] .c1n-near { translate: 0 4dvh; }
     .c1n-horizon-glow { left: 50vw; }
     .c1n-moon { left: auto; right: 6vw; top: calc(var(--nav-height) + 15dvh); width: min(13vw, 7dvh); }
     .c1n-flock-dawn { top: 47dvh; }
@@ -965,6 +969,7 @@ img.c1n-ob { object-fit: cover; object-position: 62% 50%; }
 
 @media (orientation: portrait) and (max-height: 760px) {
     .c1n-figs { left: 3vw; width: 70vw; bottom: 4dvh; }   /* low, so the labels fit between the words and the heads */
+    .c1n[data-page="3"] .c1n-near { translate: 0 10dvh; }   /* the figures stand low here: more grass out of the way */
     .c1n-cavebox { --cvh: 66dvh; }                  /* a short phone: the cave sits lower, under the fire's tag */
     .c1n-fire-year b { font-size: min(10vw, 5.6dvh); }
     .c1n-knap { width: min(50vw, 25dvh); }

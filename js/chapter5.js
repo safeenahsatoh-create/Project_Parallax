@@ -1772,9 +1772,11 @@ document.addEventListener('DOMContentLoaded', () => {
     let touchFresh = false;
     let touchScene = 0;
     let touchSpent = false;
+    let touchSwipe = false;   // this touch has moved past TOUCH_BLOCK_PX
 
     function handleTouchStart(e) {
         touchSpent = false;
+        touchSwipe = false;
         if (e.touches.length > 1) { touchStartY = null; return; }
         touchStartY = e.touches[0].clientY;
         touchFresh = true;
@@ -1787,7 +1789,11 @@ document.addEventListener('DOMContentLoaded', () => {
         if (e.touches.length > 1) { touchStartY = null; return; }
         if (sceneIndex !== touchScene) { touchStartY = null; touchSpent = true; if (e.cancelable) e.preventDefault(); return; }
         const diffY = touchStartY - e.touches[0].clientY;
-        if (Math.abs(diffY) > TOUCH_BLOCK_PX && e.cancelable) e.preventDefault();
+        // ✏️ 2026-12-07: past TOUCH_BLOCK_PX the whole touch is a swipe and is held from the browser to its end. Each
+        // chunk below starts diffY again from 0, and a small move let through after one handed the rest of the touch
+        // to the browser (and the next tap with it) on a swipe that changed a beat, not the page.
+        if (Math.abs(diffY) > TOUCH_BLOCK_PX) touchSwipe = true;
+        if (touchSwipe && e.cancelable) e.preventDefault();
         if (Math.abs(diffY) > TOUCH_THRESHOLD) {
             touchStartY = e.touches[0].clientY;
             handleWheel({ deltaY: diffY, gap: touchFresh ? Infinity : 0, preventDefault() {} });
