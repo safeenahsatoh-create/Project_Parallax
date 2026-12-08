@@ -2694,6 +2694,13 @@ body.chapter5-page {
         padding: 1.4dvh 3.5vw 1.6dvh;
     }
 
+    /* 2026-12-08 (the user, phone screenshot): an open card grows up over the page's paragraph, so it comes in front
+       of the text (10) while open; closed, the photo stays behind it as before. Edison's on page 1 the same. */
+    .scene2-edison-wrap.is-open,
+    .scene3-tesla-wrap.is-open {
+        z-index: 12;
+    }
+
     /* ---------- Page 3: Fleming's valve ---------- */
     /* The bulb (50.6% / 41% of the canvas, which is 0.448 x its height wide) centred at 50vw, 70dvh. */
     .fleming-valve-wrap {
