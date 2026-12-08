@@ -145,6 +145,7 @@
             if (index === 0) img.classList.add('era-first-cover');
             if (index === 1) img.classList.add('era-cover-contain');
             if (index >= 2) img.classList.add('era-technology-cover');
+            if (index === 5) img.classList.add('era-sixth-smaller');
 
             slide.appendChild(img);
             sliderTrack.appendChild(slide);

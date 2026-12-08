@@ -272,6 +272,11 @@ html.returning.loaded .light-layer {
     height: 112.5%;
     flex-shrink: 0;
 }
+/* Era 6 (HP 9100A) fills the box edge to edge; shrink it so it matches the others. */
+.slide img.era-sixth-smaller {
+    width: 72%;
+    height: 72%;
+}
 .portal-light, .portal-bloom {
     position: absolute;
     left: 50%;
