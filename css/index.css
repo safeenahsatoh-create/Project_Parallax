@@ -134,7 +134,7 @@ html.returning.loaded .light-layer {
 
 .hero-title {
     font-family: var(--font-heading);
-    font-size: clamp(1.5rem, 3vw, 2.8rem);
+    font-size: clamp(2.4rem, 6vw, 6rem);   /* ✏️ 2026-12-10 (the user): bigger than the era titles; was clamp(1.5rem, 3vw, 2.8rem) */
     font-weight: 700;
     letter-spacing: 2px;
     margin-bottom: 0.5rem;
@@ -146,7 +146,7 @@ html.returning.loaded .light-layer {
 
 .hero-subtitle {
     font-family: var(--font-body);
-    font-size: clamp(0.9rem, 1.2vw, 1.2rem);
+    font-size: clamp(0.95rem, 1.5vw, 1.5rem);   /* ✏️ 2026-12-10: grown with the title; was clamp(0.9rem, 1.2vw, 1.2rem) */
     color: var(--text-secondary);
     letter-spacing: 4px;
     margin-bottom: 0.5rem;
@@ -237,7 +237,11 @@ html.returning.loaded .light-layer {
     font: 400 clamp(16px, 1.8vw, 21px)/1.7 var(--font-body);
     color: var(--portal-faint);
     margin-bottom: 3.5rem;
+    text-wrap: balance;     /* ✏️ 2026-12-10 (the user): even lines, no word left alone on the last line */
 }
+/* one phrase (js/index.js splits the line at its spaces): it moves to the next line whole, and wraps inside only
+   when it is longer than the line */
+.era-phrase { display: inline-block; }
 .content-right {
     position: absolute;
     left: 51%;

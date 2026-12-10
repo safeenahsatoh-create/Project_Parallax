@@ -172,7 +172,14 @@
         // Update DOM Elements with new data immediately
         eraCategory.textContent = langData.subtitle;
         eraTitle.textContent = langData.title;
-        eraDescription.textContent = langData.description;
+        // ✏️ 2026-12-10: each space-separated phrase is its own box (.era-phrase), so the balanced lines break at the
+        // spaces, not inside a Thai phrase ("เงียบ / ไป").
+        eraDescription.replaceChildren(...langData.description.split(' ').flatMap((phrase, i) => {
+            const s = document.createElement('span');
+            s.className = 'era-phrase';
+            s.textContent = phrase;
+            return i ? [' ', s] : [s];
+        }));
         eraLink.querySelector('span').textContent = langData.button;
         document.querySelector('.split-layout').style.setProperty('--portal-glow', eraGlowColors[index]);
         eraLink.href = data.link;
