@@ -1,8 +1,9 @@
 // Hand-over to the next chapter (css/next-chapter.css has what it looks like).
 // ✏️ 2026-11-28, the user's pick from output/next-chapter/: version B "ปีหมุน", at half speed, the same on every chapter.
 // Loaded at the top of <body>, before the chapter's own script, on every chapter page:
-// - Arriving through a hand-over (html[data-nx], set by the inline script in the head), it puts the cover up at once
-//   and takes it off to the left. NextChapter.ready resolves when the cover has gone; it resolves at once otherwise.
+// - Arriving through a hand-over (html[data-nx], set by the inline script in the head), it puts a plain dark cover up
+//   at once and fades it off as soon as the page's markup is in (✏️ 2026-12-10; it used to show the card again and
+//   slide off to the left). NextChapter.ready resolves when the cover has gone; it resolves at once otherwise.
 //   The chapters hold their opening on it.
 // - Chapters 1-5 call NextChapter.mount({ from, atEnd }) from their own script. atEnd() says whether the reader is on
 //   the last page at its last state. A chapter does nothing on a scroll-down there, so the rounds the sign counts are
@@ -126,15 +127,12 @@
         } catch (e) {}
         if (!h) { root.removeAttribute('data-nx'); resolveReady(); return; }
 
+        // ✏️ 2026-12-10 (the user: no dark screen after the card, open the new era straight away): a plain dark cover,
+        // no second card or year, that fades off as soon as the page's markup is in. It used to show the card again
+        // (hidden up to 1.2 s for its fonts), hold it 0.7 s and slide off to the left: 2.5-4 s of dark.
         root.classList.add('nx-holding');
         const cover = el('div', 'nx-cover');
         cover.setAttribute('aria-hidden', 'true');
-        const year = counter(h.from, h.to);
-        year.set(h.to);
-        year.settle();
-        const c = card(h, h.page);
-        c.querySelector('.nx-bar i').style.scale = '1 1';
-        cover.append(year.node, c);
         document.body.prepend(cover);
         block(true);
 
@@ -146,31 +144,11 @@
             resolveReady();
         }
         function uncover() {
-            if (reduced) {
-                cover.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400, fill: 'both' }).finished.then(done);
-                return;
-            }
-            anim(c, [{ opacity: 1, translate: '-50% -50%' }, { opacity: 0, translate: '-50% calc(-50% - 2dvh)' }], 450);
-            anim(year.node, [{ opacity: 1 }, { opacity: 0 }], 450);
-            // Off to the left: it came in from the right on the page before.
-            anim(cover, [{ clipPath: 'inset(0 0 0 0)' }, { clipPath: 'inset(0 100% 0 0)' }], 850, 250, 'cubic-bezier(0.7, 0, 0.2, 1)')
-                .finished.then(done);
+            root.removeAttribute('data-nx');     // the head's dark (html::after) goes now; the cover alone fades
+            cover.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400, easing: 'ease-out', fill: 'both' }).finished.then(done);
         }
-        // The card and the year show once their fonts are in, so they never come up in a stand-in font and change
-        // face (cached from the page before, that is a frame or two); then a short hold, and the cover goes.
-        c.style.opacity = '0';
-        year.node.style.opacity = '0';
-        const t0 = performance.now();
-        const fonts = document.fonts ? Promise.all([
-            document.fonts.load('700 40px "Samphan Condensed"', 'ยุค'),
-            document.fonts.load('40px Andreas', '1940'),
-            document.fonts.load('400 16px FkLindo', 'ก'),
-        ]).catch(() => {}) : Promise.resolve();
-        Promise.race([fonts, new Promise((r) => setTimeout(r, 1200))]).then(() => {
-            c.style.opacity = '';
-            year.node.style.opacity = '';
-            setTimeout(uncover, Math.max(0, 350 * K - (performance.now() - t0)));
-        });
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', uncover, { once: true });
+        else uncover();
     })();
 
     /* ===================== Leaving ===================== */

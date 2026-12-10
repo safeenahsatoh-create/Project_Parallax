@@ -122,6 +122,11 @@
     width: calc(108px * var(--s) + var(--bleed));
 }
 
+/* ...but the number goes first for a label: "1 ล้านปีก่อน" (the user, 2026-12-10). */
+.year-rail.is-label .year-rail-year {
+    order: -1;
+}
+
 .year-rail-year {
     position: relative;
     display: inline-block;      /* so the roll-in's transform applies */

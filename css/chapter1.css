@@ -653,7 +653,7 @@ body.c1n-page {
     transition: opacity 700ms ease;
 }
 .c1n-line.is-on { opacity: 1; }
-.c1n-line.is-past { opacity: 0.32; }
+.c1n-line.is-past { opacity: 1; }          /* lines already read stay fully clear (the user, 2026-12-10; was 0.32) */
 .c1n-word { display: inline-block; white-space: pre; }
 .c1n-line.is-play .c1n-word {
     animation: c1n-word 620ms ease both;
@@ -663,9 +663,9 @@ body.c1n-page {
     from { opacity: 0; transform: translateY(0.35em); filter: blur(4px); }
     to { opacity: 1; transform: none; filter: none; }
 }
-/* the opening's background: the room you are in tonight (its own light goes off a moment after the first line,
-   leaving the city's lights outside), the city goes dark on the second line, the stars come out on the third
-   (no city light any more) and first light glows low down on the fourth, which page 2's dawn picks up */
+/* the opening's background: one picture, the blurred city lights, the same from the first line to the last (the
+   user, 2026-12-10: "เอาพื้นหลังอันเดียวพอ จนจบประโยค"; the Milky Way was tried and turned down); the old room /
+   stars / dawn steps are gone */
 .c1n-open-bg { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
 .c1n-ob {
     position: absolute;
@@ -674,33 +674,12 @@ body.c1n-page {
     height: 100%;
     opacity: 0;
 }
-img.c1n-ob { object-fit: cover; object-position: 62% 50%; }
-.c1n-ob-room { transition: opacity 1600ms ease; }
-.c1n-ob-lights { transition: opacity 2600ms ease; }
-.c1n-ob-stars {
-    background: url('../assets/img/chapter1/scene/sky-night.webp') 50% 30% / cover no-repeat;
-    transition: opacity 3200ms ease;
+.c1n-ob-lights {
+    object-fit: cover;
+    object-position: 62% 50%;
+    transition: opacity 1600ms ease;
 }
-.c1n-ob-dawn {
-    background: url('../assets/img/chapter1/scene/sky-dawn.webp') 50% 92% / cover no-repeat;
-    -webkit-mask: linear-gradient(to top, #000 0, rgba(0, 0, 0, 0.55) 26%, transparent 58%);
-    mask: linear-gradient(to top, #000 0, rgba(0, 0, 0, 0.55) 26%, transparent 58%);
-    transition: opacity 3000ms ease;
-}
-/* ✏️ 2026-12-06: only on the way in (data-dir, js/chapter1.js); scrolling back up to the first line leaves the room dark */
-.c1n[data-page="1"][data-beat="0"]:not([data-dir="back"]) .c1n-ob-room { animation: c1n-lights-off 3600ms ease forwards; }
-.c1n[data-page="1"][data-beat="0"] .c1n-ob-lights { opacity: 0.62; transition-duration: 600ms; }
-/* the second line: the city outside fades (not to nothing at once) and the first stars come through */
-.c1n[data-page="1"][data-beat="1"] .c1n-ob-lights { opacity: 0.1; transition-duration: 4200ms; }
-.c1n[data-page="1"][data-beat="1"] .c1n-ob-stars { opacity: 0.2; transition-delay: 1200ms; }
-.c1n[data-page="1"][data-beat="2"] .c1n-ob-stars { opacity: 0.5; }
-.c1n[data-page="1"][data-beat="3"] .c1n-ob-stars { opacity: 0.42; }
-.c1n[data-page="1"][data-beat="3"] .c1n-ob-dawn { opacity: 0.7; transition-delay: 400ms; }
-@keyframes c1n-lights-off {
-    0% { opacity: 0; }
-    18%, 45% { opacity: 0.5; }
-    100% { opacity: 0; }
-}
+.c1n[data-page="1"] .c1n-ob-lights { opacity: 0.62; }
 
 .c1n-open-year {
     position: absolute;

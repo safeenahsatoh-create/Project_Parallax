@@ -44,6 +44,13 @@
     // State Variables
     let currentIndex = 0;
     let isScrolling = false; // Throttle flag to prevent rapid jumping
+    // ✏️ 2026-12-10 (the user): a scroll made while the portal's opening plays (scrollToMain) is not lost. Only a NEW
+    // round counts (more than ROUND_GAP_MS since the last wheel event): the tail of the round that opened the portal
+    // must not carry the picker on to era 2. The last such round is kept and played the moment the opening ends.
+    const ROUND_GAP_MS = 250;
+    let lastWheelAt = -Infinity;
+    let opening = false;
+    let pendingDelta = 0;
     let currentView = 'hero'; // 'hero' or 'main'
     let aboutOpen = false; // the About panel is over the page (openAbout / closeAbout below)
 
@@ -213,6 +220,8 @@
 
     function scrollToMain() {
         isScrolling = true;
+        opening = true;
+        pendingDelta = 0;
 
         // Audio rides the flash: the whoosh hits as the white starts, and the beds swap
         // over the same span so the new track is fully in when the screen clears.
@@ -249,7 +258,13 @@
                 splitLayout.classList.remove('flash-active');
             }, 50);
 
-            setTimeout(() => { isScrolling = false; }, 1200); // Cooldown for translating
+            setTimeout(() => {   // Cooldown for translating = the end of the opening
+                isScrolling = false;
+                opening = false;
+                const d = pendingDelta;
+                pendingDelta = 0;
+                if (d && !aboutOpen) processScroll(d);   // the round remembered during the opening
+            }, 1200);
         }, ENTER_FLASH_MS); // Wait for the light flash
     }
 
@@ -305,6 +320,13 @@
         e.preventDefault(); // Stop default vertical page scrolling
         unlockAudio(); // first wheel is usually the page's first user gesture
         const delta = Math.sign(e.deltaY);
+        const now = performance.now();
+        const newRound = now - lastWheelAt > ROUND_GAP_MS;
+        lastWheelAt = now;
+        if (opening) {
+            if (newRound && delta) pendingDelta = delta;   // only a new round, never the tail of the one that opened it
+            return;
+        }
         processScroll(delta);
     }
 
@@ -419,6 +441,12 @@
         const currentY = e.touches[0].clientY;
         const diffY = startY - currentY; // Positive = Swipe Up (Scroll Down)
         if (Math.abs(diffY) > touchBlockPx && e.cancelable) e.preventDefault();
+        // A swipe during the opening is remembered like a new wheel round (one per swipe; the swipe that opened the
+        // portal already reset startY, so it can't count twice).
+        if (opening) {
+            if (Math.abs(diffY) > touchSensitivity) { pendingDelta = Math.sign(diffY); startY = 0; }
+            return;
+        }
         if (isScrolling) return;
 
         if (Math.abs(diffY) > touchSensitivity) {
