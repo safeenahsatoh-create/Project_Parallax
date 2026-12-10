@@ -13,6 +13,10 @@ body.c1n-page {
     --c1n-cream: #f1e7d3;
     --c1n-cream-soft: rgba(241, 231, 211, 0.74);
     --c1n-gold: #f0b85e;
+    /* 2026-12-10 the headings: dry-grass straw with a soft dark shadow, so they read on the bright sky
+       (the user's pick G from output/ch1-headcolor/; was the cream) */
+    --c1n-head: #f4dc92;
+    --c1n-head-shadow: drop-shadow(0 0.03em 0.14em rgba(18, 10, 4, 0.35));
     --c1n-paper: #f2e8d4;
     --c1n-paper-ink: #2a1b0e;
     --c1n-ease: cubic-bezier(0.45, 0, 0.2, 1);
@@ -525,7 +529,8 @@ body.c1n-page {
     font-weight: 400;
     font-size: min(3.9vw, 8dvh);
     line-height: 1;
-    color: var(--c1n-cream);
+    color: var(--c1n-head);
+    filter: var(--c1n-head-shadow);
 }
 .c1n-rule {
     display: block;
@@ -589,7 +594,8 @@ body.c1n-page {
     font-weight: 400;
     font-size: min(7vw, 14dvh);
     line-height: 0.95;
-    color: var(--c1n-cream);
+    color: var(--c1n-head);
+    filter: var(--c1n-head-shadow);
     text-wrap: balance;
 }
 .c1n-cover-sub {
@@ -709,10 +715,15 @@ body.c1n-page {
     margin-top: 1dvh;
     font-family: var(--font-heading);
     font-weight: 400;
-    font-size: min(9.4vw, 18dvh);
+    font-size: min(7vw, 13.5dvh);   /* 2026-12-10: was min(9.4vw, 18dvh), the user asked for it a little smaller */
     line-height: 0.92;
-    color: var(--c1n-cream);
+    color: var(--c1n-head);
+    filter: var(--c1n-head-shadow);
 }
+/* ✏️ 2026-12-10: the title shows ONLY on page 2 beat 0. It used to be hidden only by "page 2, beat ≠ 0", so on
+   the step to page 3 that rule let go and the title faded back in while page 2 was fading out (a flash). */
+.c1n-place { opacity: 0; }
+.c1n[data-page="2"][data-beat="0"] .c1n-place { opacity: 1; }
 .c1n[data-page="2"]:not([data-beat="0"]) .c1n-place { opacity: 0; transform: translateY(-3dvh); }
 .c1n-p2 .c1n-block2 { opacity: 0; transition: opacity 500ms ease; }
 .c1n[data-page="2"]:not([data-beat="0"]) .c1n-block2 { opacity: 1; transition: opacity 900ms ease 500ms; }
