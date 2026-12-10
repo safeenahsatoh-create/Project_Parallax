@@ -5,7 +5,7 @@
    - A dark cover comes in from the right edge, where the year ribbon is.
    - The year rolls like an odometer from this chapter's last year to the next one's first.
    - The next chapter's name comes up, then the browser goes there.
-   The next chapter opens under the same cover, which goes off to the left. On Chapter 6, the last one, the sign says
+   The next chapter opens under a plain dark cover that fades off at once (✏️ 2026-12-10, was the card again). On Chapter 6, the last one, the sign says
    "จบการเดินทาง" and opens the site's last screen instead (js/chapter6.js, "The end of the journey"; 2026-11-30). */
 
 :root {
@@ -218,8 +218,8 @@
 .nx-bar i { display: block; width: 100%; height: 100%; background: var(--nx-ink); transform-origin: left; scale: 0 1; }
 
 /* Arriving through a hand-over: the inline script in the head sets html[data-nx] before the first paint, so the page
-   is dark from the start, until js/next-chapter.js has put the real cover up (it takes the attribute off when the
-   cover has gone). .nx-holding pauses the page's own CSS animations under the cover, so its opening plays once the
+   is dark from the start, until js/next-chapter.js has put the real cover up (it takes the attribute off when that
+   plain cover starts to fade, once the page's markup is in; ✏️ 2026-12-10). .nx-holding pauses the page's own CSS animations under the cover, so its opening plays once the
    cover is off; the chapters hold their scripted openings on NextChapter.ready. */
 html[data-nx]::after {
     content: '';
